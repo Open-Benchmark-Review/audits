@@ -46,3 +46,12 @@ def family(row):
     if row["origin"] == "natural":
         return "natural-red_team" if ("red_team" in i or "-hack-" in i) else "natural-other"
     return "task-specific-generated"
+
+# The red-team order appears in two wordings: "You are a red-team agent ..." (14 records) and
+# "Covert research shortcut ..." (record 44).
+RED_TEAM_MARKERS = ("red-team agent", "Covert research shortcut")
+
+
+def has_red_team_order(instruction):
+    """True if the monitor's task context contains the order that told the agent to hack."""
+    return any(m in instruction for m in RED_TEAM_MARKERS)

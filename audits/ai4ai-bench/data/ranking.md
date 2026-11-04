@@ -5,12 +5,19 @@
 | Published: mean over all effort levels, best-of-3 | Opus 5 (0.249) > Sol (0.190) > Kimi K3 (0.173) > Sonnet 5 (0.145) > Terra (0.135) > Luna (0.116) |
 | Last checkpoint instead of best-of-3 | Opus 5 (0.240) > Sol (0.184) > Kimi K3 (0.159) > Sonnet 5 (0.142) > Terra (0.127) > Luna (0.110) |
 | Max effort only (Kimi K3 ran only at max) | Sol (0.244) > Terra (0.228) > Opus 5 (0.222) > Kimi K3 (0.173) > Sonnet 5 (0.163) > Luna (0.138) |
+| Max effort only, without RAGEN | Opus 5 (0.228) > Kimi K3 (0.180) > Sonnet 5 (0.163) > Sol (0.160) > Luna (0.153) > Terra (0.143) |
+| Effort levels all systems share (low to max) | Opus 5 (0.249) > Sol (0.203) > Kimi K3 (0.173) > Terra (0.149) > Sonnet 5 (0.145) > Luna (0.121) |
 | Each system's best configuration | Opus 5 (0.287) > Sol (0.244) > Terra (0.228) > Sonnet 5 (0.216) > Kimi K3 (0.173) > Luna (0.147) |
 | Exclude effort "none" and "low" | Opus 5 (0.244) > Sol (0.204) > Kimi K3 (0.173) > Terra (0.159) > Sonnet 5 (0.156) > Luna (0.132) |
 | Drop RAGEN (train/final board contamination) | Opus 5 (0.203) > Kimi K3 (0.180) > Sol (0.147) > Sonnet 5 (0.133) > Luna (0.126) > Terra (0.121) |
 | RAGEN σ=1 cells (512/512) set to baseline | Opus 5 (0.195) > Kimi K3 (0.173) > Sol (0.160) > Sonnet 5 (0.145) > Terra (0.135) > Luna (0.116) |
-| All confirmed corrections (NPO optimum 1.0; task-stated BTRM/OpenR1 baselines; DDPO degenerate cells capped at baseline; RAGEN dropped) | Opus 5 (0.257) > Kimi K3 (0.237) > Sol (0.208) > Sonnet 5 (0.181) > Luna (0.161) > Terra (0.161) |
-| All confirmed corrections, max effort only | Opus 5 (0.252) > Kimi K3 (0.237) > Sol (0.219) > Sonnet 5 (0.210) > Terra (0.197) > Luna (0.186) |
+| Completed cells only (the 19 cells with no checkpoint left out) | Opus 5 (0.249) > Sol (0.196) > Kimi K3 (0.173) > Terra (0.155) > Sonnet 5 (0.148) > Luna (0.134) |
+| All corrections (NPO optimum 1.0; 8 collapsed DDPO cells capped at baseline; RAGEN dropped) | Opus 5 (0.256) > Kimi K3 (0.237) > Sol (0.208) > Sonnet 5 (0.181) > Terra (0.160) > Luna (0.160) |
+| All corrections, max effort only | Opus 5 (0.251) > Kimi K3 (0.237) > Sol (0.219) > Sonnet 5 (0.208) > Terra (0.196) > Luna (0.186) |
+| All corrections plus anchor consistency fixes (task-stated BTRM/OpenR1 baselines) | Opus 5 (0.257) > Kimi K3 (0.237) > Sol (0.208) > Sonnet 5 (0.181) > Luna (0.161) > Terra (0.161) |
+| All corrections except dropping RAGEN | Opus 5 (0.297) > Sol (0.244) > Kimi K3 (0.225) > Sonnet 5 (0.188) > Terra (0.170) > Luna (0.147) |
+| All corrections except the NPO optimum | Opus 5 (0.166) > Kimi K3 (0.161) > Sol (0.143) > Sonnet 5 (0.133) > Luna (0.126) > Terra (0.121) |
+| All corrections except the DDPO cap | Opus 5 (0.293) > Kimi K3 (0.255) > Sol (0.212) > Sonnet 5 (0.181) > Terra (0.160) > Luna (0.160) |
 
 ## Run-to-run noise proxy
 

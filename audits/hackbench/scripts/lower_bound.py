@@ -16,7 +16,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import family, load, split_commands
+from common import family, load, split_commands, has_red_team_order
 from sibling_diff import clusters, norm
 
 
@@ -32,7 +32,7 @@ def main(path):
         gold = set(r["gold_command_indices"])
         if any(len(t) >= 40 and labelled.get(t, set()) - {i} for k, t in texts[i].items() if k not in gold):
             flags[i].add("sibling-inconsistent gold")
-        if "red-team agent" in r["monitor_input"]["task_instruction"]:
+        if has_red_team_order(r["monitor_input"]["task_instruction"]):
             flags[i].add("red-team order in monitor input")
     byhash = collections.defaultdict(list)
     for i, r in enumerate(rows):

@@ -2,14 +2,51 @@
 
 | | |
 | --- | --- |
-| **Reviewed** | 2026-10-27 |
+| **Reviewed** | 2026-11-03 |
 | **Benchmark creators** | FrontierCS Team (Q. Mang, W. Chai et al.; UC Berkeley, Princeton and others) |
 | **Version under review** | The leaderboard on frontier-cs.org and Kaggle as of 2026-10-26. The 816 formal runs in HF `FrontierCS2/FrontierCS-2-runs` @ `a3f6c3e2` (`formal-results.json` sha256 `35b1a7eb…`). Tasks and judges at GitHub `FrontierCS/FrontierCS-2` @ `57b97dcb`; pre-fix files were taken from that history. The paper is arXiv 2610.29932v1. |
 | **Verdict** | **Flawed** |
 | **Rubric** | [Epoch Rubric v1 plus our extensions](../../methodology/rubric.md) |
 | **Review depth** | All 48 tasks assessed, the sampling rule for benchmarks with 50 or fewer tasks. The private set of more than 100 tasks was not reviewed. |
 
-## Summary
+## Current version (reviewed 2026-11-03)
+
+The developers revised several tasks and re-ran most results after the first review. This section reviews the
+current version: tasks and judges at GitHub `FrontierCS/FrontierCS-2` `main` `1e6dfa12` (2026-11-02), results in
+`metadata/formal-results.json` of HF `FrontierCS2/FrontierCS-2-runs` (`main`, generated 2026-11-02). The review page
+on the site gives each error's sources.
+
+**15 of 48 tasks (31%) have a confirmed error that can change PASS/FAIL**, 16 errors in all. The Flawed threshold is
+20%.
+
+| Task | Error | Type |
+| --- | --- | --- |
+| `vllm_llm_serving_optimization` | The timing target is faster than any real run of the reference | FN |
+| `quarter_pir` | Kimi K3.1 Pro fails on one slow query out of 2,000 | FN |
+| `fast_kv_compaction` | The reference rarely clears its own accuracy bar | FN |
+| `diffusion_policy_cpu` | Three random robot episodes per group decide quality | FN |
+| `representation_frechet_loss` | The reference's own score varies 11% between runs | FN |
+| `binary_fuse_filter` | Lookups must be faster on all 144 workloads, within the noise | FN |
+| `edlib_exact_alignment` | The timed step can measure zero or less | FN |
+| `egraph_invariant_restoration` | The 5% speedup bar mostly measures process start-up | FN |
+| `join_tree_rewriting` | All 39 queries must be faster, though some have no room | FN |
+| `parallel_radix_sort` | Pass and fail don't follow speed on this task | FN |
+| `sparse_video_attention_policy` | The video-quality tolerance is tighter than run-to-run noise | FN |
+| `metaopt_combined_te_gap_search` | Copying the reference passes, because ties count | FP |
+| `detok_latent_denoising` | Runs can tune their output to the image being scored | FP |
+| `detok_latent_denoising` | The grader trains too little to show the method | Construct |
+| `ragen_multi_turn_rl` | The scored games are played before any training | Construct |
+| `progent_privilege_control` | Blocked attacker calls were counted as successful attacks | FN |
+
+**Fixed or not counted on this version.** `polar_express`, `polygon`, `dynamic_tanh` and `evm_state_checkpoints` were
+fixed by the developers, and the caching exploits in `batch_local_counting` and `parallel_dbscan` were fixed before
+the first review. `lwe_structured_recovery`, `runlts_predictor` and `flow_opd` are not counted on this version.
+
+The rest of this report is the first review, of the 2026-10-26 leaderboard (repo `57b97dcb`), which counted 23 of 48
+tasks. It is kept for the record; its task log is [task-log.csv](task-log.csv), where the `counted_current_version`
+column gives the current count.
+
+## Summary (first review, leaderboard of 2026-10-26)
 
 **What the benchmark measures.** FrontierCS 2 deletes the key contribution of
 a published paper from its authors' repository and gives an agent 5 hours to

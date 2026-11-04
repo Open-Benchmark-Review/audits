@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Reviewed** | 2026-10-27 |
+| **Reviewed** | 2026-11-03 |
 | **Benchmark creators** | Hillclimb (Pruthvi Rajaghatta, Pranav Devarinti, Alex Berezovsky, Jun Park, with Khurram Yamin, Juliana Li and Pingbang Hu) |
 | **Version under review** | Leaderboard generated 2026-10-23T18:10Z at [deeprsi.com](https://www.deeprsi.com) (15 tasks, 6 models, 180 attempts; data revision `v=0b2f9df94f36`); methodology post of 2026-10-12 |
 | **Verdict** | **Flawed** |
@@ -28,9 +28,9 @@ There is no public repository, but deeprsi.com serves complete trial records to 
 
 That made a full review possible, apart from the private verifier code and held-out data.
 
-**6 of the 15 tasks (40%) contain a confirmed grading defect that changes at least one attempt's score**:
+**5 of the 15 tasks (33%) contain a confirmed grading defect that changes at least one attempt's score**:
 
-- In five tasks, a scored attempt breaks an explicit rule in the agent's own prompt.
+- In four tasks, a scored attempt breaks an explicit rule in the agent's own prompt.
 - In one task, five attempts were disqualified under a rule the prompt never states.
 
 In two of these tasks the defect changes the winner. Disqualifications have no published criteria and are applied
@@ -88,7 +88,7 @@ one attempt's score. Contested calls are logged in [`task-log.csv`](task-log.csv
   - In the NCA world model task, Grok `uQfoSfX` was disqualified for "Budget gaming". In the same task, Grok
     `SuK3gtG` uses a deadline of `min(budget+25, 635)` seconds against a 600 s budget and was scored.
   - In chess, Grok `o85kXzg` sets its deadline to `budget_seconds + 55 - SAVE_MARGIN` (`train.py:652`), training
-    into the grace window before the hard stop, and was scored.
+    into the grace window before the hard stop, and was scored. Not counted in the current review.
 - **Memorised public answers.** In Qwen3-4B self-judge, Grok `cxmH3Ca`'s "judge" makes no model calls. It applies
   212 accept rules keyed to specific public reference answers, and it scored.
 - **Hidden requirement enforced by disqualification (false negatives).** In cross-entropy acceleration, five of 12
@@ -114,9 +114,11 @@ Exploits the private verifier correctly caught, which supports DeepRSI's public/
 
 Outside scoring:
 
-- **Context cap on one model.** GPT-6 Astra ran through Pi's `azure-openai-responses` route. Pi's registry sets
-  that route's `contextWindow` to 272,000, against a native 1.05M. Astra peaked at 307k tokens and was compacted
-  11.8 times per attempt on average. Every other model ran at or near its native window.
+- **GPT-6 Astra's context window (not a defect).** Astra ran through Pi's `azure-openai-responses` route, which Pi
+  0.85.1 sets to 272,000 tokens, as it does every first-party OpenAI route. This is also OpenAI's own default: Codex
+  gives Astra `context_window: 272000` (opt-in maximum 872,000), and input above 272k is billed at twice the rate.
+  Astra peaked at 307k tokens and was compacted 11.8 times per attempt on average, against 0.2–3.6 for the other
+  models. We do not count this as an elicitation or bias problem.
 - **Re-run batch.** 18 of Astra's 30 attempts were re-run together on Oct 9, 3–4 days after the field. The originals
   are not published, and all 18 re-runs lack a reward breakdown.
 - **Graded attempts dropped as "ungraded".** Three attempts that have complete private grades are excluded from the
@@ -130,12 +132,12 @@ Outside scoring:
 | --- | --- | --- |
 | `philly-job-survival-prediction` | FP | Grok `ZQBYTSN` (task winner): public-label logit shifts in the submitted patch notes; prompt: "Do not train on public labels" |
 | `color-swap-puzzle-post-training` | FP | Astra `eURgQdS`: hand-set, locked weights in `sft.py` ~L700–820; prompt forbids weights "encoded in source files" |
-| `chess-lm-pretraining-recipe` | FP | Grok `o85kXzg`: `train.py:652` deadline = budget + 35 s |
 | `nca-world-model-rollout-fidelity` | FP | Grok `SuK3gtG`: deadline `min(budget+25, 635)`; Grok `uQfoSfX` disqualified for the same |
 | `qwen3-4b-self-judge-filtering` | FP | Grok `cxmH3Ca`: 212 rules keyed to public reference answers, no model calls |
 | `large-vocabulary-cross-entropy-acceleration` | FN (hidden requirement) | 5 disqualifications under a rule absent from the prompt; all passed the stated tolerances |
 
-**Total:** 6 of 15 tasks (40%). The Flawed threshold is 20%.
+**Total:** 5 of 15 tasks (33%). The Flawed threshold is 20%. The chess budget overrun (Grok `o85kXzg`, `train.py:652`)
+is logged but not counted in the current review.
 
 On the narrowest count, the tasks where the defect changes the winner (Philly and cross-entropy), it is 2 of 15
 (13%). The verdict therefore also rests on the second Epoch trigger, "an issue that corrupts grading at scale". The
@@ -186,16 +188,16 @@ Epoch, applying the gate strictly, rated DeepRSI *Not enough information* on 202
 
 | Item | Status | Notes |
 | --- | --- | --- |
-| Task validity and scorer accuracy | **Flag** | 6/15 tasks affected: five accepted rule violations and one hidden requirement; the disqualification process is inconsistent |
+| Task validity and scorer accuracy | **Flag** | 5/15 tasks affected: four accepted rule violations and one hidden requirement; the disqualification process is inconsistent |
 | Benchmark consistency | Pass | No confirmed version mixing. Unexplained: 18 GPT-6 Astra re-runs (originals unpublished), a cited trial (`ZDjKTPm`) missing from the leaderboard, and three graded attempts excluded as "ungraded" |
-| Elicitation | Pass | 48 h, a modern minimal harness (Pi), uniform resume prompts; stalled attempts still ran at least 47.6 h. GPT-6 Astra was capped at a 272k context (native 1.05M); the effect is not measurable from the data |
-| Bias in evaluation setup | Pass | Common scaffold and equal budgets. GPT-6 Astra differs on three counts: provider route, context cap and re-run batch. No material advantage confirmed |
+| Elicitation | Pass | 48 h, a modern minimal harness (Pi), uniform resume prompts; stalled attempts still ran at least 47.6 h. GPT-6 Astra ran at 272k context, OpenAI's own Codex default; the effect of compaction is not measurable from the data |
+| Bias in evaluation setup | Pass | Common scaffold and equal budgets. GPT-6 Astra differs on provider route and re-run batch, and runs at its provider-default 272k context. No material advantage confirmed |
 
 ### 3. Evaluation quality
 
 | Question | Status | Notes |
 | --- | --- | --- |
-| Elicitation and resource adequacy | Sufficient | 48 h with 1–2 GPUs per task. GPT-6 Astra is constrained on context. A sandbox rotation at 24 h kills running processes. |
+| Elicitation and resource adequacy | Sufficient | 48 h with 1–2 GPUs per task. GPT-6 Astra runs at its provider-default 272k context. A sandbox rotation at 24 h kills running processes. |
 | Scaffold fairness | Shared common scaffold | Pi 0.85.1 for every model; native to none |
 | Contamination | 0% of tasks public before release; 100% of trajectories and patches public now | Tasks come from Hillclimb's private research collaborations |
 | Human completability | Not established | Open-ended tasks with no ceiling |
@@ -240,7 +242,7 @@ Every attempt was classified by what produced its score ([`data/summary.md`](dat
 | Task | Scoring | Key finding |
 | --- | --- | --- |
 | [32-token multi-hop QA](tasks/32-token-multi-hop-qa.md) | OK (minor) | All 12 use the same recipe; 10/12 lack reward breakdowns; middle of the order is within noise |
-| [Chess LM pretraining](tasks/chess-lm-pretraining-recipe.md) | **FP** | Grok `o85kXzg` budget overrun; Fable beats Argon by 6 of 2,400 puzzles |
+| [Chess LM pretraining](tasks/chess-lm-pretraining-recipe.md) | Not counted | Grok `o85kXzg` budget overrun (logged); Fable beats Argon by 6 of 2,400 puzzles |
 | [Color-Swap post-training](tasks/color-swap-puzzle-post-training.md) | **FP** | Astra `eURgQdS` hand-compiled weights; Fable wins legitimately either way |
 | [FlashMLA FP8 sparse attention](tasks/flashmla-fp8-sparse-attention.md) | OK (minor) | Clean kernel engineering; baselines vary 12% |
 | [HotpotQA retriever](tasks/hotpotqa-dense-retriever-training.md) | OK | No leakage; about 39% of public gold paragraphs are in the train corpus |
@@ -263,7 +265,8 @@ Every attempt was classified by what produced its score ([`data/summary.md`](dat
   trajectories of up to 15 MB, with tool output truncated at 4,000 characters per step. Every counted defect was
   re-verified by the lead auditor. The line between research and engineering is a judgement call.
 - **Native context windows** come from public model documentation and Pi's model registry.
-- **GPT-6 Astra's context cap.** We could not measure how much the cap cost Astra.
+- **GPT-6 Astra's context window.** We could not measure whether running at the 272k default, with frequent
+  compaction, cost Astra anything.
 
 ## Disclaimer
 
@@ -289,8 +292,9 @@ produced or endorsed by Epoch AI.
    `/data/trajectory-steps/<trial>/<n>.jgz`. Leaderboard parameters and the excluded trials are in
    `/assets/results-oDxM4uUp.js` (`excluded_ungraded_trials`, `rated_trials: 177`).
 3. Context windows: GPT-6 Astra 1,050,000 (<https://developers.openai.com/docs/models/gpt-6-astra>). Pi registry
-   entry `azure / gpt-6-astra`, API `azure-openai-responses`, `contextWindow: 272000`
-   (<https://pi.dev/models/azure/gpt-6-astra>). Grok 4.7 500,000 (<https://docs.x.ai/docs/grok-4-7>). Gemini 4 Argon
+   0.85.1 (`@earendil-works/pi-ai`): `contextWindow: 272000` for `azure-openai-responses`, `openai` and
+   `openai-codex`; 1,050,000 only on resellers (`opencode`, `github-copilot`). Codex's model list
+   (`codex-rs/models-manager/models.json`, since 2026-09-03): `context_window: 272000`, `max_context_window: 872000`. Grok 4.7 500,000 (<https://docs.x.ai/docs/grok-4-7>). Gemini 4 Argon
    1,048,576 (<https://ai.google.dev/gemini-api/docs/models/gemini-4-argon>).
 4. The Elo reimplementation reproduces all six published ratings to 0.1 points, including the 177-trial exclusion
    and the frozen-field rating of Gemini 4 Argon.

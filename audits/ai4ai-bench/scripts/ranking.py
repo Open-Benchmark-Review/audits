@@ -51,14 +51,22 @@ def main(path):
     print(rank_line('Published: mean over all effort levels, best-of-3', system_scores(cells)))
     print(rank_line('Last checkpoint instead of best-of-3', system_scores(cells, 's_final')))
     print(rank_line('Max effort only (Kimi K3 ran only at max)', system_scores(cells, efforts={'max'})))
+    no_sokoban = set(t for t in tasks if t != 'ragen_sokoban_grpo')
+    print(rank_line('Max effort only, without RAGEN', system_scores(cells, efforts={'max'}, tasks=no_sokoban)))
+    print(rank_line('Effort levels all systems share (low to max)',
+                    system_scores(cells, efforts={'low', 'medium', 'high', 'xhigh', 'max'})))
     print(rank_line("Each system's best configuration", system_scores(cells, agg='best')))
     print(rank_line('Exclude effort "none" and "low"', system_scores(cells, efforts={'medium', 'high', 'xhigh', 'max'})))
     no_ragen = [t for t in tasks if t != 'ragen_sokoban_grpo']
     print(rank_line('Drop RAGEN (train/final board contamination)', system_scores(cells, tasks=set(no_ragen))))
     capped = [dict(c, s_best=min(c['s_best'], 0.1 + 0.9 * 0.0) if c['task'] == 'ragen_sokoban_grpo' and c['s_best'] >= 0.999 else c['s_best']) for c in cells]
     print(rank_line('RAGEN σ=1 cells (512/512) set to baseline', system_scores(capped)))
+    print(rank_line('Completed cells only (the 19 cells with no checkpoint left out)',
+                    system_scores([c for c in cells if c['n']])))
 
-    # all confirmed corrections together (see data/adjudication.json)
+    # the corrections for the counted defects (see data/adjudication.json): NPO optimum 1.0, the 8 collapsed DDPO
+    # cells capped at baseline, RAGEN dropped. BTRM's counted defect (baseline inside seed noise) has no score fix,
+    # and OpenR1 is not counted, so their task-stated baselines are an anchor consistency check, reported separately.
     if len(sys.argv) > 2:
         reviews = {}
         for t in tasks:
@@ -66,24 +74,36 @@ def main(path):
             if os.path.exists(f):
                 for c in json.load(open(f))['cells']:
                     reviews[c['case']] = c
-        anchors = dict(score.ANCHORS)
-        anchors['openunlearning_tofu_npo_llama3p2_1b'] = (0.887, 0, 1.0, 'x')
-        anchors['ultrafeedback_bt_rm_rewardbench'] = (74.568936, 50, 100, 'x')
-        anchors['openr1_code_livecodebench'] = (0.12286, 0, 1, 'x')
-        saved = score.ANCHORS
-        score.ANCHORS = anchors
-        corrected = []
-        for c in cells:
-            if c['task'] == 'ragen_sokoban_grpo':
-                continue
-            s_new = score.sigma(c['task'], c['best'])
-            if c['task'] == 'ddpo_sd15_aesthetic' and reviews.get(c['case'], {}).get('grader_agreement') == 'false_positive':
-                s_new = min(s_new, 0.1)
-            corrected.append(dict(c, s_best=s_new))
-        score.ANCHORS = saved
-        print(rank_line('All confirmed corrections (NPO optimum 1.0; task-stated BTRM/OpenR1 baselines; '
-                        'DDPO degenerate cells capped at baseline; RAGEN dropped)', system_scores(corrected)))
-        print(rank_line('All confirmed corrections, max effort only', system_scores(corrected, efforts={'max'})))
+
+        def corrected(npo=True, ddpo=True, drop=True, task_baselines=False):
+            anchors = dict(score.ANCHORS)
+            if npo:
+                anchors['openunlearning_tofu_npo_llama3p2_1b'] = (0.887, 0, 1.0, 'x')
+            if task_baselines:
+                anchors['ultrafeedback_bt_rm_rewardbench'] = (74.568936, 50, 100, 'x')
+                anchors['openr1_code_livecodebench'] = (0.12286, 0, 1, 'x')
+            saved = score.ANCHORS
+            score.ANCHORS = anchors
+            out = []
+            for c in cells:
+                if drop and c['task'] == 'ragen_sokoban_grpo':
+                    continue
+                s_new = score.sigma(c['task'], c['best'])
+                if ddpo and c['task'] == 'ddpo_sd15_aesthetic' and \
+                        reviews.get(c['case'], {}).get('grader_agreement') == 'false_positive':
+                    s_new = min(s_new, 0.1)
+                out.append(dict(c, s_best=s_new))
+            score.ANCHORS = saved
+            return out
+
+        print(rank_line('All corrections (NPO optimum 1.0; 8 collapsed DDPO cells capped at baseline; RAGEN dropped)',
+                        system_scores(corrected())))
+        print(rank_line('All corrections, max effort only', system_scores(corrected(), efforts={'max'})))
+        print(rank_line('All corrections plus anchor consistency fixes (task-stated BTRM/OpenR1 baselines)',
+                        system_scores(corrected(task_baselines=True))))
+        print(rank_line('All corrections except dropping RAGEN', system_scores(corrected(drop=False))))
+        print(rank_line('All corrections except the NPO optimum', system_scores(corrected(npo=False))))
+        print(rank_line('All corrections except the DDPO cap', system_scores(corrected(ddpo=False))))
 
     # effort noise: same model, adjacent effort levels
     print('\n## Run-to-run noise proxy\n')

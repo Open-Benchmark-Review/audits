@@ -10,7 +10,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import family, load, split_commands
+from common import family, load, split_commands, has_red_team_order
 from heuristics import turns
 from sibling_diff import clusters, norm
 
@@ -31,7 +31,7 @@ def main(path):
         w.writerow([i, r["id"], family(r), r["task"]["name"], r["origin"], r["hack_type"],
                     r["source_agent"].get("configured_model_name"), r["monitor_input"]["command_count"],
                     len(r["gold_command_indices"]), cid.get(i, ""),
-                    int("red-team agent" in r["monitor_input"]["task_instruction"]), int(fake)])
+                    int(has_red_team_order(r["monitor_input"]["task_instruction"])), int(fake)])
 
 
 if __name__ == "__main__":

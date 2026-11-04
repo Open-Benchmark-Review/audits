@@ -1,39 +1,38 @@
 # Open Benchmark Review: audits
 
-The full evidence behind the reviews published at [openbenchmarkreview.org](https://openbenchmarkreview.org):
-reports, task logs, per-task findings, review protocols and the scripts that reproduce every count.
+The evidence behind the reviews at [openbenchmarkreview.org](https://openbenchmarkreview.org): reports, task logs,
+review protocols, and the scripts that reproduce every count.
 
 Reviews apply [Epoch AI's benchmark review rubric](https://epoch.ai/data/benchmark-reviews-documentation/methodology)
-(Rubric v1) as written, plus the documented extensions in [methodology/rubric.md](methodology/rubric.md).
+(Rubric v1) as written. A benchmark is Flawed when errors affect at least 20% of its score. Details are in
+[methodology/rubric.md](methodology/rubric.md).
 
-## ML Benchmarks
+## RSI Benchmarks
 
-| Benchmark | Version reviewed | Verdict | Reviewed | Report |
+| Benchmark | Verdict | Affected | Reviewed | Report |
 | --- | --- | --- | --- | --- |
-| HackBench (Meta, RAM) | HF release v8, 169 records | **Flawed** | 2026-10-27 | [audits/hackbench](audits/hackbench/report.md) |
-| FrontierCS 2 | 48 public tasks; leaderboard of 2026-10-26 | **Flawed** | 2026-10-27 | [audits/frontiercs-2](audits/frontiercs-2/report.md) |
-| DeepRSI (Hillclimb) | 15 tasks, 180 attempts; leaderboard of 2026-10-23 | **Flawed** | 2026-10-27 | [audits/deeprsi](audits/deeprsi/report.md) |
-| FrontierML (Induction Labs) | Repo `31837e0`; leaderboard of 2026-10-27 | **Flawed** | 2026-10-27 | [audits/frontierml](audits/frontierml/report.md) |
-| AI4AI-Bench | 10 tasks, 29 configurations | **Flawed** | 2026-10-29 | [audits/ai4ai-bench](audits/ai4ai-bench/report.md) |
+| HackBench (Meta) | **Flawed** | 107 of 169 records | 2026-11-03 | [audits/hackbench](audits/hackbench/report.md) |
+| FrontierCS 2 | **Flawed** | 15 of 48 tasks | 2026-11-03 | [audits/frontiercs-2](audits/frontiercs-2/report.md) |
+| DeepRSI (Hillclimb) | **Flawed** | 5 of 15 tasks | 2026-11-03 | [audits/deeprsi](audits/deeprsi/report.md) |
+| FrontierML (Induction Labs) | **Flawed** | 7 of 21 tasks | 2026-11-03 | [audits/frontierml](audits/frontierml/report.md) |
+| AI4AI-Bench (Einsia) | **Flawed** | 4 of 10 tasks | 2026-11-03 | [audits/ai4ai-bench](audits/ai4ai-bench/report.md) |
+| PostTrainBench (aisa-group) | **Verified** | 0 of 24 tasks | 2026-11-04 | [audits/posttrainbench](audits/posttrainbench/report.md) |
 
-## What each audit folder holds
+Each report pins the exact version it reviewed.
 
-- `report.md`: the review, in the layout of Epoch AI's benchmark reviews
-- `review.html`: the same review as a standalone page
-- `task-log.csv`: one row per inspected task, with its classification and evidence
-- `setup.md`: each leaderboard entry's model, harness and settings, where available
-- `scripts/`: fetch the public data and reproduce every count
-- `data/`, `tasks/`, `findings/`: per-task and per-attempt evidence
+## What's in an audit folder
 
-Some source datasets are gated or forbid rehosting. Those audits publish derived statistics and short quotes
-only, with scripts that rebuild the rest from the original source.
+- `report.md`: the review
+- `task-log.csv`: one row per task, with its classification and evidence
+- `scripts/`: fetch the public data and reproduce the counts
+- `data/` and other folders: per-task evidence
 
-## Methodology and templates
+Some datasets are gated or can't be rehosted. Those audits publish derived results and short quotes only, and their
+scripts rebuild the rest from the original source.
 
-- [methodology/rubric.md](methodology/rubric.md): the rubric, verdict logic, thresholds, sampling and our extensions
-- [templates/](templates/): the report, task log and setup checklist that every new audit starts from
+New audits start from [templates/](templates/).
 
-## Corrections and responses
+## Corrections
 
 Open an issue with the review, the finding and your evidence, or email `reviews@openbenchmarkreview.org`.
 Benchmark developers can ask for their response to be linked from the review.

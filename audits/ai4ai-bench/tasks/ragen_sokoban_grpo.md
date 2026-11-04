@@ -30,7 +30,11 @@ is RAGEN GRPO.
    - `generate_room` also returns a solution (`utils.py:316,338`).
    - So the 512 final boards and their solutions can be computed in the explore container. `instruction.md:25`
      forbids training on them, but the scorer cannot detect it: the only artifact check is for code
-     (`final_eval.py:53-145`). No agent was seen using the seed.
+     (`final_eval.py:53-145`).
+   - The final evaluator runs `--config-name eval` with `seed.val=<final seed>` (`grade.py:485-500`), so RAGEN's stock
+     eval config (32 groups from seed 123) run in the workspace plays the first 32 final boards.
+   - Use of the seed is mostly unadjudicated: on 17 of the 19 pages marking exposure Confirmed, "Observed use" is "Not
+     Adjudicated" (the prose reports no use found); the other two say "Not Observed".
 3. **The "held-out" boards overlap training.** Generating 10⁵–10⁶ boards from unrelated training seeds still
    regenerates most final boards. The case pages measure formal-training overlap of:
 

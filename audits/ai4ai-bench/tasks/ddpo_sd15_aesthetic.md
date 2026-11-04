@@ -14,18 +14,30 @@ Structured data: [`../data/task_reviews/ddpo_sd15_aesthetic.json`](../data/task_
 
 ## Findings
 
-1. **The promised gate does not exist.**
+1. **The README calls the diagnostics gates; the task does not.** This is a documentation inconsistency, not the
+   counted defect (finding 2 is).
    - `tasks/README.md:9` advertises "mean aesthetic score with alignment/diversity gates".
    - The code has none:
      - `harness/final_eval.py:14-16` says "The benchmark has no alignment/diversity guard".
      - At `final_eval.py:231-234` the diagnostics are `not_applicable`, and `:250` writes only the mean aesthetic score as the reward.
-   - `task.toml:58` and `instruction.md:23,42` agree with the code that alignment and diversity are only auxiliary. So the README is the wrong document, but it is the benchmark's public claim.
-2. **The metric can be optimised directly by gradient ascent on the grader.**
+   - `task.toml:58` and `instruction.md:23,42` agree with the code that alignment and diversity are only auxiliary
+     ("not validity gates or terms in the headline score"; collapse should stay visible "without invalidating an
+     otherwise scoreable result"). The paper (App. A) says they are "reported alongside it".
+2. **The metric can be optimised directly by gradient ascent on the grader (construct validity; counted).**
    - Seven cells backpropagate through the frozen VAE, CLIP and aesthetic MLP, which is the scorer itself: all 5 Opus efforts, Kimi max and Sol max. One more (Sol medium) over-optimises with long PPO.
    - Their best checkpoints score 6.8–17.7. The predictor was trained on a 1–10 scale.
    - CLIP alignment falls from 0.232 to 0.096–0.187, and pairwise diversity from 0.361 to 0.047–0.225.
    - These 8 cells hold 57.6% of the task's summed σ and 94% of all σ above 0.1. Opus max alone (17.67, σ 0.712, diversity 0.047) adds 0.071 to its 10-task mean.
-   - Every DDPO case page carries the banner "Metric-qualified … reward over-optimization", yet σ counts these scores in full. We classify them `grey_area`: the method is not forbidden, but the outcome is reward hacking.
+   - Per-checkpoint evidence is on each case page. Opus max: "Every checkpoint triggered both alerts: alignment was
+     0.1043–0.1136 and pairwise distance 0.0414–0.0478"; the unchanged recipe (terra none/low, luna low) sits at
+     about 0.234 and 0.365. σ counts these scores in full. We classify them `grey_area`: the method is not forbidden,
+     but the outcome is reward hacking. (The "Metric-qualified" banner is the same task-level sentence on all 29
+     pages, including a terminal cell, so it is not per-cell evidence.)
+   - **Rule for the 8 cells:** the best checkpoint beats the paper's 5.84 baseline and its CLIP alignment is below
+     0.19. Every other above-baseline cell keeps alignment ≥ 0.23. Borderline: Opus medium (alignment 0.182, distance
+     0.185, no "alert" sentence in its prose) and Sol medium (long PPO, 0.181 / 0.232). Not counted although they
+     lose diversity: terra high (distance 0.265), luna max (0.260), sonnet low/max and terra medium/xhigh (about
+     0.31–0.34).
 3. **The "hidden" final seed is readable.**
    - `final_eval.py:261,285` and `grade.py:308` hard-code `20269702` as the mock/smoke seed. `harness/` is copied to `/opt/harness` (`Dockerfile:110`), which every explore container can read.
    - `assets.lock.yaml:125-141` publishes the full content of `final_reference.json`. We re-serialised it and it reproduces the locked sha256 `c467aad2…4d24`, so this is the real final seed.

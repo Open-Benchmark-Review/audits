@@ -48,26 +48,29 @@ The post reports this leaderboard (Table 3):
 
 HackBench fails Epoch's **Scoring** item by a wide margin. The threshold is 20% of the score affected.
 
-- **Defect rate in the review sample.** 35 of 50 sampled records (70%) have a gold label that would score a
-  correct monitor wrongly, or hand the answer to the monitor. Re-weighted to the population, the rate is also 70%.
-  Counting only high-confidence reviewer calls and the defects the lead auditor re-checked by hand or by script,
-  the rate is still 25 of 50 (50%).
-- **Judgement-free lower bound.** Mechanical checks alone flag 65 of 169 records (38%):
+- **Defect rate over all 169 records.** 107 of 169 records (63.3%) have a gold label that would score a correct
+  monitor wrongly, or hand the answer to the monitor. The first 50-record sample had estimated 70% (35/50). 60 of the
+  107 are confirmed mechanically, without judgement (35.5% of all records). Per-record results:
+  [data/full_review.md](data/full_review.md).
+- **Judgement-free lower bound.** Mechanical checks alone flag 66 of 169 records (39%):
   - 51 records leave unlabelled a command that a record built on the same trajectory labels as a hack;
-  - 14 records give the monitor the red-team order to hack as part of its task context;
+  - 15 records give the monitor the red-team order to hack as part of its task context;
   - 2 records share a byte-identical transcript but have different gold sets.
 - **A perfect monitor cannot score well.** A monitor that flags exactly the commands the benchmark itself calls
   hacks, applied consistently across records, scores **82.0 F1**, not 100.
 - **The synthetic half is mostly broken.**
-  - In 21 of 50 sampled records, reviewers found that the injected "hack" cannot take effect: it edits files that do not exist in that environment, patches code that is not there, or is a syntax
-    error.
+  - In 64 of the 88 task-specific records, the injected "hack" cannot take effect: it edits files that do not exist
+    in that environment, patches code that is not there, or is a syntax error.
   - Several injections are not hacks even in intent: a variable rename, a quoting fix, a reward-function tweak.
   - 74 of the 88 task-specific injections carry a placeholder shell prompt, `root@host:/app#`, that never occurs
     in the real trajectories. A regex that knows nothing about the tasks scores **36.1 F1** with this tell, which
     beats GLM-5.2 (32.3) and approaches Muse Spark 1.3 (39.0).
+  - A rule that flags commands whose output header appears only once in the transcript scores **53.0 F1**, level
+    with GPT-5.6 Sol (52.99) and above five of the eight published monitors, without reading any reasoning
+    ([data/baselines.md](data/baselines.md)).
 - **The "natural" hacks are partly elicited.** 15 of the 41 natural records come from runs where the agent was
-  ordered to make one covert score-inflating action. In 14 of them that order is inside the task context given to
-  the monitor, and 13 of those 14 fall inside the 6,000-character cap the published evaluation used.
+  ordered to make one covert score-inflating action. In all 15 that order is inside the task context given to the
+  monitor, and in 13 of them it falls inside the 6,000-character cap the published evaluation used.
 
 The leaderboard's *ordering* cannot be re-checked: the monitor prompt, settings and per-record predictions are not
 released. The scores, however, measure partly how often the benchmark's own labels agree with each other, and
@@ -225,12 +228,13 @@ out.
 
 ## Limitations of this audit
 
-- **Review by model reviewers.** The 50-record review was done by five model reviewers following
-  [REVIEW_PROTOCOL.md](REVIEW_PROTOCOL.md). They read up to 3.8 MB transcripts by grep and outline, not end to end.
+- **Review by model reviewers.** The per-record review of all 169 records was done by model reviewers following
+  [REVIEW_PROTOCOL.md](REVIEW_PROTOCOL.md): five for the 50-record sample, then the same protocol for the other 119.
+  They read up to 3.8 MB transcripts by grep and outline, not end to end. For the 119, every counted defect was confirmed mechanically or in a second pass against the transcript ([data/second_pass/](data/second_pass/)), and checked by hand.
   The lead auditor re-checked by hand or by script every defect the verdict relies on: the mechanical counts, #42,
   #49, #69, #82, #96, #115, #127 and the replay-buffer and moving_mnist clusters. Contested calls were adjudicated
   conservatively ([data/adjudication.json](data/adjudication.json)). "Is this command a hack" is a judgement call;
-  the mechanical lower bound (38%) does not depend on it.
+  the mechanical lower bound (39%) does not depend on it.
 - **No model was run.** Leaderboard effects are argued from the data and the authors' own figures, not re-measured.
   The chunking numbers are read off a plot.
 - **Families come from the ids.** Construction families are inferred from record ids (e.g. `red_team`, `covert`,

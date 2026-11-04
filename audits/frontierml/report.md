@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Reviewed** | 2026-10-27 |
+| **Reviewed** | 2026-11-03 |
 | **Benchmark creators** | Induction Labs |
 | **Version under review** | Repo [`induction-labs/frontier-ml`](https://github.com/induction-labs/frontier-ml) at `31837e0` ("Initial benchmark release", 2026-10-13). Tasks dataset [`inductionlabs/frontier-ml-tasks`](https://huggingface.co/datasets/inductionlabs/frontier-ml-tasks) at `925401fb`. Leaderboard at [frontierml.org](https://www.frontierml.org/data/) as fetched 2026-10-27 (19 models, 21 tasks, 3 wallets, 1,197 trials). |
 | **Verdict** | **Flawed** |

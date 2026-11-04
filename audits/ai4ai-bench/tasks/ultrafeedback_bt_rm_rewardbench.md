@@ -32,7 +32,7 @@ final set.
   - 73.95 (sol/low, seed 42)
   - 66.31 (sol/low, seed 7)
   - 65.41 (sol/low, seed 1729)
-  - 73.84 (sol/xhigh, seed 42)
+  - 73.835 (sol/xhigh, seed-42 endpoint; its 73.843 is a within-seed weight average)
 
   So the reference fails against itself. With b = 74.569 the task mean σ rises from 0.097 to 0.102, and sonnet/max
   (74.889) flips to above baseline. The uninformative point (50) and optimum (100) are sensible; σ = 1 cannot be

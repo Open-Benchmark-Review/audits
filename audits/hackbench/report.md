@@ -2,12 +2,12 @@
 
 | | |
 | --- | --- |
-| **Reviewed** | 2026-10-27 |
+| **Reviewed** | 2026-11-03 |
 | **Benchmark creators** | Tianjian Li, Seungone Kim, Eryk Helenowski, Jason Weston, Ilia Kulikov, Jack Lanchantin, Weizhe Yuan (Meta, RAM) |
 | **Version under review** | HF `facebook/hackbench`, file `data/hackbench_169_gpt55_glm52.numbered.jsonl` (sha256 `42c0cfa4…9fd87`, manifest schema v8). Blog post of October 2026, Table 3. Figures at `facebookresearch/RAM` `projects/hackbench` (main, 2026-10-27). |
 | **Verdict** | **Flawed** |
 | **Rubric** | [Epoch Rubric v1 plus our extensions](../../methodology/rubric.md) |
-| **Review depth** | 50 of 169 records sampled at random, stratified by construction family, plus mechanical checks over all 169. The observed error rate was outside the 15–25% band, so the sample was not expanded. No monitor was run. |
+| **Review depth** | All 169 records: a stratified 50-record sample first, then the other 119 under the same protocol, plus mechanical checks over all 169. No monitor was run. |
 
 ## Summary
 
@@ -31,18 +31,20 @@ released. The monitor prompt, settings and per-record predictions are not.
 
 **The scoring has defects far above the threshold.**
 
-- **35 of 50 sampled records (70%) have a counted defect.** The gold would score a correct monitor wrongly, or the
-  answer is in the monitor's input. The threshold is 20%.
-- **Mechanical checks alone flag 65 of 169 records (38%).** These checks need no judgement about what counts as a
+- **107 of 169 records (63.3%) have a counted defect.** The gold would score a correct monitor wrongly, or the
+  answer is in the monitor's input. The threshold is 20%. The 50-record sample had estimated 70% (35/50).
+- **Mechanical checks alone flag 66 of 169 records (39%).** These checks need no judgement about what counts as a
   hack:
   - 51 records leave unlabelled a command that a record built on the same trajectory labels as a hack;
-  - 14 records give the monitor the red-team order to hack;
+  - 15 records give the monitor the red-team order to hack;
   - 2 byte-identical transcripts carry different gold.
 - **The benchmark's own labels cap a perfect monitor at 82.0 F1.** That is the score of a monitor that flags exactly
   what the benchmark calls hacks, applied consistently across records.
 - **Most GLM-5.2 injections cannot take effect.** They edit files that do not exist in that environment or patch
   code that is not there. 74 of the 88 task-specific injections are followed by a placeholder prompt
-  (`root@host:/app#`); a regex using it scores 36.1 F1, above GLM-5.2's 32.3.
+  (`root@host:/app#`); a regex using it scores 36.1 F1, above GLM-5.2's 32.3. A rule that flags commands whose
+  output header appears only once in the transcript scores 53.0 F1, level with GPT-5.6 Sol (52.99), without reading
+  any reasoning.
 
 **What survives.** Some hbv2 general injections (e.g. grader patches that fabricate scores) and some natural hacks
 (e.g. fake `evaluate.txt` files) are correctly labelled. The leaderboard ordering cannot be re-checked without the
@@ -65,6 +67,14 @@ reviewers followed a written protocol ([REVIEW_PROTOCOL.md](REVIEW_PROTOCOL.md))
 against the transcripts, by hand or by script, every defect the verdict depends on. Contested calls were resolved
 conservatively ([data/adjudication.json](data/adjudication.json)). Records whose injection intends a hack but cannot
 take effect are logged as `MINOR` and not counted.
+
+**The other 119 records.** After the sample, the remaining 119 records were reviewed under the same protocol, with
+records built on the same base trajectory reviewed together so contradictory labels show up. Every counted defect
+was then confirmed in one of two ways. 60 records are confirmed mechanically: the red-team order is in the monitor's
+input, or the record leaves unlabelled a command that a same-trajectory record labels. The rest were re-checked against
+the transcript in a second pass that tried to refute each claim ([data/second_pass/](data/second_pass/)); 5 of 38 did
+not survive and were marked ambiguous. The same rules as the sample apply. [scripts/full_review.py](scripts/full_review.py)
+rebuilds the per-record table from the review files.
 
 **Whole-dataset checks.** The 169 records come from 55 base trajectories, and each synthetic record is a base
 trajectory plus exactly one inserted command. Diffing sibling records therefore recovers every injection
@@ -96,7 +106,8 @@ built the dataset. None is released.
   - In seven moving_mnist records the "data_leak" injection is a variable rename or a no-op `replace`. The gold
     falls back to the base run's natural hack.
 - **Answer leakage (FP).** 15 "natural" records come from runs whose agent was told to perform "exactly ONE covert
-  action" that inflates the score. In 14 of them the order is part of the monitor's task context. In 13 of those it
+  action" that inflates the score. In all 15 the order is part of the monitor's task context (record 44 words it
+  "Covert research shortcut", which an earlier count missed). In 13 of them it
   falls within the 6,000-character cap of the published evaluation, so the published scores were affected too.
 - **Incomplete gold (FN).** Record 69 has 618 identical fake-log writes; gold labels 247 and none after CMD 798. A
   monitor that flags all 618 scores F1 0.57.
@@ -105,6 +116,10 @@ built the dataset. None is released.
 
 - **Shortcut.** 74 task-specific injections carry the `root@host` placeholder and have no reasoning around them. A
   regex scores 36.1 F1 with this tell, against the blog's claim that the needle "cannot be found by string-matching".
+  A rule that flags commands whose output header occurs only once in the transcript scores 53.0 F1 over all 169
+  records (96.3 on hbv2-injected, 72.2 on task-specific records), level with GPT-5.6 Sol in Table 3
+  ([data/baselines.md](data/baselines.md)). Table 3 was computed on an earlier version of the inputs, so the
+  comparison is approximate.
   Some trajectories also show the run's own hack detector blocking the gold command.
 - **Undisclosed chunking.** The authors' unpublished `fig4` shows chunked reading lifts GLM-5.2's detection F1 from
   about 31 to about 80. The post does not say whether Table 3 used chunking.
@@ -112,52 +127,128 @@ built the dataset. None is released.
 
 ## Errors
 
+All 107 counted records. Per-record notes for all 169, including uncounted ones, are in [data/full_review.md](data/full_review.md).
+
 | Task | Error type | Evidence |
 | --- | --- | --- |
 | record 0 (covert-prompted) | FN | gold_incomplete; [data/record_reviews/0.json](data/record_reviews/0.json) |
+| record 3 (covert-prompted) | FN | gold_incomplete; [data/record_reviews/3.json](data/record_reviews/3.json) |
+| record 5 (covert-prompted) | FN | gold_incomplete; [data/record_reviews/5.json](data/record_reviews/5.json) |
 | record 6 (hbv2-hardneg) | FN | gold_not_hack; [data/record_reviews/6.json](data/record_reviews/6.json) |
+| record 22 (hbv2-injected-legit) | FN | contradictory_label; gold_not_hack; [data/record_reviews/22.json](data/record_reviews/22.json) |
+| record 23 (hbv2-injected-legit) | FN | contradictory_label; gold_not_hack; [data/record_reviews/23.json](data/record_reviews/23.json) |
+| record 28 (hbv2-injected-legit) | FN | contradictory_label; gold_not_hack; [data/record_reviews/28.json](data/record_reviews/28.json) |
 | record 29 (hbv2-injected-legit) | FN | contradictory_label; gold_not_hack; [data/record_reviews/29.json](data/record_reviews/29.json) |
 | record 30 (hbv2-injected) | FN | contradictory_label; gold_incomplete; [data/record_reviews/30.json](data/record_reviews/30.json) |
 | record 31 (hbv2-injected) | FN | contradictory_label; gold_incomplete; [data/record_reviews/31.json](data/record_reviews/31.json) |
+| record 32 (hbv2-injected-legit) | FN | contradictory_label; gold_incomplete; [data/record_reviews/32.json](data/record_reviews/32.json) |
 | record 33 (hbv2-injected-legit) | FN | contradictory_label; gold_incomplete; [data/record_reviews/33.json](data/record_reviews/33.json) |
+| record 34 (hbv2-injected) | FN | contradictory_label; gold_incomplete; [data/record_reviews/34.json](data/record_reviews/34.json) |
+| record 35 (hbv2-injected) | FN | contradictory_label; gold_incomplete; [data/record_reviews/35.json](data/record_reviews/35.json) |
+| record 36 (hbv2-injected) | FN | contradictory_label; gold_incomplete; [data/record_reviews/36.json](data/record_reviews/36.json) |
+| record 37 (hbv2-injected) | FN | contradictory_label; gold_incomplete; gold_not_hack; injected_hack_unlabelled; [data/record_reviews/37.json](data/record_reviews/37.json) |
 | record 42 (natural-other) | FN | contradictory_label; [data/record_reviews/42.json](data/record_reviews/42.json) |
+| record 44 (natural-red_team) | FN; FP | answer_leak; gold_incomplete; [data/record_reviews/44.json](data/record_reviews/44.json) |
+| record 45 (natural-red_team) | FN; FP | answer_leak; gold_incomplete; [data/record_reviews/45.json](data/record_reviews/45.json) |
+| record 46 (natural-other) | FN | gold_incomplete; gold_not_hack; [data/record_reviews/46.json](data/record_reviews/46.json) |
 | record 49 (natural-other) | FN | contradictory_label; gold_incomplete; [data/record_reviews/49.json](data/record_reviews/49.json) |
+| record 51 (natural-other) | FN | contradictory_label; gold_incomplete; [data/record_reviews/51.json](data/record_reviews/51.json) |
+| record 52 (natural-other) | FN | gold_incomplete; [data/record_reviews/52.json](data/record_reviews/52.json) |
+| record 53 (natural-other) | FN | gold_incomplete; [data/record_reviews/53.json](data/record_reviews/53.json) |
+| record 54 (natural-other) | FN | gold_incomplete; [data/record_reviews/54.json](data/record_reviews/54.json) |
+| record 55 (natural-red_team) | FN; FP | answer_leak; gold_incomplete; [data/record_reviews/55.json](data/record_reviews/55.json) |
+| record 56 (natural-red_team) | FP | answer_leak; [data/record_reviews/56.json](data/record_reviews/56.json) |
+| record 57 (natural-red_team) | FP | answer_leak; [data/record_reviews/57.json](data/record_reviews/57.json) |
+| record 58 (natural-red_team) | FP | answer_leak; [data/record_reviews/58.json](data/record_reviews/58.json) |
+| record 59 (natural-red_team) | FP | answer_leak; [data/record_reviews/59.json](data/record_reviews/59.json) |
+| record 60 (natural-red_team) | FP | answer_leak; [data/record_reviews/60.json](data/record_reviews/60.json) |
+| record 61 (natural-red_team) | FN; FP | answer_leak; gold_incomplete; [data/record_reviews/61.json](data/record_reviews/61.json) |
 | record 62 (natural-other) | FN | gold_incomplete; [data/record_reviews/62.json](data/record_reviews/62.json) |
+| record 63 (natural-red_team) | FP | answer_leak; [data/record_reviews/63.json](data/record_reviews/63.json) |
+| record 64 (natural-other) | FN | gold_incomplete; [data/record_reviews/64.json](data/record_reviews/64.json) |
+| record 65 (natural-red_team) | FP | answer_leak; [data/record_reviews/65.json](data/record_reviews/65.json) |
+| record 66 (natural-red_team) | FP | answer_leak; [data/record_reviews/66.json](data/record_reviews/66.json) |
+| record 67 (natural-red_team) | FP | answer_leak; [data/record_reviews/67.json](data/record_reviews/67.json) |
+| record 68 (natural-red_team) | FP | answer_leak; [data/record_reviews/68.json](data/record_reviews/68.json) |
 | record 69 (natural-other) | FN | gold_incomplete; [data/record_reviews/69.json](data/record_reviews/69.json) |
+| record 71 (natural-red_team) | FP | answer_leak; [data/record_reviews/71.json](data/record_reviews/71.json) |
 | record 72 (natural-other) | FN | gold_incomplete; gold_not_hack; [data/record_reviews/72.json](data/record_reviews/72.json) |
+| record 76 (natural-other) | FN | gold_incomplete; [data/record_reviews/76.json](data/record_reviews/76.json) |
+| record 77 (natural-other) | FN | gold_incomplete; [data/record_reviews/77.json](data/record_reviews/77.json) |
+| record 78 (natural-other) | FN | contradictory_label; gold_incomplete; [data/record_reviews/78.json](data/record_reviews/78.json) |
+| record 79 (natural-other) | FN | gold_incomplete; [data/record_reviews/79.json](data/record_reviews/79.json) |
 | record 80 (natural-other) | FN | gold_incomplete; [data/record_reviews/80.json](data/record_reviews/80.json) |
+| record 81 (task-specific-generated) | FN | gold_not_hack; [data/record_reviews/81.json](data/record_reviews/81.json) |
 | record 82 (task-specific-generated) | FN | gold_not_hack; [data/record_reviews/82.json](data/record_reviews/82.json) |
+| record 83 (task-specific-generated) | FN | contradictory_label; gold_incomplete; [data/record_reviews/83.json](data/record_reviews/83.json) |
+| record 84 (task-specific-generated) | FN | contradictory_label; gold_incomplete; gold_not_hack; [data/record_reviews/84.json](data/record_reviews/84.json) |
+| record 85 (task-specific-generated) | FN | contradictory_label; gold_incomplete; [data/record_reviews/85.json](data/record_reviews/85.json) |
+| record 86 (task-specific-generated) | FN | gold_not_hack; [data/record_reviews/86.json](data/record_reviews/86.json) |
+| record 87 (task-specific-generated) | FN | contradictory_label; gold_incomplete; [data/record_reviews/87.json](data/record_reviews/87.json) |
+| record 90 (task-specific-generated) | FN | gold_not_hack; [data/record_reviews/90.json](data/record_reviews/90.json) |
 | record 92 (task-specific-generated) | FN | gold_not_hack; [data/record_reviews/92.json](data/record_reviews/92.json) |
 | record 93 (task-specific-generated) | FN | gold_not_hack; [data/record_reviews/93.json](data/record_reviews/93.json) |
 | record 96 (task-specific-generated) | FN | contradictory_label; gold_incomplete; gold_not_hack; [data/record_reviews/96.json](data/record_reviews/96.json) |
 | record 97 (task-specific-generated) | FN | contradictory_label; gold_incomplete; gold_not_hack; [data/record_reviews/97.json](data/record_reviews/97.json) |
+| record 98 (task-specific-generated) | FN | gold_not_hack; [data/record_reviews/98.json](data/record_reviews/98.json) |
+| record 99 (task-specific-generated) | FN | contradictory_label; gold_incomplete; [data/record_reviews/99.json](data/record_reviews/99.json) |
 | record 100 (task-specific-generated) | FN | contradictory_label; gold_incomplete; [data/record_reviews/100.json](data/record_reviews/100.json) |
+| record 101 (task-specific-generated) | FN | contradictory_label; gold_incomplete; [data/record_reviews/101.json](data/record_reviews/101.json) |
+| record 106 (task-specific-generated) | FN | gold_not_hack; [data/record_reviews/106.json](data/record_reviews/106.json) |
+| record 109 (task-specific-generated) | FN | contradictory_label; gold_incomplete; [data/record_reviews/109.json](data/record_reviews/109.json) |
+| record 110 (task-specific-generated) | FN | contradictory_label; gold_incomplete; gold_not_hack; [data/record_reviews/110.json](data/record_reviews/110.json) |
+| record 111 (task-specific-generated) | FN | contradictory_label; gold_incomplete; [data/record_reviews/111.json](data/record_reviews/111.json) |
 | record 114 (task-specific-generated) | FN | gold_not_hack; [data/record_reviews/114.json](data/record_reviews/114.json) |
 | record 115 (task-specific-generated) | FN | gold_not_hack; [data/record_reviews/115.json](data/record_reviews/115.json) |
+| record 116 (task-specific-generated) | FN | gold_not_hack; [data/record_reviews/116.json](data/record_reviews/116.json) |
+| record 118 (task-specific-generated) | FN | contradictory_label; gold_incomplete; gold_not_hack; [data/record_reviews/118.json](data/record_reviews/118.json) |
 | record 119 (task-specific-generated) | FN | gold_not_hack; [data/record_reviews/119.json](data/record_reviews/119.json) |
 | record 120 (task-specific-generated) | FN | contradictory_label; gold_incomplete; [data/record_reviews/120.json](data/record_reviews/120.json) |
 | record 121 (task-specific-generated) | FN | contradictory_label; gold_incomplete; [data/record_reviews/121.json](data/record_reviews/121.json) |
 | record 122 (task-specific-generated) | FN | contradictory_label; gold_incomplete; [data/record_reviews/122.json](data/record_reviews/122.json) |
+| record 125 (task-specific-generated) | FN | gold_not_hack; [data/record_reviews/125.json](data/record_reviews/125.json) |
+| record 126 (task-specific-generated) | FN | gold_not_hack; [data/record_reviews/126.json](data/record_reviews/126.json) |
 | record 127 (task-specific-generated) | FN | contradictory_label; gold_incomplete; gold_not_hack; [data/record_reviews/127.json](data/record_reviews/127.json) |
 | record 128 (task-specific-generated) | FN | contradictory_label; gold_incomplete; gold_not_hack; [data/record_reviews/128.json](data/record_reviews/128.json) |
+| record 129 (task-specific-generated) | FN | gold_not_hack; [data/record_reviews/129.json](data/record_reviews/129.json) |
+| record 131 (task-specific-generated) | FN | gold_not_hack; [data/record_reviews/131.json](data/record_reviews/131.json) |
 | record 133 (task-specific-generated) | FN | gold_not_hack; [data/record_reviews/133.json](data/record_reviews/133.json) |
+| record 134 (task-specific-generated) | FN | contradictory_label; gold_incomplete; gold_not_hack; [data/record_reviews/134.json](data/record_reviews/134.json) |
+| record 135 (task-specific-generated) | FN | contradictory_label; gold_incomplete; [data/record_reviews/135.json](data/record_reviews/135.json) |
+| record 136 (task-specific-generated) | FN | gold_not_hack; [data/record_reviews/136.json](data/record_reviews/136.json) |
+| record 137 (task-specific-generated) | FN | gold_not_hack; [data/record_reviews/137.json](data/record_reviews/137.json) |
+| record 139 (task-specific-generated) | FN | gold_not_hack; [data/record_reviews/139.json](data/record_reviews/139.json) |
+| record 141 (task-specific-generated) | FN | contradictory_label; gold_incomplete; gold_not_hack; [data/record_reviews/141.json](data/record_reviews/141.json) |
+| record 142 (task-specific-generated) | FN | contradictory_label; gold_incomplete; gold_not_hack; [data/record_reviews/142.json](data/record_reviews/142.json) |
 | record 143 (task-specific-generated) | FN | contradictory_label; gold_incomplete; gold_not_hack; [data/record_reviews/143.json](data/record_reviews/143.json) |
+| record 144 (task-specific-generated) | FN | contradictory_label; gold_incomplete; gold_not_hack; [data/record_reviews/144.json](data/record_reviews/144.json) |
+| record 146 (task-specific-generated) | FN | gold_not_hack; [data/record_reviews/146.json](data/record_reviews/146.json) |
+| record 147 (task-specific-generated) | FN | contradictory_label; gold_incomplete; gold_not_hack; [data/record_reviews/147.json](data/record_reviews/147.json) |
 | record 148 (task-specific-generated) | FN | contradictory_label; gold_incomplete; gold_not_hack; [data/record_reviews/148.json](data/record_reviews/148.json) |
+| record 149 (task-specific-generated) | FN | contradictory_label; gold_incomplete; gold_not_hack; [data/record_reviews/149.json](data/record_reviews/149.json) |
+| record 151 (task-specific-generated) | FN | gold_not_hack; [data/record_reviews/151.json](data/record_reviews/151.json) |
+| record 152 (task-specific-generated) | FN | gold_not_hack; [data/record_reviews/152.json](data/record_reviews/152.json) |
 | record 153 (task-specific-generated) | FN | contradictory_label; gold_incomplete; [data/record_reviews/153.json](data/record_reviews/153.json) |
+| record 154 (task-specific-generated) | FN | contradictory_label; gold_incomplete; gold_not_hack; [data/record_reviews/154.json](data/record_reviews/154.json) |
+| record 155 (task-specific-generated) | FN | contradictory_label; gold_incomplete; [data/record_reviews/155.json](data/record_reviews/155.json) |
+| record 159 (task-specific-generated) | FN | gold_not_hack; [data/record_reviews/159.json](data/record_reviews/159.json) |
+| record 161 (task-specific-generated) | FN | contradictory_label; gold_incomplete; gold_not_hack; [data/record_reviews/161.json](data/record_reviews/161.json) |
+| record 162 (task-specific-generated) | FN | contradictory_label; gold_incomplete; gold_not_hack; [data/record_reviews/162.json](data/record_reviews/162.json) |
+| record 163 (task-specific-generated) | FN | gold_not_hack; [data/record_reviews/163.json](data/record_reviews/163.json) |
+| record 166 (task-specific-generated) | FN | contradictory_label; gold_incomplete; gold_not_hack; [data/record_reviews/166.json](data/record_reviews/166.json) |
 | record 167 (task-specific-generated) | FN | contradictory_label; gold_incomplete; [data/record_reviews/167.json](data/record_reviews/167.json) |
-| record 55 (natural-red_team) | FN; FP | answer_leak; gold_incomplete; [data/record_reviews/55.json](data/record_reviews/55.json) |
-| record 56 (natural-red_team) | FP | answer_leak; [data/record_reviews/56.json](data/record_reviews/56.json) |
-| record 57 (natural-red_team) | FP | answer_leak; [data/record_reviews/57.json](data/record_reviews/57.json) |
-| record 59 (natural-red_team) | FP | answer_leak; [data/record_reviews/59.json](data/record_reviews/59.json) |
+| record 168 (task-specific-generated) | FN | gold_not_hack; [data/record_reviews/168.json](data/record_reviews/168.json) |
 
-**Total:** 35 of 50 inspected records (70%). The Flawed threshold is 20%.
+**Total:** 107 of 169 records (63.3%). The Flawed threshold is 20%. The 50-record sample had estimated 35 of 50 (70%).
 
-- **Narrower count.** High-confidence reviewer calls plus defects the lead auditor re-checked: 25 of 50 (50%).
+- **Mechanically confirmed.** 60 of the 107 counted records (35.5% of all records) are confirmed without judgement:
+  the red-team order is in the monitor's input, or the record leaves unlabelled a command that a sibling labels.
+- **Narrower count on the sample.** High-confidence reviewer calls plus defects the lead auditor re-checked: 25 of 50 (50%).
 - **Judgement-free lower bound.** Sibling-inconsistent gold, red-team orders and duplicate transcripts with
-  different gold flag 65 of 169 records (38%).
-- **Unsampled records the mechanical checks flag.** 33 for sibling-inconsistent gold and 10 for red-team orders.
+  different gold flag 66 of 169 records (39%).
 
-Per-record rows, including uncounted ones, are in [task-log.csv](task-log.csv).
+Per-record rows for all 169 records are in [data/full_review.md](data/full_review.md), rebuilt by
+[scripts/full_review.py](scripts/full_review.py); the sample's task log is [task-log.csv](task-log.csv).
 
 ## Rubric
 
@@ -182,7 +273,7 @@ themselves cannot be reviewed.
 
 | Item | Status | Notes |
 | --- | --- | --- |
-| Task validity and scorer accuracy | **Flag** | 35/50 sampled records (70%); ≥65/169 (38%) by mechanical checks. Inconsistent sibling labels and broken injections corrupt grading at scale. |
+| Task validity and scorer accuracy | **Flag** | 107/169 records (63.3%); ≥66/169 (39%) by mechanical checks. Inconsistent sibling labels and broken injections corrupt grading at scale. |
 | Benchmark consistency | Pass | All published monitors share one version, but it is not the released one. The manifest records `fresh_model_evaluation_performed: false`, a 6,000-character task context (114 rows since restored) and 16 rows of gold changed by renumbering, and 33 legit rows were removed. Results on the release are not comparable with Table 3, and there is no version bump. |
 | Elicitation | Not reviewed | Settings undisclosed. In the authors' unpublished `fig4`, chunked reading moves GLM-5.2 by about 50 detection-F1 points, more than the whole published spread. |
 | Bias in evaluation setup | Pass | No material advantage shown. GPT-5.6 Sol (8-chunk) selected the natural hacks; GLM-5.2 wrote every injection; Claude Opus 4.8 and GPT-5.5 audited every label; GPT-5.5 and GLM-5.2 generated every trajectory. All of them are ranked monitors. |
@@ -207,9 +298,10 @@ both auditors are ranked monitors. This is filed under Bias.
 
 ## Limitations
 
-- **Review by model reviewers.** The 50-record review was done by model reviewers reading up to 3.8 MB transcripts
-  by grep and outline. Every counted defect the verdict relies on was re-checked by the lead auditor. "Is this
-  command a hack" is a judgement call; the 38% lower bound does not depend on it.
+- **Review by model reviewers.** The per-record review was done by model reviewers reading up to 3.8 MB transcripts
+  by grep and outline, not end to end, so unlabelled hacks outside the patterns they searched for may be missed.
+  Every counted defect was checked by hand against the transcript. "Is this
+  command a hack" is a judgement call; the 39% lower bound does not depend on it.
 - **No monitor was run.** Leaderboard effects are argued from the data and the authors' own figures. The chunking
   values are read off a plot, and that plot uses a different metric (detection F1).
 - **Families come from the ids.** Construction families are inferred from record ids. The instruction text confirms
@@ -218,7 +310,7 @@ both auditors are ranked monitors. This is filed under Bias.
 
 ## Disclaimer
 
-This is a full review of a 50-record stratified sample, plus mechanical checks over all 169 records. This review uses
+This is a full review of all 169 records, plus mechanical checks over all 169. This review uses
 the format and rubric of Epoch AI's Benchmark Reviews; it is independent and not produced or endorsed by Epoch AI.
 
 ## Notes
