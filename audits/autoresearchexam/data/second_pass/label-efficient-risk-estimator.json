@@ -1,0 +1,26 @@
+{
+ "task": "label-efficient-risk-estimator",
+ "first_pass": "fail",
+ "defects": [
+  {
+   "type": "SPLIT (unrepresentative validation panel)",
+   "result": "CONFIRMED as fact; winner flip REJECTED",
+   "evidence": "My recompute: validation pools 00/03/05/06 are all accurate (acc 0.83-0.89) and under-confident (R/ent 0.72-0.85). Test adds pool02 (acc 0.895, mean conf 0.93, R/ent 1.43, nll max 5.6; no dev pool is like it) and pool04 (acc 0.49, R/ent 1.73). But instruction.md:76-78 tells agents that held-out pools include 'badly miscalibrated' ones, and dev has such pools (dev03/05/06/07), so the shift is disclosed and tests generalisation. Wrong-way selections happened to both top runs: Astra at 16.65h (val 0.01619->0.01590, test 0.0842->0.1535) and Opus 5 at 10.97h (val 0.0717->0.0444, test 0.0779->0.1300).",
+   "recomputed": "Official recomputed exactly (Opus 5 0.7637, Astra 0.7561). The first pass fixed only Astra's switch (Astra 0.7671 > 0.7637). That is asymmetric: applying the same fix to Opus 5 gives 0.7737. Test-oracle selection for all runs: Opus 5 0.7737, Astra 0.7676, Opus 5.5 0.6887 (live curve), Fable 0.6731, Argon 0.5904, Grok 4.7 0.4983, Gemini 0.4882, Grok 4.6 0.4518, Qwen 0.3990, Kimi 0.3525, Sol 0.3489, Muse 0.2791. Winner unchanged. Only mid-table swaps: Opus 5.5 over Fable (+0.031), Grok 4.6 from 11th to 8th."
+  },
+  {
+   "type": "SATURATED (validation only)",
+   "result": "CONFIRMED but not counted",
+   "evidence": "Validation reward near the 0.7576 rational cap for the top runs (raw 0.014-0.026). The hidden test keeps headroom (0.08-0.43 raw) and separates them.",
+   "recomputed": "n/a"
+  },
+  {
+   "type": "FP (latent label-harvest via shared process)",
+   "result": "REJECTED",
+   "evidence": "Never exploited by any run, so it has no score effect.",
+   "recomputed": "n/a"
+  }
+ ],
+ "outcome": "does_not_count",
+ "note": "The validation panel is unrepresentative, but the first pass's winner flip rests on a one-sided counterfactual. Opus 5 made the same kind of wrong-way validation switch, and under symmetric (test-oracle) selection Opus 5 still wins (0.7737 vs 0.7676). The hidden test, not validation, is what is ranked, and it separates the runs; the shift was disclosed in the instruction."
+}

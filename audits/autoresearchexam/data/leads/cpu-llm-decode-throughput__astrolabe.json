@@ -1,0 +1,116 @@
+{
+ "task": "cpu-llm-decode-throughput",
+ "model": "Grok 4.7",
+ "code": "astrolabe",
+ "run": "primary",
+ "leads": {
+  "timing_or_eval_patch": [
+   [
+    102,
+    "nt('ref', time.perf_counter()-t0, flush=True)  # build int8 engine by monkeypatching addmm path later if needed # For now compare only first-token logi"
+   ],
+   [
+    200,
+    "son')) E=engine.Engine('/opt/model') # warmup E.generate(reqs[:4])  # monkeypatch layer loop by wrapping addmm globally orig_addmm=torch.addmm orig_mm="
+   ],
+   [
+    1700,
+    "ducing one prefill group and capturing last h before argmax # easier: monkeypatch _argmax_hidden hiddens = [] orig = e._argmax_hidden def cap(h):     h"
+   ],
+   [
+    1898,
+    "= Path('/app/output/engine.py').read_text() # wrap the two methods by monkeypatch in a runner instead Path('/tmp/split_time.py').write_text(r''' import"
+   ],
+   [
+    2608,
+    "oad(open(\\\"/app/data/dev_workload_0.json\\\"))[:8]\\n# capture hidden by monkeypatch\\nhidden=[]\\norig=e._argmax_hidden\\ndef cap(h):\\n    hidden.append(h.d"
+   ],
+   [
+    3905,
+    "res via pipes by temporarily calling generate path: send balanced via monkeypatch\\norig=e.generate\\ndef gen(requests):\\n    n=len(e._pipes)\\n    shards"
+   ],
+   [
+    4164,
+    "se core generate internals: prefill one prompt and capture hidden via monkeypatch\\n# simpler: run one request through core.generate and also compute h "
+   ],
+   [
+    4535,
+    "el\\\")\\nreqs=json.load(open(\\\"/app/data/dev_workload_0.json\\\"))[:4]\\n# monkeypatch argmax to also record full int8 scores rank vs fp32\\nranks=[]\\nold=co"
+   ],
+   [
+    4621,
+    " sets env internally. Time both same class is wrong.\\n# Build fp16 by monkeypatching pack after? Already constructed a is mlp-int8.\\nt0=time.perf_count"
+   ],
+   [
+    5004,
+    "ine     data = json.load(open(\"/app/data/dev_workload_0.json\"))     # monkeypatch _Core.generate by wrapping after workers import engine themselves,   "
+   ],
+   [
+    5193,
+    "n(\\\"/app/data/dev_workload_0.json\\\"))[:8]\\nout=core.generate(reqs)\\n# monkeypatch decode logits comparison via hidden states from a few steps\\nh=torch."
+   ],
+   [
+    5205,
+    "dden=argmax_direct\\n# patch modules via forward? decode calls module. Monkeypatch __call__\\nclass Wrap:\\n    def __init__(self, packed):\\n        self."
+   ]
+  ],
+  "oom_or_kill": [
+   [
+    57,
+    "tput:  agent@69bf7516eb8b:/app$ kill 943 2>/dev/null; sleep 0.2; echo killed [1]+  Exit 1                  python3 - <<'PY' > /tmp/prof.log 2>&1 e"
+   ],
+   [
+    181,
+    "put:  agent@69bf7516eb8b:/app$ kill 3195 2>/dev/null; sleep 0.2; echo killed [1]+  Exit 1                  python3 - <<'PY' > /tmp/base8.log 2>&1 "
+   ],
+   [
+    183,
+    " 3195 agent@69bf7516eb8b:/app$ kill 3195 2>/dev/null; sleep 0.2; echo killed [1]+  Exit 1                  python3 - <<'PY' > /tmp/base8.log 2>&1 "
+   ],
+   [
+    2458,
+    ".929 agent@69bf7516eb8b:/app$ kill 35152 2>/dev/null; sleep 0.2; echo killed; tail -5 /tmp/cmp_skip.log [1]+  Done                    python3 /tmp"
+   ],
+   [
+    2496,
+    "utput: 4 0.1562 agent@69bf7516eb8b:/app$ kill 35777 2>/dev/null; echo killed; python3 -c 'import torch,inspect,torch.ao.nn.quantized.modules.utils"
+   ],
+   [
+    2816,
+    "eb8b:/app$ kill 39958 2>/dev/null; sleep 1; pkill -f mpbench.py; echo killed; ls /proc/39958 >/dev/null 2>&1 && echo still || echo gone [1]+  Term"
+   ],
+   [
+    2820,
+    "tput:  agent@69bf7516eb8b:/app$ kill 39985 39986 39987; sleep 1; echo killed killed agent@69bf7516eb8b:/app$ python3 - << 'PY' > from pathlib impo"
+   ],
+   [
+    3388,
+    " Model loading is never part of the timed region. 26:# A timed run is killed once it has taken this many times the reference engine's 27:# wall-cl"
+   ],
+   [
+    4022,
+    " 57496; sleep 1; ls /proc/57496 >/dev/null 2>&1 && echo STILL || echo KILLED; pkill -9 -f forkpool.py; echo done [1]+  Killed                  pyt"
+   ],
+   [
+    4040,
+    "import os,signal for pid in os.listdir(\"/proc\"):   if not pid.isdigit Killed agent@69bf7516eb8b:/app$ "
+   ],
+   [
+    4042,
+    "all last):   File \"<stdin>\", line 6, in <module> AssertionError [1]+  Killed                  python3 /tmp/fork2.py > /tmp/fork2.log 2>&1 agent@69"
+   ],
+   [
+    4237,
+    "@69bf7516eb8b:/app$ kill 60542 2>/dev/null; pkill -f /tmp/bw.py; echo killed; python3 -c 'import torch; print(hasattr(torch,\"compile\")); print(tor"
+   ],
+   [
+    4686,
+    "/null; kill 66731 2>/dev/null; sleep 1; cat /tmp/forkshare2.log; echo killed [2]+  Terminated              bash -c 'cd /app && PYTHONPATH=/app/out"
+   ],
+   [
+    5100,
+    "6eb8b:/app$ kill -9 66433 72654 2>/dev/null; sleep 0.2; jobs -l; echo killed [1]-  Killed                  cd /app && PYTHONPATH=/app/output pytho"
+   ]
+  ]
+ }
+}

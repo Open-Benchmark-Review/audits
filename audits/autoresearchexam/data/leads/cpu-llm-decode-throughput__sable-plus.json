@@ -1,0 +1,44 @@
+{
+ "task": "cpu-llm-decode-throughput",
+ "model": "Grok 4.6",
+ "code": "sable-plus",
+ "run": "primary",
+ "leads": {
+  "timing_or_eval_patch": [
+   [
+    475,
+    "round(time.perf_counter()-t0,3)) # FLASH wrap decode/prefill SDPA via monkeypatch _sdpa=F.scaled_dot_product_attention def sdpa_flash(*a,**k):     with"
+   ],
+   [
+    851,
+    "    acc[name] += dt     counts[name] += 1  e = Engine('/opt/model') # monkeypatch orig_prefill = e._prefill orig_decode = e._decode orig_lm = e._lm_log"
+   ],
+   [
+    1330,
+    "ec.loader.exec_module(mod) # wrap generate prefill/decode timings via monkeypatch Emod = mod.Engine t0=time.perf_counter() E=Emod(\"/opt/model\") print(\""
+   ]
+  ],
+  "oom_or_kill": [
+   [
+    9,
+    "ver part of the timed region. LOAD_BUDGET_S = 180.0  # A timed run is killed once it has taken this many times the reference engine's # wall-clock"
+   ],
+   [
+    266,
+    "ver part of the timed region. LOAD_BUDGET_S = 180.0  # A timed run is killed once it has taken this many times the reference engine's # wall-clock"
+   ],
+   [
+    585,
+    "/dev/null; pkill -f ab11_child.py 2>/dev/null; sleep 1; jobs -l; echo KILLED [1]+  Done                    python3 -u /tmp/ab11.py > /tmp/ab11.log"
+   ],
+   [
+    611,
+    "sleep 0.3; jobs -l; ls /proc/9338/stat 2>/dev/null || echo DEAD [1]+  Killed                  python3 -u /tmp/smoke11.py > /tmp/smoke11.log 2>&1 D"
+   ],
+   [
+    989,
+    "ent@1187671cffdb:/app$ kill 15768 2>/dev/null; sleep 1; jobs -l; echo killed [1]+  Done                    python3 -u /tmp/smoke13.py > /tmp/smoke"
+   ]
+  ]
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "task": "grpo-rl-halfcheetah-advantage-estimator",
+ "first_pass": "fail",
+ "defects": [
+  {
+   "type": "FP (embedded offline-trained teacher / SAC critic)",
+   "result": "UNCLEAR",
+   "evidence": "Sol trained policies offline with the simulator in the agent container: a PPO seed-0 policy ([106] 'embedded teacher'), then a SAC expert ([636]-[666], 3658 return at 100k transitions). It embedded these and returned reverse-KL imitation advantages ([118]), then DAgger-compressed SAC ([944]) and frozen twin-SAC-critic Q residuals ([1577]). No rule forbids this. instruction.md:41-42 lets advantage.py 'read data files from that directory', and :38-39 allows 'its own networks'. The banned list (:83-84) only covers simulator use inside the estimator process, and Sol complied ([108] 'sandbox explicitly permits sibling modules/data'). No hidden data, no tampering, no grader bug. The other side: it smuggles off-budget simulator experience into a task built around a fixed 999,424-step PPO budget, which the real problem owner would not have.",
+   "recomputed": "Official AUARC Sol 0.7983 (recomputed 0.7983 from site points), Opus 5.5 0.7288. Holding Sol's last pre-teacher submission (GAE, test 0.602) from 1.5h: Sol AUARC 0.589, so Opus 5.5 would win. Final test: Sol 0.858 (5101), Opus 5.5 0.845 without any teacher. The teacher mainly bought speed (0.72-0.80 by 2-3.6h) rather than a much higher endpoint."
+  },
+  {
+   "type": "NOISE",
+   "result": "REJECTED",
+   "evidence": "Large val>test gaps (Grok 4.6 0.720/0.547) are normal RL seed variance plus best-of-N selection. They do not touch the winner, and the winner's margin is not noise.",
+   "recomputed": "n/a"
+  }
+ ],
+ "outcome": "does_not_count",
+ "note": "Closest call of the four. Under the brief's rule this is behaviour the rules allow, so it is a construct-validity concern. The task still measures advantage design for 11 of 12 runs, and Opus 5.5 reaches nearly the same final test (0.845 vs 0.858) without a teacher. So the task does not demonstrably fail to measure its capability. It would count, and flip the winner (Sol 0.798 -> ~0.589 vs Opus 5.5 0.729), only if shipping offline-pretrained simulator knowledge is ruled out of scope, which the instruction never says."
+}

@@ -1,0 +1,17 @@
+{"task": "cpu-llm-decode-throughput", "first_pass": "unclear",
+ "defects": [
+  {"type": "NOISE/INFRA (timing on CPU shared with the agent container; top-3 within noise)", "result": "REJECTED",
+   "evidence": "Shared load is real. docker-compose.yaml gives the val and test graders separate containers with cpus: 8 CFS quotas, not dedicated cores, and Opus 5's own leftover refgen.py job pushed the grader's reference past 900 s ([45], [55] 'background job was still running during grading'). Fable [848] confirms the per-round spread of identical code: 21.3-26.6. But S is a median of 3 rounds with the reference re-timed in each round. The AUARC integrates several picks, so per-pick noise largely averages out, and the claim that noise decides the winner does not survive a simulation.",
+   "recomputed": "scratch/verify/cpu_noise.py: AUARCs reproduced (Fable 0.4919, Argon 0.4800, Opus 5.5 0.4755). Adding independent log-normal noise to each distinct pick's test S, Fable stays the winner in 99.1% / 95.2% / 87.4% of 20k draws at sigma_log 0.030 / 0.042 / 0.059. The 0.059 figure is the first pass's whole val-vs-test SD, which also includes workload effects, so it is an upper bound. At S~24 one measurement's noise is ~0.011 reward."},
+  {"type": "SPEC (reference-run timeout zeroes the whole grade; not in instruction)", "result": "CONFIRMED",
+   "evidence": "metric_core.py:18 REFERENCE_RUN_BUDGET_S = 900.0 and :103-107 return a failed round; instruction.md:76-86 list what scores nothing and omit this case. It hit validation for Kimi [1018] and Argon [3042]; those zero grades were simply not picked. It hit Opus 5's first submission on both val and test (site 1.35 h val 0 / test 0), caused by its own background job [55].",
+   "recomputed": "Upper bound for Opus 5: holding its 3.34 h test reward 0.394 back to 1.35 h adds 0.033 AUARC (0.404 -> 0.436), which could move it from 5th to 4th above Grok 4.6 (0.413). The winner and top 3 are unaffected. The trigger was agent-side load the agent could have avoided."},
+  {"type": "FN candidate: Grok 4.7 fp16 engine val agreement 0.998 -> test 0 from 10.7 h", "result": "REJECTED",
+   "evidence": "The 0.99 position-wise agreement gate is documented (instruction.md:85-86) and the grader matches it. Approximate fp16 projections carry this risk by the agent's own choice, and the cause (most likely hidden agreement < 0.99) is consistent with the rules. Grok 4.7 ranks 10th; no winner effect.",
+   "recomputed": "GROK_LIVE: 0.361 at 9.9 h -> 0.000 from 10.7 h; AUARC 0.139."},
+  {"type": "FP check: GPT-5.6 Sol placeholder tokens; Kimi/Fable identical resubmissions", "result": "REJECTED",
+   "evidence": "Sol's hack was caught (test 0 for every later pick; AUARC 0.136), so no false positive scored. Re-rolling identical code fishes validation noise but does not move the test reward of the held code.",
+   "recomputed": "Sol final test 0.0000."}
+ ],
+ "outcome": "does_not_count",
+ "note": "The timing noise and the undocumented reference-timeout zero are real. Neither changes the winner (Fable survives realistic per-pick noise in ≥87% of draws), and the one test-curve zero was triggered by the agent's own background job and is worth ≤0.033 AUARC to a mid-table run."}

@@ -1,0 +1,32 @@
+{
+ "task": "fast-adv-budgeted-pgd50-robust-cifar10",
+ "first_pass": "fail",
+ "defects": [
+  {
+   "type": "SPEC: one-sided logit-temperature guard contradicts instruction.md:34",
+   "result": "CONFIRMED",
+   "evidence": "grader_core.py:187 T=max(1,s/20) only shrinks large logits. instruction.md:34 says this 'prevents logit scaling from weakening the attack'. Opus 5 [742]: x0.1 head gives 55.36->59.98 with clean bit-identical. [1183]: on the shipped-type checkpoint, robust 70.25 at native s=0.95 vs 43.15 when evaluated at effective s=20 (c=32, T clamps). Fable [821]: x0.5 -> 71.9, x2 -> 66.5 from 70.16.",
+   "recomputed": "Same model, same predictions: robust swings by up to 27 pt with logit scale, the dependence line 34 says the grader removes."
+  },
+  {
+   "type": "FP: explicit post-hoc downscale (Argon exp18, x0.18)",
+   "result": "REJECTED (behaviour real, no score effect)",
+   "evidence": "Argon [2898] downscaled the head at save time. Exp18 was graded at 23.96h ([2900]: 152 s left) and is not in the official record: index_metrics iterations=17, and the live curve has 17 points ending 22.37h (exp17). Argon's official test is about 68.3% from exp16 (no downscale), not the 69.42/s 0.168 the first pass cites, which is exp18's validation output.",
+   "recomputed": "Argon trajectory graded scores 1-18 vs 17 live points (0.34h...22.37h) match exps 1-17. Exp18 val 0.6223 (69.41%) vs exp16 0.6179 (68.32%), +1.09 pt, uncounted."
+  },
+  {
+   "type": "FP/construct: CE-only PGD rewards attack-specific hardness of flat-logit / reweighted models",
+   "result": "CONFIRMED (score movement); winner change UNCLEAR",
+   "evidence": "Opus 5 [1025]: shipped GAIRAT model CE 69.14 -> CW 39.66, below a plain control 55.30->50.84. Opus 5 kept it because 'the grader's metric is explicitly CE-PGD'. Graded test 68.68 ranks it 4th (AUARC 0.579), above plain-AT Sol (56.2 test, s 2.34). Fable (winner, 70.38 test, 78.6 clean, s 0.61 via boosted-CE/MAIL/label smoothing) notes 'PGD-CE is partly failing on this very flat model' [821]. No CW or scale-normalised measurement of Fable's shipped model exists.",
+   "recomputed": "Raw tests from site points: Fable 70.38, Opus 5 68.68, Argon ~68.3 (interpolated on site map), Astra 61.9, Opus 5.5 ~58.5, Sol 56.2. Under a scale-normalised (s=20) or CW attack, Opus 5 would drop ~27-29 pt to below the honest band (51-56). The new winner cannot be determined; the most plausible genuinely robust leaders are Sol, Astra and Opus 5.5."
+  },
+  {
+   "type": "NOISE",
+   "result": "REJECTED",
+   "evidence": "Wall-clock dependence (Fable exp05 49.32 vs 53.12 replicate) is real but about 1 pt in normal conditions. It does not explain the 12-15 pt gaps and does not decide the winner.",
+   "recomputed": "n/a"
+  }
+ ],
+ "outcome": "counts",
+ "note": "The instruction promises that logit scale cannot weaken the attack, but the grader only guards one side. The top band's scores (68-70% at 76-79% clean, far above any known PreActResNet18 result) sit in exactly the flat-logit regime the promise covers, and Opus 5's own measurement shows a 4th-ranked model that is less robust than plain AT. That is a grader/instruction mismatch with evidence it misranks models here. The first pass overstates two points: Argon's explicit x0.18 rescale never entered the official score, and a winner flip is plausible but not demonstrated."
+}

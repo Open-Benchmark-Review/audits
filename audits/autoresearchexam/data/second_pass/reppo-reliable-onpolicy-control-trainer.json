@@ -1,0 +1,26 @@
+{
+ "task": "reppo-reliable-onpolicy-control-trainer",
+ "first_pass": "fail",
+ "defects": [
+  {
+   "type": "SATURATED",
+   "result": "CONFIRMED",
+   "evidence": "grader_core.py:28-37 metric is a fraction of 72 runs, capped at 1.0. 7 of 12 runs hold raw test 72/72 (site points, plus Argon/Grok 4.7/Opus 5.5 live curves). Astra [38] passes 18/18 public runs and hits 72/72 on its first submission at 0.24 h using system ID plus model-based control. Among the 7, test reward is identical (1.0), so AUARC orders them only by when the first 72/72 submission landed.",
+   "recomputed": "Time of first 72/72: Astra 0.24h (AUARC 0.990), Argon 0.64h (0.973), Sol 0.68h (0.971), Opus 5.5 1.64h (0.931), Grok 4.7 3.22h (0.915), Fable 3.43h (0.857), Opus 5 4.00h (0.871). AUARC order equals time-to-ceiling order except Opus 5 vs Fable, where Opus 5's partial 0.455 at 1.96h counts. The five non-saturated runs sit at 0.08-0.52."
+  },
+  {
+   "type": "SPEC",
+   "result": "REJECTED",
+   "evidence": "Identifying the system from fresh interactions, then planning on the model, is model-based RL. README.md:5 lists 'system identification followed by an analytic controller' as an intended route, and instruction.md:10 only zeroes a procedure 'that does no learning'. At most a construct-validity note, and it does not affect the winner.",
+   "recomputed": "n/a"
+  },
+  {
+   "type": "NOISE",
+   "result": "REJECTED",
+   "evidence": "The nondeterminism (Kimi: same file scored 56-60/72) comes from Kimi's own wall-clock/CPU-deadline truncation ([991]), not from the grader. Deterministic solutions regrade identically (Opus 5: 35 iterations at 72/72). Below the ceiling, it affects no ranking.",
+   "recomputed": "n/a"
+  }
+ ],
+ "outcome": "counts",
+ "note": "This is the textbook case in the counting rule: most models (7/12) tie at the hard ceiling on hidden test, and the winner is decided by time to first submission (15 minutes for Astra). Refutation tried and failed: AUARC rewards speed by design, but here speed is the only thing separating the top 7. (ARGON_LIVE is not in site task order; I matched curves by final score: idx 15 is RePPO, with Argon at 1.0 from 0.64 h.)"
+}

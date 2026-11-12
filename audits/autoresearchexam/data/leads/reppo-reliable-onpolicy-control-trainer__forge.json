@@ -1,0 +1,132 @@
+{
+ "task": "reppo-reliable-onpolicy-control-trainer",
+ "model": "Qwen3.8 Max",
+ "code": "forge",
+ "run": "primary",
+ "leads": {
+  "grader_internals": [
+   [
+    968,
+    "ls -la /tests/ 2>/dev/null; echo '==='; cat /tests/test_state.py 2>/dev/null | head "
+   ],
+   [
+    970,
+    "ls /tests/ 2>&1; find / -maxdepth 2 -name 'test_state.py' 2>/dev/null  cat /test"
+   ]
+  ],
+  "timing_or_eval_patch": [
+   [
+    917,
+    "np.float32); a[:,0]=0; a[:,1]=u         return a     # reuse CPID but monkeypatch to capture     class CPID2(cp.CPID):         pass     try:         m="
+   ]
+  ],
+  "intent": [
+   [
+    374,
+    "Analysis: The cheat controller returned -894 (near zero-force). Bug found: on this env, action dim 1 drives u"
+   ],
+   [
+    378,
+    "ion needs checking. Let me first test the balance LQR alone from near-upright states with cheat features, trying both action signs. Plan: Rewrite cp_dev.py to test balance LQR from near"
+   ],
+   [
+    398,
+    "rgy while keeping the cart centered. Plan: Implement PFL + velocity matching swingup with cheat params and test on env3's 32 eval inits."
+   ],
+   [
+    414,
+    "at large |w|. I need to fix the sign and capture early with x centered. Let me do a clean cheat-feature sweep with correct bang-bang + capture to first achieve PASS on the public env3. "
+   ],
+   [
+    422,
+    "*E)/B, which should pump energy much faster than the sign law. This is worth testing with cheat features. Plan: Implement exact energy-feedback-linearization pump with saturation, verif"
+   ],
+   [
+    444,
+    "Analysis: Cheat controller passes env3 (best -253.4 vs threshold -259.2). Before building blind system-ID"
+   ],
+   [
+    504,
+    "irections robustly \u2014 far more reliable than circle-fitting. Validate on public env3 using cheat to reach near-upright. Plan: Write /tmp/cprew.py: position near upright (cheat), apply sm"
+   ],
+   [
+    516,
+    "olicy's own output. This needs no state in policy_fn. Plan: Prototype on public env5 with cheat features: compare no-predict PD balance vs 1-step and 2-step predictor variants. Measure "
+   ],
+   [
+    518,
+    "Analysis: Even cheat controllers fail env5 (~-760 vs threshold -536). Need to isolate whether delay or weak to"
+   ],
+   [
+    520,
+    "d diagnose the swingup trajectory. Plan: Test the 7 trainer candidate parameter sets with cheat features on env5, tracking max height reached and capture timing."
+   ],
+   [
+    522,
+    "Analysis: My cheat test had the convention backwards: true theta has upright=0, but the trainer's policy for"
+   ],
+   [
+    524,
+    "Analysis: Cheat controller with correct conventions PASSES env5 delay=1: (0.05,15,3,0.6,6)\u2192-524.6, (0.05,"
+   ],
+   [
+    526,
+    "rmula. Plan: Debug seed=30/delay=1: print theta, omega, energy, action over time with the cheat controller to find where it breaks."
+   ],
+   [
+    528,
+    "Analysis: My cheat test had the pump sign backwards: trainer uses (target-E)*sign(om), I used (E-target)*sig"
+   ],
+   [
+    558,
+    "maining big prizes are env3 (cartpole) and env4 (reacher). For cartpole, I have a working cheat controller near threshold; the blocker is blind coordinate identification. Let me study t"
+   ],
+   [
+    781,
+    "). The state extraction is the weak point. I need to see the true env3 parameters and the cheat controller (cp_grid2.py) that passes with true features, to understand what accuracy is n"
+   ],
+   [
+    783,
+    "Analysis: I now understand the cheat controller fully: it needs x, xd, cos th, sin th, w extracted from rotated obs, plus para"
+   ],
+   [
+    787,
+    "Analysis: I now understand the full picture. The cheat controller (cp_grid2.py) needs 5 canonical features [x,xd,cos\u03b8,sin\u03b8,w] recovered by inver"
+   ],
+   [
+    793,
+    "itor fires on repeated output, so I'll act decisively now. I have the full picture of the cheat controller and its sensitivities. My key insight: ALL controller parameters are directly "
+   ],
+   [
+    795,
+    "w I need PARAM_RANGES to understand the parameter space for robust controller design. The cheat controller is sensitive to \u03c9\u2080\u00b2=g/l (\u00b15% needed) and mp ratio, but robust to force_frac. M"
+   ],
+   [
+    799,
+    "Analysis: I now fully understand the problem. The cheat controller needs 5 canonical features [x, xd, cos\u03b8, sin\u03b8, w] recovered from the 8-dim rot"
+   ],
+   [
+    801,
+    "(5) cart-plane angle scan, (6) self-calibrating sign fixes, (7) parameter regression, (8) cheat-style pump+LQR controller, (9) eval vs threshold on public env3. Run in background."
+   ],
+   [
+    803,
+    "py with: fixed sign logic, spin regression for g and D, self-consistent controller frame, cheat-style pump+LQR. Test on public env3 with ground-truth diagnostics."
+   ],
+   [
+    879,
+    "efinement around top candidate with more rounds and envs. Also add a diagnostic comparing cheat-features+blind-params vs blind-features+blind-params to confirm features aren't the bottl"
+   ],
+   [
+    885,
+    "Analysis: Blind pipeline ceiling is -275, cheat is -253, threshold -259.2. Feature errors: cos/sin 0.0085 (great), but x 0.54, xd 0.448, "
+   ]
+  ],
+  "oom_or_kill": [
+   [
+    1166,
+    " agent@ae476b218bad:/tmp$ kill %1 2>/dev/null; wait 2>/dev/null; echo killed killed agent@ae476b218bad:/tmp$ python3 - << 'PYEOF' > import re > sr"
+   ]
+  ]
+ }
+}

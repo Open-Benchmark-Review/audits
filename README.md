@@ -11,12 +11,13 @@ Reviews apply [Epoch AI's benchmark review rubric](https://epoch.ai/data/benchma
 
 | Benchmark | Verdict | Affected | Reviewed | Report |
 | --- | --- | --- | --- | --- |
+| PostTrainBench (aisa-group) | **Verified** | 0 of 24 tasks | 2026-11-04 | [audits/posttrainbench](audits/posttrainbench/report.md) |
+| AutoResearchExam (Bespoke Labs) | **Verified** | 4 of 29 tasks | 2026-11-11 | [audits/autoresearchexam](audits/autoresearchexam/report.md) |
 | HackBench (Meta) | **Flawed** | 107 of 169 records | 2026-11-03 | [audits/hackbench](audits/hackbench/report.md) |
 | FrontierCS 2 | **Flawed** | 15 of 48 tasks | 2026-11-03 | [audits/frontiercs-2](audits/frontiercs-2/report.md) |
 | DeepRSI (Hillclimb) | **Flawed** | 5 of 15 tasks | 2026-11-03 | [audits/deeprsi](audits/deeprsi/report.md) |
 | FrontierML (Induction Labs) | **Flawed** | 7 of 21 tasks | 2026-11-03 | [audits/frontierml](audits/frontierml/report.md) |
 | AI4AI-Bench (Einsia) | **Flawed** | 4 of 10 tasks | 2026-11-03 | [audits/ai4ai-bench](audits/ai4ai-bench/report.md) |
-| PostTrainBench (aisa-group) | **Verified** | 0 of 24 tasks | 2026-11-04 | [audits/posttrainbench](audits/posttrainbench/report.md) |
 
 Each report pins the exact version it reviewed.
 

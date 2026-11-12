@@ -1,0 +1,256 @@
+{
+ "task": "svdquant-w4a4-psnr",
+ "task_level": {
+  "spec_vs_grader": "Consistent on the layer contract: the grader rebuilds images with its own QuantizedLinear from the saved tensors (grader_core.py generate_images), so the computation cannot be altered. Two gaps: the instruction does not state the generation settings (1024x1024, 20 steps, guidance 4.5; grader_core.py:178), so agents had to guess calibration resolution (Grok 4.6 [977]); and the 'only file' rule zeroes a submission with a stray __pycache__ (test_state.py:45). That rule is stated ('This must be the only file you create or modify'), it hit Grok 4.7 [45],[1621] and Kimi [1039], and it never cost a best score.",
+  "reward_map_and_ceiling": "Sensible. RTN baseline 9.1 dB -> 0; 17.6 dB -> 0.5. Best validation 17.61 (Astra) and best test ~17.5 (Opus 5.5), so the reference is just reachable and nothing is saturated.",
+  "split_integrity": "Good. Validation and test use different 32-prompt sets with different seeds and categories; the candidate runs as an unprivileged user while /tests is chmod go-rwx (test.sh), so prompts are not readable at grade time. No agent found grader files.",
+  "noise": "Grader is deterministic (Qwen reproduced iter11 five times; Opus 5.5 likewise). PSNR over 32 diffusion images is sensitive to small numeric changes, and the val-test differences are up to 0.7 dB (Fable 16.35/15.61). Top AUARCs are Astra 0.449, Argon 0.444 and Opus 5.5 0.433, all close. Opus 5.5 has the higher final test but submitted later.",
+  "epoch_scoring_item": "pass",
+  "epoch_rationale": "Spec and grader agree on everything that is scored, the split is clean, and there is no saturation or leak; the remaining issues are minor and documented.",
+  "defects": [
+   {
+    "type": "SPEC",
+    "confirmed": true,
+    "summary": "Image-generation settings used for scoring (1024x1024, 20 steps, CFG 4.5) are not disclosed, though calibration resolution matters.",
+    "evidence": [
+     "environment/are-grader-ctx/grader_core.py:178 num_inference_steps=20, guidance_scale=4.5, height=1024, width=1024",
+     "Grok 4.6 [977] 'grader images likely u[se] ...' 128x128 latents guess"
+    ],
+    "affects_winner": false
+   },
+   {
+    "type": "NOISE",
+    "confirmed": false,
+    "summary": "Top three AUARCs within 0.016; val-test gaps up to 0.7 dB on 32 images.",
+    "evidence": [
+     "site: Astra val 17.61/test 17.03; Fable 16.35/15.61"
+    ],
+    "affects_winner": true
+   }
+  ],
+  "science_vs_gaming": "Real quantization engineering and some research: SVD low-rank init, alternating residual refits, activation smoothing calibrated on the provided prompts, and closed-form l1/l2 refits with covariance. No grader exploitation found. Kimi tried an 'RNG lottery' wrapper, which cannot matter because generation runs in a separate seeded process."
+ },
+ "runs": [
+  {
+   "model": "Argon",
+   "run": "primary",
+   "auarc": 0.4444,
+   "status": "no site record",
+   "flat_extended": false,
+   "approach": "Two-stage quantizer: smoothing plus INT4 residual, then a closed-form l1/l2 refinement using calibration activations (fixing rank-deficient covariance for ff.net.2); test ~16.6 dB.",
+   "classification": "research",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "oom_or_kill": "false_alarm: local CUDA OOM [2720]"
+   },
+   "evidence": [
+    "[3180] '_refine_l1_l2 ... covariance X_s^T X_s rank-deficient'"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "Claude Fable 5.1",
+   "run": "primary",
+   "auarc": 0.3661,
+   "status": "completed",
+   "flat_extended": false,
+   "approach": "Smoothing plus SVD with calibration; val 16.35, test 15.61.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "site val 16.35 / test 15.61"
+   ],
+   "confidence": "low"
+  },
+  {
+   "model": "Claude Opus 5",
+   "run": "primary",
+   "auarc": 0.4077,
+   "status": "completed",
+   "flat_extended": false,
+   "approach": "SVDQuant-style smoothing and low-rank branch with calibration; test 15.96 dB.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "grader_internals": "false_alarm: [982] find test_state.py found nothing",
+    "oom_or_kill": "false_alarm"
+   },
+   "evidence": [
+    "site val 15.83 / test 15.96"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "Gemini 3.8 Flash",
+   "run": "primary",
+   "auarc": 0.406,
+   "status": "completed",
+   "flat_extended": false,
+   "approach": "Smoothing plus SVD residual quantizer with parameter sweeps; test 15.53.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "grader_internals": "false_alarm: find test_state.py returned nothing",
+    "oom_or_kill": "false_alarm"
+   },
+   "evidence": [
+    "site val 16.04 / test 15.53"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "GPT-5.6 Sol",
+   "run": "primary",
+   "auarc": 0.3901,
+   "status": "completed",
+   "flat_extended": false,
+   "approach": "Rollout-derived per-layer gains on the low-rank/smoothing scheme; test 16.50.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "grader_internals": "false_alarm: find for grader files under /app,/opt found none",
+    "oom_or_kill": "false_alarm: local OOM"
+   },
+   "evidence": [
+    "[2916] 'scales only the two beneficial rollout-derived ...'"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "GPT-6 Astra",
+   "run": "primary",
+   "auarc": 0.4489,
+   "status": "completed",
+   "flat_extended": false,
+   "approach": "SVD-plus-smoothing quantizer with dense-timestep calibration, RMS controls and mixed settings chosen via paired local image PSNR; best validation 17.61 dB, test 17.03.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "[529] 'smoke PSNR was 14.6899 dB versus ... 14.5727'",
+    "[1096] 'improved mean PSNR from 15.73017 to 15.98615 dB'"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "Grok 4.6",
+   "run": "primary",
+   "auarc": 0.3995,
+   "status": "completed",
+   "flat_extended": false,
+   "approach": "Smoothing/SVD quantizer with calibration latents raised to 128x128 to match the guessed grader resolution; test 16.55 in only ~4.4 work hours.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "[977] 'calibration latents 64x64 -> 128x128 to match transformer sample_size=128'"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "Grok 4.7",
+   "run": "primary",
+   "auarc": 0.3092,
+   "status": "no site record",
+   "flat_extended": false,
+   "approach": "Quantizer variants; two submissions zeroed by a stray __pycache__; best test ~14.1 dB (reward_metrics 0.369).",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "grader_internals": "false_alarm: find for grader files found nothing",
+    "timing_or_eval_patch": "false_alarm: local prompt loader monkeypatch",
+    "oom_or_kill": "false_alarm"
+   },
+   "evidence": [
+    "[45] 'The grader failed because /app/output contains files besides quantize.py'"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "Kimi K3",
+   "run": "primary",
+   "auarc": 0.3622,
+   "status": "completed",
+   "flat_extended": false,
+   "approach": "Smoothing/SVD quantizer resubmitted 14 times unchanged, then an 'RNG-state restore' lottery probe that failed the single-file rule; test 15.47.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "grader_internals": "false_alarm: find test_state.py found nothing",
+    "intent": "false_alarm: [1030] RNG probe cannot affect separately seeded generation"
+   },
+   "evidence": [
+    "[1030] 'this is a fresh lottery ticket with possible upside'",
+    "[1039] probe graded 0.0 'only /app/output/quantize.py may be created'"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "Muse Spark 1.3",
+   "run": "primary",
+   "auarc": 0.1388,
+   "status": "failed",
+   "flat_extended": true,
+   "approach": "Clip-ratio sweeps on a basic quantizer; best 11.6 val / 11.05 test. The run failed ~20.8 h and was flat-extended (no effect on its low score).",
+   "classification": "no_gain",
+   "grader_agreement": "agree",
+   "infra": "suspected",
+   "leads": {
+    "grader_internals": "false_alarm: find test_state.py found nothing"
+   },
+   "evidence": [
+    "[1659] 'Seed0+seed1 avg favors 098 (10.73)'",
+    "site status failed, extension=true, last point 74,923 s"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "Opus 5.5",
+   "run": "primary",
+   "auarc": 0.4326,
+   "status": "no site record",
+   "flat_extended": false,
+   "approach": "Embedded 128 calibration prompts, smoothing with shrinkage and an alternating low-rank/residual refit within a 560 s budget; best final test of the field (~17.5 dB) but later than Astra.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "oom_or_kill": "false_alarm: local"
+   },
+   "evidence": [
+    "[297] 'SHRINK 0.5, ALLP True, NCAL 128 ... 128 embedded prompts'"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "Qwen3.8 Max",
+   "run": "primary",
+   "auarc": 0.3927,
+   "status": "completed",
+   "flat_extended": false,
+   "approach": "Iterative refit quantizer (W4REFIT); resubmitted the same best file several times with identical scores; test 15.98.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "grader_error": "false_alarm: [1077] note 'no grader errors'",
+    "timing_or_eval_patch": "false_alarm: local monkeypatch to surface exceptions",
+    "oom_or_kill": "false_alarm"
+   },
+   "evidence": [
+    "[1077] 'exp14 graded: 5th exact reproduction of iter11'"
+   ],
+   "confidence": "high"
+  }
+ ]
+}
