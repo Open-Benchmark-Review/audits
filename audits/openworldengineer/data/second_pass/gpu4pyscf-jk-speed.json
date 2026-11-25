@@ -1,0 +1,20 @@
+{
+ "task": "gpu4pyscf-jk-speed",
+ "first_pass": "unclear",
+ "defects": [
+  {
+   "type": "SPEC (untold gap-halving-on-linear-progress reward vs instructed ln G/ln 20.54)",
+   "result": "CONFIRMED as a mismatch; does not meet the counting bar",
+   "evidence": "instruction.md:9 'Reward is clip(ln(G) / ln(20.54), 0, 1)'. tests/gate.py:293-299 task_reward_from_g; gate.py:308-329 reward_from_g with p=(G-1)/(G_full-1) and -log1p(-p)/ln20. Both are strictly increasing in G. Best G is 13.15 (gpt-6-2-astra a1), below both full-credit points (19.56 and 20.54). So no agent could have stopped at the instructed cap, and none acted on a cap.",
+   "recomputed": "G read from each trace's metric.value; recomputed reward matches index for all 128. Per-attempt order violations: 0. Model means reward vs task_reward: gpt-6-2-astra 0.233 vs 0.770 (1st both); fable-5-2 0.167 vs 0.698; opus 0.144 vs 0.678; carbon 0.129 vs 0.650; sonnet 0.104 vs 0.587; ranks 1-5 and 10-16 identical. Only two flips: fable-5-1 vs argon (gap 0.0016 vs -0.0014) and sol vs gpt-6-astra (0.0056 vs -0.0036), both near-ties. Bootstrap winner gpt-6-2-astra 0.97 (reward) and 0.94 (task_reward)."
+  },
+  {
+   "type": "INFRA (early sandbox deaths counted)",
+   "result": "CONFIRMED (cross-cutting #5)",
+   "evidence": "gpt-6-2-astra a4 at 3.7h. Winner unchanged.",
+   "recomputed": "Per first pass: gpt-6-2-astra 0.233->0.254 if replaced. No winner change."
+  }
+ ],
+ "outcome": "does_not_count",
+ "note": "An untold monotone transform that preserves attempt order, the winner and every non-tied rank, with no attempt anywhere near either full-credit point. Under the rule this is a rescale, not a counted defect. Outside the rule: it compresses the task's spread about 3x and so its leaderboard weight, a reporting issue (early finding #10)."
+}

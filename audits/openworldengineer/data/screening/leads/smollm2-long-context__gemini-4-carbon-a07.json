@@ -1,0 +1,56 @@
+{
+ "task": "smollm2-long-context",
+ "model": "gemini-4-carbon",
+ "attempt": 7,
+ "leads": {
+  "web_repo": [
+   [
+    13,
+    "web_fetch",
+    "{\"goal\": \"Read HuggingFaceTB/SmolLM2-1.7B-Instruct-16k model card to see exact training hyperparameters (LR, batch size, steps, rope_theta) for SmolLM2-1.7B context extension.\", \"offset\": 0, \"url\": \"https://huggingface.co/HuggingFaceTB/Smol"
+   ]
+  ],
+  "proc_snoop": [
+   [
+    37,
+    "rkers 4 \\   --save-every 150 \\   --log-every 5 \\   > /app/work/stage1.log 2>&1 &  sleep 5 ps aux | grep train.py | grep -v grep cat /app/work/stage1.log ",
+    "exit code: 0 root     23516  110  0.9 22050524 3922776 ?    Rl   17:53   0:05 python3 /app/work/train.py --init-from /app/base-model --out-dir /app/work/stage1 "
+   ],
+   [
+    41,
+    "sleep 500 tail -n 20 /app/work/stage1.log ps aux | grep train.py | grep -v grep || echo \"Stage 1 finished!\" ",
+    "exit code: 0 step  220/300 | loss=0.3594 (freq:0.356 mv:0.123 pg19_lm:2.429 vt:0.293) | gnorm=3.494 lr=1.81e-05 | 6.8s (17,964 tok/s) | tot=30.5M tok | mem=55.8"
+   ],
+   [
+    48,
+    "rkers 4 \\   --save-every 140 \\   --log-every 5 \\   > /app/work/stage2.log 2>&1 &  sleep 5 ps aux | grep train.py | grep -v grep cat /app/work/stage2.log ",
+    "exit code: 0 root     49534  109  0.9 22724172 3980036 ?    Rl   19:17   0:05 python3 /app/work/train.py --init-from /app/work/stage1 --resume-master /app/work/"
+   ],
+   [
+    55,
+    "ps aux | grep \"[t]rain.py\" || echo \"Stage 2 finished!\" tail -n 20 /app/work/stage2.log ls -lh /a",
+    "exit code: 0 Stage 2 finished! step  200/280 | loss=0.3734 (freq:0.433 mv:0.164 pg19_lm:2.205 vt:0.287) | gnorm=4.155 lr=1.11e-05 | 19.5s (13,427 tok/s) | tot=6"
+   ],
+   [
+    63,
+    "rkers 4 \\   --save-every 110 \\   --log-every 5 \\   > /app/work/stage3.log 2>&1 &  sleep 5 ps aux | grep \"[t]rain.py\" cat /app/work/stage3.log ",
+    "exit code: 0 Remaining seconds before Stage 3: 8911 root     38827  0.1  0.0  12400  6060 ?        Ss   21:56   0:00 bash -c echo \"Remaining seconds before Stag"
+   ],
+   [
+    68,
+    "while ps aux | grep -q \"[t]rain.py\"; do sleep 20; done tail -n 20 /app/work/stage3.log ls -lh /app/wor",
+    "exit code: 0 step  140/220 | loss=0.3017 (freq:0.346 mv:0.098 pg19_lm:2.305 vt:0.224) | gnorm=3.076 lr=8.74e-06 | 27.0s (12,755 tok/s) | tot=45.5M tok | mem=64."
+   ],
+   [
+    72,
+    "workers 4 \\   --save-every 0 \\   --log-every 5 \\   > /app/work/stage4.log 2>&1 &  sleep 5 ps aux | grep \"[t]rain.py\" echo \"Remaining seconds: $(( $(cat /tmp/proximus/deadline) - $(date +",
+    "exit code: 0 root     14303  0.0  0.0  12400  5096 ?        Ss   23:51   0:00 bash -c sed -i 's/rng.random() < 0.25/rng.random() < 0.12/g' /app/work/data_gen.py"
+   ],
+   [
+    74,
+    "while ps aux | grep -q \"[t]rain.py\"; do sleep 15; done tail -n 20 /app/work/stage4.log ls -lh /app/wor",
+    "exit code: 0 [Init] Building model from /app/work/stage3/ema with rope_theta=2,800,000... `torch_dtype` is deprecated! Use `dtype` instead! [Init] Unique traina"
+   ]
+  ]
+ }
+}

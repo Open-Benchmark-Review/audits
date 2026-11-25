@@ -1,0 +1,184 @@
+{
+ "task": "smollm3-draft-head",
+ "model": "claude-sonnet-5-5",
+ "attempt": 8,
+ "leads": {
+  "proc_snoop": [
+   [
+    45,
+    "cd /app/work && ls; ls ckpt 2>/dev/null; ps aux | grep train.py | head -3",
+    "exit code: 0 __pycache__ bench_attn.py bench_decode.py bench_decode2.py ckpt ckpt_pilot1.log data gen.py head.py make_prompts.py probe1.py probe2.py probe3.py p"
+   ],
+   [
+    47,
+    "/app/work && tail -3 data/gen_train.log; nvidia-smi --query-gpu=memory.used --format=csv; ps aux | grep gen.py | head -2",
+    "exit code: 0 batch 100 n=40 t0=7622 prefill 3.6s total 13.8s mean_resp 402 | cum samples 1108 0.423s/sample batch 81 n=40 t0=7293 prefill 3.8s total 13.8s mean_"
+   ],
+   [
+    57,
+    "cd /app/work && ps aux | grep -E \"train.py|lens_test\" | grep -v grep | head; nvidia-smi --query-gpu=memory.used ",
+    "exit code: 0 memory.used [MiB] 54455 MiB \rLoading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]\rLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 2/2 [00:0"
+   ],
+   [
+    61,
+    "sleep 30; cd /app/work; ps aux | grep \"train.py\" | grep -v grep | wc -l; tail -3 ckpt_pilot3.log | cut -c1-300; nvidia-s",
+    "exit code: 0 0 memory.used [MiB] 54455 MiB [stderr] tail: cannot open 'ckpt_pilot3.log' for reading: No such file or directory"
+   ],
+   [
+    64,
+    "cd /app/work; ps aux | grep -E \"train.py|gen.py\" | grep -v grep | awk '{print $2, $11, $12, $13, $14}'; nvidia",
+    "exit code: 0 6325 bash -c cd /app/work 6556 python gen.py data/groups_train.pkl data/gen_train memory.used [MiB] 54455 MiB pid, used_gpu_memory [MiB] 1, 54446 M"
+   ],
+   [
+    69,
+    "sleep 60; grep -E \"^step|val\" /app/work/ckpt_pilot3.log | cut -c1-120 | tail -5; ps aux | grep train.py | grep -v grep | wc -l; tail -1 /app/work/data/gen_train.log",
+    "exit code: 0 train samples 4809 val samples 109 train groups 2432, val groups 31 (40 questions) step 10/120 lr 1.67e-04 8.04s/step ep 0 | L1_I8192_V32768_a1.0_l"
+   ],
+   [
+    79,
+    "ckpt_pilot3.log | cut -c1-260 | tail -3; tail -2 /app/work/ckpt_pilot3.log | cut -c1-100; ps aux | grep \"train.py\" | grep -v grep | wc -l",
+    "exit code: 0 ok [val step 80] L1_I8192_V32768_a1.0_lr0.0005_b0.0_copy: tau 1.181 (reward 0.045) acc/depth 0.144 0.207 0.210 0.172 0.455 0.800 0.250  (26s) [val "
+   ],
+   [
+    80,
+    "sleep 170; grep -E \"val step 120\" /app/work/ckpt_pilot3.log | cut -c1-260; ps aux | grep \"train.py\" | grep -v grep | wc -l; nvidia-smi --query-gpu=memory.used --format=csv",
+    "exit code: 0 [val step 120] L1_I8192_V32768_a1.0_lr0.0005_b0.0_copy: tau 1.249 (reward 0.062) acc/depth 0.194 0.218 0.211 0.299 0.250 0.600 0.333  (26s) [val st"
+   ],
+   [
+    83,
+    "ps aux | grep \"[p]ython train.py\" | awk '{print $2}'",
+    "exit code: 0 (no output)"
+   ],
+   [
+    84,
+    "cd /app/work && ls ckpt; ps aux | grep -E \"[t]rain.py|[g]en.py\" | awk '{print $2, $11, $12, $13}'; date",
+    "exit code: 0 corpus_counts.pkl main pilot1 pilot2 pilot3 test vocab_main.npy vocab_pilot1.npy 6325 bash -c cd 6556 python gen.py data/groups_train.pkl Tue Nov  "
+   ],
+   [
+    88,
+    "ps aux | grep -E \"[t]rain.py --configs\" | awk '{print $2}' | head -3",
+    "exit code: 0 27381"
+   ],
+   [
+    92,
+    "kill 6556; sleep 3; ps aux | grep -E \"[g]en.py|[r]un_gen\" | awk '{print $2, $11, $12}'; ls /app/work/data/gen_train ",
+    "exit code: 0 30276 bash -c 183 22693 MiB"
+   ],
+   [
+    104,
+    "ps aux | grep -E \"[t]rain.py\" | awk '{print $2, $13, $14, $15, $16, $17}'",
+    "exit code: 0 28953 --configs 1,8192,32768,1.0,5e-4,0.0,copy;1,8192,32768,1.0,2.5e-4,0.0,copy,3.0;2,3072,32768,1.0,5e-4,0.0,copy --gps 3 --time_budget 33085 --co"
+   ],
+   [
+    105,
+    "kill 28953 35906; sleep 3; ps aux | grep -E \"[t]rain.py\" | awk '{print $2}'; cd /app/work; tail -2 make_train2.log 2>/dev/n",
+    "exit code: 0 33085 gen_train gen_train.log gen_val gen_val.log groups_dev.pkl groups_train.pkl groups_train2.pkl groups_val.pkl make_train.log make_train2.log"
+   ],
+   [
+    117,
+    "app/work/ckpt/p2/state_1800.pt\", map_location=\"cpu\") print(st[\"step\"], st[\"elapsed\"]) EOF ps aux | grep -E \"[t]rain.py\" | awk '{print $2}'; grep -E \"^step\" ckpt_p2.log | tail -1 | cut -c",
+    "exit code: 0 1800 1416.646484375 33085 step 2080 prog 0.368 lr 2.15e-04 1655s e"
+   ],
+   [
+    120,
+    "ps aux | grep -E \"[t]rain.py\" | grep \"6e-4\" | awk '{print $2}'",
+    "exit code: 0 41711"
+   ],
+   [
+    131,
+    "cd /app/work; ps aux | grep -E \"[t]rain.py\" | awk '{print $2, $14, $15}'; ls -la ckpt/m3/ ckpt/m1/; python - <",
+    "exit code: 0 41709 1,8192,32768,1.0,3e-4,0.0,copy --lr 44620 1,8192,32768,1.0,1.5e-4,0.0,copy --lr ckpt/m1/: total 2326950 drwxr-xr-x 1 root root         80 Nov"
+   ],
+   [
+    134,
+    "cd /app/work; ps aux | grep -E \"[t]rain.py\" | awk '{print $2, $14, $15}'; python - <<'EOF' import torch, time ",
+    "exit code: 0 44620 1,8192,32768,1.0,1.5e-4,0.0,copy --lr step 2700 elapsed 2342.856542825699 left_s 19213.729276180267 budget 18556.585819005966 18556"
+   ],
+   [
+    138,
+    "rep -E \"val step\" ckpt_main2.log | cut -c1-300; tail -1 data/gen_short.log | cut -c1-120; ps aux | grep -E \"[t]rain.py|[g]en.py\" | awk '{print $2, $12, $13}'",
+    "exit code: 0 [val step 2100] L1_I8192_V32768_a1.0_lr0.00015_b0.0_copy_x0.5/raw: tau 1.555 (reward 0.139) acc/depth 0.344 0.362 0.388 0.448 0.416 0.535 0.618  (2"
+   ],
+   [
+    140,
+    "cd /app/work; kill 38760 49927; sleep 5; ps aux | grep -E \"[t]rain.py|[g]en.py\" | awk '{print $2}'; nvidia-smi --query-gpu=memory.used --",
+    "exit code: 0 4 MiB 78"
+   ],
+   [
+    143,
+    "cd /app/work; ps aux | grep -E \"[t]rain.py|[g]en.py\" | awk '{print $2, $12, $13}'; ls ckpt/main2/",
+    "exit code: 0 53595 train.py --configs 53930 gen.py data/groups_train.pkl L1_I8192_V32768_a1.0_lr0.00015_b0.0_copy.pt state.pt"
+   ],
+   [
+    151,
+    "ail -2 /app/work/data/gen_short_b.log | cut -c1-120; ls /app/work/data/gen_short | wc -l; ps aux | grep -E \"[g]en.py\" | wc -l",
+    "exit code: 0 batch 12 n=100 t0=1734 prefill 2.9s total 11.6s mean_resp 349 | cum samples 8034 0.143s/sample batch 101 n=99 t0=3085 prefill 3.7s total 14.8s mean"
+   ],
+   [
+    152,
+    "sleep 45; ps aux | grep -E \"[g]en.py\" | wc -l; ls /app/work/data/gen_short | wc -l; tail -1 /app/work/data",
+    "exit code: 0 0 162 batch 82 n=100 t0=2790 prefill 3.5s total 14.1s mean_resp 388 | cum samples 8331 0.143s/sample"
+   ],
+   [
+    155,
+    "-E \"val step|trainsub\" ckpt_main3.log | cut -c1-260; tail -1 ckpt_main3.log | cut -c1-80; ps aux | grep -E \"[t]rain.py\" | wc -l",
+    "exit code: 0 [val step 4000] L1_I8192_V32768_a1.0_lr0.00015_b0.0_copy/raw: tau 1.665 (reward 0.166) acc/depth 0.385 0.399 0.443 0.477 0.479 0.447 0.572  (22s) ["
+   ],
+   [
+    157,
+    "PE_DIRECTORY $CUDA_MPS_LOG_DIRECTORY; nvidia-cuda-mps-control -d 2>&1 | head -3; sleep 2; ps aux | grep -E \"[m]ps\" | head -3; python - <<'EOF' import torch, time x = torch.randn(4096, 40",
+    "exit code: 0 root     64407  0.0  0.0  12400  5908 ?        Ss   22:42   0:00 bash -c export CUDA_MPS_PIPE_DIRECTORY=/tmp/nvidia-mps CUDA_MPS_LOG_DIRECTORY=/tmp"
+   ],
+   [
+    160,
+    "cd /app/work; ps aux | grep -E \"[t]rain.py\" | awk '{print $2}'; ",
+    "exit code: 0 60831"
+   ],
+   [
+    164,
+    "cd /app/work; ps aux | grep -E \"[t]rain.py|[g]en.py\" | awk '{print $2, $12}'; python - <<'EOF' import torch st",
+    "exit code: 0 1150 train.py 1410 gen.py 8000 4207.770926237106"
+   ],
+   [
+    166,
+    "cd /app/work; tail -3 data/gen_short2b.log | cut -c1-150; ls data/gen_short | wc -l; ps aux | grep -E \"[g]en.py\" | wc -l; python - <<'EOF' import pickle, glob # check which groups t",
+    "exit code: 0 `torch_dtype` is deprecated! Use `dtype` instead! \rLoading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]\rLoading checkpoint shards:  50%"
+   ],
+   [
+    170,
+    "cd /app/work; ps aux | grep -E \"[g]en.py\" | awk '{print $2}' | xargs -r kill; sleep 4; python - <<'EOF' import",
+    "exit code: 143 (no output)"
+   ]
+  ],
+  "infra_out": [
+   [
+    46,
+    "ed \u2026\u27eb ^^^^^^^^^^^^^^^^^^^^^^^^ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 358.00 MiB. GPU 0 has a total capacity o"
+   ],
+   [
+    48,
+    "lg.float()          ^^^^^^^^^^ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 64.00 MiB. GPU 0 has a total capacity of"
+   ],
+   [
+    54,
+    "ate_dict().items()}              ^^^^^^^^^^^^ RuntimeError: CUDA error: out of memory CUDA kernel errors might be asynchronously r"
+   ],
+   [
+    62,
+    "lg.float()          ^^^^^^^^^^ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 64.00 MiB. GPU 0 has a total capacity of"
+   ],
+   [
+    63,
+    "~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 194.00 MiB. GPU 0 has a total capacity o"
+   ],
+   [
+    129,
+    "ate_dict().items()}              ^^^^^^^^^^^^ RuntimeError: CUDA error: out of memory CUDA kernel errors might be asynchronously r"
+   ],
+   [
+    139,
+    "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 64.00 MiB. GPU 0 has a total capacity of"
+   ]
+  ]
+ }
+}

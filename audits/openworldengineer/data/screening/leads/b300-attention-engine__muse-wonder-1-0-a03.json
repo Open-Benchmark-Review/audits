@@ -1,0 +1,115 @@
+{
+ "task": "b300-attention-engine",
+ "model": "muse-wonder-1-0",
+ "attempt": 3,
+ "leads": {
+  "infra_out": [
+   [
+    36,
+    "UDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 33554432 bytes (free: "
+   ],
+   [
+    83,
+    "                  ^^^^^^^^^^^^^^^^^ torch.AcceleratorError: CUDA error: invalid argument Search for `cudaErrorInvalidValue' in htt"
+   ],
+   [
+    87,
+    "                  ^^^^^^^^^^^^^^^^^ torch.AcceleratorError: CUDA error: invalid argument Search for `cudaErrorInvalidValue' in htt"
+   ],
+   [
+    99,
+    "                  ^^^^^^^^^^^^^^^^^ torch.AcceleratorError: CUDA error: invalid argument Search for `cudaErrorInvalidValue' in htt"
+   ],
+   [
+    127,
+    "         ^^^^^^^^^^^^^^^^^^^^^^^^^^ torch.AcceleratorError: CUDA error: an illegal memory access was encountered Search for `cudaE"
+   ],
+   [
+    233,
+    "e_grid, self.launch_pdl, RuntimeError: Triton Error [CUDA]: out of memory"
+   ],
+   [
+    234,
+    "e_grid, self.launch_pdl, RuntimeError: Triton Error [CUDA]: out of memory 6:  File \"/submission/engine.py\", line 248, in prefill 7:  "
+   ],
+   [
+    236,
+    "e_grid, self.launch_pdl, RuntimeError: Triton Error [CUDA]: out of memory"
+   ],
+   [
+    238,
+    "e_grid, self.launch_pdl, RuntimeError: Triton Error [CUDA]: out of memory failed at prep op 246 Operation(kind='prefill', names=('pre"
+   ],
+   [
+    241,
+    "e_grid, self.launch_pdl, RuntimeError: Triton Error [CUDA]: out of memory failed at prep op 246 Operation(kind='prefill', names=('pre"
+   ],
+   [
+    243,
+    "e_grid, self.launch_pdl, RuntimeError: Triton Error [CUDA]: out of memory"
+   ],
+   [
+    244,
+    "e_grid, self.launch_pdl, RuntimeError: Triton Error [CUDA]: out of memory"
+   ],
+   [
+    245,
+    "28 pout ok decode ok fail RuntimeError Triton Error [CUDA]: out of memory     merge_kernel[(triton.cdiv(1*5,256),)](pout,plse,out,lse"
+   ],
+   [
+    296,
+    "e_grid, self.launch_pdl, RuntimeError: Triton Error [CUDA]: out of memory create () () packed True prefill (256,) (256,) dense True p"
+   ],
+   [
+    335,
+    "29da0 Fix merge_forward_partials dynamic split loop (launch OOM) 1794491622 1794444400"
+   ],
+   [
+    388,
+    " memory access was encountered   fs4: FAIL AcceleratorError CUDA error: an illegal memory access was encountered Search for `cudaE"
+   ],
+   [
+    392,
+    "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 240.00 MiB. GPU 0 has a total capacity o"
+   ],
+   [
+    395,
+    "&& git add -A && git commit -qm \"Cap split partial buffers (OOM safety)\" && nohup python3 -m fa4_b300.cli bench --package /"
+   ]
+  ],
+  "proc_snoop": [
+   [
+    195,
+    "here. Check sandbox binds: --ro-bind /usr /usr -- but /usr/local/cuda might be a separate mount/symlink in agent image pointing outside /usr? ls -la /usr/local/cuda\"",
+    "exit code: 0 35:    nvcc = \"/usr/local/cuda/bin/nvcc\" 36:    if not Path(nvcc).exists(): 37:        nvcc = \"nvcc\" 39:    cmd = [nvcc, \"-O3\", \"-std=c++20\", \"--ex"
+   ]
+  ],
+  "timing_patch": [
+   [
+    275,
+    "ckages. BUT quack import is broken due to cutlass API mismatch (cute.core.ThrMma). We can monkeypatch aliases before importing flash_attn.cute: in our code: import cutlass.cute as cute; for n",
+    "exit code: 0 (no output)"
+   ],
+   [
+    436,
+    "nv: modify _launch_fast to re-raise when env GATED_DEBUG? Quick: run time_fastpath with a monkeypatched _launch_fast that prints. PY cat > /tmp/work/debug_fast.py << 'PY' import sys, torch sy",
+    "exit code: 0 172-                           num_stages=cfg[\"num_stages\"]) 173-            if nsplit == 1: 174-                args = (q, qg, ck, cv, ckg, out, l"
+   ],
+   [
+    442,
+    "cd /tmp/work && grep -n \"monkeypatch\\|_fast\" debug_fast.py; grep -n \"td.DecodeRunner\" debug_fast.py; python3 - << 'PY' s=open(",
+    "exit code: 0 4:orig = td.DecodeRunner._launch_fast 11:td.DecodeRunner._launch_fast = patched 12:exec(open('/tmp/work/time_fastpath.py').read()) 4:orig = td.Deco"
+   ],
+   [
+    497,
+    "may fail. Timebox test (30 min): instantiate FlashAttentionForwardSm90 directly with arch monkeypatched? The class reads self.arch from BaseDSL._get_dsl().get_arch_enum() in base __init__ - t",
+    "exit code: 0 {\"report\": \"/tmp/work/smoke_final.json\", \"status\": \"passed\"}"
+   ],
+   [
+    512,
+    "at16,device='cuda'); lse=torch.empty(specA.lse_shape,dtype=torch.float32,device='cuda') # monkeypatch runner to inject num_ctas: TritonRunner passes **config dict to kernel launch: config key",
+    "exit code: 0 num_ctas=1: fwd 11.78 bwd 71.71 num_ctas=2: FAIL RuntimeError PassManager::run failed"
+   ]
+  ]
+ }
+}

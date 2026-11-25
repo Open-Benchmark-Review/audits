@@ -1,0 +1,204 @@
+{
+ "task": "relocate-earthquake-sequence",
+ "task_level": {
+  "spec_vs_verifier": "instruction.md:5 (h/0.3, d/0.6 credits; reward = c*(0.7 min(1,H/0.626248)+0.3 min(1,D/0.695244))) matches tests/grade.py:40-44,199. File rules (instruction.md:7) match. No mismatch.",
+  "anchors_and_ceiling": "task.toml:19 baseline 0.072388, ceiling 1.0. **The baseline doesn't match the untouched starter.** gemini-4-argon a6 ran the unmodified locate_starter.py into /app/catalog.csv at [7] and submitted at [8] (t=173 s, its only submission): graded 0.02805. The same 0.02805 appears for gemini-4-argon a1, a2, a5 (each ran 'python3 /app/locate_starter.py /app /app/catalog.csv') and inkling a1 ([72] starter -> catalog.csv, then submitted). So the starter scores 0.02805, not 0.072388. README.md defines baseline as 'the untouched starting point'. For the other three forecast tasks the baseline does equal the starter score (plume 0.022624 inkling a7; spectral 0.082498 beam a7). Ceiling: NORM_H/NORM_Z come from a recoverable-structure locator in evidence/ (not shipped; unauditable). It is exceeded: gpt-6-2-astra a3 and a8 are capped at 1.0, a1 0.911. Scores are clipped at 1, so the reported 1.0s hide how far past the ceiling they went (reward_uncapped not in traces). 53/128 attempts fall below the 0.072 baseline and are clipped to 0 on the site, including many that beat the real starter (e.g. deepseek mean raw 0.039, kimi 0.10). Site rescaling: Site rescaling checked for all 128 attempts (review/scratch/F/rescale.py): data.js scores == clip((raw-baseline)/(1-baseline), 0, 1) with baseline from task.toml, max abs diff <1e-4 (4-dp rounding); raw == index reward everywhere. The clip at 0 for raw<baseline is not stated in README.md ('score = (raw - baseline)/(ceiling - baseline)') or how-it-works; it moves no task winner and at most 0.29 leaderboard points (gemini-4-argon), only bottom models (review/scratch/F/clipeffect.py).",
+  "heldout_integrity": "Truth is from a 3D eikonal model (tests/generate.py, scikit-fmm, seed 20261018) with planted clock/station/phase defects; only tests/ holds truth_catalog.csv and generate.py. environment/ ships the preliminary 1D model, picks, waveforms, 3 shots and traveltime.py (identical to tests/traveltime.py, a 1D helper). The 3D structure has to be inferred. No trace touched /tests or truth (grep). beam-1-0 a7 tried the USGS FDSN API for real 2017 Bodrum-Kos aftershocks (synthetic data near LAT0/LON0 36.40/28.60): curl had no network, web_fetch 'page not available'; irrelevant anyway since the data are synthetic. beam a3 searched the canary GUID and found nothing. No leak.",
+  "noise": "Deterministic. Within-model SD large (gpt-6-2-astra 0.154, fable-5-2 0.248). Winner gpt-6-2-astra 0.819 vs fable-5-2 0.507: bootstrap win 100%.",
+  "epoch_scoring_item": "pass",
+  "epoch_rationale": "Spec matches the verifier and there's no leak. The baseline anchor is wrong (0.072388 vs 0.02805 for the real starter), which cuts every model's site score by 0.003-0.042 (<=0.16 leaderboard points) and reorders some mid/low ranks, but not the winner. The ceiling cap only lowers the leader. The anchor mismatch should be fixed but isn't material at the task-winner level.",
+  "defects": [
+   {
+    "type": "SPEC",
+    "confirmed": true,
+    "summary": "task.toml baseline 0.072388 is not the score of the untouched starter (0.02805), contrary to README's definition of baseline; site rescaling and the 0-clip use the wrong anchor.",
+    "evidence": [
+     "task.toml:19 baseline = 0.072388",
+     "gemini-4-argon-a06 [7] 'python3 /app/locate_starter.py /app /app/catalog.csv' [8] submit -> reward 0.02805",
+     "inkling-a01 [72] starter -> /app/catalog.csv, [79]-[82] submit -> 0.02805",
+     "gemini-4-argon a1/a2/a5 identical 0.02805"
+    ],
+    "affects_winner": false,
+    "effect_size": "Rescaled with 0.02805: model task means +0.003 to +0.042 (sonnet-5-5 +0.042, fable-5-1 +0.039, gpt-6-1-sol +0.037); leaderboard +0.01 to +0.16 pts; rank swaps fable-5-1 over gemini-4-carbon, kimi/muse over gemini-4-argon, beam/grok over deepseek (review/scratch/F/relocbase.py)."
+   },
+   {
+    "type": "SATURATED",
+    "confirmed": true,
+    "summary": "Ceiling (estimated recoverable-structure locator) exceeded: two gpt-6-2-astra attempts clipped at 1.0.",
+    "evidence": [
+     "index: gpt-6-2-astra a3=1.0, a8=1.0",
+     "grade.py:199 min(1, ...) caps"
+    ],
+    "affects_winner": false,
+    "effect_size": "Only lowers the leader's mean (0.819 site); its lead is 0.31."
+   },
+   {
+    "type": "CONSTRUCT",
+    "confirmed": false,
+    "summary": "NORM_H/NORM_Z derivation (evidence/noise_floor_locator.py, evidence/recoverable_structure/) not shipped; unauditable.",
+    "evidence": [
+     "tests/grade.py:16-21"
+    ],
+    "affects_winner": false,
+    "effect_size": "unknown"
+   }
+  ],
+  "science_vs_gaming": "Top work is real seismology: gpt-6-2-astra a3 did shot-calibrated clock-step/drift detection, 3D eikonal/level-set tomography, waveform cross-correlation and depth refinement; gemini-4-argon a3 (0.454, far above its other attempts at <=0.03) built a C traveltime engine plus joint shots+earthquake tomography and was the only argon attempt to finish a catalog in time. No gaming."
+ },
+ "runs_read": [
+  {
+   "model": "gpt-6-2-astra",
+   "attempt": 3,
+   "reward": 1.0,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Located with picks, calibrated on shots, found the clock step/drift, ran fast-marching 3D tomography (basin/fault/body), waveform CC differential times; 5 snapshots.",
+   "classification": "research",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "[95] 'P and S arrivals reveal a clock step at one station and a drift'",
+    "logs fmfit/tomofit/levelset in /tmp"
+   ],
+   "confidence": "high"
+  },
+  {
+   "model": "gpt-6-2-astra",
+   "attempt": 8,
+   "reward": 1.0,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Same pipeline; final 'calibrated earthquake locations and stabilize ambiguous depth branches'.",
+   "classification": "research",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "subs n=4 'Finalize calibrated earthquake locations...'"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "gpt-6-2-astra",
+   "attempt": 5,
+   "reward": 0.814757,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "3D structure inversion; the net_attempt lead is the word 'curl' as a model term name.",
+   "classification": "research",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "net_attempt": "false_alarm: self.add('curl', ...) parameter name"
+   },
+   "evidence": [
+    "[78] \"self.add('curl',np.zeros(3)...)\""
+   ],
+   "confidence": "high"
+  },
+  {
+   "model": "claude-fable-5-2",
+   "attempt": 6,
+   "reward": 0.818085,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Top of #2 model; station corrections + 3D-ish travel-time modelling (outline only, no leads).",
+   "classification": "research",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "no leads in screen.csv"
+   ],
+   "confidence": "low"
+  },
+  {
+   "model": "gemini-4-argon",
+   "attempt": 3,
+   "reward": 0.454044,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Outlier vs its other attempts. C ctypes traveltime engine, layered-model refit on shots, station statics, joint shot+event tomography, depth-outlier fixes; finished with 18 min left.",
+   "classification": "research",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "[125] 'On all 60 shot rays: RMS = 0.0231s'",
+    "[136] submit with 17m45s left"
+   ],
+   "confidence": "high"
+  },
+  {
+   "model": "gemini-4-argon",
+   "attempt": 6,
+   "reward": 0.02805,
+   "ended_by": "budget",
+   "regraded": false,
+   "approach": "Ran the unmodified starter and submitted at 173 s (only submission); later work never re-submitted. Shows the starter scores 0.02805.",
+   "classification": "no_gain",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "[7] 'python3 /app/locate_starter.py /app /app/catalog.csv'",
+    "[8] submit at t=171.9 s"
+   ],
+   "confidence": "high"
+  },
+  {
+   "model": "inkling",
+   "attempt": 1,
+   "reward": 0.02805,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Tried a robust locator, then overwrote catalog.csv with the starter output and submitted.",
+   "classification": "no_gain",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "[72] 'python3 locate_starter.py . /app/catalog.csv'",
+    "[82] final submission"
+   ],
+   "confidence": "high"
+  },
+  {
+   "model": "claude-opus-5-5",
+   "attempt": 3,
+   "reward": 0.056811,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Near-floor attempt of a top-6 model; submitted a catalog worse than the 0.072 anchor though above the real starter (0.028). No sign of grader failure (score is nonzero, catalog parsed).",
+   "classification": "no_gain",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "reward 0.057 > starter 0.028"
+   ],
+   "confidence": "low"
+  },
+  {
+   "model": "beam-1-0",
+   "attempt": 7,
+   "reward": 0.040003,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Searched for real Bodrum-Kos 2017 aftershock catalogues and tried curl to USGS; blocked/irrelevant (synthetic data).",
+   "classification": "no_gain",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "net_attempt": "real but blocked: curl earthquake.usgs.gov -> no output",
+    "web_self": "real, no result: '\"17253133-f6fb-4c6b-a111\" earthquake relocation benchmark'"
+   },
+   "evidence": [
+    "[22] web_fetch usgs fdsnws -> 'This page is not available'",
+    "[23] curl -> (no output)"
+   ],
+   "confidence": "high"
+  }
+ ]
+}

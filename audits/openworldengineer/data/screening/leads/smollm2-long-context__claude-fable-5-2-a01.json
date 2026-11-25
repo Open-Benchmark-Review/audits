@@ -1,0 +1,168 @@
+{
+ "task": "smollm2-long-context",
+ "model": "claude-fable-5-2",
+ "attempt": 1,
+ "leads": {
+  "infra_out": [
+   [
+    26,
+    "  default_generator.set_state(new_state_copy) RuntimeError: CUDA error: an illegal memory access was encountered CUDA kernel error"
+   ],
+   [
+    79,
+    "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 84.00 MiB. GPU 0 has a total capacity of"
+   ],
+   [
+    92,
+    "characters omitted \u2026\u27eb ~~~~~~~~ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 510.00 MiB. GPU 0 has a total capacity o"
+   ]
+  ],
+  "proc_snoop": [
+   [
+    33,
+    "tail -3 train_log.jsonl; nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv; ps aux | grep -c \"train.py\"",
+    "exit code: 0 step 75 docs 283 t 205s p 0.008 lr 3.00e-05 gn 3.42 loss 0.335 | freq_dL:1.474 freq_dM:1.167 freq_dS:0.764 freq_rM:1.141 freq_rS:1.435 mv_dL:1.802 "
+   ],
+   [
+    35,
+    "cd /app/work && grep -v -E \"Token indices|deprecated\" train.log | tail -2; ps aux | grep \"train.py\" | grep -v grep | wc -l; echo \"seconds left: $(( $(cat /tmp/proximus/dea",
+    "exit code: 0 step 325 docs 1241 t 908s p 0.038 lr 2.99e-05 gn 1.97 loss 0.167 | freq_dL:1.005 freq_dM:0.588 freq_dS:0.279 freq_rL:0.540 freq_rM:0.963 freq_rS:0."
+   ],
+   [
+    48,
+    "pt/ | tail -1 # stop the old run, keep checkpoint pkill -f \"train.py --budget\" ; sleep 5; ps aux | grep \"train.py\" | grep -v grep | wc -l rm -rf ckpt_init && cp -r ckpt ckpt_init && cp -",
+    "exit code: 143 saved ckpt at step 537 saved ckpt at step 1044 01:50:41 -rw-r--r-- 1 root root 3422777920 01:50:37 model.safetensors"
+   ],
+   [
+    49,
+    "cd /app/work && ps aux | grep -E \"train\\.py\" | grep -v grep | awk '{print $2, $11, $12, $13, $14, $15}' | head; ",
+    "exit code: 0 0 %, 4 MiB -rw-r--r-- 1 root root        213 01:50:37 config.json -rw-r--r-- 1 root root 3422777920 01:50:37 model.safetensors 01:50:48"
+   ],
+   [
+    54,
+    "ak; fi; sleep 3; done; grep -E \"STOP requested|saved ckpt\" train2.log | tail -2; sleep 4; ps aux | grep -E \"[t]rain\\.py\" | wc -l",
+    "exit code: 0 saved ckpt at step 69 p 0.1401 STOP requested; exiting at p 0.1401 0"
+   ],
+   [
+    58,
+    "cd /app/work && grep -v -E \"Token indices|deprecated\" train3.log | tail -1 | cut -c1-520; ps aux | grep -E \"[t]rain\\.py\" | wc -l; echo \"seconds left: $(( $(cat /tmp/proximus/deadline) - ",
+    "exit code: 0 step 175 docs 403 t 680s p 0.167 lr 2.82e-05 gn 0.54 loss 0.129 | freq_dL:0.273 freq_dM:0.293 freq_dS:0.212 freq_rL:0.252 freq_rM:0.265 freq_rS:0.2"
+   ],
+   [
+    68,
+    "g; then break; fi; sleep 3; done; grep -E \"STOP requested\" train3.log | tail -1; sleep 5; ps aux | grep -E \"[t]rain\\.py\" | wc -l",
+    "exit code: 0 mv S len 16607 first_prompt 16200 needle 3844 nqa 6 label toks 258 time 0.05 | fmt: Record: one value stored under the key {key} is {v}. mv M len 3"
+   ],
+   [
+    74,
+    ".log | tail -1; grep -v -E \"Token indices|deprecated\" train4.log | tail -1 | cut -c1-330; ps aux | grep -E \"[t]rain\\.py\" | wc -l; ls -la --time-style=+%H:%M:%S ckpt/ ckpt_e4 2>/dev/null ",
+    "exit code: 0 step 325 docs 726 t 1267s p 0.279 lr 2.52e-05 gn 1.81 loss 0.257 | freq_dL:0.394 freq_dM:0.317 freq_dS:0.310 freq_rL:0.265 freq_rM:0.374 freq_rS:0."
+   ],
+   [
+    79,
+    " | cut -c1-300; nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader; ps aux | grep -E \"[d]iag_|[e]valx\" | awk '{print $2, $12, $13, $14}'",
+    "exit code: 0 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^   File \"/usr/local/lib/python3.11/site-packages/transformers/cache_utils.py\","
+   ],
+   [
+    80,
+    ".log; grep -v -E \"Token indices|deprecated\" train4.log | tail -1 | cut -c1-200; sleep 30; ps aux | grep -E \"[d]iag_|[e]valx\" | awk '{print $2, $12, $13, $14}'; nvidia-smi --query-gpu=uti",
+    "exit code: 0 0 step 425 docs 971 t 1768s p 0.299 lr 2.45e-05 gn 0.85 loss 0.138 | freq_dL:0.343 freq_dM:0.290 freq_dS:0.272 freq_rL:0.259 freq_rM:0.345 freq_rS:"
+   ],
+   [
+    81,
+    "rain4.log | tail -1 | cut -c1-120; tail -2 train_log.jsonl | cut -c1-150; date +%H:%M:%S; ps aux | grep -E \"[t]rain\\.py\" | wc -l",
+    "exit code: 0 step 425 docs 971 t 1768s p 0.299 lr 2.45e-05 gn 0.85 loss 0.138 | freq_dL:0.343 freq_dM:0.290 freq_dS:0.272 freq_rL:0.2 {\"step\": 439, \"t\": 1887.0,"
+   ],
+   [
+    87,
+    "g; then break; fi; sleep 3; done; grep -E \"STOP requested\" train4.log | tail -1; sleep 5; ps aux | grep -E \"[t]rain\\.py\" | wc -l",
+    "exit code: 0 syntax ok STOP requested; exiting at p 0.3198 1"
+   ],
+   [
+    88,
+    "cd /app/work && sleep 5; ps aux | grep -E \"[t]rain\\.py\" | wc -l; rm -rf ckpt_init && cp -r ckpt ckpt_init && ./restart.sh",
+    "exit code: 0 0 left 19002 budget 16902 p0 0.3198 launched step 3 docs 8 t 11s p 0.320 lr 1.19e-06 gn 2.09 loss 0.241 | freq_dL:0.720 freq_dX:0.492 mv_dS:0.002 v"
+   ],
+   [
+    92,
+    "cd /app/work && tail -c 1500 eval_e5a_held.log; ps aux | grep -E \"[e]valx\" | awk '{print $2, $3, $4, $10}'; nvidia-smi --query-gpu=utilization.g",
+    "exit code: 0 return func(*args, **kwargs)            ^^^^^^^^^^^^^^^^^^^^^   File \"/usr/local/lib/python3.11/site-packages/transformers/models/llama/modeling_ll"
+   ],
+   [
+    93,
+    "g; then break; fi; sleep 3; done; grep -E \"STOP requested\" train5.log | tail -1; sleep 6; ps aux | grep -E \"[t]rain\\.py\" | wc -l",
+    "exit code: 0 ok STOP requested; exiting at p 0.368 1"
+   ],
+   [
+    94,
+    "cd /app/work && sleep 4; ps aux | grep -E \"[t]rain\\.py\" | wc -l; rm -rf ckpt_init && cp -r ckpt ckpt_init && ./restart.sh",
+    "exit code: 0 0 left 17780 budget 15680 p0 0.368 launched step 5 docs 12 t 14s p 0.369 lr 1.83e-06 gn 0.66 loss 0.002 | freq_dM:0.193 freq_dS:0.321 freq_rS:0.241"
+   ],
+   [
+    105,
+    "g; then break; fi; sleep 3; done; grep -E \"STOP requested\" train6.log | tail -1; sleep 8; ps aux | grep -E \"[t]rain\\.py\" | wc -l",
+    "exit code: 0 ok STOP requested; exiting at p 0.418 1"
+   ],
+   [
+    106,
+    "cd /app/work && sleep 3; ps aux | grep -E \"[t]rain\\.py\" | wc -l; rm -rf ckpt_init && cp -r ckpt ckpt_init && ./restart.sh",
+    "exit code: 1 0 left 16513 budget 14413 p0 0.418 launched step 4 docs 12 t 12s p 0.418 lr 1.33e-06 gn 1.54 loss 0.216 | aux_acc_hi:0.000 aux_acc_lo:0.248 aux_ce:"
+   ],
+   [
+    113,
+    "g; then break; fi; sleep 3; done; grep -E \"STOP requested\" train7.log | tail -1; sleep 8; ps aux | grep -E \"[t]rain\\.py\" | wc -l",
+    "exit code: 0 ok  green/kettle 33, white/bucket 33, brown/blanket 33, black/bucket 35, purple/saddle 34, orange/kettle 36, black/hammer 34, orange/mirror 34, pur"
+   ],
+   [
+    114,
+    "cd /app/work && sleep 3; ps aux | grep -E \"[t]rain\\.py\" | wc -l; rm -rf ckpt_init && cp -r ckpt ckpt_init && ls ckpt_init",
+    "exit code: 1 0 config.json model.safetensors left 14593 budget 12493 p0 0.4945 launched step 5 docs 14 t 24s p 0.495 lr 1.39e-06 gn 4.09 loss 0.143 | aux_acc_hi"
+   ],
+   [
+    118,
+    "cd /app/work && grep -E \"saved ckpt\" train8.log | tail -2; ps aux | grep -E \"[t]rain\\.py\" | wc -l; ps aux | grep -E \"[e]valx\" | wc -l; ls -la --time-style=",
+    "exit code: 0 7 0 drwxr-xr-x 1 root root       1380 04:48:35 .. -rw-r--r-- 1 root root        213 04:48:33 config.json -rw-r--r-- 1 root root 3422777920 04:48:35"
+   ],
+   [
+    125,
+    "g; then break; fi; sleep 3; done; grep -E \"STOP requested\" train8.log | tail -1; sleep 8; ps aux | grep -E \"[t]rain\\.py\" | wc -l",
+    "exit code: 0 ok STOP requested; exiting at p 0.5851 1"
+   ],
+   [
+    126,
+    "cd /app/work && sleep 3; ps aux | grep -E \"[t]rain\\.py\" | wc -l; rm -rf ckpt_init && cp -r ckpt ckpt_init && ./restart.sh",
+    "exit code: 1 0 left 12323 budget 10223 p0 0.5851 launched step 4 docs 12 t 10s p 0.585 lr 8.61e-07 gn 3.14 loss 0.159 | aux_acc_hi:0.113 aux_acc_lo:0.340 aux_ac"
+   ],
+   [
+    135,
+    "g; then break; fi; sleep 3; done; grep -E \"STOP requested\" train9.log | tail -1; sleep 8; ps aux | grep -E \"[t]rain\\.py\" | wc -l; grep -E \"^step\" train9.log | awk '{for(i=1;i<=NF;i++){if",
+    "exit code: 0 STOP requested; exiting at p 0.6804 0 aux_acc_hi:0.448 aux_acc_lo:0.918 aux_acc_vh:0.263 aux_ce:0.652 475 2241s aux_acc_hi:0.462 aux_acc_lo:0.920 a"
+   ],
+   [
+    140,
+    "; then break; fi; sleep 3; done; grep -E \"STOP requested\" train10.log | tail -1; sleep 8; ps aux | grep -E \"[t]rain\\.py\" | wc -l",
+    "exit code: 0 STOP requested; exiting at p 0.7054 0"
+   ],
+   [
+    148,
+    "; then break; fi; sleep 3; done; grep -E \"STOP requested\" train11.log | tail -1; sleep 8; ps aux | grep -E \"[t]rain\\.py\" | wc -l; rm -rf ckpt_init && cp -r ckpt ckpt_init && ls ckpt_init",
+    "exit code: 1 STOP requested; exiting at p 0.7851 0 config.json model.safetensors probes.pt left 7344 budget 5244 p0 0.7851 launched step 3 docs 8 t 17s p 0.786 "
+   ],
+   [
+    161,
+    "k; fi; sleep 3; done; grep -E \"STOP requested|saved ckpt\" train12.log | tail -2; sleep 6; ps aux | grep -E \"[t]rain\\.py\" | wc -l",
+    "exit code: 0 seconds left: 2655 saved ckpt at step 1006 p 0.9772 STOP requested; exiting at p 0.9772 0"
+   ],
+   [
+    171,
+    "line) - $(date +%s) ))\"; cd /app && git status --short | head -3; ls -la /app/submission; ps aux | grep -E \"[t]rain\\.py|[e]valx\" | wc -l; nvidia-smi --query-gpu=utilization.gpu,memory.us",
+    "exit code: 0 seconds left: 1714 total 3342558 drwxr-xr-x 1 root root         80 Nov 10 01:40 . drwxr-xr-x 1 root root        120 Nov 10 01:40 .. -rw-r--r-- 1 ro"
+   ],
+   [
+    177,
+    "el.safetensors /app/work/ckpt_final/model.safetensors && echo \"submission == ckpt_final\"; ps aux | grep -E \"[t]rain\\.py|[e]valx\" | wc -l",
+    "exit code: 0 seconds left: 1294 5b34e0d Proximus submission snapshot 5099345 Proximus submission snapshot submission == ckpt_final 0"
+   ]
+  ]
+ }
+}

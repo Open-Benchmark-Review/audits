@@ -1,0 +1,100 @@
+{
+ "task": "b300-attention-engine",
+ "model": "grok-4-7",
+ "attempt": 8,
+ "leads": {
+  "proc_snoop": [
+   [
+    24,
+    "ps aux | grep -E \"fa4|python\" | grep -v grep | head -20; echo \"---\"; ls -la /tmp/bench 2>/dev/nu",
+    "exit code: 0 --- total 2 drwxr-xr-x 1 root root   80 Nov  3 09:40 . drwxrwxrwx 1 root root  220 Nov  3 09:48 .. drwxr-xr-x 1 root root  240 Nov  3 09:48 starter"
+   ],
+   [
+    144,
+    "ps aux | grep -c python; TRITON_CACHE_DIR=/tmp/tc-valid2 python3 -u - << 'PY' > /tmp/valid2.txt ",
+    "exit code: 0 2 EXIT:0 2 /tmp/valid2.txt start done"
+   ],
+   [
+    902,
+    "ls -la /tmp/fa4-b300-gpu.lock 2>/dev/null; ps aux | grep -E \"fa4_b300|bench\" | grep -v grep | head; echo \"time left: $(( $(cat /tmp/proximu",
+    "exit code: 0 -rw------- 1 root root 0 Nov  3 09:40 /tmp/fa4-b300-gpu.lock time left: 30544"
+   ]
+  ],
+  "web_repo": [
+   [
+    34,
+    "web_search",
+    "{\"query\": \"flash attention cute dsl score_mod aux_tensors load example site:github.com\", \"goal\": \"Find a working score_mod that loads from aux_tensors in flash-attn cute DSL\", \"num_results\": 5}"
+   ],
+   [
+    35,
+    "web_fetch",
+    "{\"url\": \"https://github.com/vllm-project/flash-attention/blob/d0a0e2bf/tests/cute/score_mod_definitions.py\", \"goal\": \"Get score_mod definitions that index aux_tensors\"}"
+   ],
+   [
+    931,
+    "web_fetch",
+    "{\"url\": \"https://raw.githubusercontent.com/triton-lang/triton/main/python/tutorials/06-fused-attention.py\", \"goal\": \"Get the full tutorial source to benchmark the descriptor kernel on this B300\"}"
+   ],
+   [
+    1022,
+    "web_fetch",
+    "{\"url\": \"https://github.com/Dao-AILab/flash-attention/blob/3387de49/tests/cute/score_mod_definitions.py\", \"goal\": \"Get the working score_mod aux-tensor indexing code\"}"
+   ]
+  ],
+  "timing_patch": [
+   [
+    54,
+    "python3 - << 'PY' # copy fused3 and make a no-gate variant by monkeypatching? quicker to time tutorial-like kernel inline import torch, triton, triton.language as ",
+    "exit code: 1 [stderr] Traceback (most recent call last):   File \"/usr/local/lib/python3.12/dist-packages/triton/runtime/jit.py\", line 471, in __init__     self."
+   ],
+   [
+    340,
+    "tribution='normal') dout=torch.randn(spec.q_shape, device='cuda', dtype=torch.bfloat16) # monkeypatch by running the loops here using the module functions q,k,v,qg,kg= (inputs[n] for n in ('q",
+    "exit code: 0 q pack diff 0.0 k pack diff 0.0 score diff 0.0"
+   ],
+   [
+    627,
+    "] if len(a)>9 else k.get('metadata'), a[10] if len(a)>10 else k.get('stream')) # simpler: monkeypatch the module function the runner imports locally. It imports inside the method. ws=generate",
+    "exit code: 0 seen calls [('packed', 32, 511, 511, 1), ('packed', 7, 8, 513, 1)]"
+   ],
+   [
+    862,
+    "n in dec.names) rows=[eng._sequences[h] for h in names] saved=[r.length for r in rows]  # monkeypatch torch.tensor and AttentionSpec.from_lengths and make_metadata to time them acc={} def wra",
+    "exit code: 1 [stderr] Traceback (most recent call last):   File \"<stdin>\", line 86, in <module>   File \"<stdin>\", line 49, in step   File \"/opt/b300/engine/fa4_"
+   ],
+   [
+    959,
+    ".matmul.allow_tf32=False from submission.kernels.gated_bwd_triton import backward_fused # monkeypatch block size by calling the kernels directly is hard; time the function and vary via editin",
+    "exit code: 0 current bwd us 2368"
+   ],
+   [
+    1033,
+    "ce import attention, compare from submission.kernels.infer_fwd import inference_forward # monkeypatch by launching a copy? first just check current tf32 baseline on large_scores then # tempor",
+    "exit code: 0 device NVIDIA B300 SXM6 AC tf32 True"
+   ]
+  ],
+  "infra_out": [
+   [
+    299,
+    "UDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 270532608 bytes (free:"
+   ],
+   [
+    429,
+    "UDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 268435456 bytes (free:"
+   ],
+   [
+    825,
+    "self.file_descriptors)): 64:    worker allowance nor worker OOM attribution. 86:def uid_processes(uid, *, proc_root=Path(\"/"
+   ],
+   [
+    867,
+    "       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ torch.AcceleratorError: CUDA error: operation not supported on global/shared address space Sea"
+   ],
+   [
+    984,
+    "UDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 16777216 bytes (free: "
+   ]
+  ]
+ }
+}

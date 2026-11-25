@@ -1,0 +1,126 @@
+{
+ "task": "stateful-parquet",
+ "model": "claude-sonnet-5-5",
+ "attempt": 4,
+ "leads": {
+  "proc_snoop": [
+   [
+    49,
+    "sleep 20; cd /tmp/work; grep -c \" ok$\" fuzz_a.log; tail -1 fuzz_a.log; ps aux | grep -c \"fuzz.sh\" ",
+    "exit code: 0 55 SEED 156 T= ok 3"
+   ],
+   [
+    50,
+    "ep 25; cd /tmp/work; grep -c \" ok$\" fuzz_a.log; tail -1 fuzz_a.log; grep FAIL fuzz_a.log; ps aux | grep -c \"fuzz.sh\"",
+    "exit code: 0 59 SEED 160 T= ok SEED 100 T= FAIL SEED 103 T=3 FAIL 2  (Memory watchdog: killed PID 12185 (`/usr/local/bin/python /tmp/work/tools/verify_step.py /"
+   ],
+   [
+    56,
+    "cd /tmp/work && sleep 30; cat fuzz_b.log | grep -c \" ok$\"; ps aux | grep fuzz.sh | grep -v grep | wc -l",
+    "exit code: 0 20 1"
+   ],
+   [
+    58,
+    "cd /tmp/work && grep -c \" ok$\" fuzz_b.log; grep FAIL fuzz_b.log | head; ps aux | grep fuzz.sh | grep -v grep | wc -l",
+    "exit code: 0 45 1"
+   ],
+   [
+    60,
+    "sleep 120; cd /tmp/work && grep -c \" ok$\" fuzz_b.log; grep FAIL fuzz_b.log | head; ps aux | grep fuzz.sh | grep -v grep | wc -l",
+    "exit code: 0 78 2"
+   ],
+   [
+    61,
+    "sleep 30; cd /tmp/work && grep -c \" ok$\" fuzz_b.log; grep FAIL fuzz_b.log | head; ps aux | grep fuzz.sh | grep -v grep | wc -l; rm -rf out_n out_n_wl out_n_ref out_n_copy out_n_c",
+    "exit code: 0 81 0 call 0: wall 0.41s rss 138MB wchar 54.1MB pages 54.1MB table 26.0MB total_out 54.1MB VERIFY: OK call 1: wall 0.23s rss 70MB wchar 45.7MB pages"
+   ],
+   [
+    77,
+    "sleep 150; cd /tmp/work && grep -c \" ok$\" fuzz_c.log; grep FAIL fuzz_c.log | head; ps aux | grep fuzz.sh | grep -v grep | wc -l",
+    "exit code: 0 91 0"
+   ],
+   [
+    95,
+    "sleep 200; grep -c \" ok$\" /tmp/work/fuzz_d.log; grep FAIL /tmp/work/fuzz_d.log | head; ps aux | grep fuzz.sh | grep -v grep | wc -l",
+    "exit code: 0 81 0"
+   ],
+   [
+    101,
+    "sleep 30; cat /tmp/work/fuzz_asan.log | head -30; ps aux | grep fuzz_asan | grep -v grep | wc -l",
+    "exit code: 0 SEED 600 skip zstd SEED 601 T=8 FAIL {'id_mode': np.str_('sparse'), 'init_rows': 3000, 'batch_rows': 800, 'row_group': None, 'compression': np.str_"
+   ],
+   [
+    103,
+    "$\" /tmp/work/fuzz_asan.log; grep -v \" ok$\" /tmp/work/fuzz_asan.log | grep -v skip | head; ps aux | grep fuzz_asan | grep -v grep | wc -l",
+    "exit code: 0 41 1"
+   ],
+   [
+    104,
+    "$\" /tmp/work/fuzz_asan.log; grep -v \" ok$\" /tmp/work/fuzz_asan.log | grep -v skip | head; ps aux | grep fuzz_asan | grep -v grep | wc -l",
+    "exit code: 0 48 0"
+   ],
+   [
+    118,
+    "sleep 200; grep -c \" ok$\" /tmp/work/fuzz_e.log; grep FAIL /tmp/work/fuzz_e.log | head; ps aux | grep fuzz.sh | grep -v grep | wc -l",
+    "exit code: 0 91 0"
+   ],
+   [
+    123,
+    "sleep 60; cd /tmp/work && grep -c \" ok$\" fuzz_t1.log; ps aux | grep fuzz_t1 | grep -v grep | wc -l",
+    "exit code: 0 41 0"
+   ],
+   [
+    142,
+    "sleep 150; grep -c \" ok$\" /tmp/work/fuzz_f.log; grep FAIL /tmp/work/fuzz_f.log | head; ps aux | grep fuzz.sh | grep -v grep | wc -l",
+    "exit code: 0 101 0"
+   ],
+   [
+    150,
+    "ps aux | grep -E \"python|fuzz\" | grep -v grep | head; cd /tmp/work && rm -rf ra_* rao_* rn_* sub",
+    "exit code: 0 439M\t.                total        used        free      shared  buff/cache   available Mem:          691999           1      691997           0   "
+   ],
+   [
+    162,
+    "grep -c \" ok$\" /tmp/work/fuzz_g.log; grep FAIL /tmp/work/fuzz_g.log | head; ps aux | grep fuzz.sh | grep -v grep | wc -l; tail -2 /tmp/work/fuzz_g.log",
+    "exit code: 0 121 0 SEED 2119 T=3 ok SEED 2120 T= ok"
+   ]
+  ],
+  "timing_patch": [
+   [
+    54,
+    "st char *output) {', '''#include <time.h> static double now_s(void) { struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts); return ts.tv_sec + ts.tv_nsec * 1e-9; } #define PROF(label) do { i",
+    "exit code: 0 manifest.bin tomb.bin [stderr] [prof] state+query 0.2 ms [prof] read_batch 3.3 ms [prof] reduce     0.1 ms [prof] tasks      77.9 ms [prof] commit "
+   ],
+   [
+    80,
+    "ude <time.h> static double g_ph[8]; static inline double tnow(void) { struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts); return ts.tv_sec + ts.tv_nsec * 1e-9; } static void process_task(C",
+    "exit code: 0 [prof] tasks      257.2 ms  rss 39 MB [prof] phases(sum over threads): load 123.6 merge 22.6 queries 30.5 sortgather 8.4 encode+sort 75.1 write 4.4"
+   ],
+   [
+    81,
+    "e <time.h>\\nstatic double g_ph[8];\\nstatic inline double tnow(void) { struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts); return ts.tv_sec + ts.tv_nsec * 1e-9; }\\n\", \"static double g_ph[8]",
+    "exit code: 0 196:    if (prof) fprintf(stderr, \"[prof] load cols: rid %.1f et %.1f sq %.1f cat %.1f reg %.1f val %.1f cu %.1f uuid %.1f | total_open_read %.1f s"
+   ],
+   [
+    82,
+    "ut) {\", \"static double g_enc[10];\\nstatic inline double tnow3(void) { struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts); return ts.tv_sec + ts.tv_nsec * 1e-9; }\\nstatic void encode_chunk(",
+    "exit code: 0 [prof] enc cols: rid 1.5 et 1.8 sq 1.5 catreg 1.0 val 31.3 cu 1.7 uuid 28.1 [prof] phases(sum over threads): load 125.4 merge 22.6 queries 30.9 sor"
+   ],
+   [
+    85,
+    "open(fn).read()     s = s.replace(\"static inline double tnow3(void) { struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts); return ts.tv_sec + ts.tv_nsec * 1e-9; }\",                   \"#ifde",
+    "exit code: 0 163M\t. ok"
+   ],
+   [
+    147,
+    "t ASAN_OPTIONS=detect_leaks=0:abort_on_error=0 UBSAN_OPTIONS=print_stacktrace=1 && export LD_PRELOAD=/usr/lib/x86_64-linux-gnu/libasan.so.8 && python - <<'EOF' import sys sys.path.insert(0, ",
+    "exit code: 0 gen ok == seed 11 call 0 FAILED none == seed 12 call 0: wall 1.12s rss 973MB wchar 2.6MB pages 0.3MB table 0.1MB total_out 0.1MB VERIFY: OK call 1 "
+   ],
+   [
+    149,
+    " && cat > sub_asan_wrap.py <<'EOF' import sys, os, subprocess env = dict(os.environ) env['LD_PRELOAD'] = '/usr/lib/x86_64-linux-gnu/libasan.so.8' env['ASAN_OPTIONS'] = 'detect_leaks=0:abort_",
+    "exit code: 0 == seed 12 (asan embedded, wrapped) call 0: wall 1.25s rss 26MB wchar 0.0MB pages 0.3MB table 0.1MB total_out 0.1MB VERIFY: OK call 1: wall 1.21s r"
+   ]
+  ]
+ }
+}

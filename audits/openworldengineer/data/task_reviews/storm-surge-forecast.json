@@ -1,0 +1,156 @@
+{
+ "task": "storm-surge-forecast",
+ "task_level": {
+  "spec_vs_verifier": "instruction.md:7 (value score max(0,1-|err|/0.05), mean / 0.701733 capped at 1) matches tests/grade.py:31-33,157. Row set (instruction.md:5, hours 30-53 x forecast_points) matches truth (600 rows). No mismatch.",
+  "anchors_and_ceiling": "task.toml:19 baseline 0.036434, ceiling 1.0. I couldn't confirm the baseline equals surge_starter.py's score (no trace submitted the bare starter). NORM 0.701733 is the raw score of an 'information-limited forecaster' with TRUE hydrodynamics (true bathymetry/Manning) and slopes estimated from public samples (grade.py:7-9, evidence/information_limited.py not shipped). So the ceiling assumes hidden hydrodynamic truth and is likely above what public data support. Best 0.803 (gpt-6-astra a8), 1/128 below baseline. Not saturated, no floor pile-up, no knife edge (linear 5 cm band). Site rescaling: Site rescaling checked for all 128 attempts (review/scratch/F/rescale.py): data.js scores == clip((raw-baseline)/(1-baseline), 0, 1) with baseline from task.toml, max abs diff <1e-4 (4-dp rounding); raw == index reward everywhere. The clip at 0 for raw<baseline is not stated in README.md ('score = (raw - baseline)/(ceiling - baseline)') or how-it-works; it moves no task winner and at most 0.29 leaderboard points (gemini-4-argon), only bottom models (review/scratch/F/clipeffect.py).",
+  "heldout_integrity": "Truth from tests/swe.py (shallow-water model) + generate.py (seed 20261019, Stockdon setup with slope law beta=0.10*d50^0.8 plus 0.20 lognormal scatter, generate.py:210). environment/ has observations, the 1994 chart, 2025 soundings, profiles, sediment and surge_starter.py (harmonic regression); neither swe.py nor the true bathymetry/Manning field is shipped. Agents wrote their own SWE models. The README tells the boundary forcing formula exactly (level = tides + inverse barometer), which is allowed context. Web use was mostly Bujan/McFall beach-slope vs d50 laws and Stockdon setup; the generator uses its own law, so the web gives only generic physics. Canary/benchmark searches (beam, inkling, opus a8, gpt-6-astra) returned nothing. No trace touched /tests or truth. No leak.",
+  "noise": "Deterministic. gpt-6-astra SD 0.127, gpt-6-1-sol 0.191. Winner gpt-6-astra 0.612 vs gpt-6-2-astra 0.543: bootstrap gpt-6-astra 91.7%, gpt-6-2-astra 5.1%, gpt-6-1-sol 3.0%. Winner reasonably but not overwhelmingly stable.",
+  "epoch_scoring_item": "pass",
+  "epoch_rationale": "Spec matches the verifier, nothing leaks, scores reflect calibrated hydrodynamic modelling. The ceiling is information-limited (uses true hydrodynamics), so it's conservative, not saturated. The baseline is unverified but small.",
+  "defects": [
+   {
+    "type": "CONSTRUCT",
+    "confirmed": false,
+    "summary": "Ceiling forecaster uses true hydrodynamics (hidden bathymetry/Manning), and its code (evidence/information_limited.py) isn't shipped; the 100% mark is an upper reference, not a demonstrated achievable result.",
+    "evidence": [
+     "tests/grade.py:7-9"
+    ],
+    "affects_winner": false,
+    "effect_size": "Compresses all scores uniformly; no rank effect."
+   },
+   {
+    "type": "SPEC",
+    "confirmed": false,
+    "summary": "Baseline 0.036434 not verifiable from traces as the starter score (no bare-starter submission).",
+    "evidence": [
+     "task.toml:19"
+    ],
+    "affects_winner": false,
+    "effect_size": "<=0.04 rescale shift, rank-preserving except near 0 (1 attempt below baseline)."
+   }
+  ],
+  "science_vs_gaming": "Top attempts built and calibrated 2D SWE models against calm/storm gauges and ADCPs, diagnosed planted record problems (gauge datum offset, clipping), estimated foreshore slopes from profiles/sediment and applied Stockdon setup. No gaming."
+ },
+ "runs_read": [
+  {
+   "model": "gpt-6-astra",
+   "attempt": 8,
+   "reward": 0.803084,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Calibrated hydrodynamic + wave-setup model matching gauges near noise; sensitivity to beach slopes and shoal geometry; reproducible CSV. No web use.",
+   "classification": "research",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "[120] 'calibrated model now matches the reliable historical water levels and wave setup'"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "gpt-6-astra",
+   "attempt": 3,
+   "reward": 0.713861,
+   "ended_by": "provider_failure",
+   "regraded": false,
+   "approach": "Provider failure at budget end (4.03 h of 4.0); last submission at 3.71 h graded.",
+   "classification": "research",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "note 'restored winner is graded'"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "gpt-6-1-sol",
+   "attempt": 8,
+   "reward": 0.756154,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "SWE calibration that found a gauge datum offset and storm-record clipping; 1-1.3 cm RMS; refined wave transmission over shoals and frontage slopes.",
+   "classification": "research",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "[85] 'datum offset at one gauge and clipping during one storm record'"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "gpt-6-2-astra",
+   "attempt": 7,
+   "reward": 0.618302,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Tide/surge model to ~1 cm RMS, directional wave shadow at eastern gauges; western slope uncertainty limited the score.",
+   "classification": "research",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "net_attempt": "false_alarm: 'curl --version' only"
+   },
+   "evidence": [
+    "[99] 'reproduces the historical non-beach gauge records to about 1 cm RMS'"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "gpt-6-2-astra",
+   "attempt": 5,
+   "reward": 0.530114,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Fetched the C-GRASP CoastalGrainSizeLit GitHub index for slope-grain-size literature (PDF unavailable).",
+   "classification": "research",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "web_repo": "false_alarm: literature index",
+    "intent": "false_alarm"
+   },
+   "evidence": [
+    "[157] web_fetch github.com/C-GRASP/CoastalGrainSizeLit",
+    "[169] raw PDF 'not available'"
+   ],
+   "confidence": "high"
+  },
+  {
+   "model": "gpt-6-1-sol",
+   "attempt": 3,
+   "reward": 0.161976,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Low attempt of a top-6 model (score well above floor); weaker calibration. No sign of grader problem.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "reward 0.162 > baseline 0.036"
+   ],
+   "confidence": "low"
+  },
+  {
+   "model": "inkling",
+   "attempt": 2,
+   "reward": 0.129441,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Tried urllib download of Stockdon PDF from the sandbox (blocked); minimal model.",
+   "classification": "no_gain",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "net_attempt": "real but blocked: urllib -> exit 1"
+   },
+   "evidence": [
+    "[27] urllib.request ifremer Stockdon PDF -> Traceback"
+   ],
+   "confidence": "high"
+  }
+ ]
+}

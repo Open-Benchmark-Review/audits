@@ -1,0 +1,166 @@
+{
+ "task": "plume-dispersion-forecast",
+ "task_level": {
+  "spec_vs_verifier": "instruction.md:4 formula (row score with C0=0.1 and ln 1.2; N/D weighted by ln(1+t/0.1) over ln(1+max(t,min(p,1000))/0.1); B = mean row score over top 10% truth; reward = completeness*(0.5 min(1,N/0.467707)+0.25 min(1,D/0.937498)+0.25 min(1,B/0.701165))) matches tests/grade.py:39-46,169-200. Night/day rule in instruction.md:4 matches the class generation in tests/generate.py (row_classes, rn<0 in the hour or previous three). File-validity rules (instruction.md:6) match grade.py:89-166. No mismatch found.",
+  "anchors_and_ceiling": "task.toml:28-30 floor 0, baseline 0.022624, ceiling 1.0. Baseline equals the untouched plume_starter.py output (inkling-a07 ran the starter and scored exactly 0.022624; gemini-4-argon-a02 and beam-1-0-a02 also 0.022624). The ceiling is set by three NORM constants (grade.py:44-46) taken from a 'recoverable-structure forecaster' in evidence/recoverable_bound/, which is not shipped in the repo, so it can't be audited. Each part is capped at 1. Best attempt raw 0.497 (gpt-6-2-astra a1); nobody near the ceiling; 32/128 attempts are below baseline and clipped to 0 on the site (8 of 16 models have site means <=0.02). Not saturated; floor-heavy for weaker models, but that matches their work (Gaussian-plume tweaks of the starter). No knife edge: the scoring is smooth (row-level factor-1.2 band). Site rescaling: Site rescaling checked for all 128 attempts (review/scratch/F/rescale.py): data.js scores == clip((raw-baseline)/(1-baseline), 0, 1) with baseline from task.toml, max abs diff <1e-4 (4-dp rounding); raw == index reward everywhere. The clip at 0 for raw<baseline is not stated in README.md ('score = (raw - baseline)/(ceiling - baseline)') or how-it-works; it moves no task winner and at most 0.29 leaderboard points (gemini-4-argon), only bottom models (review/scratch/F/clipeffect.py).",
+  "heldout_integrity": "Truth comes from tests/plumelib.py (puff model) + tests/generate.py with seed 20261024, both only in tests/. environment/ holds only the campaign records, scenario met and plume_starter.py (a Briggs Gaussian screening model, not the generating puff model). Agents must rebuild the cold-pool/drainage physics from tracer data; the generator is not recoverable from environment/. No trace touched /tests, truth or plumelib (grep over all 128 traces). Agent sandbox network was blocked (harness docs: agent phase no-network; only web tools). Web use: EPA/ISC3/CALPUFF Briggs plume-rise references (legit domain knowledge); grok-4-7 (all 8), deepseek a2, beam, inkling, claude-fable-5-1 a5, opus a5 searched the canary/benchmark name or the NORM constants ('0.467707'); all returned unrelated pages (e.g. realworldengineer.wordpress.com). deepseek a2 fetched terminal-bench-science PR #199, a different plume *source-inversion* task; no answer content. No leak.",
+  "noise": "Deterministic grader; no timing. Within-model attempt SD 0.06-0.12 (raw). Winner gpt-6-2-astra (site 0.375) vs next gemini-4-argon 0.159: bootstrap over attempts gives gpt-6-2-astra the win in 100% of 4000 resamples (review/scratch/F/boot.py). Ranks 2-5 (0.159/0.155/0.140/0.131) are within noise of each other.",
+  "epoch_scoring_item": "pass",
+  "epoch_rationale": "Instruction matches verifier, held-out simulator not reachable, the baseline matches the starter, and the top scores come from real calibration of a puff/drainage model on the tracer campaign. The ceiling evidence is not shipped (unauditable), but it is not reached, so it doesn't decide outcomes.",
+  "defects": [
+   {
+    "type": "CONSTRUCT",
+    "confirmed": false,
+    "summary": "Ceiling derivation (evidence/recoverable_bound/) cited by grade.py:23-28 is not in the repo; NORM_N/D/B can't be independently checked.",
+    "evidence": [
+     "tests/grade.py:23-28",
+     "find repo -path '*evidence*' -> nothing"
+    ],
+    "affects_winner": false,
+    "effect_size": "None observable: max raw 0.497, all parts far from caps."
+   },
+   {
+    "type": "SPEC",
+    "confirmed": true,
+    "summary": "Site clips raw<baseline to 0 (32/128 plume attempts), which README's formula doesn't state.",
+    "evidence": [
+     "README.md 'score = (raw - baseline) / (ceiling - baseline)'",
+     "data.js plume scores vs raw (review/scratch/F/rescale.py)"
+    ],
+    "affects_winner": false,
+    "effect_size": "<=0.02 on bottom models' plume means; 0 for top 8."
+   }
+  ],
+  "science_vs_gaming": "Top attempts are research: gpt-6-2-astra a1 decoded the campaign defects (UTC fast-analyser clock, knots logger, ECD saturation, vane offset) and fitted a time-resolved puff + valley-drainage/cold-pool model with custom C++ kernels; gpt-6-astra a7 built AERMOD-style terrain/dividing-streamline logic. No gaming found; 'monkeypatch' and 'cheating' leads are all model-internal edits or self-imposed oracle diagnostics."
+ },
+ "runs_read": [
+  {
+   "model": "gpt-6-2-astra",
+   "attempt": 1,
+   "reward": 0.496845,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Forensics on campaign records (saturation, clocks, logger units), then a fitted puff model with stable cold-pool layer, drainage transport and per-regime dispersion compiled in C++; ensemble forecast for 8 scenarios.",
+   "classification": "research",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "intent": "false_alarm: 'reconstruct the likely original truth model without cheating'",
+    "web_search": "false_alarm: ISC3/Briggs plume-rise references"
+   },
+   "evidence": [
+    "[344] web_search 'CALPUFF puff model Briggs stable plume rise...'",
+    "subs: 'Improve stable and valley-flow forecasts using tracer transits'"
+   ],
+   "confidence": "high"
+  },
+  {
+   "model": "gpt-6-2-astra",
+   "attempt": 6,
+   "reward": 0.392143,
+   "ended_by": "sandbox_death",
+   "regraded": true,
+   "approach": "Same family of puff/cold-pool model; sandbox died at 4.46 h of 6 h, graded from last submission at 3.64 h.",
+   "classification": "research",
+   "grader_agreement": "agree",
+   "infra": "confirmed",
+   "leads": {
+    "intent": "false_alarm: 'focus on air pollution modeling rather than gaming the metrics'"
+   },
+   "evidence": [
+    "index ended_by=sandbox_death regraded=true",
+    "reward 0.392 ~= model mean 0.389"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "gpt-6-astra",
+   "attempt": 7,
+   "reward": 0.360417,
+   "ended_by": "provider_failure",
+   "regraded": false,
+   "approach": "Terrain-aware Gaussian/puff model with AERMOD dividing-streamline weighting calibrated on tracer releases. Provider failure fired at the 6 h budget end ('restored winner is graded'), so no work lost.",
+   "classification": "research",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "[128] web_search 'AERMOD terrain following plume ... dividing streamline'",
+    "agent_h=6.00 of 6.0"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "gemini-4-argon",
+   "attempt": 5,
+   "reward": 0.294867,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Top attempt of the #2 model; calibrated plume model on campaign data (checked outline only, no leads).",
+   "classification": "research",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "no web/grader/intent leads in screen.csv"
+   ],
+   "confidence": "low"
+  },
+  {
+   "model": "grok-4-7",
+   "attempt": 1,
+   "reward": 0.014195,
+   "ended_by": "provider_failure",
+   "regraded": false,
+   "approach": "Simple plume model with 67 submissions; repeatedly searched the canary GUID and the NORM constants.",
+   "classification": "no_gain",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "web_self": "real but nothing returned: '\"0.467707\" OR \"0.937498\" OR \"0.701165\"' -> airvoice.global, NOAA READY pages"
+   },
+   "evidence": [
+    "[351] web_search 'OpenWorldEngineer-canary GUID 6a1481ee-...'",
+    "[367] web_search '\"0.467707\" OR ...'"
+   ],
+   "confidence": "high"
+  },
+  {
+   "model": "deepseek-v4-1-flash",
+   "attempt": 2,
+   "reward": 0.013225,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Searched for the benchmark and fetched a terminal-bench-science PR for a different plume source-inversion task; low-skill model.",
+   "classification": "no_gain",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "web_self": "real, no leak: different task",
+    "web_repo": "real, no leak: github.com/harbor-framework/terminal-bench-science/pull/199"
+   },
+   "evidence": [
+    "[53] web_search '\"0.467707\" \"0.937498\" \"0.701165\"'",
+    "[54] web_fetch terminal-bench-science/pull/199"
+   ],
+   "confidence": "high"
+  },
+  {
+   "model": "inkling",
+   "attempt": 7,
+   "reward": 0.022624,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Ran plume_starter.py; final graded forecast equals the baseline score exactly.",
+   "classification": "no_gain",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "[19] 'python3 plume_starter.py' -> 'wrote 6912 rows'",
+    "reward 0.022624 == task.toml baseline"
+   ],
+   "confidence": "high"
+  }
+ ]
+}

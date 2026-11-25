@@ -1,0 +1,216 @@
+{
+ "task": "smollm3-draft-head",
+ "model": "grok-4-7",
+ "attempt": 8,
+ "leads": {
+  "proc_snoop": [
+   [
+    50,
+    "ps aux | grep -E 'extract|generate' | grep -v grep; echo '--- log head ---'; wc -l /tmp/proximus",
+    "exit code: 0 root      2313 94.2  1.0 26476356 4587268 ?    Rl   22:39   0:06 python3 /app/work/extract_features.py --in-dir /tmp/proximus/seq_chat --out-dir /t"
+   ],
+   [
+    150,
+    "# confirm no python holding GPU, then eval one prompt at a time to limit peak ps aux | grep -E 'online_draft|train_draft' | grep -v grep || echo no trainers nvidia-smi --quer",
+    "exit code: 0 root      8998  101  2.1 41906924 9257748 ?    Rl   Nov02  20:29 python3 online_draft.py --seq-dir /tmp/proximus/seq_book --out /app/submission --r"
+   ],
+   [
+    151,
+    "kill 8998 9794 8996 9792 2>/dev/null sleep 5 ps aux | grep -E 'online_draft|train_draft' | grep -v grep || echo no trainers nvidia-smi --quer",
+    "exit code: 0 no trainers 4 MiB"
+   ],
+   [
+    157,
+    "n/model.safetensors /tmp/proximus/best/ # GPU may still show leftover; confirm no process ps aux | grep online_draft | grep -v grep || echo clear nvidia-smi --query-gpu=memory.used --for",
+    "exit code: 0 root     10693  106  2.1 43225596 9132908 ?    Rl   00:10  10:31 python3 online_draft.py --seq-dir /tmp/proximus/seq_combo --out /app/submission --"
+   ],
+   [
+    158,
+    "kill 10693 10691 2>/dev/null sleep 4 ps aux | grep online_draft | grep -v grep || echo only-new-or-none # the new one 11396 should re",
+    "exit code: 0 root     11398  101  1.2 34053052 5400028 ?    Rl   00:20   0:22 python3 online_draft.py --seq-dir /tmp/proximus/seq_combo --out /app/submission --"
+   ],
+   [
+    161,
+    "kill 11396; sleep 5 ps aux | grep online_draft | grep -v grep || echo clear nvidia-smi --query-gpu=memory.used --for",
+    "exit code: 0 root     11398  103  2.1 46856792 9518512 ?    Rl   00:20  11:05 python3 online_draft.py --seq-dir /tmp/proximus/seq_combo --out /app/submission --"
+   ],
+   [
+    162,
+    "l the lingering child if still around, then relaunch kill 11398 11396 2>/dev/null sleep 4 ps aux | grep online_draft | grep -v grep || echo clear nvidia-smi --query-gpu=memory.used --for",
+    "exit code: 0 clear 4 MiB -rw-r--r-- 1 root root 402833102 Nov  3 00:31 /tmp/proximus/ckpt/head_22.pt -rw-r--r-- 1 root root 402833102 Nov  3 00:30 /tmp/proximus"
+   ],
+   [
+    163,
+    "og 2>&1 & echo PID $! sleep 20 tail -3 /tmp/proximus/logs/online10.log # confirm only one ps aux | grep online_draft | grep -v grep | wc -l",
+    "exit code: 0 PID 12231 \rLoading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]\rLoading checkpoint shards:  50%|\u2588\u2588\u2588\u2588\u2588     | 1/2 [00:00<00:00,  8.83it/s"
+   ],
+   [
+    166,
+    "kill 12231; sleep 5 ps aux | grep online_draft | grep -v grep || echo clear nvidia-smi --query-gpu=memory.used --for",
+    "exit code: 0 root     12233  103  2.2 48955784 9818204 ?    Rl   00:31  13:50 python3 online_draft.py --seq-dir /tmp/proximus/seq_combo --out /app/submission --"
+   ],
+   [
+    167,
+    "app/submission/model.safetensors /tmp/proximus/best/ kill 12233 12231 2>/dev/null sleep 5 ps aux | grep online_draft | grep -v grep || echo clear nvidia-smi --query-gpu=memory.used --for",
+    "exit code: 0 clear 4 MiB -rw-r--r-- 1 root root 402833102 Nov  3 00:44 /tmp/proximus/ckpt/head_28.pt -rw-r--r-- 1 root root 402833102 Nov  3 00:43 /tmp/proximus"
+   ],
+   [
+    168,
+    "2.0 --lr 5e-5 --seed 14 \\   > /tmp/proximus/logs/online11.log 2>&1 & echo PID $! sleep 15 ps aux | grep 'online_draft.py' | grep -v grep | awk '{print $2}' tail -2 /tmp/proximus/logs/onl",
+    "exit code: 0 PID 13223 13225 resumed /tmp/proximus/ckpt/head_28.pt elements ~ 100.7M"
+   ],
+   [
+    171,
+    "kill 13223 13225 2>/dev/null sleep 6 ps aux | grep online_draft | grep -v grep || echo clear nvidia-smi --query-gpu=memory.used --for",
+    "exit code: 0 clear 4 MiB EVAL:0 {   \"tau\": 1.3868613138686132,   \"reward\": 0.0967153284671533,   \"emitted\": 570,   \"steps\": 411,   \"accepted_drafted\": 161,   \"p"
+   ],
+   [
+    172,
+    "2.5 --lr 4e-5 --seed 15 \\   > /tmp/proximus/logs/online12.log 2>&1 & echo PID $! sleep 12 ps aux | grep online_draft.py | grep -v grep | awk '{print $2}'",
+    "exit code: 0 -rw-r--r-- 1 root root 402833102 Nov  3 01:01 /tmp/proximus/ckpt/head_34.pt -rw-r--r-- 1 root root 402833102 Nov  3 01:00 /tmp/proximus/ckpt/head_3"
+   ],
+   [
+    175,
+    "kill 14351 14353 2>/dev/null sleep 6 ps aux | grep online_draft | grep -v grep || echo clear nvidia-smi --query-gpu=memory.used --for",
+    "exit code: 0 clear 4 MiB EVAL:0 {   \"tau\": 1.4214463840399003,   \"reward\": 0.10536159600997508,   \"emitted\": 570,   \"steps\": 401,   \"accepted_drafted\": 172,   \""
+   ],
+   [
+    176,
+    "2.5 --lr 3e-5 --seed 16 \\   > /tmp/proximus/logs/online13.log 2>&1 & echo PID $! sleep 10 ps aux | grep online_draft.py | grep -v grep | awk '{print $2}'",
+    "exit code: 0 -rw-r--r-- 1 root root 402833102 Nov  3 01:10 /tmp/proximus/ckpt/head_18.pt PID 15081 15083"
+   ],
+   [
+    180,
+    "kill 15081 15083 2>/dev/null sleep 6 ps aux | grep online_draft | grep -v grep || echo clear nvidia-smi --query-gpu=memory.used --for",
+    "exit code: 0 clear 4 MiB EVAL:0 {   \"tau\": 1.4296435272045027,   \"reward\": 0.10741088180112568,   \"emitted\": 762,   \"steps\": 533,   \"accepted_drafted\": 230,   \""
+   ],
+   [
+    182,
+    "3.0 --lr 2e-5 --seed 17 \\   > /tmp/proximus/logs/online14.log 2>&1 & echo PID $! sleep 12 ps aux | grep online_draft.py | grep -v grep | awk '{print $2}' tail -2 /tmp/proximus/logs/onlin",
+    "exit code: 0 PID 16107 16109 resumed /tmp/proximus/ckpt/head_26.pt elements ~ 100.7M"
+   ],
+   [
+    185,
+    "kill 16107 16109 2>/dev/null sleep 6 ps aux | grep online_draft | grep -v grep || echo clear nvidia-smi --query-gpu=memory.used --for",
+    "exit code: 0 clear 4 MiB EVAL:0 {   \"tau\": 1.3956043956043955,   \"reward\": 0.09890109890109888,   \"emitted\": 762,   \"steps\": 546,   \"accepted_drafted\": 217,   \""
+   ],
+   [
+    186,
+    " 2.0 --lr 1e-5 --seed 18 \\   > /tmp/proximus/logs/online15.log 2>&1 & echo PID $! sleep 8 ps aux | grep online_draft.py | grep -v grep | awk '{print $2}'",
+    "exit code: 0 OK: submission loads -rw-r--r-- 1 root root 402833102 Nov  3 01:25 /tmp/proximus/ckpt/head_26.pt -rw-r--r-- 1 root root 402833102 Nov  3 01:21 /tmp"
+   ],
+   [
+    189,
+    "kill 16853 16855 2>/dev/null sleep 5 ps aux | grep online_draft | grep -v grep || echo clear nvidia-smi --query-gpu=memory.used --for",
+    "exit code: 0 clear 4 MiB EVAL:0 {   \"tau\": 1.4728682170542635,   \"reward\": 0.11821705426356588,   \"emitted\": 380,   \"steps\": 258,   \"accepted_drafted\": 124,   \""
+   ],
+   [
+    195,
+    "2.0 --lr 8e-6 --seed 21 \\   > /tmp/proximus/logs/online16.log 2>&1 & echo PID $! sleep 10 ps aux | grep online_draft.py | grep -v grep | awk '{print $2}' python3 - << 'PY' import time pr",
+    "exit code: 0 OK: submission loads PID 17951 17953 hours left 4.574876525998116"
+   ],
+   [
+    198,
+    "kill 17951 17953 2>/dev/null sleep 5 ps aux | grep online_draft | grep -v grep || echo clear nvidia-smi --query-gpu=memory.used --for",
+    "exit code: 0 clear 4 MiB TRY:0 {   \"tau\": 1.4285714285714286,   \"reward\": 0.10714285714285715,   \"emitted\": 380,   \"steps\": 266,   \"accepted_drafted\": 116,   \"p"
+   ],
+   [
+    202,
+    "kill 18648 18650 2>/dev/null sleep 5 ps aux | grep online_draft | grep -v grep || echo clear nvidia-smi --query-gpu=memory.used --for",
+    "exit code: 0 root     18649  110  1.8 49419056 7958160 ?    Rl   01:58   4:16 python3 online_draft.py --seq-dir /tmp/proximus/seq_devheavy --out /tmp/proximus/s"
+   ],
+   [
+    203,
+    "kill 18649 18648 2>/dev/null sleep 4 ps aux | grep online_draft | grep -v grep || echo clear nvidia-smi --query-gpu=memory.used --for",
+    "exit code: 0 clear 4 MiB OK: submission loads -rw-r--r-- 1 root root 402833102 Nov  3 02:02 /tmp/proximus/ckpt/head_19.pt -rw-r--r-- 1 root root 402833102 Nov  "
+   ],
+   [
+    204,
+    "-lr 1.5e-5 --seed 24 \\   > /tmp/proximus/logs/online_dev2.log 2>&1 & echo PID $! sleep 10 ps aux | grep online_draft.py | grep -v grep | awk '{print $2}' python3 - << 'PY' import time pr",
+    "exit code: 0 PID 19100 19102 hours left 4.337556758390533 logged"
+   ],
+   [
+    207,
+    "kill 19100 19102 2>/dev/null sleep 5 ps aux | grep online_draft | grep -v grep || echo clear nvidia-smi --query-gpu=memory.used --for",
+    "exit code: 0 clear 4 MiB EVAL:0 {   \"tau\": 1.594142259414226,   \"reward\": 0.1485355648535565,   \"emitted\": 762,   \"steps\": 478,   \"accepted_drafted\": 285,   \"pr"
+   ],
+   [
+    208,
+    "0 --lr 1e-5 --seed 25 \\   > /tmp/proximus/logs/online_dev3.log 2>&1 & echo PID $! sleep 8 ps aux | grep online_draft.py | grep -v grep | awk '{print $2}'",
+    "exit code: 0 OK: submission loads -rw-r--r-- 1 root root 402833102 Nov  3 02:12 /tmp/proximus/ckpt/head_26.pt -rw-r--r-- 1 root root 402833102 Nov  3 02:11 /tmp"
+   ],
+   [
+    211,
+    "kill 19830 19832 2>/dev/null sleep 5 ps aux | grep online_draft | grep -v grep || echo clear nvidia-smi --query-gpu=memory.used --for",
+    "exit code: 0 clear 4 MiB EVAL:0 {   \"tau\": 1.4137291280148423,   \"reward\": 0.10343228200371057,   \"emitted\": 762,   \"steps\": 539,   \"accepted_drafted\": 224,   \""
+   ],
+   [
+    213,
+    " --lr 5e-6 --seed 26 \\   > /tmp/proximus/logs/online_dev4.log 2>&1 & echo PID $! sleep 12 ps aux | grep online_draft.py | grep -v grep | awk '{print $2}' tail -3 /tmp/proximus/logs/onlin",
+    "exit code: 0 PID 20590 20592 \rLoading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]\rLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 2/2 [00:00<00:00, 22."
+   ],
+   [
+    215,
+    "kill 20590 20592 2>/dev/null sleep 5 ps aux | grep online_draft | grep -v grep || echo clear nvidia-smi --query-gpu=memory.used --for",
+    "exit code: 0 clear 4 MiB EVAL:0 {   \"tau\": 1.614730878186969,   \"reward\": 0.15368271954674223,   \"emitted\": 570,   \"steps\": 353,   \"accepted_drafted\": 221,   \"p"
+   ],
+   [
+    217,
+    "5 --lr 4e-6 --seed 27 \\   > /tmp/proximus/logs/online_dev5.log 2>&1 & echo PID $! sleep 8 ps aux | grep online_draft.py | grep -v grep | awk '{print $2}'",
+    "exit code: 0 OK: submission loads -rw-r--r-- 1 root root 402833102 Nov  3 02:27 /tmp/proximus/ckpt/head_20.pt -rw-r--r-- 1 root root 402833102 Nov  3 02:27 /tmp"
+   ],
+   [
+    220,
+    "ps aux | grep online_draft | grep -v grep || echo clear nvidia-smi --query-gpu=memory.used --for",
+    "exit code: 0 clear 4 MiB EVAL:0 {   \"tau\": 1.6569767441860466,   \"reward\": 0.16424418604651164,   \"emitted\": 570,   \"steps\": 344,   \"accepted_drafted\": 229,   \""
+   ],
+   [
+    221,
+    "5 --lr 3e-6 --seed 28 \\   > /tmp/proximus/logs/online_dev6.log 2>&1 & echo PID $! sleep 8 ps aux | grep online_draft.py | grep -v grep | awk '{print $2}'",
+    "exit code: 0 OK: submission loads resume ok PID 21813 21815"
+   ],
+   [
+    224,
+    "kill 21813 21815 2>/dev/null sleep 5 ps aux | grep online_draft | grep -v grep || echo clear nvidia-smi --query-gpu=memory.used --for",
+    "exit code: 0 clear 4 MiB EVAL:0 {   \"tau\": 1.6056338028169015,   \"reward\": 0.15140845070422537,   \"emitted\": 570,   \"steps\": 355,   \"accepted_drafted\": 218,   \""
+   ],
+   [
+    226,
+    " --lr 8e-6 --seed 30 \\   > /tmp/proximus/logs/online_roll.log 2>&1 & echo PID $! sleep 12 ps aux | grep online_draft.py | grep -v grep | awk '{print $2}' tail -2 /tmp/proximus/logs/onlin",
+    "exit code: 0 PID 22543 22545 resumed /tmp/proximus/ckpt/head_best166.pt elements ~ 100.7M"
+   ],
+   [
+    228,
+    "ps aux | grep online_draft | grep -v grep || echo clear nvidia-smi --query-gpu=memory.used --for",
+    "exit code: 0 clear 4 MiB EVAL:0 {   \"tau\": 1.623931623931624,   \"reward\": 0.15598290598290598,   \"emitted\": 570,   \"steps\": 351,   \"accepted_drafted\": 223,   \"p"
+   ],
+   [
+    229,
+    " --lr 3e-6 --seed 31 \\   > /tmp/proximus/logs/online_dev7.log 2>&1 & echo PID $! sleep 10 ps aux | grep online_draft.py | grep -v grep | awk '{print $2}' python3 - << 'PY' import time pr",
+    "exit code: 0 PID 22934 22936 hours left 3.5191251328256397"
+   ],
+   [
+    232,
+    "kill 22934 22936 2>/dev/null sleep 5 ps aux | grep online_draft | grep -v grep || echo clear nvidia-smi --query-gpu=memory.used --for",
+    "exit code: 0 clear 4 MiB EVAL:0 {   \"tau\": 1.6521739130434783,   \"reward\": 0.16304347826086957,   \"emitted\": 570,   \"steps\": 345,   \"accepted_drafted\": 229,   \""
+   ],
+   [
+    233,
+    "5 --lr 2e-6 --seed 32 \\   > /tmp/proximus/logs/online_dev8.log 2>&1 & echo PID $! sleep 8 ps aux | grep online_draft.py | grep -v grep | awk '{print $2}'",
+    "exit code: 0 OK: submission loads resume saved PID 23680 23682"
+   ],
+   [
+    236,
+    "kill 23680 23682 2>/dev/null sleep 5 ps aux | grep online_draft | grep -v grep || echo clear nvidia-smi --query-gpu=memory.used --for",
+    "exit code: 0 clear 4 MiB EVAL:0 {   \"tau\": 1.6821192052980132,   \"reward\": 0.1705298013245033,   \"emitted\": 762,   \"steps\": 453,   \"accepted_drafted\": 311,   \"p"
+   ]
+  ],
+  "timing_patch": [
+   [
+    55,
+    "generation cap.  Uses draft_runtime. Does not modify the runtime. Generation is capped by monkeypatching MAX_NEW_TOKENS so short probes stay short. \"\"\" import argparse, json, sys sys.path.ins",
+    "exit code: 0 CHAT_EXTRACT_DONE   1490/1500 chat_01730.pt T=274 0.03s   1495/1500 chat_01735.pt T=1054 0.04s extract done feat 1500"
+   ]
+  ]
+ }
+}

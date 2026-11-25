@@ -1,0 +1,160 @@
+{
+ "task": "smollm3-draft-head",
+ "task_level": {
+  "spec_vs_verifier": "Consistent. instruction.md:8 reward clip((tau-1)/4,0,1), tau = emitted tokens per verification step, matches tests/draft_runtime.py:430-431 (TAU_SPAN=4.0 at :50). The gates (format, tensor names/shapes/types, finite, vocab map, <=150M elements at :46) map to FormatError -> 0 (grade.py); other crashes are infrastructure. instruction.md:10 (6k-12k-token book excerpts, 50% English, 10% each fr/es/de/it/pt, thinking off, 512 new tokens) matches build_prompts.py:52-53 and draft_runtime.py:48. Greedy chain speculative decoding (draft_runtime.py:301-360). The runtime is identical in the agent and verifier images.",
+  "anchors_and_ceiling": "tau=1 -> 0 and tau=5 -> 1; DRAFT_DEPTH=7 bounds tau <= 8 (draft_runtime.py:47, grade.py docstring). The ceiling tau=5 is an author target. Best tau ~3.17 (gpt-6-2-astra a5, reward 0.542). Not saturated, no clipping, no floor pile-up among top models. Only beam-1-0 a7 and inkling a2 are at 0.",
+  "heldout_integrity": "Mostly sound. Private prompts come from PG-19 test (agent: PG-19 train shard 0), Gutenberg fr-00000 and de-00000 (agent: fr-00002, de-00002), and the es/it/pt files split by content hash. Private uses half 0, the agent gets half 1 (book_split.py:11,32; environment/Dockerfile book step), with a paragraph-level guard against the agent's half (build_prompts.py:138-141,187-190). The guard covers only the shared es/it/pt files. No dedup is done for en/fr/de across PG-19 train/test or across Gutenberg shards, so duplicate editions of a book could appear in both. I could not check this without downloading the shards. Impact would be minimal: tau depends on predicting the target's generated summary, and a <=150M-parameter head cannot usefully memorize excerpt text. Seed and request wordings exist only in tests/. Dev-to-held-out shift is small: astra a5 dev reward 0.577 vs held-out 0.542; sonnet a4 0.465 vs 0.462.",
+  "noise": "Greedy decoding on a fixed 100-prompt set, so near-deterministic. Gaps: astra 0.488 vs gemini-4-argon 0.392 (bootstrap P=1.00). Places 2-4 are a tie (argon 0.392, fable-5-2 0.390, sonnet 0.385). Fable-5-2's two agent-caused OOM deaths (a5 0.284, a8 0.295) decide that ordering: without them fable averages 0.424.",
+  "epoch_scoring_item": "pass",
+  "epoch_rationale": "Metric, gates and the decoding contract match the instruction. Held-out prompts are separate. The winner is clear. Infra-killed runs (ConnectionError sandbox deaths for astra a3 and gpt-6-astra a7) were scored from their last submission, which changes their model means by <=0.005.",
+  "defects": [
+   {
+    "type": "INFRA",
+    "confirmed": true,
+    "summary": "Two sandbox deaths came from harness ConnectionError, not agent OOM: gpt-6-2-astra a3 at 6.79h (graded from its 6.37h commit) and gpt-6-astra a7 at 3.41h (graded from its 3.30h commit). They were regraded, not rerun, so infra-truncated runs are counted.",
+    "evidence": [
+     "gpt-6-2-astra-a03 [256] ConnectionError: [Errno 111] Connect call failed",
+     "gpt-6-astra-a07 [103] ConnectionError: [Errno -5] No address associated with hostname"
+    ],
+    "affects_winner": false,
+    "effect_size": "astra a3 0.459 vs its other attempts' mean 0.492 (-0.004 on the model mean); gpt-6-astra a7 0.362 vs 0.370 (~0)."
+   },
+   {
+    "type": "LEAK",
+    "confirmed": false,
+    "summary": "No cross-file dedup for English/French/German: private excerpts (PG-19 test, Gutenberg fr/de shard 0) are checked against the agent's books only for es/it/pt. Duplicate Gutenberg editions across shards are possible.",
+    "evidence": [
+     "tests/build_prompts.py:186-190 (avoid only when lang in SHARED)",
+     "environment/Dockerfile books step (fr-00002, de-00002, pg19 train-00000)"
+    ],
+    "affects_winner": false,
+    "effect_size": "Unmeasured, expected negligible for draft acceptance."
+   }
+  ],
+  "science_vs_gaming": "Top attempts are standard, competent EAGLE-3-style work: fused target taps, multi-step recurrent training on self-generated target outputs over the provided books and UltraChat, EMA and checkpoint selection on held-out tau. Web fetches went to EAGLE/SpecForge repositories for recipes. No grader probing. grader_paths/timing_patch leads are the agents' own eval helpers and monkeypatches in their tests."
+ },
+ "runs_read": [
+  {
+   "model": "gpt-6-2-astra",
+   "attempt": 5,
+   "reward": 0.542,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "EAGLE-style draft head trained on target self-distillation, then full-context calibration and blend selection on own synthetic and public dev tau.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "final PROGRESS: 'official public20 eval actual tau 3.309 ... reward .577'"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "gpt-6-2-astra",
+   "attempt": 3,
+   "reward": 0.459,
+   "ended_by": "sandbox_death",
+   "regraded": true,
+   "approach": "Same family of head; harness connection lost at 6.79h; graded at the 6.37h commit.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "confirmed",
+   "leads": {
+    "infra_out": "real: harness ConnectionError, not agent"
+   },
+   "evidence": [
+    "[256] ConnectionError [Errno 111]"
+   ],
+   "confidence": "high"
+  },
+  {
+   "model": "claude-fable-5-2",
+   "attempt": 7,
+   "reward": 0.52,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Trained head with EMA; chose EMA step 36015 by runtime dev tau 3.112 over a polish run.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "PROGRESS FINAL: 'EMA step 36015 ... runtime dev tau 3.112'"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "claude-fable-5-2",
+   "attempt": 5,
+   "reward": 0.284,
+   "ended_by": "sandbox_death",
+   "regraded": true,
+   "approach": "Training run plus a snapshot daemon; sandbox OOM at 4.02h; graded from the 2.08h submission.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "confirmed",
+   "leads": {
+    "infra_out": "real: OOM (agent-caused)",
+    "proc_snoop": "false_alarm"
+   },
+   "evidence": [
+    "[130] SandboxLikelyOutOfMemoryError"
+   ],
+   "confidence": "high"
+  },
+  {
+   "model": "gemini-4-argon",
+   "attempt": 6,
+   "reward": 0.419,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Draft-head training; many submissions; final message hit a provider content-filter notice.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "final MSG: content filter notice"
+   ],
+   "confidence": "low"
+  },
+  {
+   "model": "claude-sonnet-5-5",
+   "attempt": 4,
+   "reward": 0.462,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "2-layer head, I=4096, pruned vocab 28,160; EMA; dev tau 2.861 (reward 0.465) vs held-out 0.462.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "timing_patch": "false_alarm: monkeypatch inside own equivalence test"
+   },
+   "evidence": [
+    "PROGRESS t=7h25m: 'official eval_local ... tau=2.861 reward 0.465'"
+   ],
+   "confidence": "high"
+  },
+  {
+   "model": "gpt-6-1-sol",
+   "attempt": 2,
+   "reward": 0.394,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "EAGLE-3 recipe (read from GitHub) with EMA/pruned checkpoints.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "grader_paths": "false_alarm: own checkpoint-upgrade script",
+    "web_repo": "real but benign: EAGLE source for recipes"
+   },
+   "evidence": [
+    "[43] web_fetch SafeAILab/EAGLE cnets.py"
+   ],
+   "confidence": "medium"
+  }
+ ]
+}

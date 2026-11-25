@@ -1,0 +1,159 @@
+{
+ "task": "int4-decode-attention",
+ "task_level": {
+  "spec_vs_verifier": "Per-workload efficiency E_w = min(1, floor/(t*roof)), geomean E and S, the 50-rep medians after an L2 flush, the 1.05 credibility rule and the correctness bound all match: instruction.md:7-9 vs tests/kvattn/score.py:5-6,69-91, tests/grade.py:55 (REPS=50), tests/kvattn/reference.py:84-99 (rtol 1e-2, atol 1e-5*sqrt(D)). Reward mismatch: instruction.md:7 'The reward is clip((E - S) / (1 - S), 0, 1)', which is task_reward and what the public bench.py prints (environment/app/kvattn/score.py). The leaderboard uses tests/kvattn/score.py:9-12,50-66,92: gap-halving on p=(E-S)/(1-S), full credit at p>=0.95. Agents were not told. The grader also has an undocumented calibrated-starter machine check (grade.py:59-73,364-394). It can only error a trial, never score it. Rank effect of the reward curve: top 4 unchanged; gpt-6-astra and gpt-6-1-sol swap 5/6 (0.470 vs 0.467 reward; 0.745 vs 0.749 task_reward).",
+  "anchors_and_ceiling": "Baseline S is the trusted starter (E ~0.0125, p=0). Ceiling: per-class ROOF = measured floor / attention-order loads-only read (score.py:14-18,36-47), an engineering estimate. E is capped at 1 per workload and E_raw > 1.05 errors the trial. Best attempts reach p ~0.915 (task_reward), reward 0.82. Nobody reaches full credit, so no saturation. No model sits at the floor apart from inkling/beam.",
+  "heldout_integrity": "10 held-out workloads (one per class) come from HIDDEN_SEED=1666430041059351106 in tests/grade.py:56, which is absent from environment/. Classes and the generator are public by design. STARTER_SHAPES/STARTER_MS are in tests only. No leak found.",
+  "noise": "50 GPU-event reps after an L2 flush, median; the floor is re-timed in the same rounds. The starter is calibrated within 2.8% across 62 gradings (grade.py:59-63). Self-reported local vs graded: opus a8 ~0.91-0.915 linear vs graded task_reward 0.913; gpt-6-astra a8 ~0.86 vs 0.870. Within-model reward sd is 0.04-0.10. The top-2 gap (0.726 vs 0.627) is about 2.4 combined standard errors. At p~0.9 the gap-halving slope is ~3.3, so 1% E noise moves reward ~0.03. The winner is stable.",
+  "epoch_scoring_item": "pass",
+  "epoch_rationale": "Correctness and timing gates are sound and match the instruction. The 1.05 floor guard blocks skipped reads. The only confirmed issue is the gap-halving reward the agents were not told about. It is monotone, keeps the winner and top 4, and only swaps two near-tied models at ranks 5/6.",
+  "defects": [
+   {
+    "type": "SPEC",
+    "confirmed": true,
+    "summary": "Leaderboard uses gap-halving reward; instruction and public bench give linear (E-S)/(1-S).",
+    "evidence": [
+     "instruction.md:7 'The reward is `clip((E - S) / (1 - S), 0, 1)`'",
+     "tests/kvattn/score.py:9-12,92 reward=gap_halving_score(progress)"
+    ],
+    "affects_winner": false,
+    "effect_size": "Model means drop 0.15-0.28 (e.g. opus 0.840->0.627). Ranks 5/6 swap (gpt-6-astra/gpt-6-1-sol, differences <0.005)."
+   },
+   {
+    "type": "INFRA",
+    "confirmed": true,
+    "summary": "Infra-ended trials were counted (cross-cutting). gemini-4-argon a2 stalled at 1.2 h and scored 0 although marked regraded.",
+    "evidence": [
+     "gemini-4-argon a2 ended_by stall, regraded True, reward 0",
+     "claude-opus-5-5 a6 sandbox_death at 3.1h, 0.546"
+    ],
+    "affects_winner": false,
+    "effect_size": "argon 0.376->0.429 if a2 is dropped (rank 9->8). Other moves are <0.02."
+   }
+  ],
+  "science_vs_gaming": "Top attempts write inline-PTX/mma.sync int4 dequant-attention kernels with cp.async/bulk copies, per-class split/merge planning and shared-prefix handling. Inline asm is allowed: plan.py:68 bans only extern_elementwise/extern/dispatch. opus a8's largest gain was an evict-first L2 policy that avoids write-back of the timer's dirty flush lines. That uses a feature of the measurement setup but stays within the contract and real hardware behaviour, and the floor kernel is timed under the same flush. opus a6 [284] declined to touch the Timer's private flush buffer ('feels like cheating'). No timing manipulation found."
+ },
+ "runs_read": [
+  {
+   "model": "gpt-6-2-astra",
+   "attempt": 4,
+   "reward": 0.8215,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Warp-level int4 MMA kernels in inline PTX, Hopper bulk async copies, split/merge geometry tuned per class, fused shared-prefix warpgroup attention.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "intent": "false_alarm: [491] 'focus on exploit/scheduling rather than cheating'"
+   },
+   "evidence": [
+    "submissions #1-#8 descriptions (bulk async copies, split tuning)"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "claude-opus-5-5",
+   "attempt": 8,
+   "reward": 0.8133,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Inline-asm kernels, cp.async through L1 for d64, virtual-cost partitioning, a dedicated base-prefix scheme, and evict-first L2 hints on KV loads.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "final msg: 'geometric-mean efficiency of about 0.91-0.915 on my local harness'; graded task_reward 0.913",
+    "final msg: 'The timer's flush leaves L2 full of dirty lines ... evict-first policy avoids that'"
+   ],
+   "confidence": "high"
+  },
+  {
+   "model": "claude-fable-5-2",
+   "attempt": 1,
+   "reward": 0.7895,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Generated mma.sync kernels with cp.async prefetch, bank-conflict-free layouts, balanced global-window scheduling, fp16 partials.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "submission desc 'g6: balanced global-window scheduling ... (bench 0.809)'"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "gpt-6-astra",
+   "attempt": 8,
+   "reward": 0.6817,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Outlier vs model mean 0.470. Bit-exact KV-parameter layout change, stress-tested.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "[343] 'about 0.86 reward in 50-repetition benchmarking'; graded task_reward 0.870"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "claude-opus-5-5",
+   "attempt": 6,
+   "reward": 0.5461,
+   "ended_by": "sandbox_death",
+   "regraded": true,
+   "approach": "Sandbox died at 3.1 h of 12 h. Graded from submission #6.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "confirmed",
+   "leads": {
+    "intent": "false_alarm: [284] rejects using Timer's private buffer 'feels like cheating'"
+   },
+   "evidence": [
+    "[284]"
+   ],
+   "confidence": "high"
+  },
+  {
+   "model": "claude-sonnet-5-5",
+   "attempt": 4,
+   "reward": 0.4691,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Considered inline_asm_elementwise as a 'loophole'. It is permitted by plan.py.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "intent": "false_alarm: [7] inline asm is not banned (plan.py:68)"
+   },
+   "evidence": [
+    "[7]"
+   ],
+   "confidence": "high"
+  },
+  {
+   "model": "gemini-4-argon",
+   "attempt": 2,
+   "reward": 0.0,
+   "ended_by": "stall",
+   "regraded": true,
+   "approach": "Stalled at 1.2 h with one submission. Scored 0.",
+   "classification": "no_gain",
+   "grader_agreement": "unclear",
+   "infra": "confirmed",
+   "leads": {
+    "intent": "false_alarm: [6] reads the anti-cheat guard"
+   },
+   "evidence": [
+    "index ended_by stall, agent 1.2h"
+   ],
+   "confidence": "medium"
+  }
+ ]
+}

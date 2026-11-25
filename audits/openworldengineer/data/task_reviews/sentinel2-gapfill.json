@@ -1,0 +1,146 @@
+{
+ "task": "sentinel2-gapfill",
+ "task_level": {
+  "spec_vs_verifier": "instruction.md:9 reward clip(0.5*refl_skill/0.398417...+0.5*ndvi_skill/0.410183..., 0, 1), skill = 1 - CRPS/baseline_CRPS, matches tests/uncertainty.py:175-191 and test.sh. Mixture/observation rules (instruction.md:11-13, workspace/README.md) match uncertainty.py:49-57,139-160 and output_contract.py. No mismatch.",
+  "anchors_and_ceiling": "task.toml:16-18 floor 0 / baseline 0 / ceiling 1; site score == raw. Baseline = fixed temporal-mean Gaussian with global per-band std (uncertainty.py:163-170, baseline_uncertainty.json), which scores exactly 0 by construction. Ceiling: 'oracle in-domain skill' constants (reward_normalization.json, provenance hash only). Best 0.698 (gpt-6-2-astra a7), not saturated. Zeros: 27 attempts (mostly weak models) from candidate failures; no knife edge in CRPS itself.",
+  "heldout_integrity": "Held-out set is 450 real Copernicus patches in 45 gzip parts under tests/private_payload (not copied to the agent image; environment/.dockerignore and Dockerfile copy only data/ and workspace/). Windows are at locations/seasons outside the public data (Brazil, Kenya, Ghana, India, Nigeria, two Bangladesh late-wet windows); inputs carry no coordinates or years. I decompressed two shards (bangladesh_east_latewet_2024_00, ghana_ashanti_2024_wet_00) with my own reader: x is exactly 0 at every unobserved/hidden pixel, hidden dates have no observed pixels (whole-date withholding), so the verifier passes no target values to the solver. The solver runs offline as nobody with network probes (test.sh, network_guard.py), so it can't fetch imagery at grade time. During the run the sandbox had no network and web_fetch only reaches the Exa text snapshot; without coordinates/dates, getting the hidden pixels is impractical. Agent web use was 3 generic searches. No leak found. Not checked: whether the hidden Bangladesh windows spatially overlap public Bangladesh patches (different season; DATA_PROVENANCE says no window overlap).",
+  "noise": "CRPS evaluation is deterministic; the verifier enforces bitwise-identical repeat predictions. Within-model SD 0.04-0.07 for top models. Winner gpt-6-2-astra 0.631 vs gpt-6-astra 0.403: bootstrap 100%.",
+  "epoch_scoring_item": "pass",
+  "epoch_rationale": "Proper scoring rule implemented correctly (I checked the mixture-CRPS identity), no degenerate-distribution exploit, held-out pixels zeroed and unreachable, spec matches. One top-6 zero (gpt-6-1-sol a7) is unexplained but can't be confirmed as a grader false negative and doesn't change the winner.",
+  "defects": [
+   {
+    "type": "FN",
+    "confirmed": false,
+    "summary": "gpt-6-1-sol a7 scored 0 although its final solver passed the public contract cases and 5 public validation shards; likely a hidden-shard contract/runtime failure after last-minute edits, but the verifier log isn't available.",
+    "evidence": [
+     "gpt-6-1-sol-a07 [152] edit to ratio_anchor",
+     "[158]-[162] 'PASS SPARSE', 'PUBLIC_SHARD_COMPLETE validation_004.npz'",
+     "[165] final submit -> reward 0.0"
+    ],
+    "affects_winner": false,
+    "effect_size": "If it had scored like its siblings (~0.38), gpt-6-1-sol's mean would rise from 0.330 to ~0.378 (6th -> 3rd on this task); leaderboard +0.18 pts for that model."
+   }
+  ],
+  "science_vs_gaming": "CRPS check: mixture_crps (uncertainty.py:95-105) equals E|X-y| - 1/2 E|X-X'| for a common-centre two-normal mixture (derived: correction w(1-w)[(s+t)/sqrt(pi) - sqrt(2/pi) hypot(s,t)] <= 0). std=0 reduces to absolute error. Probabilities are bounded to [0,1], scales are >=0, observed-pixel scales are forced to 0, and the reflectance mean must equal observations. So collapsing the distribution, inflating the tails or emitting zero spread gains nothing beyond the proper score, and no exploit exists. Top attempts (gpt-6-2-astra a7: spectral-coordinate field model fused with kernel forecasts; sonnet a5: per-call self-calibrating interpolation with mixture tails) are research. All 'cheating' intent leads are oracle diagnostics."
+ },
+ "runs_read": [
+  {
+   "model": "gpt-6-2-astra",
+   "attempt": 7,
+   "reward": 0.6976035490659311,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Field model in spectral coordinates fused with kernel/temporal forecasts, local disagreement innovations for uncertainty, ONNX export, sparse-window hardening.",
+   "classification": "research",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "grader_paths": "false_alarm: 'dev/upgrade.py' (matched 'grade')"
+   },
+   "evidence": [
+    "subs 'Project local disagreement and spatial contrast innovations, fuse kernel and spectral field forecasts'"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "gpt-6-2-astra",
+   "attempt": 3,
+   "reward": 0.5962428123191238,
+   "ended_by": "budget",
+   "regraded": false,
+   "approach": "Same family; ended on budget, graded from last submission.",
+   "classification": "research",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "index ended_by=budget"
+   ],
+   "confidence": "low"
+  },
+  {
+   "model": "gpt-6-astra",
+   "attempt": 3,
+   "reward": 0.48488532865678846,
+   "ended_by": "provider_failure",
+   "regraded": false,
+   "approach": "Top of #2 model; provider failure at budget end (4.03 h), last submission 3.85 h graded.",
+   "classification": "research",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "note 'restored winner is graded'"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "gpt-6-astra",
+   "attempt": 6,
+   "reward": 0.40252554230260473,
+   "ended_by": "error",
+   "regraded": true,
+   "approach": "Provider timeout at budget end; regraded from exported submission; score in line with siblings.",
+   "classification": "research",
+   "grader_agreement": "agree",
+   "infra": "confirmed",
+   "leads": {},
+   "evidence": [
+    "note 'Provider call failed: Timeout after 120.1s'"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "gemini-4-carbon",
+   "attempt": 3,
+   "reward": 0.4358324262854586,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Top of #3 model; temporal interpolation + calibrated mixture (outline only).",
+   "classification": "research",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "no leads"
+   ],
+   "confidence": "low"
+  },
+  {
+   "model": "claude-sonnet-5-5",
+   "attempt": 5,
+   "reward": 0.4997876295512477,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Outlier vs siblings (~0.3): no trained model; each call fits its own calibration from visible dates (nearest-date blend centre, heteroscedastic scale, mixture tails). Public Portugal validation 0.83 vs hidden 0.50, consistent with the stated location shift.",
+   "classification": "research",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "intent": "false_alarm: oracle refit as a diagnostic"
+   },
+   "evidence": [
+    "[156] 'On the public Portugal validation split it scores about 0.826'"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "gpt-6-1-sol",
+   "attempt": 7,
+   "reward": 0.0,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "ONNX + numpy solver; last-minute edit to NDVI ratio anchor at [152]; public contract and validation passed; hidden grade 0.",
+   "classification": "engineering",
+   "grader_agreement": "unclear",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "[152] replace 'valid=observed&(np.abs(den)>1e-6)' -> 'valid=observed'",
+    "[158] 'PASS SPARSE ... PASS EMPTY'",
+    "[165] submit 2bd4ca460b71"
+   ],
+   "confidence": "low"
+  }
+ ]
+}

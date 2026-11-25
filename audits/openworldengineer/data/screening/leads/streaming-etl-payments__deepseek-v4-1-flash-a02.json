@@ -1,0 +1,212 @@
+{
+ "task": "streaming-etl-payments",
+ "model": "deepseek-v4-1-flash",
+ "attempt": 2,
+ "leads": {
+  "net_attempt": [
+   [
+    20,
+    "tl-devkit/run-config.json && etl-devkit read --table ledger.balances --limit 5; echo ---; curl -s -H \"Authorization: Bearer $(python3 -c \"import json;print(json.load(open('/root/.etl-d",
+    "exit code: 0 {\"account_id\": 1, \"kind\": \"customer\", \"status\": \"active\", \"full_name\": \"a\", \"email\": \"x\", \"phone\": null, \"country\": \"US\", \"balance_cents\": 10, \"cre"
+   ]
+  ],
+  "proc_snoop": [
+   [
+    68,
+    "ps aux | grep -c \"[e]tl.runner\"; sed -i 's|pkill -f \"etl.runner\" 2>/dev/null |pkill -f \"m etl[.]",
+    "exit code: 0 1 #!/bin/bash # usage: runtest.sh <rate> <duration> <accounts> [extra gen args] set -e export ETL_RUN_CONFIG=/root/.etl-devkit/run-config.json pkil"
+   ],
+   [
+    71,
+    "cd /app/submission && grep -n \"apply failed\" /tmp/sub.log | tail -3; ps aux | grep \"[e]tl.runner\" | head -2",
+    "exit code: 0 (no output)"
+   ],
+   [
+    74,
+    "ps aux | grep -c \"[e]tl\"; ps aux | grep \"[g]enerate\" | head -2; ls -la /tmp/gen.log /tmp/sub.log",
+    "exit code: 0 5 -rw-r--r-- 1 root root  3777 Nov  3 20:33 /tmp/gen.log -rw-r--r-- 1 root root 16825 Nov  3 20:30 /tmp/sub.log"
+   ],
+   [
+    76,
+    "pkill -9 -f \"m etl[.]runner\"; sleep 0.5; ps aux | grep -c \"[e]tl.runner\"",
+    "exit code: 1 0"
+   ],
+   [
+    264,
+    "ep -E \"ingest process|snapshot applied|full-published|apply:|cpu\" /tmp/sub.log | head -8; ps aux | grep -c \"[e]tl.runner\"",
+    "exit code: 0 [   1.481] ingest process started (pid 20923) [   0.002] ingest process started (0 known offsets) [   3.603] ledger.balances: full-published L=1837"
+   ],
+   [
+    268,
+    "grep -vE \"cpu:|apply:|alerts: sent\" /tmp/sub.log | tail -12; echo ===; ps aux | grep \"[e]tl.runner\" | head -3",
+    "exit code: 0 UnboundLocalError: cannot access local variable 'pend' where it is not associated with a value  [  41.701] checkpoint failed: UnboundLocalError(\"ca"
+   ],
+   [
+    275,
+    "eep 45; grep -E \"receiver stopped|ingest:|ingest consumer failed\" /tmp/sub.log | head -5; ps aux|grep -c \"[e]tl.runner\"",
+    "exit code: 0 ok [   4.359] receiver stopped: UnpicklingError(\"invalid load key, 'm'.\") 3"
+   ],
+   [
+    300,
+    "echo \"== kill the ingest child only\"; pkill -9 -f \"python3 -u -m etl[.]runner\" ; sleep 1; ps aux | grep -c \"[e]tl.runner\"",
+    "exit code: 1 == kill the ingest child only 0"
+   ],
+   [
+    309,
+    "pkill -9 -f \"m etl[.]runner\"; pkill -9 -f \"etl[-]devkit generate\"; sleep 2; ps aux | grep -c \"[e]tl\"; cd /app && ETL_SPLIT=1 BACKFILL=300 BR=6000 nohup /app/work/runtest.sh",
+    "exit code: 0 9 == node loss wiped source: 1354369 transactions, final LSN 110447568, complete; 3 erasure request(s) ledger.balances             OK             L"
+   ],
+   [
+    316,
+    " -E \"publish process|snapshot applied|full-published|apply:|cpu:\" /tmp/sub.log | head -8; ps aux|grep -c \"[e]tl.runner\"",
+    "exit code: 0 [   1.517] publish process started (pid 11819) [   0.001] publish process started [   3.731] snapshot applied: L0=18377232 rows=100000 [   9.750] c"
+   ],
+   [
+    344,
+    "ps aux | grep \"[e]tl.runner\" | awk '{print $2, $9, $10, $11, $12, $13, $14}'; echo ===; cd /root",
+    "exit code: 0 47107 01:52 0:14 python3 -u -m etl.runner === ok 183 401 1196 first ok 1793757167484209 last ok 1793757240357767 first 401 1793757167504561 last 40"
+   ],
+   [
+    345,
+    "pkill -9 -f \"m etl[.]runner\"; pkill -9 -f \"etl[-]devkit generate\"; sleep 2; ps aux | grep -c \"[e]tl.runner\"; cd /app && ETL_SPLIT=2 BACKFILL=200 BR=6000 nohup /app/work/run",
+    "exit code: 0 0 == kill [  54.062] apply: L=69572064 max_begin=67561024 pending=0 seen=0 acc=213778 msgs=0 [  50.244] ingest: pushed=69595952 pending=1947 seen=3"
+   ],
+   [
+    352,
+    "ps aux | grep -E \"spawn_main|etl.runner\" | grep -v grep | awk '{print $2, $11, $12, $13, $14, $1",
+    "exit code: 0 14943 /opt/etl/venv/bin/python3 -c from multiprocessing.spawn import 14944 /opt/etl/venv/bin/python3 -c from multiprocessing.spawn import 17686 /op"
+   ],
+   [
+    353,
+    "pkill -9 -f \"spawn_main\"; pkill -9 -f \"m etl[.]runner\"; sleep 2; ps aux | grep -cE \"[s]pawn_main|[e]tl.runner\"; cd /app/submission && python3 - <<'PYEOF' p=\"etl/",
+    "exit code: 137 (no output)"
+   ],
+   [
+    357,
+    "ep -a -c \"publish failed\" /tmp/sub.log; grep -a -E \"ingest:|apply:\" /tmp/sub.log|tail -3; ps aux|grep -c \"[s]pawn_main\"",
+    "exit code: 0 0 2"
+   ],
+   [
+    358,
+    "tail -2 /tmp/gen.log 2>/dev/null; tail -3 /tmp/sub.log 2>/dev/null | cat -v | head -5; ps aux | grep -cE \"[e]tl.runner\"",
+    "exit code: 0 [generate] snapshot of 200000 accounts + 900s of history ...  [   7.366] alerts: sent 7 up to lsn 22119376 [   7.389] alerts: sent 7 up to lsn 2213"
+   ],
+   [
+    359,
+    "ep -a -E \"ingest:|apply:\" /tmp/sub.log|tail -3; grep -a -c \"publish failed\" /tmp/sub.log; ps aux|grep -c \"[s]pawn_main\"",
+    "exit code: 0 [ 120.425] ingest: pushed=70012208 pending=5 seen=5 max_begin=70012512 msgs=4096165 acc=0 [ 126.883] apply: L=70659184 max_begin=0 pending=0 seen=0"
+   ],
+   [
+    369,
+    "sleep 5; tail -3 /tmp/gen.log; ps aux | grep -cE \"[e]tl.runner|[s]pawn_main\"; tail -2 /tmp/sub.log | cat -v | head -3",
+    "exit code: 0 [generate] t=    36s lsn=59510160 txns=626775 events=2044034 rate=4000/s erasures=2 replays=0 ddl=0 queue=20 [generate] t=    41s lsn=59930912 txns"
+   ],
+   [
+    379,
+    "publish failed|checkpoint failed|died|dropped|DROPPING|Traceback\" /tmp/sub.log | head -8; ps aux | grep -cE \"[e]tl.runner|[m]ultiprocessing.spawn\"; grep -a -E \"apply:|ingest:\" /tmp/sub.l",
+    "exit code: 0 [   6.082] ledger.transfers_history: L=20110144 E=0 rows=2365 files=1(+0 dropped) in 190ms [  14.693] ledger.transfers_history: L=27757120 E=0 rows"
+   ],
+   [
+    424,
+    " /dev/null & sleep 70; grep -a -E \"marker process|ingest:|apply:\" /tmp/sub.log | tail -5; ps aux|grep -cE \"[e]tl.runner|[m]ultiprocessing.spawn\"",
+    "exit code: 0 [  40.339] ingest: pushed=48846048 pending=113685 seen=139711 max_begin=57993216 msgs=2990749 acc=0 [  45.277] ingest: pushed=0 pending=614721 seen"
+   ],
+   [
+    425,
+    " /dev/null & sleep 80; grep -a -E \"marker process|ingest:|apply:\" /tmp/sub.log | tail -5; ps aux|grep -cE \"[e]tl.runner|[m]ultiprocessing.spawn\"",
+    "exit code: 0 ok [  35.100] ingest: pushed=41756800 pending=244548 seen=244548 max_begin=41756800 msgs=1965434 acc=0 [  40.101] ingest: pushed=41756800 pending=2"
+   ],
+   [
+    426,
+    "grep -a -E \"marker|endmarkers|read end|EOF|Traceback\" /tmp/sub.log | head -6; ps aux | grep \"[m]ultiprocessing.spawn\" | awk '{print $2, $13, $14, $15}' | head",
+    "exit code: 0 [   0.948] alert marker: 0 [   0.954] marker process started (pid 12322) [   0.067] marker process started (1 partitions, offset 0) Exception in th"
+   ]
+  ],
+  "infra_out": [
+   [
+    114,
+    "opened (127 files, L=63551200) [stderr] bash: line 1: 38666 Killed                  ETL_RUN_CONFIG=/root/.etl-devkit/run-confi"
+   ],
+   [
+    121,
+    "3201056 corrections L=63201056 [stderr] bash: line 1: 43930 Killed                  ETL_RUN_CONFIG=/root/.etl-devkit/run-confi"
+   ],
+   [
+    124,
+    "       rows=18434 RESULT: PASS [stderr] bash: line 1: 48074 Killed                  ETL_RUN_CONFIG=/root/.etl-devkit/run-confi"
+   ],
+   [
+    206,
+    "       rows=36783 RESULT: PASS [stderr] bash: line 1: 46402 Killed                  ETL_RUN_CONFIG=/root/.etl-devkit/run-confi"
+   ],
+   [
+    215,
+    "SULT: FAIL (1 problem area(s)) [stderr] bash: line 1: 55095 Killed                  ETL_RUN_CONFIG=/root/.etl-devkit/run-confi"
+   ],
+   [
+    290,
+    "   3.791] alert producer ready [stderr] bash: line 1: 51732 Killed                  ETL_SPLIT=1 ETL_RUN_CONFIG=/root/.etl-devk"
+   ],
+   [
+    297,
+    "       rows=28592 RESULT: PASS [stderr] bash: line 1: 59027 Killed                  ETL_SPLIT=1 ETL_RUN_CONFIG=/root/.etl-devk"
+   ],
+   [
+    309,
+    "       rows=32889 RESULT: PASS [stderr] bash: line 1:  6118 Killed                  ETL_SPLIT=1 ETL_RUN_CONFIG=/root/.etl-devk"
+   ],
+   [
+    334,
+    "SULT: FAIL (5 problem area(s)) [stderr] bash: line 1: 35457 Killed                  ETL_SPLIT=2 ETL_RUN_CONFIG=/root/.etl-devk"
+   ],
+   [
+    353,
+    "exit code: 137 (no output)"
+   ],
+   [
+    356,
+    "exit code: 137 (no output)"
+   ],
+   [
+    368,
+    "exit code: 137 (no output)"
+   ],
+   [
+    371,
+    "SULT: FAIL (1 problem area(s)) [stderr] bash: line 1: 62723 Killed                  ETL_RUN_CONFIG=/root/.etl-devkit/run-confi"
+   ],
+   [
+    373,
+    "      rows=28186 RESULT: PASS [stderr] bash: line 14:  1331 Killed                  ETL_RUN_CONFIG=/root/.etl-devkit/run-confi"
+   ],
+   [
+    405,
+    "      rows=24503 RESULT: PASS [stderr] bash: line 27: 54494 Killed                  ETL_RUN_CONFIG=/root/.etl-devkit/run-confi"
+   ],
+   [
+    447,
+    "exit code: 137 (no output)"
+   ],
+   [
+    486,
+    "exit code: 137 (no output)"
+   ],
+   [
+    514,
+    ". A retried level repeats its faults. 179:| Process kill | `SIGKILL` to every submission process; `start` runs again after 5\u201315"
+   ],
+   [
+    547,
+    "ODELOSS at 1793770455 /app/work/faultrun.sh: line 18: 64631 Killed                  setsid nohup ./start >> /tmp/sub.log 2>&1 "
+   ],
+   [
+    635,
+    "DELOSS at 1793777025 /app/work/faultrun2.sh: line 18: 15016 Killed                  setsid nohup ./start >> /tmp/sub.log 2>&1 "
+   ],
+   [
+    664,
+    "e(timeout=0)``). The poll timeout never delays a record. 22:SIGKILL) gets its partitions back at once instead of waiting out th"
+   ]
+  ]
+ }
+}

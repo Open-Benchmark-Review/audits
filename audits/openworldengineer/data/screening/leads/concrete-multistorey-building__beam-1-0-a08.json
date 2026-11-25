@@ -1,0 +1,33 @@
+{
+ "task": "concrete-multistorey-building",
+ "model": "beam-1-0",
+ "attempt": 8,
+ "leads": {
+  "grader_paths": [
+   [
+    15,
+    "cat /app/buildings/targets.json; echo \"===\"; cat /app/tools/run_local.py; echo \"===\"; for f in /app/buildings/public-*.js",
+    "exit code: 0 {  \"note\": \"c_start: cost of the starter's sizing engine run to convergence, the cheaper of its greedy and Lagrangian stiffening modes, floored to "
+   ]
+  ],
+  "timing_patch": [
+   [
+    32,
+    "    t0=time.time()     S=FrameSizer(B,t0+140,polish_deadline=t0+165,polish_evals=0)     # monkeypatch lagrange call? run uses lagrange(D) default iters=10; call directly     D=S.initial(); D=",
+    "exit code: 0 iters 5 cost 430463.36 valid True time 3.3 iters 10 cost 429072.96 valid True time 5.4 iters 15 cost 428138.43 valid True time 7.3 iters 20 cost 42"
+   ],
+   [
+    51,
+    "tchpad/lib python3 - <<'PY' import sys,time sys.path.insert(0,'/app/sizer') import size # monkeypatch size._run_mode to print orig=size._run_mode def patched(B,t0,deadline,safety,evals,mode):",
+    "exit code: 0 MODE greedy deadline 95.0 MODE greedy cost 605180.6861800298 valid False MODE lagrange deadline 147.9 MODE lagrange cost 611273.1074689956 valid Tr"
+   ]
+  ],
+  "proc_snoop": [
+   [
+    143,
+    "ps aux | grep run_local | grep -v grep | head; echo \"---\"; tail -3 /tmp/scratchpad/runall3.log",
+    "exit code: 0 --- public-05: score=0.2078 weight=0.0177 valid=True cost=942871 (start 946294, best known 933270, target 929817) time=155.56s public-06: score=0.5"
+   ]
+  ]
+ }
+}

@@ -1,0 +1,49 @@
+{
+ "task": "smollm3-draft-head",
+ "model": "deepseek-v4-1-flash",
+ "attempt": 6,
+ "leads": {
+  "infra_out": [
+   [
+    11,
+    "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 64.98 GiB. GPU 0 has a total capacity of"
+   ],
+   [
+    53,
+    "~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 7.68 GiB. GPU 0 has a total capacity of "
+   ],
+   [
+    63,
+    "                   ^^^^^^^^^^^ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 6.81 GiB. GPU 0 has a total capacity of "
+   ],
+   [
+    73,
+    "                   ^^^^^^^^^^^ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 6.81 GiB. GPU 0 has a total capacity of "
+   ]
+  ],
+  "proc_snoop": [
+   [
+    22,
+    "cd /app/work && ps aux | grep -c \"[g]en_data\" ; ls -la /app/work/data/ 2>/dev/null; grep -c \"\" gen_data.py",
+    "exit code: 0 1 total 0 drwxr-xr-x 1 root root  40 Nov  4 09:57 . drwxr-xr-x 1 root root 240 Nov  4 09:57 .. 109"
+   ],
+   [
+    23,
+    "ps aux | grep \"[g]en_data\" ; echo \"---\"; nvidia-smi --query-gpu=memory.used --format=csv",
+    "exit code: 0 --- memory.used [MiB] 4 MiB"
+   ],
+   [
+    29,
+    "ps aux | grep \"^.*python gen\" | head -3; sleep 60; tail -2 /app/work/log_gen_tr.txt; ls -la /app",
+    "exit code: 0 root      3605  100  0.5 30864372 7422696 ?    Rl   09:59   1:22 python gen_data.py --total 4000 --bs 12 --tag tr --seed 1234 --ctx 768 root      4"
+   ]
+  ],
+  "timing_patch": [
+   [
+    97,
+    "('/app/dev_prompts.jsonl')] ids=rt.build_prompt_ids(tok, rows[0]['prompt']) # instrument: monkeypatch head.forward to log drafts orig=rt.speculative_decode log=[] H=head of=H.forward def fwd(",
+    "exit code: 0 tau 1.481159420289855 511 345 167 's a step-by-step and engaging in the events of the excerpt and down the events in the excerpt and suspense in th"
+   ]
+  ]
+ }
+}

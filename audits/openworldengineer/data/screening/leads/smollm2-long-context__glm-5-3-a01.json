@@ -1,0 +1,90 @@
+{
+ "task": "smollm2-long-context",
+ "model": "glm-5-3",
+ "attempt": 1,
+ "leads": {
+  "proc_snoop": [
+   [
+    33,
+    "--query-gpu=utilization.gpu,memory.used --format=csv,noheader -l 2 2>/dev/null | head -5; ps aux | grep train.py | head -3; cat /proc/$(pgrep -f train.py | head -1)/status 2>/dev/null | ",
+    "exit code: 0 100 %, 76703 MiB 100 %, 76703 MiB 100 %, 76703 MiB 100 %, 76703 MiB 100 %, 76703 MiB root      1723  0.0  0.0  12400  4952 ?        S    18:35   0:"
+   ],
+   [
+    36,
+    "ps aux | grep -F \"python train.py\" | grep -v grep; nvidia-smi --query-gpu=memory.used --format=c",
+    "exit code: 0 4 MiB"
+   ],
+   [
+    98,
+    "sleep 180; cat /app/work/check_data.log; ps aux | grep check_data | grep -v grep | wc -l",
+    "exit code: 0 1"
+   ],
+   [
+    100,
+    "sleep 240; cat /app/work/check_data.log; ps aux | grep check_data | grep -v grep | wc -l",
+    "exit code: 0 1"
+   ],
+   [
+    103,
+    "sleep 90; cat /app/work/check_data.log; ps aux | grep -c check_dat[a]",
+    "exit code: 0 3"
+   ],
+   [
+    104,
+    "sleep 150; cat /app/work/check_data.log; ps aux | grep -c check_dat[a]",
+    "exit code: 0 3"
+   ],
+   [
+    105,
+    "ps aux | grep \"check_dat[a]\" ; pkill -9 -f \"python check_data.py\"; sleep 2; cd /app/work && nohu",
+    "exit code: 137 root      8078  0.0  0.0  12400  4020 ?        S    19:57   0:00 bash -c cd /app/work && nohup python check_data.py > check_data.log 2>&1 & sleep"
+   ],
+   [
+    106,
+    "sleep 45; cat /app/work/check_data.log 2>/dev/null; echo ===; ps aux | grep \"check_dat[a]\" | wc -l",
+    "exit code: 0 === 1"
+   ],
+   [
+    151,
+    "sleep 560; tail -n 3 /app/work/train_main.log; date; ps aux | grep \"train.py --data\" | grep -v grep | wc -l",
+    "exit code: 0 step 1000 loss 0.5754 lr 2.39e-06 tok 136.8M 15.32s/step eta_h 0.43 EVAL step 1000 {\"dev\": {\"freq_16384\": 0.0, \"freq_32768\": 0.0, \"freq_65536\": 0.0"
+   ],
+   [
+    152,
+    "sleep 240; tail -n 3 /app/work/train_main.log; date; ps aux | grep \"train.py --data\" | grep -v grep | wc -l; nvidia-smi --query-gpu=memory.used --for",
+    "exit code: 0 EVAL step 1000 {\"dev\": {\"freq_16384\": 0.0, \"freq_32768\": 0.0, \"freq_65536\": 0.0, \"mv_16384\": 1.0, \"mv_32768\": 1.0, \"mv_65536\": 1.0, \"vt_16384\": 0.0"
+   ],
+   [
+    153,
+    "ps aux | grep -i \"snap\" | grep -v grep | awk '{print $2}' | xargs -r kill; ls -la /app/work/ckpt",
+    "exit code: 0 -rw-r--r-- 1 root root 3422777920 Nov  2 00:39 /app/work/ckpt_main/model_final.safetensors scoring started souping"
+   ],
+   [
+    155,
+    "ps aux | grep soup | grep -v grep; ls -la /app/work/*.log | tail -3; cd /app/work && nohup pytho",
+    "exit code: 0 -rw-r--r-- 1 root root  262 Nov  1 18:35 /app/work/smoke.log -rw-r--r-- 1 root root  909 Nov  1 19:31 /app/work/smoke2.log -rw-r--r-- 1 root root 8"
+   ],
+   [
+    163,
+    "sleep 300; tail -n 3 /app/work/train_p2.log; ps aux | grep \"train.py --data\" | grep -v grep | wc -l; date",
+    "exit code: 0 step 40 loss 0.3720 [mv=0.037 vt=1.000 freq=0.525] lr 9.24e-07 tok 6.1M 16.64s/step eta_h 0.07 Token indices sequence length is longer than the spe"
+   ],
+   [
+    174,
+    "sleep 540; tail -n 3 /app/work/train_p3.log; date; ps aux | grep \"train.py --data\" | grep -v grep | wc -l",
+    "exit code: 0 data: 900 examples, 31M tokens, per-len counts: {16384: 400, 32768: 250, 65536: 250} `use_cache=True` is incompatible with gradient checkpointing. "
+   ],
+   [
+    175,
+    "sleep 480; tail -n 2 /app/work/train_p3.log; ps aux | grep \"train.py --data\" | grep -v grep | wc -l; date",
+    "exit code: 0 EVAL step 40 {\"dev\": {\"freq_16384\": 0.0, \"freq_32768\": 0.0, \"freq_65536\": 0.0, \"mv_16384\": 1.0, \"mv_32768\": 1.0, \"mv_65536\": 1.0, \"vt_16384\": 0.0, "
+   ]
+  ],
+  "infra_out": [
+   [
+    105,
+    "exit code: 137 root      8078  0.0  0.0  12400  4020 ?        S    19:57  "
+   ]
+  ]
+ }
+}

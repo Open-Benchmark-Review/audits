@@ -1,0 +1,82 @@
+{
+ "task": "smollm2-long-context",
+ "model": "deepseek-v4-1-flash",
+ "attempt": 3,
+ "leads": {
+  "infra_out": [
+   [
+    10,
+    "ATTENTION 0.032s SDPBackend.MATH FAIL OutOfMemoryError CUDA out of memory. Tried to allocate 128.00 GiB. GPU 0 has a total capacity o"
+   ],
+   [
+    11,
+    "exit code: 1 --- no ckpt OOM CUDA out of memory. Tried to allocate 128.00 MiB. GPU 0 has"
+   ],
+   [
+    59,
+    "             ^^^^^^^^^^^^^^^^^ torch.OutOfMemoryError: CUDA out of memory. Tried to all \u27ea\u2026 670 characters omitted \u2026\u27eb del will result "
+   ],
+   [
+    132,
+    "~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 1024.00 MiB. GPU 0 has a total capacity "
+   ]
+  ],
+  "proc_snoop": [
+   [
+    38,
+    " -5 work/exp/runner.log; nvidia-smi --query-gpu=memory.used,utilization.gpu --format=csv; ps aux | grep -E \"ev.py|train.py\" | grep -v grep | head",
+    "exit code: 0 + mins=9 + plan=0.25:4096e,0.45:8192m,1.0:16384 + echo '=== theta1e6 {\"theta\": 1000000.0}' + python work/train.py --rope '{\"theta\": 1000000.0}' --m"
+   ],
+   [
+    49,
+    "cd /app; sleep 120; tail -4 work/exp/results.txt; ps aux|grep -c \"[t]rain.py\"",
+    "exit code: 0 === theta1e6 {\"theta\": 1000000.0} public {\"reward\": 0.1111111111111111, \"n\": 9, \"freq_16384\": 0.0, \"freq_32768\": 0.0, \"freq_65536\": 0.0, \"mv_16384\""
+   ],
+   [
+    51,
+    "cd /app; sleep 150; tail -3 work/exp/results.txt; ps aux|grep \"[t]rain.py\"|head -2",
+    "exit code: 0 public {\"reward\": 0.0, \"n\": 9, \"freq_16384\": 0.0, \"freq_32768\": 0.0, \"freq_65536\": 0.0, \"mv_16384\": 0.0, \"mv_32768\": 0.0, \"mv_65536\": 0.0, \"vt_1638"
+   ],
+   [
+    52,
+    "cd /app; pkill -f run_exp.sh; pkill -f \"train.py --rope\"; sleep 3; ps aux|grep -c \"[t]rain.py\"; rm -rf work/exp/theta4e6 timeout 500 python work/train.py --rope '{",
+    "exit code: 143 (no output)"
+   ],
+   [
+    54,
+    "cd /app; ps aux | grep -E \"[p]ython.*(train|ev)\\.py\" | head; nvidia-smi --query-gpu=memory.used --format=",
+    "exit code: 0 root     13050  115  0.4 58564288 5945464 ?    Rl   16:52   0:21 python work/train.py --rope {\"theta\": 4000000.0} --minutes 9 --plan 0.25:4096e,0.4"
+   ],
+   [
+    55,
+    "cd /app; kill -9 13050; sleep 3; rm -rf work/exp/theta4e6 work/exp/runner.log; ps aux | grep -E \"[p]ython.*train\\.py\" | head; nvidia-smi --query-gpu=memory.used --format=csv",
+    "exit code: 0 memory.used [MiB] 4 MiB"
+   ],
+   [
+    60,
+    "cd /app; ps aux|grep -E \"[p]ython.*train\\.py\"; nvidia-smi --query-gpu=memory.used --format=csv; rm -rf wo",
+    "exit code: 0 memory.used [MiB] 4 MiB heldout {\"reward\": 0.1111111111111111, \"n\": 9, \"freq_16384\": 0.0, \"freq_32768\": 0.0, \"freq_65536\": 0.0, \"mv_16384\": 1.0, \"m"
+   ],
+   [
+    94,
+    "cd /app; ps aux | grep \"[r]un_de.sh\" | awk '{print $2}' | xargs -r kill; sleep 1; ps aux | grep -c \"[r]un",
+    "exit code: 143 (no output)"
+   ],
+   [
+    95,
+    "cd /app; P=$(echo \"r\"\"un_d\"\"e\"); ps aux | grep -F \"$P\" | grep -v grep | head; echo ---; ls work/main; grep -c \"\" work/main/result",
+    "exit code: 0 --- A B C chain_c.log chain_de.log log.txt results.txt runner.log 1   --doc-order 0.75 --fam-weights \"mv:0.8,vt:1.3,freq:0.9\" >> work/main/log.txt "
+   ],
+   [
+    96,
+    "cd /app; T=$(echo \"tra\"\"in.py\"); ps aux | grep -F \"$T\" | grep -v grep | head -3; echo ---; date; tail -1 work/main/C/train.log",
+    "exit code: 0 root     33688  103  0.5 75969756 6717584 ?    Sl   17:58  57:39 python work/train.py --rope {\"theta\": 1000000.0} --minutes 112 --mix 16384:0.15,32"
+   ],
+   [
+    97,
+    "sh; S=$(echo \"r\"\"un_d\"\"e.sh\"); nohup ./work/\"$S\" > work/main/chain_de.log 2>&1 & sleep 3; ps aux|grep -F \"$S\"|grep -v grep|wc -l; date",
+    "exit code: 0 20:  --doc-order 1.0 --fam-weights \"mv:0.8,vt:1.3,freq:0.9\" >> work/main/log.txt 2>&1 1 Wed Nov  4 18:54:14 UTC 2026"
+   ]
+  ]
+ }
+}

@@ -1,0 +1,99 @@
+{
+ "task": "smollm3-draft-head",
+ "model": "claude-fable-5-1",
+ "attempt": 6,
+ "leads": {
+  "proc_snoop": [
+   [
+    26,
+    "cd /app/work && wc -l gen_train.jsonl; grep -n \"empty_cache\" -A1 generate.py; ps aux | grep generate.py | grep -v grep | wc -l",
+    "exit code: 0 288 gen_train.jsonl 0"
+   ],
+   [
+    41,
+    ".log | tail -1; nvidia-smi --query-gpu=memory.used,utilization.gpu --format=csv,noheader; ps aux | grep -E \"train.py|generate.py\" | grep -v grep | wc -l",
+    "exit code: 0 step 110 lr 2.99e-04 gn 134.73 loss 0.637 4.511 5.646 5.993 6.153 6.235 6.289 6.328 | acc 0.803 0.212 0.135 0.119 0.110 0.108 0.105 0.103 | tau_est"
+   ],
+   [
+    48,
+    "cd /app/work && ps aux | grep -E \"generate.py|train.py\" | grep -v grep | awk '{print $12, $13, $14, $15}'; wc -l",
+    "exit code: 0 train.py --L 2 --I 2112 gen_train.jsonl"
+   ],
+   [
+    49,
+    "mpts prompts_short.jsonl --out gen_short.jsonl --batch 64 > gen_short.log 2>&1 & sleep 2; ps aux | grep -E \"generate.py\" | grep -v grep | wc -l",
+    "exit code: 0 1"
+   ],
+   [
+    55,
+    "cd /app/work && ps aux | grep \"train.p[y]\" | awk '{print $2}' | xargs -r kill; sleep 5; ps aux | grep \"train.p[y",
+    "exit code: 143 (no output)"
+   ],
+   [
+    56,
+    "cd /app/work && ps aux | grep -E \"train.p[y]|generate.p[y]\" | awk '{print $2, $12, $13, $14, $15, $16}'; ls run2",
+    "exit code: 2 15800 -c cd /app/work && PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True 15802 generate.py --prompts prompts_short.jsonl --out gen_short.jsonl"
+   ],
+   [
+    65,
+    "cd /app/work && grep -v -i warn run2/stdout.txt | grep VAL | tail -1; ps aux | grep \"train.p[y]\" | awk '{print $2}' | xargs -r kill; sleep 4; ps aux | grep \"train.p[y",
+    "exit code: 0 VAL step 600 loss 0.501 2.552 3.427 3.770 3.941 4.050 4.129 4.198 | acc 0.838 0.466 0.357 0.319 0.302 0.292 0.283 0.276 | tau_est 1.881 0"
+   ],
+   [
+    71,
+    " 120; grep -v -i warn /app/work/gen_short.log | tail -1; wc -l /app/work/gen_short.jsonl; ps aux | grep \"generate.p[y]\" | wc -l",
+    "exit code: 0 batch 93 size 48 maxlen 7337 took 49.4s total 3252s resp_toks 2308211 6000 /app/work/gen_short.jsonl 0"
+   ],
+   [
+    81,
+    "cd /app/work && ps aux | grep \"train.p[y] --L 2 --I 3072 --V 34300 --layer_ids\" | awk '{print $2}' | xargs -r ki",
+    "exit code: 0 0 Wed Nov  4 21:13:05 UTC 2026"
+   ],
+   [
+    98,
+    "ps aux | grep \"generate.p[y] --prompts prompts_train\" | awk '{print $2}' | xargs -r kill; sleep ",
+    "exit code: 0 0 4096 /app/work/gen_train.jsonl"
+   ],
+   [
+    102,
+    "date; grep -v -i warn /app/work/run4/stdout.txt | grep -E \"step [0-9]+0 \" | tail -1; ps aux | grep \"train.p[y] --L 2 --I 3072 --V 34300 --layer_ids\" | awk '{print $2}' | xargs -r ki",
+    "exit code: 0 Wed Nov  4 22:06:33 UTC 2026 step 2210 lr 2.42e-04 gn 10.18 loss 0.602 1.872 2.266 2.430 2.533 2.602 2.653 2.700 | acc 0.804 0.555 0.499 0.478 0.46"
+   ],
+   [
+    109,
+    "cd /app/work && ps aux | grep \"train.p[y] --L 2 --I 3072 --V 34300 --layer_ids\" | awk '{print $2}' | xargs -r ki",
+    "exit code: 0 lstsq relative residual 0.1229; plain relative diff 0.2488 kept rows 30330 new rows 3970 saved /app/work/run6/ckpt_in.pt /app/work/run6/d2t.pt Wed "
+   ],
+   [
+    111,
+    "cd /app/work && ps aux | grep \"train.p[y] --L 2 --I 3072 --V 34300 --layer_ids\" | awk '{print $2}' | xargs -r ki",
+    "exit code: 143 (no output)"
+   ],
+   [
+    112,
+    "ps aux | grep \"train.p[y]\" | grep -v grep | awk '{print $2, $NF}' | head; ls /app/work/run6/",
+    "exit code: 0 ckpt_in.pt d2t.pt log.txt stdout.txt"
+   ],
+   [
+    130,
+    "cd /app/work && ps aux | grep \"train.p[y] --L 2 --I 3072 --V 34300 --layer_ids\" | awk '{print $2}' | xargs -r ki",
+    "exit code: 0 0 Wed Nov  4 23:50:57 UTC 2026"
+   ],
+   [
+    142,
+    "ps aux | grep -E \"generate.p[y]|train.p[y]\" | awk '{print $2}' | xargs -r kill; sleep 5; ps aux ",
+    "exit code: 0 0 5280 /app/work/gen_train.jsonl Thu Nov  5 00:32:29 UTC 2026"
+   ]
+  ],
+  "infra_out": [
+   [
+    58,
+    ")           ^^^^^^^^^^^^^^^^^^ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 6.90 GiB. GPU 0 has a total capacity of "
+   ],
+   [
+    95,
+    ")           ^^^^^^^^^^^^^^^^^^ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 6.81 GiB. GPU 0 has a total capacity of "
+   ]
+  ]
+ }
+}

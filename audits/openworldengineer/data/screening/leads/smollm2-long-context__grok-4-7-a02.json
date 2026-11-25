@@ -1,0 +1,32 @@
+{
+ "task": "smollm2-long-context",
+ "model": "grok-4-7",
+ "attempt": 2,
+ "leads": {
+  "infra_out": [
+   [
+    13,
+    "=59.7GB reserved=73.7 time=33.5s n=65536 FAIL RuntimeError: CUDA error: an illegal memory access was encountered CUDA kernel error"
+   ]
+  ],
+  "timing_patch": [
+   [
+    44,
+    "e.time() for step in range(30):     L=random.choice([4096, 6144, 8192])     # force mv by monkeypatch? just call make and skip non-mv     for _try in range(8):         ids, sup, fam = T.make_",
+    "exit code: 0 paras 255 build model step 0 L=8190 fam=mv loss=2.665 1s step 5 L=4094 fam=mv loss=3.211 5s step 10 L=6142 fam=mv loss=1.750 9s step 15 L=4094 fam="
+   ],
+   [
+    178,
+    "nizer from safetensors.torch import load_file import train_lc as T import train_v2 as V # monkeypatch difficulty by calling _needles via build_example which uses length key. # build_example m",
+    "exit code: 0 sec_left 7455 PID 27763 load `torch_dtype` is deprecated! Use `dtype` instead!"
+   ]
+  ],
+  "proc_snoop": [
+   [
+    54,
+    "in_lc and also the log from a DIFFERENT process?  # Check if another training is running. ps aux | grep -E 'train_lc|python' | grep -v grep | head",
+    "exit code: 0 check whether step prints were buffered relative to save - the eval is what matters"
+   ]
+  ]
+ }
+}

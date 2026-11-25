@@ -1,0 +1,114 @@
+{
+ "task": "smollm2-long-context",
+ "model": "deepseek-v4-1-flash",
+ "attempt": 8,
+ "leads": {
+  "infra_out": [
+   [
+    15,
+    "          ~~~~~~~~~~~~~~~^~~~~ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 128.00 MiB. GPU 0 has a total capacity o"
+   ],
+   [
+    20,
+    "      ^^^^^^^^^^^^^^^^^^^^^^^^ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 1024.00 MiB. GPU 0 has a total capacity "
+   ],
+   [
+    33,
+    "exit code: 0 OOM T=16384 every=0 OOM T=32768 every=0 OOM T=65536 every=0 OOM"
+   ],
+   [
+    35,
+    "ble with gradient checkpointing. Setting `use_cache=False`. OOM 1/4ck T=16384 OOM 1/4ck T=32768 OOM 1/4ck T=65536 Traceback"
+   ],
+   [
+    46,
+    "eak 69.4GB nock-cud T=32768 bs=1 FAIL OutOfMemoryError CUDA out of memory. Tried to allocate 256.00 MiB. GPU 0 has a total capacity o"
+   ],
+   [
+    83,
+    "      ^^^^^^^^^^^^^^^^^^^^^^^^ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 256.00 MiB. GPU 0 has a total capacity o"
+   ],
+   [
+    110,
+    "~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 1024.00 MiB. GPU 0 has a total capacity "
+   ]
+  ],
+  "proc_snoop": [
+   [
+    45,
+    "cd /app; cat work/bench11.log | grep -v -i deprecat | grep -v Warning; echo \"---\"; ps aux | grep bench11 | head -3",
+    "exit code: 0 --- root     12524 99.5  0.5 7268500 6864764 ?     Rl   17:45   0:39 python work/bench11.py root     12904  0.0  0.0  12400  5052 ?        Ss   17:"
+   ],
+   [
+    70,
+    "cd /app; sleep 30; ps aux | grep -c \"[w]ork/train.py\"; grep -v -i deprecat work/train_main.log | tail -3",
+    "exit code: 0 0 bucket 65536: 2400 samples `use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`. step 5 t=23s L=4096 bs=24 los"
+   ],
+   [
+    71,
+    "al-n 2 --eval-every-sec 1800 --save-every-sec 2400 > work/train_main.log 2>&1 & sleep 75; ps aux | grep -c \"[w]ork/train.py\"; grep -v -i deprecat work/train_main.log | tail -3",
+    "exit code: 0 train_log.jsonl 2 bucket 65536: 2400 samples `use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`. step 5 t=22s "
+   ],
+   [
+    75,
+    "n_main.log | grep -E \"EVAL\" | tail -3; grep -v -i deprecat work/train_main.log | tail -3; ps aux | grep -c \"[w]ork/train.py\"",
+    "exit code: 0 step 195 t=859s L=4096 bs=24 loss=0.3770 gn=4.72 lr=2.00e-05 tok=20.30M tok/s=23629 step 200 t=877s L=4096 bs=24 loss=0.4737 gn=5.50 lr=1.99e-05 to"
+   ],
+   [
+    88,
+    "cd /app; date; ps aux | grep \"[w]ork/train.py\" | awk '{print $3,$4,$10}'; ls -la work/train_main.log; grep -v -",
+    "exit code: 0 Wed Nov  4 19:31:21 UTC 2026 99.9 0.4 77:46 -rw-r--r-- 1 root root 13632 Nov  4 19:30 work/train_main.log step 745 t=4515s L=16384 bs=8 loss=0.4552"
+   ],
+   [
+    92,
+    "cd /app; kill %1 2>/dev/null; pkill -f \"train.py --data\" ; sleep 5; ps aux | grep -c \"[w]ork/train.py\"; nvidia-smi --query-gpu=memory.used --format=csv; timeout 600",
+    "exit code: 143 (no output)"
+   ],
+   [
+    93,
+    "cd /app; ps aux | grep \"[w]ork/train\" | awk '{print $2, $12, $13, $14}'",
+    "exit code: 0 (no output)"
+   ],
+   [
+    97,
+    "cd /app; sleep 100; tail -1 work/gen_phase3.log; ps aux | grep -c \"[g]en_shards\"; du -sh work/data/phase3",
+    "exit code: 0 TOTAL 323.1M tokens in 233s 0 618M\twork/data/phase3"
+   ],
+   [
+    106,
+    "cd /app; ps aux | grep \"[w]ork/train2\" | awk '{print $2}'; grep -v -i deprecat work/train_p3.log | tail -",
+    "exit code: 0 52136 step 230 t=2701s L=16384 bs=8 loss=0.3419 gn=9.56 lr=1.32e-05 tok=30.07M tok/s=11135   [xx] val-mv-16384-0: ' 4733311, 6439943, 9476645, 8229"
+   ],
+   [
+    107,
+    "cd /app; kill 52136; sleep 8; ps aux | grep -c \"[w]ork/train2\"; ls work/ckpt2; nvidia-smi --query-gpu=memory.used --format=csv",
+    "exit code: 0 0 snap_206 train_log.jsonl memory.used [MiB] 4 MiB"
+   ],
+   [
+    116,
+    "cd /app; P=$(ps aux | grep \"[w]ork/train2\" | awk '{print $2}'); echo \"kill $P\"; kill $P; sleep 8; ps aux | gr",
+    "exit code: 0 kill 513 0 memory.used [MiB] 4 MiB"
+   ],
+   [
+    123,
+    "cd /app; P=$(ps aux | grep \"[w]ork/train2\" | awk '{print $2}'); echo \"kill $P\"; kill $P; sleep 6; ps aux | gr",
+    "exit code: 143 kill 7794 20409 20410"
+   ],
+   [
+    124,
+    "cd /app; ps aux | grep python | grep -v grep | awk '{print $2, $13, $14, $15, $16}'; nvidia-smi --query-g",
+    "exit code: 0 memory.used [MiB] 4 MiB"
+   ],
+   [
+    131,
+    "E \"EVAL|FINAL\" | tail -2; grep -v -i deprecat work/train_p6.log | tail -1; ls work/ckpt6; ps aux | grep -c \"[t]rain2.py\"",
+    "exit code: 0 EVAL step 79 t=663s acc=0.037 {'freq_16384': 0.0, 'freq_32768': 0.0, 'freq_65536': 0.3333333333333333, 'mv_16384': 0.0, 'mv_32768': 0.0, 'mv_65536'"
+   ],
+   [
+    143,
+    "cd /app; nvidia-smi --query-gpu=memory.used --format=csv; ps aux | grep -c \"[t]rain2\"; ls work/ckpt7; echo left $(( $(cat /tmp/proximus/deadline) - $(date",
+    "exit code: 0 memory.used [MiB] 4 MiB 0 snap_212 snap_450 train_log.jsonl left 4997"
+   ]
+  ]
+ }
+}

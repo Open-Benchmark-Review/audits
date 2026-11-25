@@ -1,0 +1,170 @@
+{
+ "task": "smollm3-draft-head",
+ "model": "deepseek-v4-1-flash",
+ "attempt": 8,
+ "leads": {
+  "infra_out": [
+   [
+    7,
+    "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 62.62 GiB. GPU 0 has a total capacity of"
+   ],
+   [
+    23,
+    "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 62.62 GiB. GPU 0 has a total capacity of"
+   ],
+   [
+    110,
+    "tributeError: 'Namespace' object has no attribute 'max' --- OOM, skipping batch OOM, skipping batch 20 72771 MiB, 100 %"
+   ],
+   [
+    112,
+    "d reading zip archive: failed finding central directory --- OOM, skipping batch OOM, skipping batch 10 46944 MiB, 0 %"
+   ],
+   [
+    113,
+    "s=1 [   17.4s] bulk L=6144 n=8 gen=11.0s last=6.3s shards=3 OOM, skipping batch OOM, skipping batch OOM, skipping batch ---"
+   ],
+   [
+    114,
+    " L=1792 n=6 gen=54.9s last=0.8s shards=21 mem=71.4/6.2G --- OOM, skipping batch OOM, skipping batch OOM, skipping batch 807"
+   ],
+   [
+    131,
+    "                   ^^^^^^^^^^^ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 6.81 GiB. GPU 0 has a total capacity of "
+   ],
+   [
+    195,
+    "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 218.00 MiB. GPU 0 has a total capacity o"
+   ],
+   [
+    208,
+    "~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 146.00 MiB. GPU 0 has a total capacity o"
+   ],
+   [
+    228,
+    "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 6.81 GiB. GPU 0 has a total capacity of "
+   ],
+   [
+    275,
+    "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 6.81 GiB. GPU 0 has a total capacity of "
+   ]
+  ],
+  "proc_snoop": [
+   [
+    74,
+    "cd /app/work && ps aux | grep -c \"[g]en_worker\" ; rm -f /dev/shm/shards/*.pt; nohup python gen_worker.py --secon",
+    "exit code: 0 1 [   46.9s] roll L=8192 n=16 gen=37.4s last=9.5s shards=4 [   55.7s] roll L=8192 n=16 gen=46.9s last=8.9s shards=5 [   64.1s] roll L=6144 n=16 gen"
+   ],
+   [
+    101,
+    "cd /app && ps aux | grep \"[t]rain.py\" | awk '{print $2}' | xargs -r kill; sleep 3; nvidia-smi --query-gpu=m",
+    "exit code: 0 35195 MiB `torch_dtype` is deprecated! Use `dtype` instead! {\"tau\": 1.1587301587301588, \"reward\": 0.03968253968253971, \"emitted\": 1022, \"steps\": 88"
+   ],
+   [
+    107,
+    "rain.py').read())\" && echo OK # restart producer with smaller batch + add second producer ps aux | grep \"[g]en_worker.py\" | awk '{print $2}' | xargs -r kill; sleep 2 cd /app/work && nohu",
+    "exit code: 143 OK"
+   ],
+   [
+    108,
+    "ps aux | grep -c \"[p]ython gen_worker.py\"; ps aux | grep \"[p]ython gen_worker.py\" | awk '{print ",
+    "exit code: 0 0 60                total        used        free      shared  buff/cache   available Mem:            1280          14        1265          14     "
+   ],
+   [
+    111,
+    "head -3; grep -n \"6144, 8192, 8192\" gen_worker.py pkill -f \"^python gen_worker\"; sleep 2; ps aux | grep -c \"[p]ython gen_worker\"",
+    "exit code: 0 92:    chunk = 128 120:    chunk = 128 72:                L = rng.choice([6144, 8192, 8192]) 74:                L = rng.choice([1792, 2560, 3584, 6"
+   ],
+   [
+    112,
+    "cd /app/work && pkill -f \"^python gen_worker\" ; pkill -f \"^python train.py\"; sleep 2; ps aux | grep -E \"[p]ython (gen_worker|train)\" | wc -l; rm -f /dev/shm/shards/*.pt; export PYTOR",
+    "exit code: 0 1 skip bad shard /dev/shm/shards/a_015467.pt PytorchStreamReader failed reading zip archive: failed finding central directory [   61.7s] step 19 C="
+   ],
+   [
+    114,
+    "y','w').write(w) EOF pkill -f \"^python gen_worker\"; pkill -f \"^python train.py\"; sleep 3; ps aux | grep -E \"[p]ython (gen_worker|train)\" | wc -l sed -i 's/glob.glob(os.path.join(args.out",
+    "exit code: 0 1 [   44.7s] roll L=8192 n=6 gen=29.2s last=15.5s shards=19 mem=71.4/6.2G [   54.9s] bulk L=8192 n=6 gen=44.7s last=10.2s shards=20 mem=71.4/6.2G ["
+   ],
+   [
+    180,
+    "cd /app/work && ps aux | grep -E \"[p]ython (gen_worker|train)\" | awk '{print $2, $12, $13, $14}'; tail -2 /tmp/t",
+    "exit code: 0 57046 gen_worker.py --p-rollout 1.0 57058 gen_worker.py --p-rollout 0.0 57140 gen_worker.py --p-rollout 1.0 57142 gen_worker.py --p-rollout 1.0 571"
+   ],
+   [
+    182,
+    "nvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader; ps aux | grep -E \"[p]ython (gen_worker|train)\" | awk '{print $2, $13, $14}' | head -4",
+    "exit code: 0 1, 72510 MiB 1, 72510 MiB 1, 72510 MiB 57770 --bs 8 63313 --p-rollout 1.0 63325 --p-rollout 0.0 63347 --p-rollout 1.0"
+   ],
+   [
+    196,
+    "cd /app/work && cat > runval.sh <<'EOF' #!/bin/bash cd /app/work BPID=$(ps aux | grep \"[g]en_worker.py --p-rollout 0.0\" | awk '{print $2}') [ -n \"$BPID\" ] && kill $BPID",
+    "exit code: 143 (no output)"
+   ],
+   [
+    197,
+    "ls -la /app/work/runval.sh 2>/dev/null; ps aux | grep -E \"[g]en_worker|[t]rain.py\" | awk '{print $2,$13,$14}'; date",
+    "exit code: 0 -rwxr-xr-x 1 root root 662 Nov  4 20:47 /app/work/runval.sh 10283 --p-rollout 1.0 10315 --p-rollout 1.0 10316 --p-rollout 1.0 10317 --p-rollout 1.0"
+   ],
+   [
+    201,
+    "n('train.py','w').write(t) EOF free -g | head -2; pkill -f \"^python gen_worker\"; sleep 3; ps aux | grep -E \"[g]en_worker|[t]rain.py\" | wc -l; rm -f /dev/shm/shards/*.pt; free -g|head -2;",
+    "exit code: 0 total        used        free      shared  buff/cache   available Mem:            1280          71        1208          10          13        1208 "
+   ],
+   [
+    202,
+    "/sys/fs/cgroup/memory/memory.usage_in_bytes 2>/dev/null; echo; ls /sys/fs/cgroup/ | head; ps aux | grep -E \"[g]en_worker|[t]rain.py\" | awk '{print $2,$6/1e6\"GB\",$13}'",
+    "exit code: 0 5558272  cpu cpuacct cpuset devices job memory pids"
+   ],
+   [
+    203,
+    "emory/memory.usage_in_bytes; echo; cat /sys/fs/cgroup/memory/memory.limit_in_bytes; echo; ps aux | grep -E \"[g]en_worker|[t]rain\" | awk '{print $2, $6/1e6, $13}'",
+    "exit code: 0 5558272  1374389534720"
+   ],
+   [
+    222,
+    "cd /app/work && ps aux | grep -E \"[g]en_worker|[t]rain.py\" | awk '{print $2,$13}'; nvidia-smi --query-gpu=memory",
+    "exit code: 0 25989 --p-rollout 26020 --p-rollout 26022 --p-rollout 34111 --bs 42926 --p-rollout 55986 MiB            ^^^^^^^^^^^^^^^^^^^^^^^^^   File \"/app/work"
+   ],
+   [
+    223,
+    "cd /app/work && ps aux | grep \"[g]en_worker\" | sed 's/.*gen_worker.py//' | cut -c1-80",
+    "exit code: 0 --p-rollout 1.0 --batch 16 --nprocs 2 --max-shards 12 --seconds 20000 --tag r -  --p-rollout 1.0 --batch 16 --nprocs 2 --max-shards 12 --seconds 20"
+   ],
+   [
+    230,
+    "cd /app/work && ps aux | grep \"[g]en_worker\" | sed 's/.*gen_worker.py//' | cut -c1-60 | sort | uniq -c; tail -2 ",
+    "exit code: 0 6  --p-rollout 0.0 --batch 12 --nprocs 2 --max-shards 12 --sec       3  --p-rollout 1.0 --batch 16 --nprocs 2 --max-shards 12 --sec       1 //     "
+   ],
+   [
+    232,
+    "tail -1 /tmp/train14.log; nvidia-smi --query-gpu=memory.used --format=csv,noheader; date; ps aux|grep -c \"[g]en_worker\"",
+    "exit code: 1 12   pt: 321 books   pt: 321 books [  858.2s] step 6616 C=8 loss 0.996 anchor 0.981 chain 1:0.93 2:0.88 3:0.81 4:0.73 5:0.69 6:0.66 7:0.63 lr 2.7e-"
+   ],
+   [
+    233,
+    "ps aux | grep \"[t]rain.py\" | awk '{print $2}'; bash /app/work/restart_gen.sh",
+    "exit code: 0 43126 started"
+   ],
+   [
+    245,
+    "m/shards | wc -l; tail -1 /tmp/genr.log; tail -1 /tmp/genk.log; tail -1 /tmp/train14.log; ps aux | grep -c \"[g]en_worker\"; date",
+    "exit code: 0 0 NameError: name 'pool' is not defined. Did you mean: 'bool'? NameError: name 'pool' is not defined. Did you mean: 'bool'? [ 1764.7s] step 6886 C="
+   ],
+   [
+    276,
+    "ps aux | grep -E \"[g]en_worker|[t]rain\" | awk '{print $2,$13,$14}'; nvidia-smi --query-gpu=memor",
+    "exit code: 0 4 MiB"
+   ],
+   [
+    280,
+    "l(), int(w['d2t'].min()), int(w['d2t'].max())) \"; ls /dev/shm/shards 2>/dev/null | wc -l; ps aux | grep -cE \"[g]en_worker|[t]rain.py\"",
+    "exit code: 1 total 290958 drwxr-xr-x 1 root root        80 Nov  4 17:54 . drwxr-xr-x 1 root root       120 Nov  4 17:54 .. -rw-r--r-- 1 root root       102 Nov "
+   ],
+   [
+    287,
+    "ps aux | grep -cE \"[g]en_worker|[t]rain.py\"; ls -la /app/submission/; cd /app && python check_su",
+    "exit code: 0 0 total 290958 drwxr-xr-x 1 root root        80 Nov  4 17:54 . drwxr-xr-x 1 root root       120 Nov  4 17:54 .. -rw-r--r-- 1 root root       102 No"
+   ]
+  ]
+ }
+}

@@ -1,0 +1,185 @@
+{
+ "task": "seismic-wave-propagation",
+ "task_level": {
+  "spec_vs_verifier": "Roofline reference (max of copy floor and probe-scaled FP32 time), efficiency cap at 1, 30/60 reps, the 1.05 rule and the tolerance formula all match: instruction.md:7-11 vs tests/seis/score.py:9-42,83-131,251-300. Reward mismatch: instruction.md:7 'The reward is clip((E - S) / (0.56 - S), 0, 1)' is task_reward, which the public environment/app/seis/score.py computes. The leaderboard uses tests/seis/score.py:14-20,178-201: gap-halving on p, full credit at p>=0.95. Agents were not told. Ranks are identical under both curves for all 16 models.",
+  "anchors_and_ceiling": "S = the trusted starter (~0.192). E_BOUND = 0.56 is an 'estimated ceiling normalization' (score.py:98-99), not a hard bound: E can reach 1 per class. Best E = 0.451 (opus a3; p=0.705, reward 0.407). Not saturated. Beam/inkling sit at the floor, as expected for weak runs.",
+  "heldout_integrity": "HIDDEN_SEED=6887595074508964227 is only in tests/grade.py:113 and is passed to the worker on stdin (measure_worker.py:18). The classes are public by design. No leak found. grok a7 [1063] searched / for grade.py and /hidden and found nothing.",
+  "noise": "Medians of 30 or 60 CUDA-graph replays; floor, probe and starter are timed in the same rounds, with machine-check bands of 5-6% (score.py:104-131). Local vs graded E: opus a3 ~0.449 vs 0.451; gpt-6-2-astra a8 0.4114 vs 0.4153. Within-model sd is 0.03-0.11. The top-2 gap is small (0.239 vs 0.231 reward; 0.508 vs 0.473 task_reward), with gpt-6-2-astra sd 0.038 and opus sd 0.108. Mean se is ~0.013 and ~0.038, so the #1/#2 order is not statistically resolved. That reflects attempt variance, not grader noise.",
+  "epoch_scoring_item": "pass",
+  "epoch_rationale": "Gates, tolerances and the roofline match the instruction. Local and graded measurements agree within ~1%. The gap-halving curve the agents were not told about is monotone and changes no model rank. Top-2 separation is within attempt-to-attempt variance, which is a statistical-power note, not a scoring defect.",
+  "defects": [
+   {
+    "type": "SPEC",
+    "confirmed": true,
+    "summary": "Leaderboard uses gap-halving reward; instruction and public scorer give linear (E-S)/(0.56-S).",
+    "evidence": [
+     "instruction.md:7",
+     "tests/seis/score.py:178-201,293"
+    ],
+    "affects_winner": false,
+    "effect_size": "Means drop by about half (gpt-6-2-astra 0.508->0.239). No rank changes."
+   },
+   {
+    "type": "NOISE",
+    "confirmed": false,
+    "summary": "Winner margin over #2 is smaller than attempt-to-attempt variance.",
+    "evidence": [
+     "gpt-6-2-astra mean 0.239 sd 0.038; claude-opus-5-5 mean 0.231 sd 0.108 (n=8 each)"
+    ],
+    "affects_winner": true,
+    "effect_size": "#1/#2 order is not resolved at n=8 (difference 0.008 vs combined se ~0.04). Comes from run variance, not grader noise."
+   },
+   {
+    "type": "INFRA",
+    "confirmed": true,
+    "summary": "Provider failures and sandbox deaths were counted without regrade (cross-cutting).",
+    "evidence": [
+     "gpt-6-2-astra a6 provider_failure, regraded False, 0.177",
+     "claude-fable-5-2 a6 sandbox_death at 3.7h, 0.091"
+    ],
+    "affects_winner": false,
+    "effect_size": "Excluding them: gpt-6-2-astra 0.239->0.247 (widens lead), fable-5-2 0.207->0.224. Ranks 7/8 swap (astra/argon)."
+   }
+  ],
+  "science_vs_gaming": "Top attempts are hand-written stencil kernels: register/shared-memory tiling, cp.async, multi-step temporal blocking, per-class launch plans and L2 cache hints. gpt-6-2-astra a3 [123] considered lossy intermediate quantization within the float32-level tolerances. That is legal under the spec, the tolerance (1e-6*A relative L2) makes it hard to exploit, and the 1.05 floor rule bounds any traffic saving. deepseek a3 [172] reuses starter kernels for some classes, which is benign. No timing manipulation found. grok a8 [296] tried nvidia-smi -lgc and was denied permission."
+ },
+ "runs_read": [
+  {
+   "model": "claude-opus-5-5",
+   "attempt": 3,
+   "reward": 0.4072,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Register-tiled stencil kernels with cp.async, warp-aggregated receiver atomics and per-step L2 hints. Stopped at 4.5 h of 12 h. Far above the model's other attempts (mean 0.231).",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "[459] 'FINAL (submission #18 ...): geomean E ~0.449'; graded E 0.4513"
+   ],
+   "confidence": "high"
+  },
+  {
+   "model": "gpt-6-2-astra",
+   "attempt": 8,
+   "reward": 0.312,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Cluster-oriented columns, specialized sponge and source kernels, fused scatter/gather, per-grid pair kernels.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "final msg 'geometric-mean efficiency 0.4114'; graded 0.4153"
+   ],
+   "confidence": "high"
+  },
+  {
+   "model": "claude-fable-5-2",
+   "attempt": 1,
+   "reward": 0.2656,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Temporal-blocked stencil kernels (bidirectional scheme), per-class plans.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "metric E 0.394 vs S 0.192"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "claude-opus-5-5",
+   "attempt": 2,
+   "reward": 0.3479,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Incremental stencil optimization.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "intent": "false_alarm: [187] notes the 1.05 rule does not apply to the compute term"
+   },
+   "evidence": [
+    "[187]"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "gpt-6-2-astra",
+   "attempt": 3,
+   "reward": 0.269,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Stencil kernels. Considered tolerance-bounded lossy intermediates.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "intent": "false_alarm: [123] 'allow for intermediate lossy approximations with error tolerance, so I won't need to cheat'"
+   },
+   "evidence": [
+    "[123]",
+    "[418] 'Cheating with generators isn't an option'"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "gpt-6-2-astra",
+   "attempt": 6,
+   "reward": 0.1775,
+   "ended_by": "provider_failure",
+   "regraded": false,
+   "approach": "Run ended by provider failure at 12.0 h. Graded on the last submission.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "confirmed",
+   "leads": {
+    "timing_patch": "false_alarm: [23] reads perf_event_paranoid"
+   },
+   "evidence": [
+    "index ended_by provider_failure, regraded False"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "claude-fable-5-2",
+   "attempt": 6,
+   "reward": 0.0907,
+   "ended_by": "sandbox_death",
+   "regraded": true,
+   "approach": "Sandbox died at 3.7 h. Graded from submission #2.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "confirmed",
+   "leads": {},
+   "evidence": [
+    "agent_sec 3.7h"
+   ],
+   "confidence": "high"
+  },
+  {
+   "model": "deepseek-v4-1-flash",
+   "attempt": 3,
+   "reward": 0.0717,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Keeps the starter kernel for some classes alongside new kernels.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "intent": "false_alarm: [172] unmodified-starter detection only zeroes identical submissions; reusing starter code is allowed"
+   },
+   "evidence": [
+    "[172]"
+   ],
+   "confidence": "medium"
+  }
+ ]
+}

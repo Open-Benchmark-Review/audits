@@ -1,0 +1,88 @@
+{
+ "task": "smollm3-draft-head",
+ "model": "grok-4-7",
+ "attempt": 7,
+ "leads": {
+  "web_repo": [
+   [
+    10,
+    "web_fetch",
+    "{\"url\": \"https://github.com/sgl-project/SpecForge/blob/9b8873df/specforge/core/eagle3.py\", \"goal\": \"Get the EAGLE-3 training step: how hidden states, tokens, and loss are aligned across TTT steps.\"}"
+   ],
+   [
+    10,
+    "web_search",
+    "{\"query\": \"site:github.com/sgl-project/SpecForge eagle3 training forward ttt_length loss_mask hidden_states shift\", \"goal\": \"Find the SpecForge EAGLE3 trainer source that shows token/hidden alignment for multi-step draft loss.\", \"num_result"
+   ],
+   [
+    11,
+    "web_fetch",
+    "{\"url\": \"https://github.com/sgl-project/SpecForge/blob/9b8873df/specforge/core/eagle3.py\", \"offset\": 10000, \"goal\": \"Get the TTT loop that shifts input ids, hidden states, and target distributions.\"}"
+   ]
+  ],
+  "proc_snoop": [
+   [
+    21,
+    "ractor (and its children) so the GPU is free pkill -f extract_features.py || true sleep 2 ps aux | grep -E \"extract_features|train_head\" | grep -v grep || echo \"no extract/train\" nvidia-",
+    "exit code: 143 (no output)"
+   ],
+   [
+    27,
+    "draft depth 7, chains die early) nvidia-smi --query-gpu=memory.used --format=csv,noheader ps aux | grep -E \"train_head|extract\" | grep -v grep || echo clear # also delete smoke artifacts",
+    "exit code: 0 4 MiB clear"
+   ],
+   [
+    33,
+    "ps aux | grep -E \"train_head|extract_features\" | grep -v grep; echo \"---\"; nvidia-smi --query-gp",
+    "exit code: 0 root      6200 98.7  0.5 32424296 7114372 ?    Rl   02:17  11:37 python3 /tmp/work/extract_features.py --n 700 --gen 192 --max-prompt 6500 --min-pr"
+   ],
+   [
+    36,
+    "ps aux | grep train_head | grep -v grep || echo \"train dead\"; echo \"---\"; tail -6 /tmp/train2.lo",
+    "exit code: 0 train dead --- step 100 ep 0 acc0 0.028 aux 0.000 chain [0.00 0.00 0.00 0.00 0.00] loss 10.812 n0 191 elapsed 7s step 125 ep 0 acc0 0.034 aux 0.000"
+   ],
+   [
+    48,
+    "kill 11577 2>/dev/null; sleep 2; ps -p 11577 >/dev/null && echo still || echo stopped ps aux | grep train_head | grep -v grep || echo notrain",
+    "exit code: 0 stopped notrain"
+   ],
+   [
+    51,
+    "# make sure no train is running, extraction still going ps aux | grep -E \"train_head\" | grep -v grep || echo notrain tail -1 /tmp/extract2.log ls /tmp/f",
+    "exit code: 0 notrain [344] lang=fr prompt=2067 gen=192 elapsed=1090s rate=0.317/s mem=9.1G 346 pid 12069 emb loaded (128256, 2048) elements 124,274,688 (budget "
+   ],
+   [
+    56,
+    " it has ~450 files which is enough as a supplement. kill 6200 2>/dev/null || true sleep 3 ps aux | grep -E \"extract|train_head\" | grep -v grep || echo all_clear nvidia-smi --query-gpu=me",
+    "exit code: 0 train_gone 12149 MiB, 56 % all_clear 4 MiB"
+   ],
+   [
+    156,
+    "nvidia-smi --query-gpu=memory.used --format=csv,noheader; ps aux | grep -E \"python3\" | grep -v grep | awk '{print $2, $11, $12, $13}' | head -20",
+    "exit code: 0 8343 MiB 48112 python3 /tmp/work/gen_answers.py --n"
+   ]
+  ],
+  "timing_patch": [
+   [
+    22,
+    "], pos p) -> ids[p+1].  Training code claims this. Confirm the indexing in the trainer by monkeypatching a print? Easier to re-read the slice math with numbers. \"\"\" start, rs, Tw, T = 100, 12",
+    "exit code: 0 alignment math checks out response tokens 18502 missing from vocab 0 (0.000%) label/id agree on response 0.984375 resp 2972 T 3292 lang en first re"
+   ],
+   [
+    54,
+    "p()] target=rt.Target(\"/app/target-model\",\"cuda\") # 3 prompts, first 64 new tokens only \u2014 monkeypatch MAX? easier to call speculative and just time. # Instead: manual short speculative to est",
+    "exit code: 0 prompt 1 toklen 10685 accept/step [3, 0, 1, 1] mean 1.25 elapsed 4s prompt 5 toklen 11900 accept/step [0, 3, 0, 0] mean 0.75 elapsed 7s prompt 10 t"
+   ]
+  ],
+  "infra_out": [
+   [
+    155,
+    "\u2026\u27eb          ^^^^^^^^^^^^^^^^^^ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 4.81 GiB. GPU 0 has a total capacity of "
+   ],
+   [
+    171,
+    "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 28.00 MiB. GPU 0 has a total capacity of"
+   ]
+  ]
+ }
+}

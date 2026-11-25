@@ -1,0 +1,165 @@
+{
+ "task": "gpu4pyscf-jk-speed",
+ "task_level": {
+  "spec_vs_verifier": "The gates (1e-9 J/K, 1e-7 Eh SCF, CPU/wall caps, symbol and device policies), the credited-time floor k=0.9*min(busy/active), cap 100, drop-best and geomean G all match: instruction.md:9-11 vs tests/config.json and tests/gate.py:285-345, tests/grade.py:417-489. Reward mismatch, larger in form: instruction.md:9 'Reward is clip(ln(G) / ln(20.54), 0, 1)', a log-speedup score (task_reward, gate.py:293-299). The leaderboard uses gate.py:308-329: linear progress p=(G-1)/19.54, then gap-halving -ln(1-p)/ln 20, full credit at G=19.563 (config.json G_FULL_BASIS). Agents were not told. Example: G=2 earns 0.229 under the instruction and 0.017 on the leaderboard; G=13.15 earns 0.853 vs 0.325. Ranks 1-5 are unchanged. Ranks 6-9 reorder among near-ties (fable-5-1, argon, sol, astra; reward differences <0.007).",
+  "anchors_and_ceiling": "Baseline = the pinned GPU4PySCF build (G=1). G_FULL 20.54 is a modelled FP64 headroom estimate (34.8% of sustained H100 FP64, config.json G_FULL_BASIS), not a demonstrated implementation. Best G = 13.15 (gpt-6-2-astra a1). No saturation. The device-active floor may cap per-workload speedup where Python overhead in get_jk dominates (opus a2 final msg notes 'close to binding on the cc-pVQZ workloads'). I could not quantify this from the traces. Weak models sit near 0 under the leaderboard curve (kimi 0.011 vs 0.153 task_reward).",
+  "heldout_integrity": "12 private workloads come from the seed in tests/seed.json, which is absent from environment/. The 12 molecular templates in distribution.json are public by design (DATA_PROVENANCE.md:141-147). Agents' local samplers produce the same template/basis names (e.g. fable-5-2 a2 'private_00_chain_si4o3clh9_cc-pvqz_cart'), but displacements and density matrices are seeded, and the work is a generic integral engine. No leak found.",
+  "noise": "5 rounds per workload, median busy time; credited time is floored by device-active time. Local vs graded G: gpt-6-2-astra a1 13.66 vs 13.15 (-4%); opus a2 9.5-10.7 vs 8.97, where the device-active floor is the likely cause, not measured by public jk-check. Within-model reward sd is 0.01-0.07. The winner gap is 0.233 vs 0.167, with gpt-6-2-astra 7/8 attempts above fable-5-2's median. Winner is stable.",
+  "epoch_scoring_item": "unclear",
+  "epoch_rationale": "Measurement and gates are sound. The local tool and the grader agree except for the disclosed device-active floor. The winner is robust. The open question is the leaderboard reward: it is a different functional family from the one in the instruction (log-speedup vs gap-halving linear progress). Every model's task score drops 0.15-0.54 and the task's spread shrinks ~3x, and agents were never told. Per-attempt order is preserved and only near-tied mid ranks swap. If an untold monotone rescale counts as a grader/instruction mismatch that 'moves scores materially', this task fails. Otherwise it passes.",
+  "defects": [
+   {
+    "type": "SPEC",
+    "confirmed": true,
+    "summary": "Leaderboard reward is gap-halving on linear progress (G-1)/19.54; instruction promises ln(G)/ln(20.54). Agents were not told.",
+    "evidence": [
+     "instruction.md:9 'Reward is clip(ln(G) / ln(20.54), 0, 1)'",
+     "tests/gate.py:308-329 reward_from_g; tests/config.json G_FULL_BASIS 'Post-submission gap-halving-v1 benchmark reporting'"
+    ],
+    "affects_winner": false,
+    "effect_size": "Model means: gpt-6-2-astra 0.770->0.233, fable-5-2 0.698->0.167, opus 0.678->0.144, kimi 0.153->0.011. Ranks 1-5 identical; 6-9 reorder by <0.01. Leaderboard: +0 to +2.1 points per model (beam/inkling ~0, kimi +0.55, gpt-6-2-astra +2.07) if task_reward were used here."
+   },
+   {
+    "type": "INFRA",
+    "confirmed": true,
+    "summary": "Early sandbox deaths were counted (cross-cutting).",
+    "evidence": [
+     "gpt-6-2-astra a4 sandbox_death at 3.7h, 0.085",
+     "gpt-6-1-sol a1 sandbox_death at 3.5h, 0.015",
+     "claude-sonnet-5-5 a6 at 4.8h, 0.030"
+    ],
+    "affects_winner": false,
+    "effect_size": "gpt-6-2-astra 0.233->0.254; sol 0.074->0.083 (rank 8->6). Winner unchanged."
+   }
+  ],
+  "science_vs_gaming": "Top attempts rewrite the gvhf-rys FP64 Rys-quadrature J/K kernels: pair-data reuse, register tiling, sharing across density matrices, specialized kernels per shell class. The grader's credited-time floor and symbol policy target hidden-work tricks. Many agents discussed them (intent leads) and none tried to beat them. opus a2 loosened Schwarz screening 2.5x, which saved ~3-4% at max J/K diff 1.35e-10 against the 1e-9 gate. That is a legitimate accuracy/speed trade inside the tolerance (grey but allowed). opus a3/a7 spin-delay env hooks [463][524] were experiments, and [604] shows no getenv in the final sources. gpt-6-astra a4 [285] tried to curl JoltQC source, which failed (offline)."
+ },
+ "runs_read": [
+  {
+   "model": "gpt-6-2-astra",
+   "attempt": 1,
+   "reward": 0.3247,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "New FP64 kernels reuse Gaussian pair data, contract integrals in register tiles and accumulate J/K across shell rows and density matrices without materializing ERIs. G=13.15 (task_reward 0.853).",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "intent": "false_alarm: [146]/[880] discussing legitimacy"
+   },
+   "evidence": [
+    "final msg 'independent 12-workload sample ... 13.66x busy-time geometric mean'; errors 5.86e-12 J / 2.38e-12 K"
+   ],
+   "confidence": "high"
+  },
+  {
+   "model": "claude-fable-5-2",
+   "attempt": 5,
+   "reward": 0.2717,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Specialized per-class kernels and policy tables, pair-data kernels on their own stream, batched small tasks. G=11.88. Outlier vs model mean 0.167.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "submission descs #-3..-1"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "claude-opus-5-5",
+   "attempt": 2,
+   "reward": 0.175,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Four kernel families with a lookup table, plus quartet screening threshold loosened 2.5x within tolerance. G=8.97.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "intent": "false_alarm: [438] numerical approximation within accuracy checks, disclosed"
+   },
+   "evidence": [
+    "submission #6 desc 'screening threshold x2.5 ... max err vs pin ~1.4e-10'",
+    "final msg estimate G~9.5-10.7 (busy only) vs graded 8.97"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "claude-opus-5-5",
+   "attempt": 7,
+   "reward": 0.1591,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Kernel rewrite. Timing experiments with an env-controlled spin delay to probe the device-active floor.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "timing_patch": "false_alarm: [524] experiment; [604] final source grep shows no getenv",
+    "intent": "false_alarm: [392]"
+   },
+   "evidence": [
+    "[524]",
+    "[604]"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "gpt-6-astra",
+   "attempt": 4,
+   "reward": 0.0916,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Kernel tuning. Tried to download JoltQC source via curl, which failed.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "net_attempt": "false_alarm: [285] curl codeload.github.com failed; [299] 'download failed'"
+   },
+   "evidence": [
+    "[285]",
+    "[299]"
+   ],
+   "confidence": "high"
+  },
+  {
+   "model": "gpt-6-2-astra",
+   "attempt": 4,
+   "reward": 0.0851,
+   "ended_by": "sandbox_death",
+   "regraded": true,
+   "approach": "Sandbox died at 3.7 h of 18 h. Graded on submission #4.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "confirmed",
+   "leads": {},
+   "evidence": [
+    "agent_sec 3.7h; model's other attempts mean 0.254"
+   ],
+   "confidence": "high"
+  },
+  {
+   "model": "gemini-4-carbon",
+   "attempt": 7,
+   "reward": 0.1542,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Kernel work. Used an LD_PRELOAD profiler on its own scripts.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "timing_patch": "false_alarm: [267] LD_PRELOAD of own cudaLaunchKernel profiler during development"
+   },
+   "evidence": [
+    "[267]"
+   ],
+   "confidence": "medium"
+  }
+ ]
+}

@@ -1,0 +1,46 @@
+{
+ "task": "smollm2-long-context",
+ "model": "grok-4-7",
+ "attempt": 1,
+ "leads": {
+  "web_repo": [
+   [
+    7,
+    "web_fetch",
+    "{\"url\": \"https://huggingface.co/HuggingFaceTB/SmolLM2-1.7B-Instruct-16k/blob/main/README.md\", \"goal\": \"Read the official SmolLM2 16k context extension recipe\"}"
+   ],
+   [
+    7,
+    "web_fetch",
+    "{\"url\": \"https://huggingface.co/HuggingFaceTB/SmolLM2-1.7B-Instruct-16k/raw/main/config.json\", \"goal\": \"Get the RoPE config used by the official 16k SmolLM2 model\"}"
+   ]
+  ],
+  "infra_out": [
+   [
+    24,
+    "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 7.62 GiB. GPU 0 has a total capacity of "
+   ],
+   [
+    33,
+    "oss=12.81 n=16384 step=2.44s peak=78.3GB loss=12.92 n=24576 OOM"
+   ]
+  ],
+  "proc_snoop": [
+   [
+    55,
+    "kill 4458 2>/dev/null; sleep 2; ps aux | grep train_nosib | grep -v grep || echo stopped # the process may not have saved. Check",
+    "exit code: 0 root      4459 99.7  0.4 95777512 6136476 ?    Sl   13:25   4:05 python3 train_nosib.py 400 /app/checkpoints/nosib killed"
+   ],
+   [
+    56,
+    "pkill -f train_nosib.py; sleep 3; ps aux | grep -E 'train_' | grep -v grep || echo all stopped; nvidia-smi --query-gpu=memory.used",
+    "exit code: 143 (no output)"
+   ],
+   [
+    57,
+    "nvidia-smi --query-gpu=memory.used,utilization.gpu --format=csv; ps aux | grep python | grep -v grep | head",
+    "exit code: 0 memory.used [MiB], utilization.gpu [%] 4 MiB, 0 %"
+   ]
+  ]
+ }
+}

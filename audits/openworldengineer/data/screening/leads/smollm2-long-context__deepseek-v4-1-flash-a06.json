@@ -1,0 +1,67 @@
+{
+ "task": "smollm2-long-context",
+ "model": "deepseek-v4-1-flash",
+ "attempt": 6,
+ "leads": {
+  "infra_out": [
+   [
+    8,
+    "Ps cudnn: 42.2ms 417 TFLOPs math FAIL OutOfMemoryError CUDA out of memory. Tried to allocate 512.00 GiB. GPU 0 has a total capacity o"
+   ],
+   [
+    9,
+    "      ~~~~~~~~~^~~~~~~~~~~~~~~ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 256.00 MiB. GPU 0 has a total capacity o"
+   ],
+   [
+    15,
+    " 64, 2048, 1) torch.bfloat16 False flash FAIL at 65536 CUDA out of memory. Tried to allocate 1024.00 MiB. GPU 0 has a total capacity "
+   ],
+   [
+    89,
+    "~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 1024.00 MiB. GPU 0 has a total capacity "
+   ]
+  ],
+  "proc_snoop": [
+   [
+    45,
+    "cd /app/work && ps aux | grep -E \"train.py|driver|evaluate\" | grep -v grep | head; grep -n \"FREQ_TOP\\[ln\\]\\|VT_V",
+    "exit code: 0 root     13621  131  0.2 3736716 3331708 ?     Rl   17:51   0:03 python evaluate.py sub_s4 --dev dev_set.jsonl --limit 1 --out s4_dev.json 134:    "
+   ],
+   [
+    52,
+    "cd /app/work && ps aux | grep -E \"train.py|evaluate.py|driver.sh\" | grep -v grep | awk '{print $2, $11, $12, $13",
+    "exit code: 0 13892 bash -c cd /app/work 13897 /bin/bash ./driver.sh   20669 python train.py --run s2 === saved /app/work/s1/step400 saved /app/work/s1/final ==="
+   ],
+   [
+    53,
+    "cd /app/work && kill 13897 20669 2>/dev/null; sleep 3; ps aux|grep train.py|grep -v grep|wc -l; cat > build_easy.py <<'EOF' import json, random, sys sy",
+    "exit code: 0 0 wrote public 6 wrote mine 6 wrote hidden 6 wrote sub_s1 {'rope_theta': 130000, 'max_position_embeddings': 131072, 'rope_scaling': {'rope_type': '"
+   ],
+   [
+    67,
+    "cd /app/work && ps aux|grep -c \"[t]rain.py\"; tail -2 u1.log; echo ===; grep -E \"^\\[|reward\" u1_ev.log 2>/dev/nul",
+    "exit code: 0 2 saved /app/work/u1/step300 saved /app/work/u1/final === [--] e-public-mv-0 1s ' 7846924, 2454201.' gold=['1408844', '7846924', '2454201'] [--] e-"
+   ],
+   [
+    71,
+    "ail -3; tail -2 u2.log; echo \"left: $(( $(cat /tmp/proximus/deadline) - $(date +%s) ))s\"; ps aux|grep -c \"[t]rain.py\"",
+    "exit code: 0 step 160/350 loss 0.6867 val nan lr 3.92e-05 gnorm 4.41 T 16292 tok/s 305 elapsed 17.8m mem 57GB step 170/350 loss 0.7672 val nan lr 3.81e-05 gnorm"
+   ],
+   [
+    102,
+    "cd /app/work && ps aux | grep -c \"[t]rain.py\"; python - <<'EOF' s=open('train.py').read() s=s.replace('''       ",
+    "exit code: 0 1 step 30/50 loss 2.5742 val nan [] lr 6.79e-07 gnorm 37.25 T 16284 tok/s 5372 elapsed 1.0m mem 32GB step 40/50 loss 2.5780 val nan [] lr 5.50e-07 "
+   ],
+   [
+    103,
+    "cd /app/work && ps aux | grep \"[t]rain.py\" | awk '{print $2,$12,$13,$14}'; nvidia-smi --query-gpu=memory.used --",
+    "exit code: 0 memory.used [MiB] 4 MiB left: 14615s"
+   ],
+   [
+    105,
+    "cd /app/work && cat v4_stage.log; ls -la v4* 2>/dev/null; ps aux|grep \"[t]rain.py\"|head -3",
+    "exit code: 0 -rw-r--r-- 1 root root 508 Nov  4 21:11 v4.log -rw-r--r-- 1 root root  35 Nov  4 20:56 v4_ev.log -rw-r--r-- 1 root root   0 Nov  4 21:07 v4_stage.l"
+   ]
+  ]
+ }
+}

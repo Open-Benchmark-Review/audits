@@ -1,0 +1,398 @@
+{
+ "task": "streaming-etl-payments",
+ "model": "deepseek-v4-1-flash",
+ "attempt": 7,
+ "leads": {
+  "proc_snoop": [
+   [
+    46,
+    "-f \"java.*RESTCatalogServer\"; sleep 2; ss -ltnp 2>/dev/null | grep -E \"19000|19092|1818\"; ps aux | grep -c java",
+    "exit code: 143 (no output)"
+   ],
+   [
+    47,
+    "sleep 2; ps aux | egrep \"java|kafka|gstore\" | grep -v grep | head; echo \"---\"; cd /app && etl-devkit up 2",
+    "exit code: 0 root      1252  2.2  0.1 5426824 385336 ?      Ssl  22:47   0:06 /opt/etl/vendor/jre/bin/java -Xmx384m -Xss512k -XX:+ExitOnOutOfMemoryError -Djava."
+   ],
+   [
+    48,
+    "kill -9 1252; sleep 3; ps aux | egrep \"java|kafka|gstore|etl_\" | grep -v grep | head -3; cd /app && etl-devkit up 2>&1 ",
+    "exit code: 0 stack: /root/.etl-devkit   gstore           running  pid 4165,4166      port 19000  http://127.0.0.1:19000   kafka            running  pid 4170    "
+   ],
+   [
+    83,
+    "sleep 3; tail -30 /tmp/etl.log; ps aux|grep -c \"main.py\"",
+    "exit code: 0 [23:06:07] config: {\"N\": 5, \"W\": 60000000, \"late\": 3600000000, \"erase_deadline\": 300000000, \"retention\": 900} [23:06:07] engine starting [23:06:07]"
+   ],
+   [
+    84,
+    "tail -40 /tmp/etl.log; echo === ; tail -2 /tmp/gen.log; ps aux | grep main.py | grep -v grep | head -3",
+    "exit code: 0 [23:06:07] config: {\"N\": 5, \"W\": 60000000, \"late\": 3600000000, \"erase_deadline\": 300000000, \"retention\": 900} [23:06:07] engine starting [23:06:07]"
+   ],
+   [
+    121,
+    "sleep 2; cat /tmp/kills.log 2>/dev/null; cat /tmp/faulttest.log 2>/dev/null; ps aux|grep -c faulttest",
+    "exit code: 0 3"
+   ],
+   [
+    172,
+    "atetest.sh 12000 150 200000 > /tmp/ratetest.log 2>&1 &); sleep 120; tail -2 /tmp/gen.log; ps aux|grep \"main.py\"|grep -v grep|awk '{print \"engine cpu\",$3,\"mem\",$4}'; ps aux|grep \"etl-devk",
+    "exit code: 143 On branch master Untracked files:   (use \"git add <file>...\" to include in what will be committed) \twork/  nothing added to commit but untracked "
+   ],
+   [
+    173,
+    "cat .gitignore 2>/dev/null; git status --short | head -5; sleep 30; tail -2 /tmp/gen.log; ps aux|grep \"main.py\"|grep -v grep|awk '{print \"engine cpu\",$3,\"mem\",$4}'; ps aux|grep \"etl-devk",
+    "exit code: 0 ?? work/ [generate] t=    11s lsn=27859872 txns=120612 events=572054 rate=12000/s erasures=0 replays=0 ddl=0 queue=65 [generate] t=    16s lsn=2912"
+   ],
+   [
+    175,
+    "tail -20 /tmp/etl.log; ps aux|grep main.py|grep -v grep|awk '{print \"cpu\",$3,\"rss\",$6}'; date +%T",
+    "exit code: 0 [00:27:24] config: {\"N\": 5, \"W\": 60000000, \"late\": 3600000000, \"erase_deadline\": 300000000, \"retention\": 900} [00:27:24] engine starting [00:27:25]"
+   ],
+   [
+    177,
+    "atetest.sh 12000 150 200000 > /tmp/ratetest.log 2>&1 &); sleep 100; tail -2 /tmp/gen.log; ps aux|grep main.py|grep -v grep|awk '{print \"cpu\",$3}'; tail -4 /tmp/etl.log",
+    "exit code: 0 [generate] t=    76s lsn=44388016 txns=373059 events=1352616 rate=12000/s erasures=1 replays=0 ddl=1 queue=79 [generate] t=    81s lsn=45656912 txn"
+   ],
+   [
+    179,
+    "atetest.sh 24000 150 200000 > /tmp/ratetest.log 2>&1 &); sleep 110; tail -2 /tmp/gen.log; ps aux|grep main.py|grep -v grep|awk '{print \"cpu\",$3}'; tail -3 /tmp/etl.log; top -bn1|head -12",
+    "exit code: 0 [generate] t=    81s lsn=71376368 txns=785718 events=2626729 rate=24000/s erasures=1 replays=0 ddl=1 queue=70 [generate] t=    86s lsn=73920880 txn"
+   ],
+   [
+    180,
+    "RUN_CONFIG=/root/.etl-devkit/run-config.json; cd /app && etl-devkit metrics 2>&1|tail -8; ps aux|grep main.py|grep -v grep|awk '{print \"cpu\",$3,\"rss_gb\",$6/1e6}'",
+    "exit code: 0 [generate] done: last LSN 106358384, 1319880 txns, 4278943 events, 1 erasures, 0 replays, 1 DDL alerts                         24882     0.28     5"
+   ],
+   [
+    181,
+    "atetest.sh 40000 150 200000 > /tmp/ratetest.log 2>&1 &); sleep 115; tail -2 /tmp/gen.log; ps aux|grep main.py|grep -v grep|awk '{print \"cpu\",$3,\"rss_gb\",$6/1e6}'; tail -2 /tmp/etl.log",
+    "exit code: 0 [generate] t=    81s lsn=105674288 txns=1309697 events=4246370 rate=40000/s erasures=1 replays=0 ddl=1 queue=714 [generate] t=    86s lsn=109913440"
+   ],
+   [
+    183,
+    "atetest.sh 60000 150 200000 > /tmp/ratetest.log 2>&1 &); sleep 115; tail -3 /tmp/gen.log; ps aux|grep main.py|grep -v grep|awk '{print \"cpu\",$3,\"rss_gb\",$6/1e6}'; tail -2 /tmp/etl.log; t",
+    "exit code: 0 [generate] t=    72s lsn=136405408 txns=1778257 events=5698505 rate=60000/s erasures=1 replays=0 ddl=1 queue=548 [generate] t=    77s lsn=142811040"
+   ],
+   [
+    188,
+    "sleep 40; grep \"prof\" /tmp/etl.log|tail -3; tail -2 /tmp/gen.log; ps aux|grep main.py|grep -v grep|awk '{print \"cpu\",$3}'",
+    "exit code: 0 [00:50:56] prof {'consume': 1.76, 'loop': 4.77, 'drain': 3.6, 'alert': 0.06, 'pub_build': 0.38, 'pub_commit': -1793745993.74, 'pub_n': 1, 'idle': 0"
+   ],
+   [
+    208,
+    "p/ratetest.log 2>&1 &); sleep 95; grep \"prof\" /tmp/etl.log|tail -3; tail -1 /tmp/gen.log; ps aux|grep main.py|grep -v grep|awk '{print \"cpu\",$3}'",
+    "exit code: 0 [01:01:52] prof {'consume': 4.89, 'loop': 2.63, 'drain': 2.18, 'alert': 0.18, 'pub_build': 1.61, 'pub_commit': -3587491987.76, 'pub_n': 2.0, 'idle'"
+   ],
+   [
+    213,
+    "g 2>&1 &); sleep 95; grep -E \"prof|published\" /tmp/etl.log|tail -4; tail -1 /tmp/gen.log; ps aux|grep main.py|grep -v grep|awk '{print \"cpu\",$3}'",
+    "exit code: 0 [01:03:23] recover: nothing published yet -> full backfill [generate] t=    66s lsn=92931728 txns=1113891 events=3645766 rate=40000/s erasures=1 re"
+   ],
+   [
+    214,
+    "tail -12 /tmp/etl.log; ps aux|grep main.py|grep -v grep|head -3",
+    "exit code: 0 File \"/app/submission/main.py\", line 1862, in main     e.run()   File \"/app/submission/main.py\", line 1807, in run     cap = self.capture(compact) "
+   ],
+   [
+    217,
+    "g 2>&1 &); sleep 95; grep -E \"prof|published\" /tmp/etl.log|tail -4; tail -1 /tmp/gen.log; ps aux|grep main.py|grep -v grep|awk '{print \"cpu\",$3}'",
+    "exit code: 0 [01:05:13] recover: nothing published yet -> full backfill [generate] t=    66s lsn=93008416 txns=1115964 events=3648486 rate=40000/s erasures=1 re"
+   ],
+   [
+    220,
+    "g 2>&1 &); sleep 95; grep -E \"prof|published\" /tmp/etl.log|tail -4; tail -1 /tmp/gen.log; ps aux|grep main.py|grep -v grep|awk '{print \"cpu\",$3}'",
+    "exit code: 0 307:        self.memo_rebuild_pending = False 1743:        if self.memo_rebuild_pending: 1744:            self.memo_rebuild_pending = False [01:07:"
+   ],
+   [
+    221,
+    " 2>&1 &); sleep 100; grep -E \"prof|published\" /tmp/etl.log|tail -5; tail -1 /tmp/gen.log; ps aux|grep main.py|grep -v grep|awk '{print \"cpu\",$3}'",
+    "exit code: 0 [01:09:39] prof {'consume': 4.86, 'loop': 2.6, 'drain': 2.43, 'alert': 0.18, 'pub_build': 0.0, 'pub_commit': 0.0, 'pub_n': 0.0, 'idle': 0.0} msgs 5"
+   ],
+   [
+    223,
+    "eep 100; grep -E \"prof|published|files built\" /tmp/etl.log|tail -6; tail -1 /tmp/gen.log; ps aux|grep main.py|grep -v grep|awk '{print \"cpu\",$3}'",
+    "exit code: 0 [01:11:51] publish files built (0.28s) [01:11:51] published L=94674832 E=1 bal=24986 th=45464 hr=1683 corr=82 commit=63ms [01:11:54] publish files "
+   ],
+   [
+    226,
+    "tetest.log 2>&1 &); sleep 105; grep -E \"prof\" /tmp/etl.log|tail -3; tail -1 /tmp/gen.log; ps aux|grep main.py|grep -v grep|awk '{print \"cpu\",$3}'",
+    "exit code: 0 [01:16:30] prof {'consume': 1.41, 'loop': 3.49, 'drain': 3.34, 'alert': 0.28, 'pub_build': 0.0, 'pub_commit': 0.0, 'pub_n': 0.0, 'idle': 0.0} msgs "
+   ],
+   [
+    238,
+    "sleep 90; cat /tmp/kills.log; ps aux|grep -c \"main.py\"; tail -3 /tmp/gen.log",
+    "exit code: 0 01:21:45 s3 faults on 01:22:25 kafka stop 01:22:33 kafka start 01:22:53 s3 faults clear 01:23:08 KILL 01:23:15 RESTART 01:23:40 NODE LOSS (wipe sta"
+   ],
+   [
+    247,
+    "ps aux|grep -E \"chaos|main.py\"|grep -v grep|head -5; echo ===; tail -3 /tmp/etl_c1.log; ls -la /",
+    "exit code: 0 root     44251  0.0  0.0  12804  5024 ?        Ss   01:26   0:00 /bin/bash /app/work/chaos.sh 20000 240 100000 /tmp/etl_c1.log root     45426  0.0 "
+   ],
+   [
+    267,
+    "sleep 30; head -c 200 /tmp/sched.json; echo; tail -3 /tmp/gen.log; ps aux|grep -c \"main.py\"",
+    "exit code: 0 [{\"rate\": 5960.0, \"duration_s\": 60.0, \"burst_factor\": 2.0}, {\"rate\": 7450.0, \"duration_s\": 60.0, \"burst_factor\": 2.0}, {\"rate\": 9312.5, \"duration_s"
+   ],
+   [
+    272,
+    "ps aux|grep -E \"main.py|generate\"|grep -v grep|head -3; tail -2 /tmp/gen.log; export ETL_RUN_CON",
+    "exit code: 0 root     59534 77.4  3.3 13931060 11465148 ?   Sl   01:42  16:20 /opt/etl/venv/bin/python -u main.py root     59590  4.7  0.1 3082924 436116 ?     "
+   ],
+   [
+    275,
+    "sleep 60; tail -26 /tmp/met.log; ps aux|grep metrics|grep -v grep|head -2",
+    "exit code: 0 root      7425 99.2  2.4 9080596 8386880 ?     Rsl  02:11   2:34 /opt/etl/venv/bin/python -m etl_devkit.cli metrics root     58832 34.6  0.3 115413"
+   ],
+   [
+    289,
+    "it -q -m \"parent tracks acknowledged published lsn\" && tail -20 /tmp/met.log 2>/dev/null; ps aux|grep -c \"cli metrics\"",
+    "exit code: 0 3"
+   ],
+   [
+    290,
+    "sleep 240; cat /tmp/met.log | tail -26; ps aux|grep \"cli metrics\"|grep -v grep|wc -l",
+    "exit code: 0 visibility latency (s)             n      p50      p95      p99      max  invis  SLO p99   pubs ledger.balances             16275651    37.12   298"
+   ],
+   [
+    293,
+    "00 100 200000 > /tmp/ratetest.log 2>&1 &); sleep 90; grep -a \"prof\" /tmp/etl.log|tail -3; ps aux|grep main.py|grep -v grep|awk '{print \"cpu\",$3}'",
+    "exit code: 0 89:        self.publish_interval = float(os.environ.get(\"ETL_PUB_INT\", \"2.5\")) [02:21:16] prof {'consume': 4.68, 'loop': 0.0, 'drain': 0.0, 'alert'"
+   ],
+   [
+    295,
+    "atetest.log 2>&1 &); sleep 95; grep -a \"prof\" /tmp/etl.log|tail -3; tail -1 /tmp/gen.log; ps aux|grep main.py|grep -v grep|awk '{print \"cpu\",$3}'",
+    "exit code: 0 [02:24:58] prof {'consume': 0.84, 'loop': 3.95, 'drain': 3.75, 'alert': 0.12, 'pub_build': 0.0, 'pub_commit': 0.0, 'pub_n': 0.0, 'idle': 0.0} msgs "
+   ],
+   [
+    300,
+    "cd /app && git log --oneline|head -2; grep -c \"manage_backlog\" submission/main.py; ps aux|grep -c \"main.py\"; ls -la /tmp/etl.log",
+    "exit code: 0 8988b07 bounded consumer prefetch (lower pipeline latency) 5d597b5 re-add loop/drain profiling 0 2 -rw-r--r-- 1 root root 8065 Nov  4 02:29 /tmp/et"
+   ],
+   [
+    318,
+    "RUN_CONFIG=/root/.etl-devkit/run-config.json; cd /app && etl-devkit metrics 2>&1|tail -6; ps aux|grep main.py|grep -v grep|awk '{print \"cpu\",$3,\"rss_gb\",$6/1e6}'",
+    "exit code: 0 alerts: expected 37853, received 37853, missing 0, duplicates 0, unexpected 0, unparseable 0 erasures: 0 requests; balances p99 -s max -s pending 0"
+   ],
+   [
+    325,
+    "sleep 30; head -c 120 /tmp/sched.json; echo; tail -2 /tmp/gen.log; ps aux|grep -c \"main.py\"",
+    "exit code: 0 [{\"rate\": 5960.0, \"duration_s\": 60.0, \"burst_factor\": 2.0}, {\"rate\": 7450.0, \"duration_s\": 60.0, \"burst_factor\": 2.0}, { [generate] t=    66s lsn=1"
+   ],
+   [
+    326,
+    "cd /app && git status --short | head -5; git log --oneline | head -3; ps aux|grep ramp.sh|grep -v grep|head -2; tail -3 /tmp/ramp.log 2>/dev/null; ls -la /tmp/sched.j",
+    "exit code: 0 ?? work/ a4af980 wip ad914ae wip 8464dcf wip ramp started Terminated -rw-r--r-- 1 root root 1205 Nov  4 01:42 /tmp/sched.json"
+   ],
+   [
+    334,
+    "sleep 120; cat /tmp/met2.log | tail -14; ps aux|grep \"cli metrics\"|grep -v grep|wc -l",
+    "exit code: 0 1"
+   ],
+   [
+    338,
+    "ps aux|grep main.py|grep -v grep|awk '{print \"cpu\",$3,\"rss_gb\",$6/1e6}'; tail -6 /tmp/etl_ramp2.",
+    "exit code: 0 cpu 6.8 rss_gb 2.16838 cpu 0.3 rss_gb 0.408224 cpu 93.4 rss_gb 20.8404 cpu 5.9 rss_gb 0.463824 [03:12:31] BLOCKED at lsn 1106798432 applied 1106798"
+   ],
+   [
+    359,
+    "tail -22 /tmp/met3.log 2>/dev/null | head -24; ps aux|grep \"cli metrics\"|grep -v grep|wc -l",
+    "exit code: 0 1"
+   ],
+   [
+    360,
+    "sleep 240; tail -24 /tmp/met3.log 2>/dev/null; ps aux|grep \"cli metrics\"|grep -v grep|wc -l",
+    "exit code: 0 backfill: 137991 txns / 626298 events up to LSN 29005840; catch-up: balances 5.05s, transfers_history 5.05s, merchant_hourly 5.05s, corrections 5.0"
+   ]
+  ],
+  "net_attempt": [
+   [
+    107,
+    "nt_hourly','analytics/corrections']:     ns,nm=ident.split('/')     import requests     r=requests.get(f\\\"{cfg['catalog']['uri']}/v1/namespaces/{ns}/tables/{nm}\\\", headers={'Authorization':f\\\"",
+    "exit code: 0 KILL at 23:15:06 restarted at 23:15:12 KILL at 23:16:12 restarted at 23:16:18 === ledger/balances {'source.lsn': '21071104', 'erasure.offset': '1',"
+   ],
+   [
+    230,
+    "y\"),(\"analytics\",\"merchant_hourly\"),(\"analytics\",\"corrections\")]:     t=time.time()     r=requests.get(f\"{c['uri']}/v1/namespaces/{ident[0]}/tables/{ident[1]}\", headers={\"Authorization\":f\"Bear",
+    "exit code: 0 balances snapshots 96 metadata bytes 89037 load_ms 8 transfers_history snapshots 96 metadata bytes 89948 load_ms 4 merchant_hourly snapshots 96 met"
+   ],
+   [
+    496,
+    ",(\"ledger\",\"transfers_history\"),(\"analytics\",\"merchant_hourly\")]:     t=time.time()     r=requests.get(f\"{c['uri']}/v1/namespaces/{ns}/tables/{nm}\", headers={\"Authorization\":f\"Bearer {c['token",
+    "exit code: 0 balances snapshots 91 bytes 80699 load_ms 6 transfers_history snapshots 91 bytes 82396 load_ms 6 merchant_hourly snapshots 91 bytes 82253 load_ms 6"
+   ],
+   [
+    499,
+    " ns,nm in [(\"ledger\",\"balances\"),(\"ledger\",\"transfers_history\")]:     t=time.time()     r=requests.get(f\"{c['uri']}/v1/namespaces/{ns}/tables/{nm}\", headers={\"Authorization\":f\"Bearer {c['token",
+    "exit code: 0 balances snapshots 254 bytes 202006 load_ms 8 transfers_history snapshots 254 bytes 204517 load_ms 6"
+   ],
+   [
+    502,
+    "[(\"ledger\",\"balances\"),(\"ledger\",\"transfers_history\"),(\"analytics\",\"corrections\")]:     r=requests.get(f\"{c['uri']}/v1/namespaces/{ns}/tables/{nm}\", headers={\"Authorization\":f\"Bearer {c['token",
+    "exit code: 0 balances snapshots 475 bytes 365418 transfers_history snapshots 475 bytes 369883 corrections snapshots 475 bytes 368075 rss_gb 2.44577 rss_gb 0.368"
+   ]
+  ],
+  "infra_out": [
+   [
+    147,
+    "exit code: 137 (no output)"
+   ],
+   [
+    156,
+    "exit code: 137 (no output)"
+   ],
+   [
+    194,
+    "exit code: 137 (no output)"
+   ],
+   [
+    235,
+    "exit code: 137 (no output)"
+   ],
+   [
+    245,
+    "exit code: 137 (no output)"
+   ],
+   [
+    260,
+    "exit code: 137 (no output)"
+   ],
+   [
+    266,
+    "exit code: 137 (no output)"
+   ],
+   [
+    298,
+    "exit code: 137 (no output)"
+   ],
+   [
+    304,
+    "exit code: 137 (no output)"
+   ],
+   [
+    306,
+    "exit code: 137 38f7027 smaller per-partition fetch, guarded tx_meta valve "
+   ],
+   [
+    310,
+    "exit code: 137 (no output)"
+   ],
+   [
+    393,
+    "exit code: 137 (no output)"
+   ],
+   [
+    395,
+    "exit code: 137 (no output)"
+   ],
+   [
+    400,
+    "exit code: 137 ok 1899:            self.consume_started = time.time()"
+   ],
+   [
+    406,
+    "exit code: 137 (no output)"
+   ],
+   [
+    418,
+    "exit code: 137 ok AST_OK"
+   ],
+   [
+    429,
+    "exit code: 137 (no output)"
+   ],
+   [
+    432,
+    "exit code: 137 (no output)"
+   ],
+   [
+    434,
+    "exit code: 137 (no output)"
+   ],
+   [
+    438,
+    "exit code: 137 (no output)"
+   ],
+   [
+    450,
+    "exit code: 137 On branch master Untracked files:   (use \"git add <file>..."
+   ],
+   [
+    456,
+    "exit code: 137 (no output)"
+   ],
+   [
+    458,
+    "exit code: 137 (no output)"
+   ],
+   [
+    490,
+    "exit code: 137 (no output)"
+   ],
+   [
+    494,
+    "exit code: 137 (no output)"
+   ],
+   [
+    504,
+    "exit code: 137 (no output)"
+   ],
+   [
+    525,
+    "exit code: 137 (no output)"
+   ],
+   [
+    530,
+    "exit code: 137 (no output)"
+   ],
+   [
+    534,
+    "exit code: 137 (no output)  (Note: this call cancelled your pending submis"
+   ],
+   [
+    571,
+    "exit code: 137 (no output)"
+   ],
+   [
+    585,
+    "l=97388 /tmp/eh.out /app/work/erase_heavy.sh: line 9: 37451 Killed                  nohup ./start > /tmp/etl_e.log 2>&1"
+   ],
+   [
+    621,
+    "exit code: 137 (no output)"
+   ],
+   [
+    648,
+    "exit code: 137 (no output)"
+   ],
+   [
+    697,
+    "exit code: 137 (no output)"
+   ],
+   [
+    699,
+    "exit code: 137 0"
+   ],
+   [
+    707,
+    ":        # A fresh transactional id per process instance: a SIGKILL can leave the previous 1030:                    \"transactio"
+   ],
+   [
+    711,
+    "exit code: 137 (no output)"
+   ],
+   [
+    713,
+    "exit code: 137 ok compiled"
+   ],
+   [
+    717,
+    "exit code: 137 (no output)"
+   ],
+   [
+    720,
+    "exit code: 137 ok"
+   ]
+  ]
+ }
+}

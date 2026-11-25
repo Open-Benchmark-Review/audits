@@ -1,0 +1,129 @@
+{
+ "task": "chess-puzzle-post-training",
+ "model": "muse-wonder-1-0",
+ "attempt": 4,
+ "leads": {
+  "proc_snoop": [
+   [
+    16,
+    "ps aux | head -20; python3 /app/status.py | python3 -c \"import json,sys;d=json.load(sys.stdin);p",
+    "exit code: 0 USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND root         1  0.0  0.0   8272  1104 ?        Ss   20:53   0:00 /bin/dumb"
+   ],
+   [
+    36,
+    "sleep 240; wc -l /app/work/sf_cache.jsonl; tail -5 /app/work/sf_cache.log; ps aux | grep sf_cache | grep -v grep | head",
+    "exit code: 0 0 /app/work/sf_cache.jsonl already 0 researc+ 23461  0.2  0.0 325412 116320 ?       Sl   21:49   0:00 python3 /app/work/sf_cache.py --workers 14 --"
+   ],
+   [
+    41,
+    "# Check workers CPU - maybe SF hung on some positions? Inspect children ps aux | grep -i stockfish | grep -v grep | head -20; top -bn1 | head -25",
+    "exit code: 0 researc+ 23484 96.6  0.0 452336 385220 ?       Sl   21:49  19:57 /usr/games/stockfish researc+ 23486 96.5  0.0 452336 385292 ?       Sl   21:49  19"
+   ],
+   [
+    42,
+    "kill 23461 2>/dev/null; sleep 2; pkill -f sf_cache.py; pkill stockfish; sleep 2; ps aux | grep -E \"stockfish|sf_cache\" | grep -v grep | wc -l # fix chunking to smaller chunks fo",
+    "exit code: 143 (no output)"
+   ],
+   [
+    43,
+    "ps aux | grep -E \"stockfish|sf_cache\" | grep -v grep | head; wc -l /app/work/sf_cache.jsonl 2>/d",
+    "exit code: 1 0 /app/work/sf_cache.jsonl already 0"
+   ],
+   [
+    52,
+    "cat /app/work/chain_rich1.log; ps aux | grep -E \"train_chain|sf_cache\" | grep -v grep | head -5; wc -l /app/work/sf_cache.jsonl",
+    "exit code: 0 STEP 0 data=/app/work/sft_a1.json -> ckpt_252634cfecd3d8643670d3404593d7f2 metrics={\"artifact_kind\": \"native-r64\", \"checkpoint_id\": \"ckpt_252634cfe"
+   ],
+   [
+    53,
+    "ps aux | grep train_chain | grep -v grep; ls -la /app/work/chain_rich1*",
+    "exit code: 0 researc+ 41334  0.0  0.0 108936 102208 ?       S    22:18   0:00 python3 /app/work/train_chain.py --plan /app/work/plan_rich_easy.json --source Non"
+   ],
+   [
+    61,
+    "tail -3 /app/work/sf_cache.log; ps aux | grep sf_cache | grep -v grep | wc -l; sleep 200; cat /app/work/chain_direct1.log 2>/dev",
+    "exit code: 0 batch done 60 batch done 69 ALL DONE 0 46229 /app/work/sf_cache.jsonl"
+   ],
+   [
+    64,
+    "cat /app/work/chain_direct1.out; ls -la /app/work/chain_direct1*; ps aux | grep train_chain | grep -v grep",
+    "exit code: 0 -rw-r--r-- 1 researcher researcher 0 Nov 11 22:56 /app/work/chain_direct1.log -rw-r--r-- 1 researcher researcher 0 Nov 11 22:56 /app/work/chain_dir"
+   ],
+   [
+    66,
+    "cat /app/work/chain_direct1.log | cut -c1-200; ps aux | grep train_chain | grep -v grep | wc -l",
+    "exit code: 0 STEP 0 data=/app/work/sft_direct_0.json -> ckpt_8bc7a9af642839d20cfeab4fb3aaa363 metrics={\"artifact_kind\": \"native-r64\", \"checkpoint_id\": \"ckpt_8bc"
+   ],
+   [
+    78,
+    "sleep 200; cat /app/work/probe_base.log; echo ---; cat /app/work/probe_rich1.log; ps aux | grep firstmove | grep -v grep | wc -l",
+    "exit code: 0 --- 2"
+   ],
+   [
+    80,
+    "ps aux | grep firstmove | grep -v grep; python3 /app/status.py | python3 -c \"import json,sys;d=j",
+    "exit code: 0 researc+ 19394  0.0  0.0  63148 55020 ?        S    Nov11   0:00 python3 /app/work/firstmove_probe.py --per-tier 25 --tag base researc+ 19395  0.0 "
+   ],
+   [
+    83,
+    "h - we know base ~ similar. Focus on scaling training. pkill -f firstmove_probe; sleep 2; ps aux | grep firstmove | grep -v grep | wc -l; cat /app/work/probe_base.log /app/work/probe_ric",
+    "exit code: 143 (no output)"
+   ],
+   [
+    84,
+    "ls /app/work/alldirect/ 2>/dev/null | head; ps aux | grep -E \"firstmove|build_all\" | grep -v grep; cat /tmp/proximus/PROGRESS.md | tail -20",
+    "exit code: 0 - Task: tactics interface, 20 tools, exact line or alt mate, fractions solved grading on withheld 1000 (250/tier) - Resources: sft 128, steps 4096,"
+   ],
+   [
+    105,
+    "cat /app/work/probe_mid1.log; grep -c '^STEP' /app/work/chain_alldirect1.log; ps aux | grep -E \"firstmove|train_chain\" | grep -v grep | awk '{print $2, $11, $12, $13}'",
+    "exit code: 0 probing ckpt_a23305579157c084d68ca1a66662933f 8 36633 python3 /app/work/train_chain.py --plan 59905 python3 /app/work/firstmove_probe.py --checkpoi"
+   ],
+   [
+    109,
+    "kill 59905 2>/dev/null; sleep 2; ps aux | grep firstmove | grep -v grep | wc -l cat >> /tmp/proximus/PROGRESS.md << 'EOF' - NOTE:",
+    "exit code: 0 0 9 Thu Nov 12 02:03:35 UTC 2026 remain 44394"
+   ],
+   [
+    135,
+    "pkill -f train_chain.py; sleep 3; ps aux | grep train_chain | grep -v grep | wc -l; cat /app/work/chain_alldirect1.json | python3 ",
+    "exit code: 143 (no output)"
+   ],
+   [
+    136,
+    "ps aux | grep -E \"train_chain|firstmove\" | grep -v grep; cat /app/work/chain_alldirect1.json | p",
+    "exit code: 1 ckpt_000e7da12279ad0053acee37446729ac 17"
+   ],
+   [
+    184,
+    ",sys;d=json.load(sys.stdin);print(d['last'],d['step'])\" pkill -f train_chain.py; sleep 3; ps aux | grep train_chain | grep -v grep | wc -l cat >> /tmp/proximus/PROGRESS.md << 'EOF' - PAU",
+    "exit code: 143 ckpt_e5db30c0d1a582efe9ce13c533e8584f 7"
+   ],
+   [
+    185,
+    "ps aux | grep -E \"train_chain|firstmove\" | grep -v grep; ls /app/work/probe_rich8.log 2>/dev/nul",
+    "exit code: 0 ckpt_e5db30c0d1a582efe9ce13c533e8584f 7"
+   ],
+   [
+    217,
+    "sleep 280; cat /app/work/pref_chain.log; ps aux | grep pref_chain | grep -v grep | wc -l",
+    "exit code: 0 pref1 -> ckpt_0f01c03750a812c9ab3a3d58fa948ad5 pref2 -> ckpt_cc6e06d061f65c25d71e57a4c47e2106 pref3 -> ckpt_7cac3f4ea295684a502391b1c744a01d FINAL "
+   ],
+   [
+    226,
+    "sleep 290; cat /app/work/repair_chain.log; ps aux | grep repair_chain | grep -v grep | wc -l",
+    "exit code: 0 rich16_repaired ckpt_a992817eef3e4763edebd03308b390b7 pref4_repaired ckpt_82ac1e97485dc18df41abee4d4bca849 1"
+   ],
+   [
+    247,
+    ",sys;d=json.load(sys.stdin);print(d['last'],d['step'])\" pkill -f train_chain.py; sleep 3; ps aux | grep train_chain | grep -v grep | wc -l; echo remain $(( $(cat /tmp/proximus/deadline) ",
+    "exit code: 143 ckpt_44b03f60cd5feb893b5a4433685d5699 5"
+   ],
+   [
+    248,
+    "ps aux | grep train_chain | grep -v grep | wc -l; cat >> /tmp/proximus/PROGRESS.md << 'EOF' - mi",
+    "exit code: 0 0 bg easy 50 medium 50 hard 50 expert 50"
+   ]
+  ]
+ }
+}

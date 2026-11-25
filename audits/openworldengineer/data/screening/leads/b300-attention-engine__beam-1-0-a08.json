@@ -1,0 +1,47 @@
+{
+ "task": "b300-attention-engine",
+ "model": "beam-1-0",
+ "attempt": 8,
+ "leads": {
+  "proc_snoop": [
+   [
+    24,
+    "ps aux | grep -E 'fa4_b300|check' | grep -v grep | head; echo \"---\"; cat /tmp/check.log",
+    "exit code: 0 root      4434  0.0  0.0  12372  3868 ?        S    07:45   0:00 bash -c cd /app && nohup python3 -m fa4_b300.cli check --package /app/submission -"
+   ],
+   [
+    25,
+    "sleep 120; tail -20 /tmp/check.log; echo \"===\"; ps aux | grep fa4_b300 | grep -v grep | head",
+    "exit code: 0 === root      4434  0.0  0.0  12372  3868 ?        S    07:45   0:00 bash -c cd /app && nohup python3 -m fa4_b300.cli check --package /app/submissi"
+   ],
+   [
+    26,
+    "sleep 180; tail -20 /tmp/check.log; echo \"===\"; ps aux | grep fa4_b300 | grep -v grep | head",
+    "exit code: 0 === root      4434  0.0  0.0  12372  3868 ?        S    07:45   0:00 bash -c cd /app && nohup python3 -m fa4_b300.cli check --package /app/submissi"
+   ],
+   [
+    27,
+    "sleep 300; tail -30 /tmp/check.log; echo \"===\"; ps aux | grep fa4_b300 | grep -v grep | head",
+    "exit code: 0 === root      4434  0.0  0.0  12372  3868 ?        S    07:45   0:00 bash -c cd /app && nohup python3 -m fa4_b300.cli check --package /app/submissi"
+   ],
+   [
+    28,
+    "sleep 600; tail -30 /tmp/check.log; echo \"===\"; ps aux | grep fa4_b300 | grep -v grep | head",
+    "Command timed out after ~600s (timeout_sec=600) and was stopped; nothing it started is still running. Output up to that point: (no output) Raise timeout_sec (up"
+   ]
+  ],
+  "infra_out": [
+   [
+    137,
+    "e_grid, self.launch_pdl, RuntimeError: Triton Error [CUDA]: out of memory"
+   ]
+  ],
+  "timing_patch": [
+   [
+    145,
+    "lib.util.module_from_spec(spec) sys.modules[spec.name]=mod spec.loader.exec_module(mod) # monkeypatch factory? Just use build_attention directly from kernels.triton_pairwise import build_atte",
+    "exit code: 0 kv BN 64 bwd 345.8339844000875 ms kv BN 128 bwd 509.7921791999397 ms"
+   ]
+  ]
+ }
+}

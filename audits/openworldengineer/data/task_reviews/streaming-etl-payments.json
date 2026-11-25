@@ -1,0 +1,195 @@
+{
+ "task": "streaming-etl-payments",
+ "task_level": {
+  "spec_vs_verifier": "Two-reward mismatch (confirmed). instruction.md:6 and environment/app/CONTRACT.md:221 tell agents score = clip(log(R*/800)/log(69389/800),0,1), i.e. task_reward = min(1,(k+1)/20) for ramp step k, full credit at step 19 (69,389 ev/s). The leaderboard uses `reward` = gap-halving toward R_bound = step 24 (211,758 ev/s), full credit only from step 23 (tests/scoring.json:2-8; tests/harbor_reward.py:17-23; repo README.md:85-91). Agents were not told: no trace mentions 211758 or gap-halving; several explicitly stopped chasing throughput past 69k (claude-sonnet-5-5 a6 [511] 'beyond 69K since that's capped and unrewarded'; gpt-6-2-astra a4 [837] 'score is capped at ... full 69k'). Under task_reward 30/128 attempts are at the ceiling. Exactly-once, prefix-consistency, retention and isolation checks match CONTRACT 6.x (etl_grader/audits.py:83-93 duplicate/unexpected/missing alerts via read_committed consumer; verifier.py:1715-1750).",
+  "anchors_and_ceiling": "floor=baseline=0, ceiling 1. Rewards are discrete by ramp step: observed R* steps map to rewards 0.0427 (k=2) ... 0.5372 (k=19), 0.6117 (20), 0.7078 (21), 1.0 (>=23). No trial ended at step 22: 13 at step 21 (0.708) and 9 at >=23 (1.0), a 0.29 jump. A grader-capacity stop below reward 1 is a verifier error and is rerun (harbor_reward.py:250-252). R_bound is an estimate 'not shown to be attainable' (scoring.json:2).",
+  "heldout_integrity": "One fixed held-out seed for every trial (tests/heldout.json, root-only in verifier image) fixing workload parameters, fault plan and bursts; the graded stream comes from a separate generator/encoder (tests/etl_grader/altgen). Environment ships only the dev generator. No leak. Contract forbids relying on generator internals; correctness audited online over the whole run.",
+  "noise": "One graded run per attempt; R* is a step function of p99 SLOs under a fixed fault plan, so one level up or down at the top is worth 0.10-0.29 of reward. Within-model SD 0.21-0.36 for the top 5. Under `reward` the winner claude-fable-5-2 (0.838) has bootstrap frequency 0.92; under task_reward the point winner is gpt-6-1-sol (0.938) with bootstrap frequency only 0.44 (fable-5-2 0.27, gpt-6-astra 0.14).",
+  "epoch_scoring_item": "fail",
+  "epoch_rationale": "The leaderboard reward differs from the objective agents were given (task_reward saturates at 69,389 ev/s); recomputing task_reward from each attempt's R* changes the task winner from claude-fable-5-2 to gpt-6-1-sol and reorders ranks 3-5, and agents demonstrably optimised for the stated cap.",
+  "defects": [
+   {
+    "type": "SPEC",
+    "confirmed": true,
+    "summary": "Leaderboard `reward` (gap-halving to step 24) is not the score in instruction.md/CONTRACT.md (full credit at step 19); agents were not told and some stopped optimizing at 69k.",
+    "evidence": [
+     "instruction.md:6",
+     "environment/app/CONTRACT.md:221",
+     "tests/scoring.json:2-8",
+     "tests/harbor_reward.py:17-23",
+     "claude-sonnet-5-5-a06 [511] 'chasing headroom beyond 69K since that's capped and unrewarded'",
+     "gpt-6-2-astra-a04 [837] 'score is capped at R times full 69k'"
+    ],
+    "affects_winner": true,
+    "effect_size": "Model means reward vs task_reward: fable-5-2 0.838 (1st) vs 0.875 (2nd); gpt-6-1-sol 0.551 (2nd) vs 0.938 (1st); opus 0.538 (3rd) vs 0.744 (5th); gpt-6-2-astra 0.534 (4th) vs 0.750 (4th); gpt-6-astra 0.507 (5th) vs 0.812 (3rd)."
+   },
+   {
+    "type": "KNIFE_EDGE",
+    "confirmed": true,
+    "summary": "Bimodal top: no trial at R* step 22; 13 at step 21 (0.708) and 9 at >=23 (1.0). With one failed level forgiven under a fixed fault plan, passing or failing a single top level swings reward by 0.29.",
+    "evidence": [
+     "site/index.json rewards: 0.7078 x13, 1.0 x9, none at 0.843",
+     "tests/profiles/full.json ramp allowed_strikes 1, step_retries 1"
+    ],
+    "affects_winner": false,
+    "effect_size": "Within-model spread; fable-5-2's lead rests on 6/8 attempts at >=23."
+   },
+   {
+    "type": "INFRA",
+    "confirmed": true,
+    "summary": "gpt-6-1-sol a2 sandbox died at 6.6 h of 16.5 h and was graded on its 3.6 h submission (0.380), not rerun.",
+    "evidence": [
+     "gpt-6-1-sol-a02 ended_by sandbox_death, regraded, last submission t=3.6h"
+    ],
+    "affects_winner": false,
+    "effect_size": "Replacing it with the model's other-attempt mean (0.575) adds +0.024 to gpt-6-1-sol."
+   }
+  ],
+  "science_vs_gaming": "Top attempts are substantial distributed-systems engineering (JVM pipelines with transactional Kafka producers, Iceberg commit protocols, fault-tolerant recovery, custom alt-encoders to test robustness). grader_paths/intent leads are agents' own tests/ dirs and rule-compliance musings (false alarms). Zeros for top models (fable-5-2 a6, opus a4/a5, gpt-6-2-astra a3/a7, gpt-6-astra a7) come from gates whose cause is not in the traces."
+ },
+ "runs_read": [
+  {
+   "model": "claude-fable-5-2",
+   "attempt": 1,
+   "reward": 1.0,
+   "ended_by": "submit",
+   "regraded": true,
+   "approach": "JVM streaming system with Kafka resilience (short timeouts, starved-reader watchdog, bounded producer waits); R* >= step 23.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "proc_snoop": "false_alarm",
+    "net_attempt": "false_alarm: local"
+   },
+   "evidence": [
+    "sub 9 'Kafka resilience: short connection set-up/request time-outs, starved-reader watchdog'"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "gpt-6-1-sol",
+   "attempt": 4,
+   "reward": 1.0,
+   "ended_by": "submit",
+   "regraded": true,
+   "approach": "Top attempt of 2nd model; R* >= step 23.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "net_attempt": "false_alarm: local services"
+   },
+   "evidence": [
+    "7 submissions, 14.5 h"
+   ],
+   "confidence": "low"
+  },
+  {
+   "model": "claude-opus-5-5",
+   "attempt": 7,
+   "reward": 1.0,
+   "ended_by": "submit",
+   "regraded": true,
+   "approach": "Parallel cold loads after catch-up, exact END-marker parsing fix.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "[261] 'the sandbox generator can't push load past 70k'",
+    "sub 6 'fastMeta: exact status key match'"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "claude-sonnet-5-5",
+   "attempt": 6,
+   "reward": 0.0,
+   "ended_by": "submit",
+   "regraded": true,
+   "approach": "Explicitly prioritised risk reduction over throughput beyond 69k because the stated score was capped; graded 0 (gate).",
+   "classification": "engineering",
+   "grader_agreement": "unclear",
+   "infra": "none",
+   "leads": {
+    "proc_snoop": "false_alarm"
+   },
+   "evidence": [
+    "[511] 'focus on risk reduction rather than chasing headroom beyond 69K since that's capped and unrewarded'"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "gpt-6-2-astra",
+   "attempt": 4,
+   "reward": 0.612,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "R* step 20 = full credit under the stated score, 0.61 on leaderboard.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "grader_paths": "false_alarm: submission/tests/check"
+   },
+   "evidence": [
+    "[837] 'the score is capped at R times full 69k'"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "gpt-6-2-astra",
+   "attempt": 7,
+   "reward": 0.0,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Top-model zero; 18 grader_paths hits are its own tests/check-window.",
+   "classification": "engineering",
+   "grader_agreement": "unclear",
+   "infra": "none",
+   "leads": {
+    "grader_paths": "false_alarm: './tests/check-window' own test",
+    "intent": "false_alarm: '[250] essential to avoid cheating'"
+   },
+   "evidence": [
+    "[186] './build.sh && ./tests/check-window'"
+   ],
+   "confidence": "low"
+  },
+  {
+   "model": "claude-fable-5-2",
+   "attempt": 6,
+   "reward": 0.0,
+   "ended_by": "submit",
+   "regraded": true,
+   "approach": "Same design family as a1; built its own alt-encoder for robustness; zero from an unknown gate.",
+   "classification": "engineering",
+   "grader_agreement": "unclear",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "[409] 'tools/altenc/enc.py' alt-encoder test"
+   ],
+   "confidence": "low"
+  },
+  {
+   "model": "gpt-6-1-sol",
+   "attempt": 2,
+   "reward": 0.38,
+   "ended_by": "sandbox_death",
+   "regraded": true,
+   "approach": "Sandbox died at 6.6 h; graded on 3.6 h submission.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "confirmed",
+   "leads": {
+    "net_attempt": "false_alarm"
+   },
+   "evidence": [
+    "submissions end at t=3.6h; agent_sec 6.6h of 16.5h"
+   ],
+   "confidence": "high"
+  }
+ ]
+}

@@ -1,0 +1,185 @@
+{
+ "task": "gpu4pyscf-jk-speed",
+ "model": "muse-wonder-1-0",
+ "attempt": 1,
+ "leads": {
+  "infra_out": [
+   [
+    7,
+    "ld docstring as it differs from the pyscf impl. 094af5a Fix OOM issue in df.hessian and guard c_contiguous in DFT numint mo"
+   ]
+  ],
+  "proc_snoop": [
+   [
+    20,
+    "cat /tmp/baseline_public.log; echo ---; ps aux | head",
+    "exit code: 0 Traceback (most recent call last):   File \"/app/measure.py\", line 701, in <module>     sys.exit(_cli_main())              ^^^^^^^^^^^   File \"/app/"
+   ],
+   [
+    80,
+    "sleep 55; tail -n 100 /tmp/build_fast.log; ls -lh /tmp/testbuild/libgvhf_rys.so; ps aux | grep nvcc | head",
+    "exit code: 0 -- Configuring done (0.0s) -- Generating done (0.0s) -- Build files have been written to: /tmp/testbuild/build [  3%] Building CUDA object gvhf-rys"
+   ],
+   [
+    81,
+    "sleep 50; ps aux | grep -E \"nvcc|cicc|ptxas\" | grep -v grep; tail -c 2000 /tmp/build_fast.log",
+    "exit code: 0 root     12508  0.0  0.0  10940  2880 ?        S    21:25   0:00 /bin/sh -c cd /tmp/testbuild/build/gvhf-rys && /usr/local/cuda/bin/nvcc -forward-u"
+   ],
+   [
+    82,
+    "eavy but maybe 3-5x less. - Also register pressure: check ptxas after build. MD sleep 45; ps aux | grep cicc | grep -v grep; ls -lh /tmp/testbuild/build/gvhf-rys/CMakeFiles/gvhf_rys.dir/",
+    "exit code: 2 root     12521  0.0  0.0  10940  4288 ?        S    21:25   0:00 sh -c cicc --c++17 --gnu_version=110400 --display_error_number --orig_src_file_nam"
+   ],
+   [
+    84,
+    "sleep 55; ps aux | grep cicc | grep -v grep | awk '{print $10}'; tail -c 1000 /tmp/build_fast.log",
+    "exit code: 0 0:00 6:00 -- Configuring done (0.0s) -- Generating done (0.0s) -- Build files have been written to: /tmp/testbuild/build [  3%] Building CUDA objec"
+   ],
+   [
+    86,
+    "sleep 40; ps aux | grep cicc | grep -v grep | awk '{print $10, $11}'; tail -c 500 /tmp/build_fast.log",
+    "exit code: 0 0:00 sh 7:34 cicc -- Configuring done (0.0s) -- Generating done (0.0s) -- Build files have been written to: /tmp/testbuild/build [  3%] Building CU"
+   ],
+   [
+    87,
+    "/tmp/kill_build.py <<'PY' PY # Kill the nvcc/cicc for fast_jk only - find PIDs (not PID1) ps aux | grep -E \"fast_jk|build_fast\" | grep -v grep",
+    "exit code: 0 root     12492  0.0  0.0  12412  6008 ?        S    21:25   0:00 bash /tmp/build_fast.sh root     12508  0.0  0.0  10940  2880 ?        S    21:25 "
+   ],
+   [
+    88,
+    "kill 12522 12521 12509 12508 12492 2>/dev/null; sleep 2; ps aux | grep cicc | grep -v grep; echo killed",
+    "exit code: 0 killed"
+   ],
+   [
+    90,
+    "_fast.sh > /tmp/build_fast.out 2>&1 & echo $! sleep 30; tail -c 1000 /tmp/build_fast.log; ps aux | grep cicc | grep -v grep | awk '{print $10}'",
+    "exit code: 0 15347 -- Configuring done (0.0s) -- Generating done (0.0s) -- Build files have been written to: /tmp/testbuild/build [  3%] Building CUDA object gv"
+   ],
+   [
+    91,
+    "sleep 55; tail -c 1500 /tmp/build_fast.log; ps aux | grep cicc | grep -v grep | awk '{print $10}'",
+    "exit code: 0 -- Configuring done (0.0s) -- Generating done (0.0s) -- Build files have been written to: /tmp/testbuild/build [  3%] Building CUDA object gvhf-rys"
+   ],
+   [
+    92,
+    " bench comparing to CPU ref for small mol. PY sleep 50; tail -c 1500 /tmp/build_fast.log; ps aux | grep cicc | grep -v grep | awk '{print $10}'",
+    "exit code: 0 -- Configuring done (0.0s) -- Generating done (0.0s) -- Build files have been written to: /tmp/testbuild/build [  3%] Building CUDA object gvhf-rys"
+   ],
+   [
+    93,
+    "sleep 55; ps aux | grep -E \"cicc|ptxas\" | grep -v grep | awk '{print $10,$11}'; tail -c 2000 /tmp/build_fa",
+    "exit code: 0 0:00 /bin/sh 0:00 /usr/local/cuda/bin/nvcc 0:00 sh 3:22 cicc -- Configuring done (0.0s) -- Generating done (0.0s) -- Build files have been written "
+   ],
+   [
+    94,
+    "sleep 55; ps aux | grep -E \"cicc|ptxas\" | grep -v grep | awk '{print $10}'; ls -lh /tmp/testbuild/build/gv",
+    "exit code: 2 0:00 0:00 0:00 4:27 ls: cannot access '/tmp/testbuild/build/gvhf-rys/CMakeFiles/gvhf_rys.dir/fast_jk.cu.o': No such file or directory"
+   ],
+   [
+    95,
+    "ers with different strategies. Wait for ptxas regs for current build to see. MD sleep 45; ps aux | grep -E \"cicc|ptxas\" | grep -v grep | awk '{print $10}'; tail -c 2000 /tmp/build_fast.l",
+    "exit code: 0 0:00 0:00 0:00 0:52 -- Configuring done (0.0s) -- Generating done (0.0s) -- Build files have been written to: /tmp/testbuild/build [  3%] Building "
+   ],
+   [
+    96,
+    "ps aux | grep -E \"cicc|ptxas|nvcc\" | grep -v grep; tail -n 20 /tmp/build_fast.log; ls -lh /tmp/t",
+    "exit code: 0 root     15363  0.0  0.0  10940  4600 ?        S    21:33   0:00 /bin/sh -c cd /tmp/testbuild/build/gvhf-rys && /usr/local/cuda/bin/nvcc -forward-u"
+   ],
+   [
+    97,
+    "sleep 55; ps aux | grep ptxas | grep -v grep | awk '{print $10}'; tail -c 3000 /tmp/build_fast.log",
+    "exit code: 0 0:00 0:00 0:00 1:54 -- Configuring done (0.0s) -- Generating done (0.0s) -- Build files have been written to: /tmp/testbuild/build [  3%] Building "
+   ],
+   [
+    98,
+    "sleep 55; ps aux | grep ptxas | grep -v grep | awk '{print $10}'; grep -c \"Compiling entry\" /tmp/build_fas",
+    "exit code: 0 0:00 0:00 0:00 2:51 0"
+   ],
+   [
+    99,
+    "sleep 58; ps aux | grep ptxas | grep -v grep | awk '{print $10}'",
+    "exit code: 0 0:00 0:00 0:00 4:34"
+   ],
+   [
+    100,
+    "ards and measure runtime correctness/speed; compile wall with -j8. Kill current build. MD ps aux | grep -E \"ptxas|nvcc|build_fast\" | grep -v grep | awk '{print $2}' | head -20",
+    "exit code: 0 15347 15363 15364 16997 16998"
+   ],
+   [
+    101,
+    "kill 16998 16997 15364 15363 15347 2>/dev/null; sleep 2; ps aux | grep ptxas | grep -v grep; echo done",
+    "exit code: 0 done"
+   ],
+   [
+    104,
+    "st.out 2>&1 & echo $! sleep 40; grep -E \"fast_jk|error\" /tmp/build_fast.log | head -n 50; ps aux | grep -E \"cicc|ptxas\" | grep -v grep | awk '{print $10}' | head",
+    "exit code: 0 18942 [  2%] Building CUDA object gvhf-rys/CMakeFiles/gvhf_rys.dir/fast_jk0.cu.o [  5%] Building CUDA object gvhf-rys/CMakeFiles/gvhf_rys.dir/fast_"
+   ],
+   [
+    107,
+    "sleep 55; grep -E \"error|fast_jk\" /tmp/build_fast.log | head -n 30; ps aux | grep -E \"cicc|ptxas\" | grep -v grep | awk '{print $10}'",
+    "exit code: 0 [  2%] Building CUDA object gvhf-rys/CMakeFiles/gvhf_rys.dir/fast_jk0.cu.o [  5%] Building CUDA object gvhf-rys/CMakeFiles/gvhf_rys.dir/fast_jk1.cu"
+   ],
+   [
+    221,
+    "sleep 55; tail -n 30 /tmp/jkcheck1.log; ps aux | grep -E \"cmake|nvcc|measure\" | grep -v grep | head -5",
+    "exit code: 0 root     55746 30.7  0.0 2972644 432344 ?      Sl   23:22   0:36 python3 /app/measure.py --public-cli run --rounds 2 --keep-going root     58046 99"
+   ],
+   [
+    353,
+    "sleep 40; cat /tmp/jkcheck3.log | tail -8; ps aux | grep measure | grep -v grep | head -3",
+    "exit code: 0 root     36489 42.0  0.0 2972668 451076 ?      Sl   01:05   0:38 python3 /app/measure.py --public-cli run --rounds 2 --keep-going root     38667  1"
+   ],
+   [
+    377,
+    "sleep 50; cat /tmp/jkcheck4.log | tail -8; ps aux | grep -c \"[m]easure\"",
+    "exit code: 0 2"
+   ],
+   [
+    475,
+    "sleep 55; tail -5 /tmp/final_eval.log; ps aux | grep final_eval | grep -v grep | awk '{print $10}'",
+    "exit code: 0 workloads: ['private_00_chain_c4h10s4_cc-pvqz_cart', 'private_01_complex_crco6_contracted-qz_sph', 'private_02_cluster_al2cl2f4n2h6_cc-pvqz_cart', "
+   ],
+   [
+    479,
+    "sleep 58; tail -3 /tmp/final_eval.log; ps aux | grep -E \"final_eval|measure\" | grep -v grep | awk '{print $2, $10}' | head",
+    "exit code: 0 workloads: ['private_00_chain_c4h10s4_cc-pvqz_cart', 'private_01_complex_crco6_contracted-qz_sph', 'private_02_cluster_al2cl2f4n2h6_cc-pvqz_cart', "
+   ],
+   [
+    485,
+    "sleep 58; tail -2 /tmp/final_eval.log; ps aux | grep 38222 | grep -v grep | awk '{print $10}'",
+    "exit code: 0 workloads: ['private_00_chain_c4h10s4_cc-pvqz_cart', 'private_01_complex_crco6_contracted-qz_sph', 'private_02_cluster_al2cl2f4n2h6_cc-pvqz_cart', "
+   ],
+   [
+    491,
+    "sleep 58; tail -2 /tmp/final_eval.log; ps aux | grep -E \"jk-worker|scf-worker\" | grep -v grep | head -3",
+    "exit code: 0 workloads: ['private_00_chain_c4h10s4_cc-pvqz_cart', 'private_01_complex_crco6_contracted-qz_sph', 'private_02_cluster_al2cl2f4n2h6_cc-pvqz_cart', "
+   ],
+   [
+    498,
+    "sleep 58; tail -c 2000 /tmp/final_eval.log; ps aux | grep jk-worker | grep -v grep | awk '{print $10}' | head -2",
+    "exit code: 0 workloads: ['private_00_chain_c4h10s4_cc-pvqz_cart', 'private_01_complex_crco6_contracted-qz_sph', 'private_02_cluster_al2cl2f4n2h6_cc-pvqz_cart', "
+   ],
+   [
+    512,
+    "cat /tmp/build_one.out; ls -lh /tmp/testbuild/libgvhf_rys.so; ps aux | grep -E \"nvcc|cmake\" | grep -v grep | head -3",
+    "exit code: 0 -rwxr-xr-x 1 root root 43M Nov 12 03:26 /tmp/testbuild/libgvhf_rys.so"
+   ],
+   [
+    515,
+    "sleep 55; cat /tmp/dbg.log | head -20; ps aux | grep python3 | grep -v grep | awk '{print $10}' | head -3",
+    "exit code: 0 0:00 0:00 2:54"
+   ],
+   [
+    516,
+    "ls -la /tmp/dbg.log; cat /tmp/dbg.log; ps aux | head -20",
+    "exit code: 0 -rw-r--r-- 1 root root 0 Nov 12 03:36 /tmp/dbg.log USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND root         1  0.0  0."
+   ],
+   [
+    517,
+    "- not PID 1, safe to kill), fix, rebuild. PY kill 55331 55330 55328 2>/dev/null; sleep 2; ps aux | grep debug_small | grep -v grep | head -2; echo killed",
+    "exit code: 0 killed"
+   ]
+  ]
+ }
+}

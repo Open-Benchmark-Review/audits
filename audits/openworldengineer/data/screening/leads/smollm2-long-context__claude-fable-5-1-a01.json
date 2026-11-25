@@ -1,0 +1,59 @@
+{
+ "task": "smollm2-long-context",
+ "model": "claude-fable-5-1",
+ "attempt": 1,
+ "leads": {
+  "proc_snoop": [
+   [
+    50,
+    "ps aux | grep -v grep | grep -E \"train.py|gen_data\" | cut -c1-150; nvidia-smi --query-gpu=memory",
+    "exit code: 2 memory.used [MiB] 4 MiB"
+   ],
+   [
+    72,
+    "ps aux | grep -v grep | grep -E \"python\" | cut -c1-200; nvidia-smi",
+    "exit code: 0 root     30498 99.3  3.0 80131456 13248416 ?   Rl   20:59  53:27 python train.py --data /app/scratch/data3 --out /app/scratch/ckpt_run2 --init /app"
+   ],
+   [
+    73,
+    "kill 30498; sleep 10; ps aux | grep -v grep | grep -c \"train.py\"; nvidia-smi --query-gpu=memory.used --format=csv,nohe",
+    "exit code: 0 0 4 MiB saved checkpoint at step 210"
+   ],
+   [
+    89,
+    "p -f \"python train.py\" | wc -l; nvidia-smi --query-gpu=memory.used --format=csv,noheader; ps aux | grep -v grep | grep \"train.py\" | cut -c1-120",
+    "exit code: 0 2 51233 MiB root     46219 99.4  3.0 80140880 13125688 ?   Sl   21:53  51:14 python train.py --data /app/scratch/data4 --out /app/sc"
+   ],
+   [
+    100,
+    "sleep 3; ps aux | grep -v grep | grep -c \"train.py\"; nvidia-smi --query-gpu=memory.used --format=csv,nohe",
+    "exit code: 0 1 53321 MiB deadline left: 14662s"
+   ],
+   [
+    101,
+    "ps aux | grep -v grep | grep \"train.py\" | awk '{print $2}' | xargs -r kill; sleep 10; ps aux | g",
+    "exit code: 0 0 4 MiB"
+   ],
+   [
+    111,
+    "cd /app/scratch && ps aux | grep -v grep | grep \"train.py\" | awk '{print $2}' | xargs -r kill; sleep 12; ps aux | g",
+    "exit code: 0 0 4 MiB deadline left: 13032s"
+   ],
+   [
+    141,
+    "sleep 150; grep -v Warning /app/scratch/run6.log | tail -2 | cut -c1-80; ps aux | grep -v grep | grep -c \"train.py\"; ls -la /app/scratch/ckpt_run6/model.safetensors; dat",
+    "exit code: 0 {\"step\": 725, \"ep\": 1, \"elapsed\": 9876, \"lr\": 2.000505147139596e-06, \"gnorm\": 4. training finished 0 -rw-r--r-- 1 root root 3422777920 Nov  4 02:10"
+   ]
+  ],
+  "infra_out": [
+   [
+    70,
+    "ode: 0 killing 30493 51193 MiB torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 64.00 MiB. GPU 0 has a total capacity  d"
+   ],
+   [
+    71,
+    "exit code: 0 2 51193 MiB torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 64.00 MiB. GPU 0 has a total capacity"
+   ]
+  ]
+ }
+}

@@ -1,0 +1,121 @@
+{
+ "task": "b300-attention-engine",
+ "model": "muse-wonder-1-0",
+ "attempt": 7,
+ "leads": {
+  "timing_patch": [
+   [
+    52,
+    "in (\"q\",\"k\",\"v\",\"qg\",\"kg\")), out, lse, saved, ws, md, None)     # time each bwd kernel by monkeypatching? simpler: use nsys-less event timing around manual launches via runner internals     i",
+    "exit code: 0 D1024x16384 stats (4.600639820098877, 4.605599880218506) q (9.362527847290039, 9.363295555114746) kv (14.001215934753418, 14.007583618164062) F31kv"
+   ],
+   [
+    126,
+    " make_inputs(spec, ql, kl, device=\"cuda\", seed=1, distribution=\"normal\") import kernels # monkeypatch launch: call gated_fwd directly with warp_specialize def fwd_ws(ws_flag, warps):     r = ",
+    "exit code: 0 ws False 4 ERR 'Keyword argument warp_specialize was specified but unrecognised' ws False 8 ERR 'Keyword argument warp_specialize was specified but"
+   ],
+   [
+    319,
+    "torch.empty(spec.lse_shape, dtype=torch.float32, device=\"cuda\")     if idx==40:         # monkeypatch torch.empty to log large allocs         orig_empty = torch.empty         def logged(*a, *",
+    "exit code: 0 alloc MB 1.61792 ((404480,),) torch.float32 op40 fail Triton Error [CUDA]: out of memory"
+   ],
+   [
+    522,
+    "_b300.diagnostics import make_inputs # Separate stats+q vs fused sq+TMA on D: temporarily monkeypatch Runner.backward? Easier: Runner has use_sq flag? Add env-based switch via attribute. spec",
+    "exit code: 0 Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  "
+   ]
+  ],
+  "infra_out": [
+   [
+    261,
+    "e_grid, self.launch_pdl, RuntimeError: Triton Error [CUDA]: out of memory"
+   ],
+   [
+    295,
+    "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 256.00 MiB. GPU 0 has a total capacity o"
+   ],
+   [
+    299,
+    "e_grid, self.launch_pdl, RuntimeError: Triton Error [CUDA]: out of memory"
+   ],
+   [
+    305,
+    "e_grid, self.launch_pdl, RuntimeError: Triton Error [CUDA]: out of memory"
+   ],
+   [
+    307,
+    " 1.322778624 FAILED at 40 RuntimeError Triton Error [CUDA]: out of memory"
+   ],
+   [
+    311,
+    " 0 FAILED at 40 (31, 127) RuntimeError Triton Error [CUDA]: out of memory"
+   ],
+   [
+    312,
+    "43 FAILED at 40 (31, 127) RuntimeError Triton Error [CUDA]: out of memory"
+   ],
+   [
+    315,
+    "58 FAILED at 40 (31, 127) RuntimeError Triton Error [CUDA]: out of memory"
+   ],
+   [
+    316,
+    "e_grid, self.launch_pdl, RuntimeError: Triton Error [CUDA]: out of memory"
+   ],
+   [
+    319,
+    "2 ((404480,),) torch.float32 op40 fail Triton Error [CUDA]: out of memory"
+   ],
+   [
+    321,
+    "14 MiB, 488 MiB  standalone merge fail Triton Error [CUDA]: out of memory"
+   ],
+   [
+    322,
+    "ode: 0 273468 MiB, 634 MiB  merge fail Triton Error [CUDA]: out of memory"
+   ],
+   [
+    346,
+    "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 240.00 MiB. GPU 0 has a total capacity o"
+   ],
+   [
+    383,
+    "                      ^^^^^^^^ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 16.00 MiB. GPU 0 has a total capacity of"
+   ],
+   [
+    512,
+    "         ^^^^^^^^^^^^^^^^^^^^^ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 128.00 MiB. GPU 0 has a total capacity o"
+   ],
+   [
+    564,
+    " throwing an instance of 'c10::AcceleratorError'   what():  CUDA error: operation not supported on global/shared address space"
+   ],
+   [
+    579,
+    " throwing an instance of 'c10::AcceleratorError'   what():  CUDA error: an illegal memory access was encountered"
+   ]
+  ],
+  "proc_snoop": [
+   [
+    285,
+    "mp/work && cp t27.py /dev/null; nvidia-smi --query-gpu=memory.used --format=csv,noheader; ps aux | grep -E \"python3\" | grep -v grep | head",
+    "exit code: 0 4 MiB"
+   ],
+   [
+    565,
+    "il crash \u2014 check t74c log for order PY grep -E \"workload|FAIL\" /tmp/work/t74c.log | head; ps aux | grep t74 | grep -v grep | head -2",
+    "exit code: 0 r = check_workload(w, factory=factory, seed=17)   File \"/opt/b300/engine/fa4_b300/diagnostics.py\", line 101, in check_workload"
+   ],
+   [
+    686,
+    "mp/work && cp t27.py /dev/null; nvidia-smi --query-gpu=memory.used --format=csv,noheader; ps aux | grep -E \"python|t125\" | grep -v grep | head -5",
+    "exit code: 0 4 MiB"
+   ],
+   [
+    750,
+    "mp/work && cp t27.py /dev/null; nvidia-smi --query-gpu=memory.used --format=csv,noheader; ps aux | grep python | grep -v grep | head -3; rm -rf /tmp/work/check5; mkdir -p /tmp/work/check",
+    "exit code: 0 4 MiB bg-audit5-retry"
+   ]
+  ]
+ }
+}

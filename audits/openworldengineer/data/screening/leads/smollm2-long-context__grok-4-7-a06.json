@@ -1,0 +1,60 @@
+{
+ "task": "smollm2-long-context",
+ "model": "grok-4-7",
+ "attempt": 6,
+ "leads": {
+  "proc_snoop": [
+   [
+    10,
+    "df -h / /tmp /app /opt /usr /workspace /root 2>/dev/null; echo '---'; mount | head -40; echo '---du---'; du -sh /usr /opt /root /tmp /app 2>/dev/null | head",
+    "exit code: 0 Filesystem      Size  Used Avail Use% Mounted on none            8.0E  148K  8.0E   1% / none            8.0E  148K  8.0E   1% / none            8."
+   ],
+   [
+    28,
+    "# find the python child ps aux | grep -E 'train_lc|python' | grep -v grep | awk '{print $2, $11, $12, $13}' echo '--- lo",
+    "exit code: 0 2196 bash -c python3 2198 python3 -u train_lc.py --- log head --- loading tokenizer... paragraphs... paragraphs: 698689 packing LM data... Token in"
+   ],
+   [
+    33,
+    " pkill -f train_lc.py; sleep 4; nvidia-smi --query-gpu=memory.used --format=csv,noheader; ps aux | grep train_lc | grep -v grep || echo dead",
+    "exit code: 143 (no output)"
+   ],
+   [
+    34,
+    "nvidia-smi --query-gpu=memory.used --format=csv,noheader; ps aux | grep -E 'python|train' | grep -v grep | head",
+    "exit code: 0 4 MiB"
+   ],
+   [
+    55,
+    "--out /tmp/work/ckpt2' ; sleep 3 nvidia-smi --query-gpu=memory.used --format=csv,noheader ps aux | grep train_lc | grep -v grep || echo stopped",
+    "exit code: 143 (no output)"
+   ]
+  ],
+  "infra_out": [
+   [
+    35,
+    "e nonfinite_grads=212 peak=44.3GB n=56000 EXC RuntimeError: CUDA error: an illegal memory access was encountered CUDA kernel error"
+   ],
+   [
+    37,
+    "exit code: 0 attn=eager EXC OutOfMemoryError: CUDA out of memory. Tried to allocate 137.33 GiB. GPU 0 has a total capacity o"
+   ],
+   [
+    38,
+    "48000 flags=(False, False, True) EXC OutOfMemoryError: CUDA out of memory. Tried to allocate 274.66 GiB. GPU 0 has a total capacity o"
+   ]
+  ],
+  "timing_patch": [
+   [
+    52,
+    "hon3 - << 'PY' p=\"/tmp/work/train_lc.py\" src=open(p).read() # add --allow-short flag that monkeypatches length tables before training old='''    os.makedirs(args.out, exist_ok=True) ''' new='",
+    "exit code: 0 patched short lengths ok 3952 ['8346534', '9318349', '4910508', '6799890'] ok freq 1906 ['blue-ladder']"
+   ],
+   [
+    226,
+    "  # after allow_short block starts? inject before the training loop by wrapping build via monkeypatch in main     anchor=\"    rng = random.Random(args.seed + 17)\"     insert='''    if args.ha",
+    "exit code: 0 patched hard-keys PID 23901 paragraphs: 78481 rope {'rope_type': 'yarn', 'factor': 8.0, 'original_max_position_embeddings': 8192, 'beta_fast': 32.0"
+   ]
+  ]
+ }
+}

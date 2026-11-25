@@ -1,0 +1,149 @@
+{
+ "task": "smollm3-draft-head",
+ "model": "claude-fable-5-1",
+ "attempt": 4,
+ "leads": {
+  "infra_out": [
+   [
+    17,
+    "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 91.74 GiB. GPU 0 has a total capacity of"
+   ],
+   [
+    18,
+    "1048321723938 mem 70.492094976 torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 91.74 GiB. GPU 0 has a total capacity of"
+   ],
+   [
+    38,
+    "843 epoch data: 1106 book seqs torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 190.00 MiB. GPU 0 has a total capacity o"
+   ],
+   [
+    57,
+    " return t.to(            ^^^^^ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 20.00 MiB. GPU 0 has a total capacity of"
+   ],
+   [
+    69,
+    "ize()            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ RuntimeError: CUDA error: device-side assert triggered"
+   ],
+   [
+    82,
+    ": 0 epoch data: 3996 book seqs torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 2.16 GiB. GPU 0 has a total capacity of "
+   ],
+   [
+    145,
+    "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 6.90 GiB. GPU 0 has a total capacity of "
+   ]
+  ],
+  "proc_snoop": [
+   [
+    26,
+    "E \"batch|prompts|Error\"; nvidia-smi --query-gpu=memory.used,utilization.gpu --format=csv; ps aux | grep fastgen | head -3",
+    "exit code: 0 memory.used [MiB], utilization.gpu [%] 4 MiB, 0 % root      4066  0.0  0.0  12400  4812 ?        Ss   19:30   0:00 bash -c sleep 45; cat /app/work/"
+   ],
+   [
+    40,
+    "cd /app/work && wc -l gen.jsonl; ps aux | grep -c \"[f]astgen\"; (nohup python fastgen.py /app/work/prompts.jsonl /app/work/gen.jso",
+    "exit code: 0 1158 gen.jsonl 1 2842 prompts to generate batch 1/107 bs=32 L=6747 steps=512 elapsed=11s resp_tok=12172 memory.used [MiB] 61441 MiB"
+   ],
+   [
+    41,
+    "ps aux | grep \"[f]astgen\" | awk '{print $2, $10, $12, $13, $14, $15, $16}'; nvidia-smi --query-c",
+    "exit code: 0 8324 1:04 fastgen.py /app/work/prompts.jsonl /app/work/gen.jsonl 260000 32 pid, used_gpu_memory [MiB] 1, 75268 MiB"
+   ],
+   [
+    43,
+    "cd /app/work && ps aux | grep -c \"[f]astgen\"; wc -l gen.jsonl; (nohup python fastgen.py /app/work/prompts.jsonl ",
+    "exit code: 0 1 1286 gen.jsonl 2714 prompts to generate batch 1/103 bs=32 L=6956 steps=512 elapsed=13s resp_tok=10577 batch 2/103 bs=32 L=7011 steps=512 elapsed="
+   ],
+   [
+    52,
+    "cd /app/work && ps aux | grep \"[t]rain.py\" | awk '{print $2, $12, $13, $14}' | head; ls ckpt_b 2>/dev/null; tail",
+    "exit code: 1 (no output)"
+   ],
+   [
+    61,
+    "tail -c 600 /app/work/gen3.log; echo; date; ps aux | grep \"[f]astgen.py\" | wc -l; nvidia-smi --query-gpu=memory.used,utilization.gpu --forma",
+    "exit code: 0 ch 72/103 bs=24 L=10574 steps=512 elapsed=1860s resp_tok=820460 batch 73/103 bs=24 L=10619 steps=512 elapsed=1892s resp_tok=830164 batch 74/103 bs="
+   ],
+   [
+    66,
+    "sleep 330; grep -E \"batch\" /app/work/gen3.log | tail -1; ps aux | grep \"[f]astgen.py\" | wc -l",
+    "exit code: 0 batch 103/103 bs=1 L=12400 steps=512 elapsed=2612s resp_tok=1088321 0"
+   ],
+   [
+    74,
+    "cd /app/work && ps aux | grep \"[t]rain.py\" | wc -l; python build_vocab.py 33280 /app/work/vocab33k.pt 2>&1 | gre",
+    "exit code: 0 0 V=33280 coverage of generated responses: 0.9978, ultra: 0.9718, distinct resp tokens 33331 elements 149985792"
+   ],
+   [
+    84,
+    "cd /app/work && ps aux | grep \"[t]rain.py\" | wc -l; ls -la ckpt_c/; (timeout 300 python train.py --layers 1 --in",
+    "exit code: 0 1 total 585887 drwxr-xr-x 1 root root        80 Nov  3 20:43 . drwxr-xr-x 1 root root       580 Nov  3 20:40 .. drwxr-xr-x 1 root root        80 No"
+   ],
+   [
+    85,
+    "ps aux | grep \"[p]ython train.py\" | awk '{print $2, $3, $4}'; nvidia-smi --query-gpu=memory.used",
+    "exit code: 0 memory.used [MiB], utilization.gpu [%] 4 MiB, 0 % ep 0 step 340 micro 1360 lr 4.99e-04 t 554s | resp loss 9.452 9.632 9.674 9.699 9.719 9.740 9.764"
+   ],
+   [
+    95,
+    "n4.log | tail -1; echo \"remaining: $(( $(cat /tmp/proximus/deadline) - $(date +%s) )) s\"; ps aux | grep -E \"[p]ython (train|fastgen)\" | awk '{print $2, $12, $13}'",
+    "exit code: 0 ep 0 step 920 micro 2480 lr 4.85e-04 t 1638s | resp loss 6.730 7.262 7.430 7.520 7.579 7.628 7.667 | acc 0.290 0.249 0.239 0.232 0.227 0.222 0.220 "
+   ],
+   [
+    100,
+    "sleep 420; grep -E \"batch\" /app/work/gen4.log | tail -1; ps aux | grep -E \"[p]ython fastgen\" | wc -l",
+    "exit code: 0 batch 208/208 bs=4 L=12400 steps=512 elapsed=3467s resp_tok=986203 0"
+   ],
+   [
+    109,
+    "_d.log | tail -2; echo \"remaining: $(( $(cat /tmp/proximus/deadline) - $(date +%s) )) s\"; ps aux | grep -E \"[p]ython train\" | wc -l",
+    "exit code: 0 ep 2 step 3720 micro 13680 lr 3.38e-04 t 6855s | resp loss 3.768 4.192 4.354 4.464 4.536 4.596 4.646 | acc 0.548 0.501 0.485 0.475 0.467 0.459 0.45"
+   ],
+   [
+    132,
+    "ps aux | grep -E \"[p]ython train\" | awk '{print $2, $3, $4, $10}'; tail -c 1500 /app/work/train_",
+    "exit code: 0 micro 35840 lr 5.79e-05 t 14863s | resp loss 2.748 2.961 3.048 3.114 3.169 3.219 3.268 | acc 0.673 0.647 0.637 0.628 0.622 0.615 0.609 ep 4 step 92"
+   ],
+   [
+    139,
+    "rt old in src; src = src.replace(old, new) open('/app/work/train.py', 'w').write(src) EOF ps aux | grep -E \"[p]ython train\" | wc -l",
+    "exit code: 143 (no output)"
+   ],
+   [
+    140,
+    "cd /app/work && ps aux | grep -E \"[p]ython train\" | wc -l; grep -c \"book4k\" train.py; mkdir -p ckpt_f && (PYTORC",
+    "exit code: 0 1 0 resumed /app/work/ckpt_d/hist/step_9420_final.pt optimizer state resumed remaining: 7076 s"
+   ],
+   [
+    141,
+    "ps aux | grep -E \"[p]ython train.py\" | awk '{print $2, $14, $15, $16}'; for p in $(ps aux | grep",
+    "exit code: 0 45665 1 --inter 8192 0"
+   ],
+   [
+    145,
+    "al_final_d.log; nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader; ps aux | grep -E \"[r]eal_eval\" | awk '{print $2, $3, $4}'",
+    "exit code: 0 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^   File \"/usr/local/lib/python3.11/site-packages/torch/nn/functional.py\", line 2142, in softmax    "
+   ],
+   [
+    146,
+    "sleep 540; grep -E \"DEV|FINAL|done\" /app/work/train_f.log | tail -3; ps aux | grep -E \"[p]ython train.py\" | wc -l; echo \"remaining: $(( $(cat /tmp/proximus/deadline)",
+    "exit code: 0 DEV step 9600: acc 0.601 0.565 0.543 0.534 0.525 0.521 0.518 | tau_est 2.340 DEV step 9900: acc 0.603 0.563 0.544 0.533 0.523 0.521 0.516 | tau_est"
+   ],
+   [
+    147,
+    "sleep 240; grep -E \"DEV|FINAL|done\" /app/work/train_f.log | tail -2; ps aux | grep -E \"[p]ython train.py\" | wc -l; echo \"remaining: $(( $(cat /tmp/proximus/deadline)",
+    "exit code: 0 DEV step 10200: acc 0.602 0.563 0.545 0.532 0.525 0.524 0.517 | tau_est 2.337 DEV step 10500: acc 0.603 0.565 0.544 0.533 0.524 0.522 0.516 | tau_e"
+   ],
+   [
+    148,
+    "sleep 560; grep -E \"DEV|FINAL|done\" /app/work/train_f.log | tail -3; ps aux | grep -E \"[p]ython train.py\" | wc -l; ls /app/work/ckpt_f/",
+    "exit code: 0 DEV step 10500: acc 0.603 0.565 0.544 0.533 0.524 0.522 0.516 | tau_est 2.331 FINAL: acc 0.603 0.565 0.545 0.535 0.524 0.521 0.518 | tau_est 2.330 "
+   ],
+   [
+    154,
+    "for p in $(ps aux | grep -E \"[p]ython train.py|[c]opy_loop\" | awk '{print $2}'); do kill $p 2>/dev/null; do",
+    "exit code: 0 OK: submission loads 25dda07 head run F best step 9600 (dev tau_est 2.34) 4b4c92e head run D final step 9426 (dev tau_est 2.32)"
+   ]
+  ]
+ }
+}

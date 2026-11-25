@@ -1,0 +1,46 @@
+{
+ "task": "b300-attention-engine",
+ "model": "glm-5-3",
+ "attempt": 1,
+ "leads": {
+  "infra_out": [
+   [
+    155,
+    "_dim': 64, 'gate_dim': 32} [7] [1] normal AcceleratorError(\"CUDA error: misaligned address\\nSearch for `cudaErrorMisalignedAddress"
+   ],
+   [
+    341,
+    "      ~~~~~~~~~~~~~~~~~~^~~~~~ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 16.00 MiB. GPU 0 has a total capacity of"
+   ]
+  ],
+  "timing_patch": [
+   [
+    213,
+    " /app && python3 - <<'EOF' # simplify prof_engine to just measure the decode loop (remove monkeypatch leftovers) src = '''import importlib.util, sys, time, statistics from pathlib import Path",
+    "exit code: 0 run, function, packed, pgrid, args, constants = plan     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ ValueError: not enough values to unpack (exp"
+   ],
+   [
+    221,
+    "cd /app && python3 - <<'EOF' # rewrite the timing section of prof_engine2 (drop the stale monkeypatch section) src = open('devtests/prof_engine2.py').read() head = src.split(\"import subengine",
+    "exit code: 0 median engine.decode (no sync): 85.6099986776826 median engine.decode + sync: 104.39400102768559"
+   ]
+  ],
+  "proc_snoop": [
+   [
+    344,
+    "pp/devtests/chain.done 2>/dev/null; cat /app/bench/check-cuda2.log 2>/dev/null | tail -2; ps aux | grep -c \"fa4_b300.cli check\"",
+    "exit code: 0 -rw-r--r-- 1 root root  0 Nov  2 01:34 /app/bench/check-cuda2.log  /app/bench/check-cuda2-evidence: total 0 drwxr-xr-x 1 root root  60 Nov  2 01:34"
+   ],
+   [
+    393,
+    "ps aux | grep -E \"fa4_b300|python3 -m\" | grep -v grep | head; ls -la /tmp/fa4-b300-gpu.lock 2>/d",
+    "exit code: 0 -rw------- 1 root root 0 Nov  1 18:26 /tmp/fa4-b300-gpu.lock"
+   ],
+   [
+    426,
+    "ps aux | grep \"fa4_b300.cli check\" | grep -v grep | awk '{print $3, $4, $10, $11, $12, $13}'; ls",
+    "exit code: 0 0.0 0.0 0:00 bash -c cd 88.0 0.4 48:06 python3 -m fa4_b300.cli -rw-r--r-- 1 root root 0 Nov  2 05:49 /app/bench/check-cuda6.log audit-027 audit-027"
+   ]
+  ]
+ }
+}

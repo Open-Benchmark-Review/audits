@@ -1,0 +1,188 @@
+{
+ "task": "smollm3-draft-head",
+ "model": "claude-fable-5-2",
+ "attempt": 4,
+ "leads": {
+  "infra_out": [
+   [
+    21,
+    "get_tensor(k)                 ^^^^^^^^^^^^^^^ RuntimeError: CUDA error: out of memory CUDA kernel errors might be asynchronously r"
+   ],
+   [
+    48,
+    "      ^^^^^^^^^^^^^^^^^^^^^^^^ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 188.00 MiB. GPU 0 has a total capacity o"
+   ],
+   [
+    57,
+    "        ^^^^^^^^^^^^^^^^^^^^^^ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 1.38 GiB. GPU 0 has a total capacity of "
+   ],
+   [
+    64,
+    "e=58.9s total=1986s mem=32.3GB torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 788.00 MiB. GPU 0 has a total capacity o"
+   ],
+   [
+    83,
+    "me=37.2s total=447s mem=48.3GB torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 164.00 MiB. GPU 0 has a total capacity o"
+   ],
+   [
+    89,
+    "loss_h=3.7984 loss_s \u27ea\u2026 587 characters omitted \u2026\u27eb ror: CUDA out of memory. Tried to allocate 28.00 MiB. GPU 0 has a total capacity of"
+   ],
+   [
+    156,
+    "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 6.81 GiB. GPU 0 has a total capacity of "
+   ],
+   [
+    158,
+    "pted 309 tau 2.5297 time 38.5s torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 6.90 GiB. GPU 0 has a total capacity of "
+   ]
+  ],
+  "proc_snoop": [
+   [
+    24,
+    "ps aux | grep -v grep | grep \"gen_data\" | awk '{print $2, $11, $12, $13}'; nvidia-smi --query-gp",
+    "exit code: 0 memory.used [MiB] 4 MiB"
+   ],
+   [
+    48,
+    "tail -4 /app/work/gen_train2.log; ps aux | grep -v grep | grep -E \"gen_data|dump_feats|train2\" | awk '{print $2, $3, $4, $12, $13,",
+    "exit code: 0 File \"/usr/local/lib/python3.11/site-packages/torch/nn/functional.py\", line 2380, in silu     return torch._C._nn.silu(input)            ^^^^^^^^^^"
+   ],
+   [
+    58,
+    "ps aux | grep -v grep | grep -E \"python\" | awk '{print $2, $3, $4, $6/1e6 \" GB\", $12, $13, $14, ",
+    "exit code: 0 18716 99.1 0.3 4.82463 GB train2.py --out /app/work/run1 --hours 4.75 --init 20802 32.9 0.3 4.5579 GB dump_feats.py --pattern /app/work/gen/train_*"
+   ],
+   [
+    59,
+    "-E \"^step|val-ema|epoch\" /app/work/run1.log | tail -4 | cut -c1-260; kill 18716; sleep 3; ps aux | grep -v grep | grep -E \"train2\" | wc -l; nvidia-smi --query-gpu=memory.used --format=cs",
+    "exit code: 0 step 4000 t=1559s lr=2.45e-04 loss_h=3.6254 loss_s=4.2284 gn=6.55 train_tau=1.951 acc 0.525 0.449 0.422 0.406 0.395 0.387 0.382 | tau=0.647 head 49"
+   ],
+   [
+    60,
+    "sleep 5; ps aux | grep -v grep | grep -E \"train2\" | awk '{print $2}' | xargs -r kill -9; sleep 3; ps aux ",
+    "exit code: 0 20802 32.3 dump_feats.py --pattern 21461 99.5 gen_data.py --groups 42143 MiB [dev-ema step 4000] tau=1.8379 score=0.2095 | en=1.857 fr=1.777 es=1.7"
+   ],
+   [
+    64,
+    "cd /app/work && kill -9 $(ps aux | grep -v grep | grep \"test_reg\" | awk '{print $2}') 2>/dev/null; sleep 2 nohup python tr",
+    "exit code: 0 Tue Nov 10 02:09:00 UTC 2026 used 5898 batch /app/work/gen/train_002048_0072.pkl E=24 Tp_max=8807 gen_tokens=29933 time=58.9s total=1986s mem=32.3G"
+   ],
+   [
+    65,
+    "cd /app/work && kill -9 $(ps aux | grep -v grep | grep \"test_lr12\" | awk '{print $2}') 2>/dev/null; sleep 2; rm -f /app/wo",
+    "exit code: 0 69433 MiB dumped 1700 groups, elapsed 21s 1718 73"
+   ],
+   [
+    69,
+    "cd /app/work && kill -9 $(ps aux | grep -v grep | grep \"test_lr6\" | awk '{print $2}') 2>/dev/null; sleep 20; for i in 1 2 ",
+    "exit code: 0 39893 MiB, 100 % 44379 MiB, 100 % 43675 MiB, 100 % 39895 MiB, 100 % 39575 MiB, 99 % 42443 MiB, 100 % batch /app/work/gen/train_002240_0120.pkl E=24"
+   ],
+   [
+    70,
+    "in_002240_0168.pkl ]; then break; fi; sleep 3; done; ls gen/train_002240_0168.pkl && GP=$(ps aux | grep -v grep | grep \"gen_data.py --groups /app/work/groups_train.pkl\" | awk '{print $2}",
+    "exit code: 0 gen/train_002240_0168.pkl killing 21461 batch /app/work/gen/train_002432_0000.pkl E=40 Tp_max=6504 gen_tokens=49390 time=29.1s total=29s mem=31.3GB"
+   ],
+   [
+    73,
+    "cd /app/work && kill -9 $(ps aux | grep -v grep | grep \"test_sd\" | awk '{print $2}') 2>/dev/null; for i in $(seq 1 200); d",
+    "exit code: 0 gen/train_002752_0280.pkl killing 37570 used 7534 epoch 0 start: 2929 groups, step 3310, time_used 0s step 3400 t=28s lr=2.50e-04 loss_h=3.3182 los"
+   ],
+   [
+    75,
+    "cd /app/work && GP=$(ps aux | grep -v grep | grep \"gen_data.py --groups /app/work/groups_train.pkl\" | awk '{print $2}",
+    "exit code: 0 killing 42745 gen/train_003328_0000.pkl 63813 MiB batch /app/work/gen/train_003328_0020.pkl E=20 Tp_max=7426 gen_tokens=24928 time=42.9s total=43s "
+   ],
+   [
+    80,
+    "cd /app/work && TP=$(ps aux | grep -v grep | grep \"train2.py --out /app/work/run2\" | awk '{print $2}' | head -1); ech",
+    "exit code: 0 trainer pid 42758 batch /app/work/gen/train_003648_0020.pkl E=20 Tp_max=7393 gen_tokens=25365 time=43.3s total=798s me gen/train_003488_0140.pkl ki"
+   ],
+   [
+    89,
+    "n_train7.log | cut -c1-110; tail -1 /app/work/dump_train5.log; ls /app/work/feat | wc -l; ps aux | grep -v grep | grep -c \"gen_data\"",
+    "exit code: 1 step 1200 t=247s lr=2.39e-04 loss_h=3.9844 loss_s=4.3339 gn=7.46 reg=0.0000 l0=0.000 acc0=0.000 train_tau=1.463 acc 0.380 0.339 0.320 0.310 0.297 0"
+   ],
+   [
+    90,
+    "cd /app/work && ps aux | grep -v grep | grep \"test_copy\" | awk '{print $2}' | xargs -r kill -9; sleep 2; rm -f g",
+    "exit code: 0 4 MiB 57175 MiB step 600 t=101s lr=2.50e-04 loss_h=4.4655 loss_s=4.7393 gn=9.85 reg=0.0000 l0=0.000 acc0=0.000 train_tau=1.325 acc 0.287 0.253 0.24"
+   ],
+   [
+    108,
+    "og | tail -2; ls -la run3/ckpt_last.pt; grep -E \"^step\" run3.log | tail -1 | cut -c1-200; ps aux | grep -v grep | grep -E \"train2|gen_data|dump_feats\" | awk '{print $2, $12, $13, $14}' |",
+    "exit code: 0 Tue Nov 10 03:53:50 UTC 2026 exported EMA head (149999105 elements) to /app/submission at step 4517 -rw-r--r-- 1 root root 2402126065 Nov 10 03:37 "
+   ],
+   [
+    110,
+    "cd /app/work && cp run3/ckpt_last.pt run3_ckpt_8472.pt && ps aux | grep -v grep | grep \"train2.py --out /app/work/run3\" | awk '{print $2}' | xargs -r kill",
+    "exit code: 0 45503 MiB step 200 t=59s lr=1.67e-04 loss_h=5.4554 loss_s=5.6795 gn=20.55 reg=0.0000 l0=0.000 acc0=0.000 train_tau=1.232 acc 0.211 0.185 0.181 0.17"
+   ],
+   [
+    112,
+    "cd /app/work && ps aux | grep -v grep | grep -E \"test_h11|gen_data.py|dump_feats.py\" | awk '{print $2}' | xargs ",
+    "exit code: 0 5611 336G 4 MiB step 8900 t=2433s lr=2.34e-04 loss_h=2.3708 loss_s=2.8561 gn=4.44 reg=0.0000 l0=0.000 acc0=0.000 train_tau=1.843 acc 0.582 0.525 0."
+   ],
+   [
+    118,
+    "-1 | cut -c1-230; echo used $(( 28800 - ($(cat /tmp/proximus/deadline) - $(date +%s)) )); ps aux | grep -v grep | grep -c \"train2.py --out /app/work/run3\"; tail -3 /tmp/proximus/PROGRESS",
+    "exit code: 0 [val-ema step 10000] tau=2.2526 score=0.3131 | en=2.200 fr=2.297 es=2.317 de=2.131 it=2.510 pt=2.359 | acc 0.605 0.554 0.533 0.519 0.508 0.501 0.49"
+   ],
+   [
+    129,
+    "cd /app/work && cp run3/ckpt_last.pt run3_ckpt_28124.pt && ps aux | grep -v grep | grep \"train2.py --out /app/work/run3\" | awk '{print $2}' | xargs -r kill",
+    "exit code: 0 step 28600 t=4809s lr=1.91e-04 loss_h=1.6441 loss_s=2.2903 gn=4.57 reg=0.0000 l0=0.000 acc0=0.000 train_tau=2.152 acc 0.681 0.629 0.607 0.587 0.574"
+   ],
+   [
+    134,
+    "cd /app/work && ps aux | grep -v grep | grep \"train3.py --out /app/work/run3\" | awk '{print $2}' | xargs -r kill",
+    "exit code: 0 step 38500 t=6032s lr=7.97e-05 loss_h=1.4128 loss_s=2.1903 gn=4.68 reg=0.0000 l0=0.000 acc0=0.000 train_tau=2.382 acc 0.729 0.677 0.659 0.641 0.622"
+   ],
+   [
+    141,
+    "cd /app/work && ps aux | grep -v grep | grep \"train3.py --out /app/work/run3\" | awk '{print $2}' | xargs -r kill",
+    "exit code: 0 42397 7112.233953952789 step 42600 t=7141s lr=1.33e-04 loss_h=1.4931 loss_s=2.2904 gn=4.57 reg=0.0000 l0=0.000 acc0=0.000 train_tau=2.501 acc 0.703"
+   ],
+   [
+    156,
+    "cd /app/work; ps aux | grep -v grep | grep -c \"train3.py\"; for r in run4 run5 run6; do grep -E \"^step\" $r.log ",
+    "exit code: 0 13 step 60700 t=10423s lr=6.36e-05 loss_h=1.1634 loss_s=2.0076  step 60700 t=10423s lr=6.36e-05 loss_h=1.1634 loss_s=2.0076 gn=4.69 reg=0.0000 l0=0"
+   ],
+   [
+    157,
+    " run6; do grep -E \"^step\" $r.log | tail -1 | cut -c1-40; grep -c -i \"error\" $r.log; done; ps aux | grep -v grep | grep \"train3.py --out\" | awk '{print $2, $3, $14}' | sort -k3 | awk '$2 ",
+    "exit code: 0 step 60800 t=10469s lr=6.29e-05 loss_h=1 0 step 60400 t=10386s lr=6.42e-05 loss_h=1 0 step 60400 t=10383s lr=1.50e-04 loss_h=1 0 41846 106 /app/wor"
+   ],
+   [
+    158,
+    "cd /app/work && kill -9 41846; sleep 2; ps aux | grep -v grep | grep \"train3.py --out /app/work/run4\" | awk '{print $2}' | xargs -r kill",
+    "exit code: 0 40893 MiB dev 1: emitted 511 steps 202 accepted 309 tau 2.5297 time 38.5s torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 6.90 GiB. G"
+   ],
+   [
+    160,
+    "cd /app/work; cat official_49663.log | tail -4; wc -l official_49663.log; ps aux | grep -v grep | grep \"train3.py --out\" | awk '$3 > 20 {print $2, $3, $14}'; for r in run",
+    "exit code: 0 0 official_49663.log 56744 102 /app/work/run5 56745 102 /app/work/run6 step 62300 t=11108s lr=5.40e-05 loss_h=1 step 62300 t=11107s lr=1.50e-04 los"
+   ],
+   [
+    163,
+    "cd /app/work && ls -la run5/ckpt_last.pt run6/ckpt_last.pt | cut -c1-90; ps aux | grep -v grep | grep \"train3.py --out /app/work/run[56]\" | awk '{print $2}' | xargs -r k",
+    "exit code: 143 -rw-r--r-- 1 root root 3003343679 Nov 10 06:57 run5/ckpt_last.pt -rw-r--r-- 1 root root 3003343679 Nov 10 06:57 run6/ckpt_last.pt"
+   ],
+   [
+    164,
+    "cd /app/work && ps aux | grep -v grep | grep -E \"train3.py|watcher\" | awk '{print $2, $12, $13, $14}' | head -5;",
+    "exit code: 0 4 MiB snaps/run4_49663.pt:ema2@49663: val 2.4657 dev 2.5243 combined 2.4758 run5/ckpt_last.pt:ema2@64234: val 2.4539 dev 2.4938 combined 2.4608 run"
+   ],
+   [
+    166,
+    "cd /app/work && ps aux | grep -v grep | grep \"dump_feats.py\" | awk '{print $2}' | xargs -r kill -9; sleep 1; rm ",
+    "exit code: 0 ok 1794293976 batch /app/work/gen/train_005824_0040.pkl E=40 Tp_max=7537 gen_tokens=49027 time=47.2s total=82s mem=34.4GB dumped 5850 groups, elaps"
+   ],
+   [
+    169,
+    "cd /app/work && ps aux | grep -v grep | grep \"gen_data.py\" | awk '{print $2}' | xargs -r kill -9; sleep 25; tail",
+    "exit code: 0 dumped 6600 groups, elapsed 960s 6411 4 MiB step 42500 t=15s lr=1.20e-04 loss_h=1.6234 loss_s=2.2779 gn=4.38 reg=0.0000 l0=0.000 acc0=0.000 train_t"
+   ]
+  ]
+ }
+}

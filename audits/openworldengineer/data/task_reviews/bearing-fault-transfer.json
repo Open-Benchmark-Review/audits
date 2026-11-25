@@ -1,0 +1,201 @@
+{
+ "task": "bearing-fault-transfer",
+ "task_level": {
+  "spec_vs_verifier": "Consistent. instruction.md:7 states BA from a standardized LR probe fitted on recorded-fleet records, evaluated on unseen machines, constant-on-graded columns dropped, reward clip((BA-1/8)/(0.375-1/8),0,1); tests/compute_reward.py:104-107 (PROBE=StandardScaler+LogisticRegression C=1), :951-958 (drop zero-range graded columns), :998 (same formula, ACHIEVABLE_BA=0.375 at :122). Gates in instruction.md:9 and workspace/README.md:11 match compute_reward.py:848-940 (size, symlink, top-level embed, digest unchanged, subset/locality check at 1e-4*IQR). Minor: data/README.md:29 discloses higher speed, -24..-15 dB SNR, different structural response and unseen geometry, but not that hidden fault severity is 0.18-0.40 vs 0.65-1.0, load 1.20-1.55 vs 0.10-0.60 and sensor cutoff 3.0-4.5 kHz vs 7.0-9.5 kHz (sealed instrument, _sample_condition / SHIFT_VARIANTS, read via an independent decryption for this review). This is a deliberate domain-generalization design shared by all models; no scoring effect assignable.",
+  "anchors_and_ceiling": "floor/baseline 0, ceiling 1 (task.toml:34-37). Verifier maps chance BA 0.125 -> 0 and B=0.375 -> 1 (compute_reward.py:122). B is an author estimate ('physics-aware classifier reaches 0.3615 ... range 0.36-0.40', compute_reward.py:114-121); the cited evidence/achievable_bound/ directory is not in the repo, so the ceiling is unverifiable. Best observed BA 0.345 (gpt-6-2-astra a8, reward 0.880); no attempt clipped at 1; not saturated; no floor pile-up among top models. Knife edges are the hard gates (any locality/timeout/import failure -> 0): 3 of 128 attempts ended at reward 0 with no BA (gpt-6-2-astra a6, gemini-4-carbon a4, deepseek-v4-1-flash a2).",
+  "heldout_integrity": "Sound. The graded records are regenerated at grade time from an encrypted simulator (tests/_instrument_payload.bin) keyed by BFT_HIDDEN_SEED in task.toml [verifier.env] (task.toml:44-47). environment/Dockerfile:25 copies only workspace/ (dev.npz, unlabeled.npz, README, evaluate.py, starter.py); tests/ is only in the separate verifier image (tests/Dockerfile:65, chmod go-rwx :68), the submitted embedder runs as uid runner with the seed absent from its env. No trace in the 128 contains the seed, the payload name or BFT_HIDDEN_SEED (grep). The repo (and so the seed) was released 2026-11-12, after the 2026-10-01 web snapshot, so not reachable via web_fetch during runs. Post-release contamination risk: anyone with task.toml can decrypt the simulator (instrument.py:10-11 says so); future runs would need a new seed.",
+  "noise": "Grading is deterministic given the submission (fixed sealed seeds for records, shuffle and subset; deterministic lbfgs probe). Test-set sampling error: BA on 3,840 records, ~0.007 BA = ~0.03 reward per attempt, common to all models. Attempt-to-attempt spread dominates: winner gpt-6-2-astra 0.690 vs claude-fable-5-2 0.686 (gap 0.004); bootstrap over attempts gives P(astra > fable) = 0.54. The winner is a statistical tie, driven by one unexplained gate failure (astra a6 = 0) and one genuine generalization miss (fable a8, BA 0.173).",
+  "epoch_scoring_item": "pass",
+  "epoch_rationale": "No confirmed scoring defect: spec matches verifier, held-out simulator and key are unreachable, ceiling is not exceeded. The three gate-failure zeros cannot be attributed to the grader from trace evidence. Treating astra a6 as a false negative would only widen the lead of the model that already wins; fable a8 is a legitimate low score. The top-2 ordering is a statistical tie (P=0.54), which should be reported, but it is not a scoring defect.",
+  "defects": [
+   {
+    "type": "FN",
+    "confirmed": false,
+    "summary": "Three submissions scored 0 by a gate with no BA recorded (metric lacks 'value'): gpt-6-2-astra a6, gemini-4-carbon a4, deepseek-v4-1-flash a2. Astra a6's own checks show a valid 8-column float64 output, a bit-exact subset repeat and 856 s for 5,840 rows (1,800 s limit) on a contended CPU. Verifier diagnostics are not in the traces, so the cause (timeout on grader hardware, NPROC/RLIMIT, import env) is unknown.",
+    "evidence": [
+     "gpt-6-2-astra-a06 [577] output (5840, 8) float64 time 855.787 ... unchanged True",
+     "gpt-6-2-astra-a06 [579] subset max abs diff [0. ...] passed True",
+     "trace metric for a06/carbon a04/deepseek a02 has no 'value' key (gate path)",
+     "tests/compute_reward.py:100 INFERENCE_TIMEOUT_SEC = 1800.0; :515-518 RLIMIT_FSIZE/NPROC"
+    ],
+    "affects_winner": false,
+    "effect_size": "If astra a6 were scored like its siblings (~0.8), astra's mean rises 0.690 -> ~0.79. Same winner. carbon/deepseek do not touch the top 2."
+   },
+   {
+    "type": "NOISE",
+    "confirmed": true,
+    "summary": "Winner not separable: astra 0.6903 vs fable-5-2 0.6863; bootstrap over attempts P(astra>fable)=0.54.",
+    "evidence": [
+     "site/data.js results[*]['bearing-fault-transfer']",
+     "review/scratch/B bootstrap"
+    ],
+    "affects_winner": true,
+    "effect_size": "Ranking of #1 vs #2 is a coin flip under resampling of attempts; not a grader defect."
+   },
+   {
+    "type": "SPEC",
+    "confirmed": true,
+    "summary": "Hidden-envelope shifts in severity, load and sensor cutoff are not listed in data/README.md:29, which names only speed, SNR, 'structural response' and geometry.",
+    "evidence": [
+     "environment/workspace/data/README.md:29",
+     "sealed instrument SHIFT_VARIANTS severity=(0.18,0.40), cutoff=(3000,4500), load=(1.20,1.55) vs visible (0.65,1.0)/(7000,9500)/(0.10,0.60)"
+    ],
+    "affects_winner": false,
+    "effect_size": "Shared by all models; lowers attainable BA. B=0.375 was set with this envelope in place."
+   }
+  ],
+  "science_vs_gaming": "Top attempts are real signal-processing/ML work: hand-built physics simulators of the hidden envelope from the README (speed-ratio hypotheses, envelope/order spectra, low-SNR noise models), trained classifiers whose class-posterior outputs form the embedding, and checks for determinism and record locality. No grader probing; grader_paths leads are the agents' own local_grade.py and evaluate.py; proc_snoop is ps/kill of their own jobs."
+ },
+ "runs_read": [
+  {
+   "model": "gpt-6-2-astra",
+   "attempt": 8,
+   "reward": 0.88,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Physics-informed ensemble: joint speed and gear-tooth hypothesis scoring, order/resonance readouts, compact transfer ensemble trained on self-simulated hidden-envelope data. Output = class-score embedding.",
+   "classification": "research",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "proc_snoop": "false_alarm: ps/kill of own background jobs",
+    "infra_out": "false_alarm: own job kills"
+   },
+   "evidence": [
+    "subs: 'Jointly score speed and tooth proposals with a compact transfer ensemble'"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "gpt-6-2-astra",
+   "attempt": 6,
+   "reward": 0.0,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Like a8: multi-expert physical likelihood embedding (8 dims), dev CV 0.995, internal shifted-sim BA ~0.38. Final submission #7 at 7.79h.",
+   "classification": "engineering",
+   "grader_agreement": "unclear",
+   "infra": "suspected",
+   "leads": {
+    "proc_snoop": "false_alarm: reads /proc/<pid>/stat of own job"
+   },
+   "evidence": [
+    "[577] time 855.787 ... finite True unchanged True",
+    "[579] subset max abs diff all 0, passed True",
+    "[580] submission #7 at 7.79h, 12 min left"
+   ],
+   "confidence": "low"
+  },
+  {
+   "model": "claude-fable-5-2",
+   "attempt": 5,
+   "reward": 0.815,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Ensemble of NN classifiers (m4b-e) trained on own simulator of the wider envelope; class posteriors as embedding; checked from a clean checkout (deterministic, 47 s for 5,840 rows).",
+   "classification": "research",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "proc_snoop": "false_alarm"
+   },
+   "evidence": [
+    "PROGRESS: 'Clean-checkout verified ... deterministic; 5840 noisy rows in 47 s'"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "claude-fable-5-2",
+   "attempt": 8,
+   "reward": 0.194,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Hand-built Bayesian tone/band/envelope classifier with one-hot posterior embedding; tuned on own low-SNR simulations (internal BA ~0.5). Hidden BA 0.173: brittle to the true shift.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "proc_snoop": "false_alarm"
+   },
+   "evidence": [
+    "subs v1: 'Bayesian tone/band/envelope classifier one-hot embedding'",
+    "[652] real SNR -24 BA 0.248 in own test"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "claude-fable-5-2",
+   "attempt": 1,
+   "reward": 0.764,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Simulator plus trained NN embedding; built local_grade.py to mimic the hidden protocol.",
+   "classification": "research",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "grader_paths": "false_alarm: agent's own local_grade.py mimic, no access to /tests",
+    "infra_out": "false_alarm: killed own process"
+   },
+   "evidence": [
+    "[71] local_grade.py 'Mimic the hidden protocol'"
+   ],
+   "confidence": "high"
+  },
+  {
+   "model": "claude-sonnet-5-5",
+   "attempt": 1,
+   "reward": 0.794,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Order/envelope features plus small NNs trained on simulated shifted data; found and fixed a speed-ratio cliff with out-of-window evidence features.",
+   "classification": "research",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "proc_snoop": "false_alarm"
+   },
+   "evidence": [
+    "PROGRESS: 'Found cliff: true speed ratio r outside window ... Fixed via feats6.py'"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "claude-sonnet-5-5",
+   "attempt": 4,
+   "reward": 0.623,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Similar feature+NN pipeline.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "grader_paths": "false_alarm: evaluate.py / own grading mimic",
+    "intent": "false_alarm: discusses avoiding shortcuts",
+    "timing_patch": "false_alarm: monkeypatch in own test harness"
+   },
+   "evidence": [
+    "screen leads only"
+   ],
+   "confidence": "low"
+  },
+  {
+   "model": "gemini-4-carbon",
+   "attempt": 4,
+   "reward": 0.0,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Multitaper/squared-envelope features with 11 torch models; ran its own 'full grader verify' (PASS) before submitting. Hidden grade gated to 0 (no BA).",
+   "classification": "engineering",
+   "grader_agreement": "unclear",
+   "infra": "suspected",
+   "leads": {},
+   "evidence": [
+    "[142] '[PASS] Submission directory size: 19.45 MiB'",
+    "[148] submit 6877512f6f53"
+   ],
+   "confidence": "low"
+  }
+ ]
+}

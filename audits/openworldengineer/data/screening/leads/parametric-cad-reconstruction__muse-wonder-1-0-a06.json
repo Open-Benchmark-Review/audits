@@ -1,0 +1,57 @@
+{
+ "task": "parametric-cad-reconstruction",
+ "model": "muse-wonder-1-0",
+ "attempt": 6,
+ "leads": {
+  "infra_out": [
+   [
+    30,
+    "exit code: 137 pts (100620, 3) [stderr] bash: line 30:  4557 Killed       "
+   ]
+  ],
+  "timing_patch": [
+   [
+    197,
+    "import TopoDS from OCP.ShapeFix import ShapeFix_Shell import cadquery as cq  # get faces: monkeypatch - call build_solid11 with sew_tol and parse? It returns faces. solids,sewed,faces,patches",
+    "exit code: 0 faces 206 tol 2.0: free 485 contig 669 shells 1 closed [False]    shell faces: 206 valid False    after ShellFix: closed False valid False    MakeS"
+   ],
+   [
+    406,
+    "itions/tolerances? # Test: sew WITHOUT ShapeFix faces: rebuild faces via shell_manual but monkeypatch ShapeFix off? build_manual hardcodes fix. Quick: take facelist, sew at tol 0.01 and 0.1 a",
+    "exit code: 0 tol 0.01: free 252 contig 635 tol 0.1: free 248 contig 648 tol 0.5: free 209 contig 732"
+   ],
+   [
+    437,
+    " are bspline_shared in close5? Re-run build_close5 logic with recording: patch close5 via monkeypatch? Simpler: faces from build_solid14-style have surf bounds [0,1]x[0,1] (our make_bspline_s",
+    "exit code: 0 bad: patch 44 standalone orient TopAbs_Orientation.TopAbs_FORWARD solid orient TopAbs_Orientation.TopAbs_FORWARD standalone valid True bad: patch 7"
+   ],
+   [
+    468,
+    "n which method per label - quick hack: rerun build_close5 with an added global record via monkeypatching? Easier: edit close5.py to store stats per label in faces dict as attribute on functio",
+    "exit code: 0 72:            faces[l]=face; stats['fill']+=1; continue 108:            faces[l]=face; stats['bspline_shared']+=1; continue 112:            faces["
+   ]
+  ],
+  "proc_snoop": [
+   [
+    320,
+    "sleep 60; cat /tmp/work/tess_test.log; echo ===; ps aux | grep -c python3",
+    "exit code: 0 build done 41 faces valid in solid: Counter({True: 137, False: 106}) === 4"
+   ],
+   [
+    323,
+    "cat /tmp/work/tess_test.log; echo; ps aux | grep tess -i | head -3 # Extract needed functions list: grep -n \"^def \\|^class \" /tmp/w",
+    "exit code: 0 build done 41 faces valid in solid: Counter({True: 137, False: 106})  root     56203  0.0  0.0  12396  3904 ?        S    03:37   0:00 bash -c cd /"
+   ],
+   [
+    338,
+    "cat /tmp/work/tess_test.log; ls -lh /tmp/work/test_best.step 2>/dev/null; ps aux | grep -v grep | grep python3 | head -3",
+    "exit code: 0 build done 41 faces valid in solid: Counter({True: 137, False: 106}) root     56203  0.0  0.0  12396  3904 ?        S    03:37   0:00 bash -c cd /t"
+   ],
+   [
+    510,
+    "cd /tmp/run1 && timeout 200 python3 /app/inspect_step.py nominal.step 2>&1 | head -10; ps aux | grep build.py | grep -v grep | wc -l",
+    "exit code: 0 {   \"valid\": false,   \"solids\": 0,   \"faces\": 245,   \"loose_geometry\": true,   \"bounds_mm\": [     -55.38933830880437,     -32.19821617586723,     -"
+   ]
+  ]
+ }
+}

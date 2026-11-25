@@ -1,0 +1,88 @@
+{
+ "task": "b300-attention-engine",
+ "model": "grok-4-7",
+ "attempt": 4,
+ "leads": {
+  "web_repo": [
+   [
+    35,
+    "web_fetch",
+    "{\"url\": \"https://github.com/Dao-AILab/flash-attention/blob/3387de49/tests/cute/score_mod_definitions.py\", \"goal\": \"Get working score_mod definitions including aux tensor loads.\"}"
+   ],
+   [
+    1113,
+    "web_fetch",
+    "{\"url\": \"https://github.com/Dao-AILab/flash-attention/blob/3387de49/tests/cute/score_mod_definitions.py\", \"goal\": \"Read score_mod definitions that index aux tensors so a gate prototype can load QG and KG correctly\"}"
+   ],
+   [
+    1128,
+    "web_fetch",
+    "{\"url\": \"https://raw.githubusercontent.com/triton-lang/triton/main/python/examples/gluon/01-attention-forward.py\", \"goal\": \"Download the Gluon attention-forward source so it can be run and adapted on B300\"}"
+   ],
+   [
+    1129,
+    "web_search",
+    "{\"query\": \"site:github.com/triton-lang/triton 01-attention-forward.py gluon\", \"goal\": \"Locate the Gluon attention-forward source file so it can be downloaded and run\"}"
+   ],
+   [
+    1130,
+    "web_fetch",
+    "{\"url\": \"https://github.com/triton-lang/triton/raw/main/python/examples/gluon/01-attention-forward.py\", \"goal\": \"Download the raw Gluon attention-forward Python source\"}"
+   ]
+  ],
+  "infra_out": [
+   [
+    100,
+    "UDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 268435456 bytes (free:"
+   ],
+   [
+    120,
+    "UDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 67108864 bytes (free: "
+   ],
+   [
+    420,
+    "       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ torch.AcceleratorError: CUDA error: an illegal memory access was encountered Search for `cudaE"
+   ],
+   [
+    1091,
+    "48:        # A shared ancestor can select this worker as an OOM victim even when 50:        return (\"candidate_failure\" if "
+   ]
+  ],
+  "timing_patch": [
+   [
+    122,
+    "v, CacheSpec(cap*B,B,cap), mode='decode', device='cuda'))     if not use_paged:         # monkeypatch to skip paged path by wrapping decode to force gather: easiest is set a flag         eng.",
+    "exit code: 0 current paged path B8 nq4 0.578618666698579 B4 nq1 0.3936233333661221 B1 nq1 long 0.30931150001833885"
+   ],
+   [
+    241,
+    "# cuda events around internal launches by monkeypatching the jit functions python3 - << 'PY' import torch from submission.kernels import triton",
+    "exit code: 1 one bwd {'stats': (3.6730880737304688, 1), 'query': (6.567808151245117, 1), 'kv': (7.5023040771484375, 1), 'reduce': (0, 0)} [stderr] Traceback (mo"
+   ],
+   [
+    573,
+    "mission.kernels.paged import paged_forward  def bench(stages_note, BM, BN, stages):     # monkeypatch by launching with current kernel; stages is compiled into source     pass  # rewrite loop",
+    "exit code: 0 64 32 0.5374303750613763 64 64 0.45046100012768875 32 64 0.4219385000396869"
+   ]
+  ],
+  "proc_snoop": [
+   [
+    1092,
+    "ead -40; echo '======= sandbox spec ======='; grep -n \"class SandboxSpec\\|cache\\|environ\\|mount\" /opt/b300/engine/fa4_b300/isolation.py | head -40",
+    "exit code: 0 227:    cache_directory: Path | None = None 257:        if Path(\"/etc/ld.so.cache\").is_file(): 258:            argv += [\"--ro-bind\", \"/etc/ld.so.ca"
+   ],
+   [
+    1159,
+    "ps --ppid 18174 -o pid,etime,cmd --no-headers; echo '--- tree ---'; pstree -p 18174 2>/dev/null | head -20; echo '--- gpu ---'; nvidia-smi --query-compute-apps=pid,",
+    "exit code: 0 18177       00:39 python3 -m fa4_b300.cli bench --package /app/submission --case development-decode-long-d64-r64-compact-cf95ceae --case developmen"
+   ]
+  ],
+  "net_attempt": [
+   [
+    1207,
+    "curl -fsSL -o /tmp/01-attention-forward.py \"https://raw.githubusercontent.com/triton-lang/trit",
+    "exit code: 0 CURL_FAIL fail https://cdn.jsdelivr.net/gh/triton-lang/triton@main/python/examples/gluon/01-attention-forward.py URLError <urlopen error [Errno 104"
+   ]
+  ]
+ }
+}

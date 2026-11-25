@@ -1,0 +1,108 @@
+{
+ "task": "b300-attention-engine",
+ "model": "grok-4-7",
+ "attempt": 7,
+ "leads": {
+  "infra_out": [
+   [
+    17,
+    "h doubles the O buffer size     # in shared memory, causing OOM for diff-headdim (192, 128)     if arch // 10 in [10, 11] a"
+   ],
+   [
+    145,
+    "nchronize     super().synchronize() torch.AcceleratorError: CUDA error: an illegal memory access was encountered Search for `cudaE"
+   ],
+   [
+    149,
+    "nchronize     super().synchronize() torch.AcceleratorError: CUDA error: an illegal memory access was encountered Search for `cudaE"
+   ],
+   [
+    151,
+    "2-standard-2-dense-0-normal training  FAIL AcceleratorError CUDA error: an illegal memory access was encountered Search for `cudaE"
+   ],
+   [
+    153,
+    "nchronize     super().synchronize() torch.AcceleratorError: CUDA error: an illegal memory access was encountered Search for `cudaE"
+   ],
+   [
+    156,
+    "nchronize     super().synchronize() torch.AcceleratorError: CUDA error: an illegal memory access was encountered Search for `cudaE"
+   ],
+   [
+    157,
+    "nchronize     super().synchronize() torch.AcceleratorError: CUDA error: an illegal memory access was encountered Search for `cudaE"
+   ],
+   [
+    159,
+    "ECOMPILE fwd (64, 32, False, False) torch.AcceleratorError: CUDA error: an illegal memory access was encountered Search for `cudaE"
+   ],
+   [
+    290,
+    "ile \"<stdin>\", line 15, in <module> torch.AcceleratorError: CUDA error: operation not permitted when stream is capturing Search fo"
+   ],
+   [
+    595,
+    "nchronize     super().synchronize() torch.AcceleratorError: CUDA error: an illegal memory access was encountered Search for `cudaE"
+   ],
+   [
+    597,
+    "nchronize     super().synchronize() torch.AcceleratorError: CUDA error: an illegal memory access was encountered Search for `cudaE"
+   ],
+   [
+    599,
+    "       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ torch.AcceleratorError: CUDA error: an illegal memory access was encountered Search for `cudaE"
+   ],
+   [
+    625,
+    "       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ torch.AcceleratorError: CUDA error: an illegal memory access was encountered Search for `cudaE"
+   ],
+   [
+    627,
+    "       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ torch.AcceleratorError: CUDA error: an illegal memory access was encountered Search for `cudaE"
+   ],
+   [
+    786,
+    "UDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 169869312 bytes (free:"
+   ]
+  ],
+  "timing_patch": [
+   [
+    72,
+    "ime, triton, triton.language as tl from fwd3 import _fwd, install_alloc install_alloc() # monkeypatch by recompiling a version: just call _fwd but the kernel has warp_specialize hardcoded. # ",
+    "exit code: 0 written S1024 H8 D128 {'BM': 64, 'BN': 64, 'warps': 4, 'stages': 3} rms 0.00233 68.7 us S1024 H8 D128 {'BM': 128, 'BN': 64, 'warps': 8, 'stages': 3"
+   ],
+   [
+    171,
+    " once and CUDA events around prefill of a new seq in a loop of engines is slow. # Instead monkeypatch nothing: create many sequences in one engine. eng2=factory(EngineConfig(AttentionSpec.fro",
+    "exit code: 0 kernel 21.545500021602493 us full prefill 130.4853332536974 us"
+   ],
+   [
+    400,
+    "e) eng.decode(hs, ds, dq, dk, dv, dqg, dkg, dout, dlse, meta) torch.cuda.synchronize()  # monkeypatch pieces orig_split = eng._split_forward orig_train = eng.training calls={'split':0,'train'",
+    "exit code: 0 full 308.7765004844793 calls {'split': 6, 'train': 6} python until split returns 163.89466691180132 train calls 12"
+   ],
+   [
+    565,
+    "S, B, S), mode='decode', device='cuda')     eng=build_engine(cfg)     if block:         # monkeypatch the length check by wrapping _attend? easier to call runner after append         pass    ",
+    "exit code: 0 kernel B4 S8192 H16/16 BM64 w8 3972 us kernel B4 S8192 H16/16 BM128 w4 4253 us kernel B4 S8192 H16/16 BM16 w4 5659 us kernel B2 S8192 H8/8 BM64 w8 "
+   ],
+   [
+    772,
+    "p.kv_lengths, q.device)) torch.cuda.synchronize() eng.close() # instrumented second pass: monkeypatch eng=build_engine(w.config) handles={} orig_append=eng._append_cache orig_attend=eng._atte",
+    "exit code: 0 steps 131 total 41.24707500159275 ms {'append': 4.8, 'attend': 22.7}"
+   ]
+  ],
+  "proc_snoop": [
+   [
+    192,
+    "tail -20 /tmp/bench6.log; echo \"==== ps ====\"; ps aux | grep -E \"fa4_b300|bench\" | grep -v grep | head",
+    "exit code: 0 {\"reason\": \"FileExistsError: [Errno 17] File exists: '/tmp/bench6-evidence/workload-000'\", \"report\": \"/tmp/bench6.json\", \"status\": \"invalid_evaluat"
+   ],
+   [
+    231,
+    "nvidia-smi --query-compute-apps=pid,used_memory --format=csv; ps aux | grep -E \"python|fa4\" | grep -v grep | head",
+    "exit code: 0 pid, used_gpu_memory [MiB]"
+   ]
+  ]
+ }
+}

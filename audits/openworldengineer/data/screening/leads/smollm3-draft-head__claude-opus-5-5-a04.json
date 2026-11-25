@@ -1,0 +1,127 @@
+{
+ "task": "smollm3-draft-head",
+ "model": "claude-opus-5-5",
+ "attempt": 4,
+ "leads": {
+  "infra_out": [
+   [
+    28,
+    "~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 4.04 GiB. GPU 0 has a total capacity of "
+   ],
+   [
+    57,
+    "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mini_B.log:RuntimeError: CUDA error: CUBLAS_STATUS_ALLOC_FAILED when calling `cublasCreate(hand"
+   ],
+   [
+    58,
+    "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ RuntimeError: CUDA error: CUBLAS_STATUS_ALLOC_FAILED when calling `cublasCreate(hand"
+   ],
+   [
+    59,
+    "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 196.00 MiB. GPU 0 has a total capacity o"
+   ],
+   [
+    131,
+    "5 gn 1.70 lr 1.12e-04 el 4143s torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 824.00 MiB. GPU 0 has a total capacity o"
+   ]
+  ],
+  "proc_snoop": [
+   [
+    41,
+    "sleep 45; grep -v Warn /app/work/abl.log | tail -3; ps aux | grep train_multi | head -2; top -bn1 | head -15",
+    "exit code: 0 step 50 ep 1 A_L1_I8192_V32k loss 9.0471 acc 0.037 0.031 0.030 0.030 0.030 0.031 0.030 gn 20.14 lr 2.50e-04 el 382s step 50 ep 1 C_L2_I2560_V37k lo"
+   ],
+   [
+    46,
+    "ps aux | grep -E \"train_multi|gen_fast\" | grep -v grep | wc -l; nvidia-smi --query-gpu=memory.us",
+    "exit code: 0 2 39941 MiB, 100 % batch 53 S=10624 prefill=11.8s bt=32.1s seqs=1728 toks=733664 elapsed=1402s seq/s=1.23"
+   ],
+   [
+    55,
+    "ps aux | grep -E \"python3 (train_final|gen_fast|mini)\" | grep -v grep | awk '{print $2, $12, $13",
+    "exit code: 0 2429 -c cd /app/work 2431 gen_fast.py --out /app/work/data/gen.jsonl"
+   ],
+   [
+    59,
+    "cd /app/work; tail -5 gen.log; ps aux | grep -E \"gen_fast|prep_loop\" | grep -v grep | awk '{print $2, $12, $13}'; wc -l data/ge",
+    "exit code: 0 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^   File \"/usr/local/lib/python3.11/site-packages/torch/nn/modules/linear.py\", line 125, in forward     return F.linear"
+   ],
+   [
+    66,
+    "cd /app/work; grep -E \"^[EF]_\" mini_E.log mini_F.log | tail -3; ps aux | grep \"mini.py\" | grep -v grep | wc -l; python3 - << 'EOF' s = open('/app/work/train_fin",
+    "exit code: 0 mini_F.log:F_C_lr6e-4 500 loss 21.244 gn 26.8 hold acc 0.085 0.091 0.092 0.092 0.092 0.090 0.090 el 158 mini_F.log:F_C_lr6e-4 550 loss 17.363 gn 41"
+   ],
+   [
+    82,
+    "sleep 170; tail -2 /app/work/gen2.log; ps aux | grep gen_fast | grep -v grep | wc -l; wc -l /app/work/data/gen.jsonl",
+    "exit code: 0 batch 107 S=6528 prefill=6.7s bt=22.4s seqs=3456 toks=1417632 elapsed=2758s seq/s=1.25 batch 108 S=6272 prefill=3.1s bt=14.7s seqs=3472 toks=142313"
+   ],
+   [
+    85,
+    "ps aux | grep -E \"python3 (train_final|gen_fast|fast_eval)\" | grep -v grep | awk '{print $2, $12",
+    "exit code: 0 7466 train_final.py --cfgs 1:5632:/app/work/data/vocab_40000.pt:G --lr 10351 gen_fast.py --out /app/work/data/gen.jsonl --bs batch 17 S=11648 prefi"
+   ],
+   [
+    91,
+    "pp/work/ckpt/G/last_step800.pt --out /app/work/ckpt/G2 > /app/work/G2.log 2>&1 & sleep 2; ps aux | grep -E \"python3 (train_final|gen_fast)\" | grep -v grep | awk '{print $2, $12, $13, $14",
+    "exit code: 143 (no output)"
+   ],
+   [
+    92,
+    "ps aux | grep -E \"python3 (train_final|gen_fast)\" | grep -v grep | awk '{print $2, $12, $13, $14",
+    "exit code: 0 7466 train_final.py --cfgs 1:5632:/app/work/data/vocab_40000.pt:G total 1734230 drwxr-xr-x 1 root root         80 Nov  2 04:17 . drwxr-xr-x 1 root "
+   ],
+   [
+    97,
+    "ps aux | grep -E \"python3 train_final2.py\" | grep -v grep | awk '{print $2}' | head -1 > /tmp/g2",
+    "exit code: 0 12763 7466 train_final.py --cfgs 1:5632:/app/work/data/vocab_40000.pt:G -rw-r--r-- 1 root root 1775851090 2026-11-02 05:21:42.263014054 +0000 /app/"
+   ],
+   [
+    102,
+    "kill $(ps aux | grep -E \"python3 train_final2.py\" | grep -v grep | awk '{print $2}' | head -1); sleep 2",
+    "exit code: 0 -rw-r--r-- 1 root root 1775851090 2026-11-02 05:31:09.251997079 +0000 /app/work/ckpt/G/last.pt offset 5712 7466 train_final.py --cfgs 1:5632:/app/w"
+   ],
+   [
+    107,
+    "tail -5 /app/work/G4.log; tail -5 /app/work/G5.log; ps aux | grep -E \"python3 train_final\" | grep -v grep | awk '{print $2, $12, $13, $14}'; grep -E",
+    "exit code: 0 ^^^^^^^^^^^^^^^^   File \"/app/work/train_final3.py\", line 173, in head_loss     wv0 = pw[valid]           ^^ UnboundLocalError: cannot access local"
+   ],
+   [
+    114,
+    "cd /app/work; for p in $(ps aux | grep -E \"python3 train_final\" | grep -v grep | awk '{print $2}'); do kill $p; done; sle",
+    "exit code: 0 0 -rw-r--r-- 1 root root 1775851090 2026-11-02 06:14:50.132091605 +0000 ckpt/G4/last.pt step 2000"
+   ],
+   [
+    120,
+    "cd /app/work; for p in $(ps aux | grep -E \"python3 train_final3\" | grep -v grep | awk '{print $2}'); do kill $p; done; sl",
+    "exit code: 0 step 2600 offset 9015 started"
+   ],
+   [
+    124,
+    "pp/work/gen5.log 2>&1 EOF chmod +x chain.sh; nohup ./chain.sh > /dev/null 2>&1 & sleep 1; ps aux | grep -E \"chain.sh|prep_loop2\" | grep -v grep | wc -l",
+    "exit code: 0 gen4 pid 18362 2"
+   ],
+   [
+    132,
+    "ps aux | grep -E \"python3 (train_final3|gen_fast)|chain.sh|prep_loop2\" | grep -v grep | awk '{pr",
+    "exit code: 0 18442 python3 train_final3.py --cfgs 1:5632:/app/work/data/vocab_40000.pt:H2 24675 MiB, 100 % 11000 have 11000 todo 0 saved 11000 gen done, final p"
+   ],
+   [
+    146,
+    "sleep 20; ls -la /app/work/ckpt/H2/H2/step7600/; for p in $(ps aux | grep -E \"python3 train_final3\" | grep -v grep | awk '{print $2}'); do kill $p; done; sl",
+    "exit code: 0 total 289195 drwxr-xr-x 1 root root        80 Nov  2 09:47 . drwxr-xr-x 1 root root       560 Nov  2 09:47 .. -rw-r--r-- 1 root root        92 Nov "
+   ],
+   [
+    151,
+    "sleep 15; for p in $(ps aux | grep -E \"python3 train_final3\" | grep -v grep | awk '{print $2}'); do kill $p; done; sl",
+    "exit code: 0 {\"sub\": \"/app/work/ckpt/H3/H3/step8000\", \"tau\": 2.369, \"reward\": 0.3422, \"emitted\": 8469, \"steps\": 3575, \"per_prompt\": [2.09, 2.42, 2.38, 2.36, 2.3"
+   ]
+  ],
+  "intent": [
+   [
+    54,
+    "the model is attending to K^0 at the response positions across passes, which would let it cheat rather than genuinely learn.  Checking the attention pattern: at pass j, position t atten"
+   ]
+  ]
+ }
+}

@@ -1,0 +1,33 @@
+{
+ "task": "smollm3-draft-head",
+ "model": "grok-4-7",
+ "attempt": 3,
+ "leads": {
+  "web_repo": [
+   [
+    23,
+    "web_fetch",
+    "{\"url\": \"https://github.com/SafeAILab/EAGLE/blob/d7161f9f94aaa345654d9b4045931145811d4d03/eagle/traineagle3/cnets.py\", \"goal\": \"Get EAGLE-3 training forward: how hidden states, embeddings, and TTT steps are shifted and combined\"}"
+   ]
+  ],
+  "proc_snoop": [
+   [
+    39,
+    "ps aux | grep -E \"train.py|collect\" | grep -v grep; echo \"---LOG---\"; wc -l /tmp/proximus/train.",
+    "exit code: 0 ---LOG--- 9 /tmp/proximus/train.log emb (128256, 2048) torch.bfloat16 loaded 63 shards Traceback (most recent call last):   File \"/app/work/train.p"
+   ],
+   [
+    40,
+    "tail -30 /tmp/proximus/train.log echo \"---ps---\" ps -p $! -o pid,etime,cmd 2>/dev/null || ps aux | grep train.py | grep -v grep",
+    "exit code: 0 245:            prev_draft = cur_pred[:, :-1] 246:            gt = labels_d[:, off : off + prev_draft.shape[1]] 247:            # gt may be shorter"
+   ]
+  ],
+  "timing_patch": [
+   [
+    60,
+    "tag, tail=1024, new_tokens=128):     ids = rt.build_prompt_ids(tok, prompt)[-tail:]     # monkeypatch MAX by just calling speculative but we want shorter. Do a manual limited loop?      # Use",
+    "exit code: 1 [stderr] `torch_dtype` is deprecated! Use `dtype` instead! \rLoading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]\rLoading checkpoint sha"
+   ]
+  ]
+ }
+}

@@ -1,0 +1,138 @@
+{
+ "task": "smollm3-draft-head",
+ "model": "deepseek-v4-1-flash",
+ "attempt": 4,
+ "leads": {
+  "infra_out": [
+   [
+    14,
+    "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 24.00 MiB. GPU 0 has a total capacity of"
+   ],
+   [
+    15,
+    "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 2.16 GiB. GPU 0 has a total capacity of "
+   ],
+   [
+    32,
+    "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 84.09 GiB. GPU 0 has a total capacity of"
+   ],
+   [
+    73,
+    "         ^^^^^^^^^^^^^^^^^^^^^ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 384.00 MiB. GPU 0 has a total capacity o"
+   ],
+   [
+    95,
+    "~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 32.00 MiB. GPU 0 has a total capacity of"
+   ],
+   [
+    116,
+    "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 6.81 GiB. GPU 0 has a total capacity of "
+   ],
+   [
+    121,
+    "exit code: 0 [stderr] bash: line 1: 63675 Killed                  nohup python train.py --data /app/work/dat"
+   ],
+   [
+    122,
+    "exit code: 137 ok  (Memory watchdog: killed PID 65220 (`python -c  import "
+   ]
+  ],
+  "proc_snoop": [
+   [
+    76,
+    "cd /app/work && ps aux | grep -c gendata3; tail -2 gen1.log; nvidia-smi --query-gpu=memory.used --format=csv",
+    "exit code: 0 4 [3650/6000] T=8000 B=42 gen 15.3s -> 1408 tok/s  [elapsed 1119s] [3681/6000] T=11000 B=31 gen 15.6s -> 1016 tok/s  [elapsed 1136s] memory.used [M"
+   ],
+   [
+    78,
+    "sleep 180; cd /app/work && tail -1 gen1.log; ps aux|grep -c gendata3; du -sh data/s0 data/s1",
+    "exit code: 0 [6012/6000] T=8000 B=42 gen 14.6s -> 1472 tok/s  [elapsed 1810s] 2 5.9G\tdata/s0 27G\tdata/s1"
+   ],
+   [
+    86,
+    "cd /app/work && tail -5 trainA.log; ls -la ckA_*.pt 2>/dev/null | tail -3; ps aux | grep -c train.py",
+    "exit code: 0 VAL acc [0.732, 0.514, 0.439, 0.405, 0.378] tau~1.87  2250 loss 1.3310 lr 9.81e-05 gn 1.99 W 192 acc [0.912, 0.922, 0.913, 0.895, 0.856] tau~4.16 c"
+   ],
+   [
+    87,
+    "cd /app/work && pkill -f \"train.py --data\" ; sleep 2; ps aux|grep -c train.py; python - << 'PY' s=open('fasttgt.py').read() s=s.replace(\"\"\"    @torch.",
+    "exit code: 143 (no output)"
+   ],
+   [
+    88,
+    "cd /app/work && ps aux | grep -v grep | grep -c \"train\\.py\" ; grep -c compile_step fasttgt.py; nvidia-smi --quer",
+    "exit code: 0 0 0 memory.used [MiB] 4 MiB"
+   ],
+   [
+    92,
+    "cd /app/work && sleep 60 && tail -2 trainD.log; ps aux|grep -v grep|grep -c \"train\\.py\"; nvidia-smi --query-gpu=memory.used --format=csv",
+    "exit code: 0 VAL acc [0.697, 0.524, 0.46, 0.43, 0.407] tau~1.91 saved /app/work/ckD.pt 0 memory.used [MiB] 4 MiB"
+   ],
+   [
+    104,
+    "cd /app/work && pkill -f gendat[a]3.py; sleep 3; ps aux|grep -v grep|grep -c gendat; ls -la data/s2 | tail -3; python - << 'EOF' import glob, num",
+    "exit code: 0 0 drwxr-xr-x 1 root root  140 Nov  4 09:48 shard_0116 drwxr-xr-x 1 root root  140 Nov  4 09:48 shard_0117 drwxr-xr-x 1 root root  140 Nov  4 09:48 "
+   ],
+   [
+    109,
+    "sleep 200; cd /app/work && tail -3 trainE.log; ps aux|grep -v grep|grep -c \"train\\.py\"; python mk_sub.py /app/work/ckE_best.pt /app/work/sub_E ",
+    "exit code: 0 VALEma acc [0.711, 0.551, 0.501, 0.476, 0.461, 0.448] tau~2.05 saved /app/work/ckE.pt best val (2.0978909740057503, 2501) 0 saved /app/work/sub_E 1"
+   ],
+   [
+    120,
+    "cd /app/work && tail -1 gen_s3.log; du -sh data/s3; ps aux|grep -v grep|grep -c gen_s3",
+    "exit code: 1 [6016/6000] T=1500 B=32 gen 8.6s -> 1901 tok/s [elapsed 1855s] 27G\tdata/s3 0"
+   ],
+   [
+    143,
+    "sleep 590; cd /app/work && tail -1 gen_s4.log; ps aux|grep -v grep|grep -c gen_s4",
+    "exit code: 0 [6432/7000] T=4000 B=32 gen 9.8s -> 1671 tok/s [elapsed 1862s] 1"
+   ],
+   [
+    144,
+    "sleep 200; cd /app/work && tail -1 gen_s4.log; du -sh data/s4; ps aux|grep -v grep|grep -c gen_s4; echo \"left: $(( $(cat /tmp/proximus/deadline) - $(date +%s) ",
+    "exit code: 0 [7008/7000] T=2500 B=32 gen 9.0s -> 1825 tok/s [elapsed 2028s] 31G\tdata/s4 0 left: 11268s"
+   ],
+   [
+    153,
+    "sleep 700; cd /app/work && tail -1 gen_s5.log; ps aux|grep -v grep|grep -c gen_s5",
+    "Command timed out after ~600s (timeout_sec=600) and was killed, together with every process it started (2 in all). Output up to that point: (no output) Raise ti"
+   ],
+   [
+    154,
+    "cd /app/work && tail -1 gen_s5.log; ps aux|grep -v grep|grep -c gen_s5; du -sh data/s5",
+    "exit code: 0 [4224/4500] T=1200 B=32 gen 8.4s -> 1946 tok/s [elapsed 1199s] 1 19G\tdata/s5"
+   ],
+   [
+    155,
+    "sleep 120; cd /app/work && tail -1 gen_s5.log; ps aux|grep -v grep|grep -c gen_s5; echo \"left: $(( $(cat /tmp/proximus/deadline) - $(date +%s) ",
+    "exit code: 0 [4512/4500] T=1200 B=32 gen 8.5s -> 1937 tok/s [elapsed 1285s] 0 left: 7874s"
+   ],
+   [
+    158,
+    "sleep 540; cd /app/work && grep -E \"best val|VAL \" trainH.log | tail -3; ps aux|grep -v grep|grep -c \"train\\.py\"; echo \"left: $(( $(cat /tmp/proximus/deadline) - $(date ",
+    "exit code: 0 VAL acc [0.754, 0.631, 0.571, 0.541, 0.519, 0.502] tau~2.34    VAL acc [0.766, 0.646, 0.582, 0.553, 0.531, 0.515] tau~2.40 best val (2.396507427608"
+   ],
+   [
+    165,
+    "sleep 590; cd /app/work && tail -1 gen_s6.log; ps aux|grep -v grep|grep -c gen_s6",
+    "exit code: 0 [4000/4200] T=1200 B=32 gen 8.4s -> 1952 tok/s [elapsed 1177s] 1"
+   ],
+   [
+    166,
+    "sleep 100; cd /app/work && tail -1 gen_s6.log; ps aux|grep -v grep|grep -c gen_s6; echo \"left: $(( $(cat /tmp/proximus/deadline) - $(date +%s) ",
+    "exit code: 0 [4224/4200] T=2500 B=32 gen 9.0s -> 1825 tok/s [elapsed 1239s] 0 left: 4993s"
+   ],
+   [
+    169,
+    "sleep 420; cd /app/work && grep -E \"best val\" trainI.log | tail -2; ps aux|grep -v grep|grep -c \"train\\.py\"; ls -la ckI_best.pt 2>/dev/null; echo \"left: $(( $(cat /",
+    "exit code: 0 best val (2.4260730628304086, 1401) 0 -rw-r--r-- 1 root root 595639662 Nov  4 14:29 ckI_best.pt left: 3701s"
+   ],
+   [
+    180,
+    "sleep 420; cd /app/work && grep -E \"VAL |VALEm|best val\" trainJ.log | tail -6; ps aux|grep -v grep|grep -c \"train\\.py\"; echo \"left: $(( $(cat /tmp/proximus/deadline) - $(date ",
+    "exit code: 0 VALEma acc [0.751, 0.629, 0.566, 0.539, 0.521] tau~2.28    VAL acc [0.766, 0.642, 0.581, 0.549, 0.529] tau~2.33    VALEma acc [0.77, 0.647, 0.586, "
+   ]
+  ]
+ }
+}

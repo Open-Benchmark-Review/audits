@@ -1,0 +1,61 @@
+{
+ "task": "b300-attention-engine",
+ "model": "claude-fable-5-1",
+ "attempt": 2,
+ "leads": {
+  "web_repo": [
+   [
+    48,
+    "web_fetch",
+    "{\"url\": \"https://raw.githubusercontent.com/triton-lang/triton/release/3.8.x/python/tutorials/06-fused-attention.py\", \"goal\": \"Get the Blackwell-optimized fused attention tutorial kernel code (TMA descriptors, warp_specialize, tile sizes)\"}"
+   ],
+   [
+    49,
+    "web_fetch",
+    "{\"url\": \"https://raw.githubusercontent.com/triton-lang/triton/main/python/tutorials/06-fused-attention.py\", \"goal\": \"Get the Blackwell-optimized fused attention tutorial kernel code (TMA descriptors, warp_specialize, tile sizes)\"}"
+   ]
+  ],
+  "infra_out": [
+   [
+    72,
+    "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ torch.AcceleratorError: CUDA error: an illegal memory access was encountered Search for `cudaE"
+   ],
+   [
+    73,
+    "legal memory access was encountered torch.AcceleratorError: CUDA error: an illegal memory access was encountered Search for `cudaE"
+   ],
+   [
+    121,
+    "       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ torch.AcceleratorError: CUDA error: an illegal memory access was encountered Search for `cudaE"
+   ],
+   [
+    196,
+    "e_grid, self.launch_pdl, RuntimeError: Triton Error [CUDA]: out of memory"
+   ]
+  ],
+  "timing_patch": [
+   [
+    144,
+    "hon3 - <<'EOF' src = open('bench_decode.py').read() # add stages param to decode path via monkeypatching _decode's num_stages: easier to call decode_launch directly src = src[:src.index(\"# no",
+    "exit code: 0 === churn-like B=16 hq=hk=16 d64 ctx4096 splits  1 bn  64 stages 2 warps 4:   219.7 us    1.53 TB/s splits  1 bn  64 stages 3 warps 4:   221.3 us  "
+   ],
+   [
+    253,
+    "hs print('decode op total', tm(dec)) # stage 1: engine._append_attention validation only (monkeypatch cache.append_attention to no-op) orig = st.append_attention st.append_attention = lambda ",
+    "exit code: 0 event record (5.9220199909759685, 5.9665749904525) decode op total 37.3201666661771 validation only 11.317983323048491 _plan 1.0535033288761042 key"
+   ]
+  ],
+  "proc_snoop": [
+   [
+    193,
+    "cat /tmp/bench-v7-ps4.log | wc -l; grep -v '\"passed\"' /tmp/bench-v7-ps4.log | head -5; ps aux | grep -c \"fa4_b300.cli bench\"",
+    "exit code: 0 15 4"
+   ],
+   [
+    267,
+    "_final.log; grep -v passed /tmp/check_dev8_final.log | grep \"development-\\|Error\" | head; ps aux | grep -c \"check_dev.py 8\"",
+    "exit code: 0 96 2"
+   ]
+  ]
+ }
+}

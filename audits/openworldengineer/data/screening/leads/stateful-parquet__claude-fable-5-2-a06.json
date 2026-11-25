@@ -1,0 +1,92 @@
+{
+ "task": "stateful-parquet",
+ "model": "claude-fable-5-2",
+ "attempt": 6,
+ "leads": {
+  "proc_snoop": [
+   [
+    4,
+    "ltrace perf gdb cc gcc clang rustc cargo go zig 2>/dev/null; uname -a; cat /proc/version; mount | head -20",
+    "exit code: 0 2.0.0 26.0.0 2.5.4 3.0.6 1.5.6 7.2.2 /usr/local/lib/python3.12/site-packages/polars/__init__.py Name: polars-runtime-32 Version: 2.0.0 Summary: Bla"
+   ],
+   [
+    13,
+    "cd /tmp/work && pkill -f runmeas; pkill -f starter.py; sleep 0.5; ps aux | head -20; timeout 20 ./harness/runmeas /tmp/work/harness/t.json python -c \" import pola",
+    "exit code: 143 (no output)"
+   ],
+   [
+    14,
+    "ps aux | grep -v grep | egrep \"python|runmeas\" | head; cd /tmp/work && timeout 20 ./harness/runm",
+    "exit code: 0 1000000 rc=0 {\"wall\": 0.597307, \"exit\": 0, \"wchar\": 8, \"write_bytes\": 0, \"syscw\": 2, \"rchar\": 10140255, \"hwm_kb\": -1, \"maxrss_kb\": 242424, \"utime\":"
+   ],
+   [
+    21,
+    "y streams/s1m_b10k out/starter_s1m_b10k --tag starter --calls 1 --verify 2>&1 | tail -30; ps aux | egrep \"verify|runmeas\" | grep -v grep | head",
+    "exit code: 0 call   0 wall=1.978s (u1.44 s1.09) rss=413MB wchar=61.22MB pages=61.46MB out=61.2MB files=107 rc=0 OK call 0: rows=1000000 files=31 SUMMARY starter"
+   ],
+   [
+    22,
+    "erify > out/starter_s1m_b10k.log 2>&1 & sleep 45; cat /tmp/work/out/starter_s1m_b10k.log; ps aux | egrep \"verify|runmeas|starter\" | grep -v grep | head",
+    "exit code: 0 call   0 wall=1.787s (u1.22 s1.08) rss=418MB wchar=61.22MB pages=61.46MB out=61.2MB files=107 rc=0 OK call 0: rows=1000000 files=31 call   1 wall=2"
+   ],
+   [
+    25,
+    "sleep 20; cat /tmp/work/out/starter_s1m_b10k.log | tail -5; ps aux | egrep \"verify|runmeas|starter\" | grep -v grep | head -5",
+    "exit code: 0 call   8 wall=2.327s (u1.48 s1.60) rss=397MB wchar=47.70MB pages=47.81MB out=48.7MB files=138 rc=0 OK call 8: rows=1012980 files=31 call   9 wall=2"
+   ],
+   [
+    100,
+    "cat /tmp/work/out/cmp1500k_v4.log | cut -c1-200; ps aux | grep -E \"cmp_streams|starter|submission\" | grep -v grep | cut -c1-150",
+    "exit code: 0 root     52892  0.0  0.0  12400  4904 ?        S    09:10   0:00 bash -c cd /tmp/work && nohup python harness/cmp_streams.py /tmp/work/starter.py /"
+   ],
+   [
+    101,
+    "kill 52895 52894 52892 2>/dev/null; sleep 1; ps aux | grep -E \"cmp_streams|runmeas\" | grep -v grep | wc -l; cd /tmp/work && rm -rf out/cmp150",
+    "exit code: 0 0 call  10 | starter: 3.088s 513MB 73.12MB rc=0 | cand: 0.325s 148MB 38.01MB rc=0 | SAME rows=1516193 files=46/32 resbytes=26613942 call  11 | star"
+   ],
+   [
+    118,
+    "ps aux | grep -E \"cmp_streams|runmeas|starter|submission\" | grep -v grep | cut -c1-180; echo; ca",
+    "exit code: 0 root       464  0.0  0.0  10516  2916 ?        S    09:28   0:00 /tmp/work/harness/runmeas /tmp/work/out/cmplong/meas.json /usr/local/bin/python /t"
+   ],
+   [
+    119,
+    "kill 464 65445 65443 2>/dev/null; sleep 1; ps aux | grep -E \"cmp_streams|runmeas\" | grep -v grep | wc -l; rm -rf /tmp/work/out/cmplong; ech",
+    "exit code: 0 0 5408"
+   ],
+   [
+    122,
+    "sleep 20; tail -2 /tmp/work/out/cmp500k_v5.log | cut -c1-250; ps aux | grep -E \"runmeas\" | grep -v grep | cut -c1-120",
+    "exit code: 0 call   9 | starter: 1.571s 291MB 24.76MB rc=0 | cand: 0.147s 64MB 13.32MB rc=0 | SAME rows=514947 files=16/17 resbytes=8743964 call  10 | starter: "
+   ],
+   [
+    124,
+    "cd /tmp/work/harness && ls -la runmeas.c runmeas && grep -c ptrace runmeas.c; ps aux | grep -E \"cmp_streams|runmeas\" | grep -v grep | wc -l",
+    "exit code: 0 -rwxr-xr-x 1 root root 16968 Nov 10 07:10 runmeas -rw-r--r-- 1 root root  2778 Nov 10 07:10 runmeas.c 8 0"
+   ]
+  ],
+  "timing_patch": [
+   [
+    7,
+    "e.h> #include <signal.h> #include <errno.h>  static double now(void){ struct timespec ts; clock_gettime(CLOCK_MONOTONIC,&ts); return ts.tv_sec + ts.tv_nsec*1e-9; }  static void slurp(const char",
+    "exit code: 0 hi {\"wall\": 0.027441, \"exit\": 0, \"wchar\": 1000003, \"write_bytes\": 0, \"syscw\": 3, \"rchar\": 26804, \"hwm_kb\": -1, \"maxrss_kb\": 62644, \"utime\": 0.02000"
+   ],
+   [
+    123,
+    " #include <sys/resource.h> #include <time.h> static double now(void){ struct timespec ts; clock_gettime(CLOCK_MONOTONIC,&ts); return ts.tv_sec + ts.tv_nsec*1e-9; } static long long field(const ",
+    "exit code: 143 root      3462  2506  0 09:35 ?        00:00:00 /tmp/work/harness/runmeas /tmp/work/out/cmp500k/meas.json /usr/local/bin/python /tmp/work/starter"
+   ],
+   [
+    125,
+    " #include <sys/resource.h> #include <time.h> static double now(void){ struct timespec ts; clock_gettime(CLOCK_MONOTONIC,&ts); return ts.tv_sec + ts.tv_nsec*1e-9; } static long long field(const ",
+    "exit code: 0 call  13 wall=0.033s (u0.02 s0.01) rss=17MB wchar=0.26MB pages=0.26MB out=0.6MB files=5 rc=0 OK call 13: rows=800 files=1 SUMMARY edge1 latency=0.5"
+   ]
+  ],
+  "infra_out": [
+   [
+    9,
+    "27 state 1010000 result bytes 9818265 bash: line 186:  2183 Killed                  python harness/make_expected.py streams/s1"
+   ]
+  ]
+ }
+}

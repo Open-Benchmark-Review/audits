@@ -1,0 +1,93 @@
+{
+ "task": "b300-attention-engine",
+ "model": "claude-fable-5-1",
+ "attempt": 6,
+ "leads": {
+  "proc_snoop": [
+   [
+    38,
+    "sleep 45; cat /tmp/bench_starter1.log | tail -3; ps aux | grep -c \"fa4_b300.cli bench\"",
+    "exit code: 0 real\t8m56.690s user\t14m45.380s sys\t1m12.740s 2"
+   ],
+   [
+    148,
+    "cat /tmp/inproc4.log | awk '{print $1, $2, $4}' | grep -v \"^$\" | tail -5; ps aux | grep inproc_check | grep -v grep | wc -l",
+    "exit code: 0 passed development-decode-long-d64-r64-compact-cf95ceae 3.3s passed development-decode-long-d128-r32-compact-18ee128a 2.1s passed development-decod"
+   ],
+   [
+    149,
+    "int $1, $2, $4}' | grep -v \"^$\" | grep -c passed; grep -v passed /tmp/inproc4.log | head; ps aux | grep inproc_check | grep -v grep | wc -l",
+    "exit code: 0 48 0"
+   ],
+   [
+    183,
+    "$1, $2, $4}' | grep -v \"^$\" | grep -c passed; grep -v passed /tmp/inproc4b.log | head -3; ps aux | grep inproc_check | grep -v grep | wc -l",
+    "exit code: 0 48 0"
+   ],
+   [
+    225,
+    "$1, $2, $4}' | grep -v \"^$\" | grep -c passed; grep -v passed /tmp/inproc4c.log | head -3; ps aux | grep inproc_check | grep -v grep | wc -l",
+    "exit code: 0 48 0"
+   ],
+   [
+    252,
+    "ps aux | grep -E \"run_starter_bench|cli bench\" | grep -v grep | awk '{print $2, $11, $12, $13, $",
+    "exit code: 0 24061 bash -c cd /app && (time 24063 bash -c cd /app && (time 24064 timeout 3500 python3 -m fa4_b300.cli bench 24065 python3 -m fa4_b300.cli bench "
+   ],
+   [
+    255,
+    "ps aux | grep \"cli bench\" | grep -v grep | awk '{print $2}' | xargs -r kill -9; cd /app && for n",
+    "exit code: 0 development-training-shared_kv-d64-r32-standard-b94b3c1b 2 16384 16384 16 8 False packed forward: cpu 29 us, total 116 us backward: cpu 51 us, tota"
+   ]
+  ],
+  "web_repo": [
+   [
+    45,
+    "web_fetch",
+    "{\"url\": \"https://raw.githubusercontent.com/triton-lang/triton/release/3.8.x/python/tutorials/06-fused-attention.py\", \"goal\": \"Get the Blackwell-tuned fused attention forward kernel source (tensor descriptors, warp_specialize, configs)\"}"
+   ],
+   [
+    46,
+    "web_fetch",
+    "{\"url\": \"https://raw.githubusercontent.com/triton-lang/triton/main/python/tutorials/06-fused-attention.py\", \"goal\": \"Get the Blackwell-tuned fused attention forward kernel source (tensor descriptors, warp_specialize, configs)\"}"
+   ],
+   [
+    47,
+    "web_fetch",
+    "{\"url\": \"https://raw.githubusercontent.com/triton-lang/triton/main/python/tutorials/06-fused-attention.py\", \"goal\": \"Get the host wrapper: how descriptors are created, the Blackwell config choices (num_warps, stages), the bwd kernel configs"
+   ],
+   [
+    281,
+    "web_fetch",
+    "{\"url\": \"https://raw.githubusercontent.com/triton-lang/triton/main/python/tutorials/gluon/01-attention-forward.py\", \"goal\": \"Assess the Gluon Blackwell attention forward tutorial: structure, APIs used (tcgen05, TMEM, mbarrier, warp_speciali"
+   ],
+   [
+    283,
+    "web_fetch",
+    "{\"url\": \"https://raw.githubusercontent.com/triton-lang/triton/main/python/examples/gluon/01-attention-forward.py\", \"goal\": \"Read the Gluon Blackwell attention forward example: structure, kernel partitions, APIs, parameters\"}"
+   ]
+  ],
+  "timing_patch": [
+   [
+    72,
+    "torch, triton sys.path.insert(0, '/app/scratch') from test_bwd import * import test_bwd # monkeypatch compare to print details from fa4_b300 import reference orig_compare = reference.compare ",
+    "exit code: 0 dq (0, 1, 3, 41) val 0.025634765625 ref 0.02815325229833751 bound 0.002338421281703775 rowmax 0.0670169810145208 dq (0, 1, 3, 47) val -0.0439453125"
+   ],
+   [
+    205,
+    "l path\", \"%.0f us\" % ((time.perf_counter() - t0) / 20 * 1e6))     # switch to fwd path by monkeypatching rows_max threshold     import types     code = src.replace(\"if rows_max <= 256 or fuse",
+    "exit code: 0 == B CTX NQ = 8 2048 127 decode-kernel path 48 us fwd-kernel path 61 us True == B CTX NQ = 4 8192 127 decode-kernel path 61 us fwd-kernel path 149 "
+   ]
+  ],
+  "infra_out": [
+   [
+    99,
+    "e_grid, self.launch_pdl, RuntimeError: Triton Error [CUDA]: out of memory invalid_evaluation worker disconnected {'cleanup_complete':"
+   ],
+   [
+    249,
+    ": 0 [W1104 04:02:12.425542713 memory allocation failed with OOM on device [W1104 04:02:12.435749383 memory allocation faile"
+   ]
+  ]
+ }
+}

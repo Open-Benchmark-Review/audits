@@ -51,6 +51,9 @@ released. The monitor prompt, settings and per-record predictions are not.
 monitor settings. The scores mix hack recognition with agreement between inconsistent labels and noticing
 construction artefacts.
 
+**Developer response (2026-11-19).** The HackBench developers told us they are working on fixes. We will update
+this review when they are released.
+
 ## Methodology
 
 We downloaded the gated release, verified it against its published SHA-256, and read the blog post and its source.

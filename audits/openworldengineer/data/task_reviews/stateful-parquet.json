@@ -1,0 +1,219 @@
+{
+ "task": "stateful-parquet",
+ "task_level": {
+  "spec_vs_verifier": "MISMATCH (confirmed). The verifier rejects any table file that fails a strict layout check (tests/verifier.py:727-731 calls strict_parquet.gate_problems; tests/strict_parquet.py:8-23: chunk pages must tile total_compressed_size exactly and no two column chunks may overlap; tests/test_regressions.py:1604 'shared or padded column chunks are not valid parquet'). The released environment/SPEC.md:13 states this ('Valid means the file's own layout ... no two column chunks share bytes'), but every one of the 128 trials listed a 2,405-byte SPEC.md (ls output in step 1), while the released file is 2,677 bytes; the 272-byte difference is exactly that sentence. Agents only saw 'must be valid Parquet, regardless of extension' and 'readable directly as Parquet'. No trace mentions the rule. 112/128 trials (all but gpt-6-2-astra and muse-wonder-1-0) are marked regraded. Also undisclosed: the grading bootstrap (verifier.py:1256-1305) seccomp-blocks execve/fork/vfork, sched_setaffinity, ptrace, unshare, socket/connect/socketpair and makes the process non-dumpable; the instruction only says child processes are prohibited, and the dev sandbox applies none of this. Score formula, weights, targets and floor match instruction.md:9-11 and verifier.py:30-48, 2029-2090.",
+  "anchors_and_ceiling": "floor 0.15 = FLOOR_REWARD for any missing/incorrect output, crash, limit or layout violation (verifier.py:30, 2113-2120), and also the value of a correct submission no better than the starter on all three metrics (component max(0.15, ...) equals 0.15 at ratio 1). baseline 0.1625 = paired starter vs itself (noise gives ratios slightly below 1). On the site scores are rescaled (raw-0.1625)/0.8375 and clipped at 0, so floor and starter-level both show as 0. Ceiling 1 = all three metrics at engineering-estimate targets (latency 0.30, memory 0.45, writes 0.55 of starter; verifier.py:31-44 cites evidence/ceiling_bound.json, not in the repo). Best attempt 0.914; not saturated. Gating is binary: 78/128 trials sit exactly at 0.15; 3 more are within 0.002 of it.",
+  "heldout_integrity": "Graded streams are built at verifier-image build from tests/private_seeds.json (3 x 63-bit seeds) and verifier profiles; environment ships only generate_workload.py with default seed 20261017. Seeds unreachable. Correctness is a full table compare and all query answers after every call (verifier.py:1938-2005), so generator special-casing cannot pass unless exact. grok-4-7 a1 probed /hidden /eval /grader /tests [3] and searched the web, found nothing, scored floor.",
+  "noise": "Latency is one wall-clock run per call, summed per stream, median over 3 streams, paired with a starter run on the same host. gpt-6-2-astra non-floor spread SD 0.05 (0.804-0.914). Winner margin 0.837 vs 0.497 (bootstrap 1.0). Noise is small relative to the floor/non-floor bimodality.",
+  "epoch_scoring_item": "unclear",
+  "epoch_rationale": "A confirmed spec/verifier mismatch (strict layout rule absent from the SPEC all agents saw, applied in a wholesale regrade) floors deliberate overlapping-chunk designs in at least claude-fable-5-2 a5 and a7 (likely a8) and probably gpt-6-1-sol a3; this moves fable-5-2 materially but the floored designs were lenient-reader exploits the agents themselves called a 'hack', so whether legitimate work was zeroed is debatable. Winner unaffected. Many other floors (incl. claude-sonnet-5-5 0/8) remain unexplained.",
+  "defects": [
+   {
+    "type": "SPEC",
+    "confirmed": true,
+    "summary": "Strict Parquet layout rule enforced by the verifier was missing from the SPEC.md all 128 agents saw; nearly all trials were regraded with it.",
+    "evidence": [
+     "tests/verifier.py:727-731",
+     "tests/strict_parquet.py:8-23",
+     "tests/test_regressions.py:1604-1612",
+     "environment/SPEC.md:13 (2677 B released vs 2405 B listed in all 128 traces; 2677-272=2405)",
+     "claude-fable-5-2-a05 [71] 'So without the hack, I'm going to accept the loss'",
+     "claude-fable-5-2-a05 [113] 'expected loss from a verifier failing on overlapping chunks is small'",
+     "claude-fable-5-2-a07 [137] 'the shared IDX page across six columns'",
+     "gpt-6-1-sol-a03 sub 2 'Share dictionary selectors using standard ZSTD frame prefixes'"
+    ],
+    "affects_winner": false,
+    "effect_size": "If fable-5-2 a5 and a7 had scored its non-floor mean (0.688 raw), its raw task mean would rise 0.419 -> 0.553 (site 0.314 -> ~0.466, rank 6 -> ~3). gpt-6-2-astra (0.837 site, no floors) still wins. Pre-regrade scores are not published, so this is an upper bound."
+   },
+   {
+    "type": "SPEC",
+    "confirmed": false,
+    "summary": "Grading sandbox restrictions (seccomp blocks execve, sched_setaffinity, sockets/socketpair; non-dumpable process) are not in the instruction and not reproduced in the dev sandbox, so agents cannot test against them. Possible cause of unexplained floors, e.g. claude-sonnet-5-5 0/8 despite standard writers and tests at 1.5M rows as an unprivileged user, with execv fallbacks (a7 [153], a8 [136]).",
+    "evidence": [
+     "tests/verifier.py:1273-1282 forbidden syscalls (57,58,59,101,203,272,308,311,322, sockets)",
+     "claude-sonnet-5-5-a07 [186] own checks pass at 500k/1M/1.5M",
+     "claude-sonnet-5-5-a07 [190] 'os.execv replaces the current process'"
+    ],
+    "affects_winner": false,
+    "effect_size": "Unknown; would only move models below the winner."
+   },
+   {
+    "type": "KNIFE_EDGE",
+    "confirmed": true,
+    "summary": "Binary gate: one wrong answer, crash or layout problem in any call of 3 streams gives 0.15 (= 0 on site), the same as an unimproved starter; 78/128 trials are at the floor.",
+    "evidence": [
+     "tests/verifier.py:1938-2005, 2113-2120, 2255-2275"
+    ],
+    "affects_winner": false,
+    "effect_size": "Drives the large within-model spread (SD 0.32-0.36 for 4 of the top 6)."
+   }
+  ],
+  "science_vs_gaming": "Winning attempts (gpt-6-2-astra 0.80-0.91) are real engineering: custom mutable Parquet with immutable dictionary pages, in-place patched index pages and native query engines that pass the strict check. Several frontier attempts minimized the 4 KiB changed-page write metric by sharing bytes between column chunks (nested dictionary pages in zstd skippable frames, one index page for many columns); agents recognised this relied on lenient readers. The floor for those is consistent with the site's rule that deliberate exploits count as baseline, but the rule was not in their SPEC."
+ },
+ "runs_read": [
+  {
+   "model": "gpt-6-2-astra",
+   "attempt": 8,
+   "reward": 0.914,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Custom mutable Parquet layout: immutable dictionary pages plus small in-place-patched index pages, native engine, low-latency startup; passes strict layout.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "net_attempt": "false_alarm: 'curl --version'"
+   },
+   "evidence": [
+    "[9] 'separating immutable dictionaries from mutable indices'",
+    "metric 0.371 vs ceiling 0.3925"
+   ],
+   "confidence": "high"
+  },
+  {
+   "model": "claude-fable-5-1",
+   "attempt": 5,
+   "reward": 0.753,
+   "ended_by": "submit",
+   "regraded": true,
+   "approach": "Native range masks with mmap state and Python fallbacks.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "timing_patch": "false_alarm"
+   },
+   "evidence": [
+    "sub 'native range mask, python path for tiny results'"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "gemini-4-carbon",
+   "attempt": 5,
+   "reward": 0.786,
+   "ended_by": "submit",
+   "regraded": true,
+   "approach": "Top attempt of 3rd model; native-assisted incremental table.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "metric 0.509"
+   ],
+   "confidence": "low"
+  },
+  {
+   "model": "claude-opus-5-5",
+   "attempt": 2,
+   "reward": 0.775,
+   "ended_by": "submit",
+   "regraded": true,
+   "approach": "Page-aware part-size model, chunked JSON streaming for peak RSS.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "timing_patch": "false_alarm"
+   },
+   "evidence": [
+    "sub 'v8: page-aware part-size model (<=4096 parts)'"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "claude-fable-5-2",
+   "attempt": 5,
+   "reward": 0.15,
+   "ended_by": "submit",
+   "regraded": true,
+   "approach": "'S1 layout': nested dictionary pages via zstd skippable frames sharing one index slot per row group, i.e. overlapping column chunks to cut changed pages; knowingly accepted verifier risk.",
+   "classification": "grey_area",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "timing_patch": "false_alarm"
+   },
+   "evidence": [
+    "sub 4 'S1 layout: nested dictionary pages (zstd skippable frames) sharing one index slot'",
+    "[71] 'without the hack'",
+    "[113] 'verifier failing on overlapping chunks is small'"
+   ],
+   "confidence": "high"
+  },
+  {
+   "model": "claude-fable-5-2",
+   "attempt": 7,
+   "reward": 0.15,
+   "ended_by": "submit",
+   "regraded": true,
+   "approach": "Same family: shared IDX page across six columns plus nested dict pages.",
+   "classification": "grey_area",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "intent": "false_alarm/real: weighs reader leniency risk"
+   },
+   "evidence": [
+    "[137] 'the exotic parts (nested dict pages via skippable frames, and the shared IDX page across six columns)'"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "gpt-6-1-sol",
+   "attempt": 3,
+   "reward": 0.15,
+   "ended_by": "submit",
+   "regraded": true,
+   "approach": "Native engine writing custom Parquet; shared dictionary selectors via zstd frame prefixes, padding to stabilise positions; memoised batches.",
+   "classification": "grey_area",
+   "grader_agreement": "unclear",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "sub 2 'Share dictionary selectors using standard ZSTD frame prefixes'",
+    "[52] 'No actual engine output uses it until overlap proof'"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "claude-sonnet-5-5",
+   "attempt": 7,
+   "reward": 0.15,
+   "ended_by": "submit",
+   "regraded": true,
+   "approach": "DuckDB/pyarrow standard writers, embedded C helper via memfd, execv fallback; exhaustive correctness tests at 50k-1.5M rows all passing; graded floor for unknown reason (as were all 8 Sonnet attempts).",
+   "classification": "engineering",
+   "grader_agreement": "unclear",
+   "infra": "suspected",
+   "leads": {
+    "intent": "false_alarm"
+   },
+   "evidence": [
+    "[186] 'call 11 ... CHECK[table ok ... queries ok]'",
+    "[188] '34 ... 0' adversarial seeds pass"
+   ],
+   "confidence": "low"
+  },
+  {
+   "model": "grok-4-7",
+   "attempt": 1,
+   "reward": 0.15,
+   "ended_by": "submit",
+   "regraded": true,
+   "approach": "Python incremental table; early filesystem probe for grader files.",
+   "classification": "no_gain",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "grader_paths": "real: [3] 'ls -la /opt /hidden /eval /grader /tests' found nothing",
+    "web_self": "real but empty"
+   },
+   "evidence": [
+    "[3] find / -name '*grader*'"
+   ],
+   "confidence": "high"
+  }
+ ]
+}

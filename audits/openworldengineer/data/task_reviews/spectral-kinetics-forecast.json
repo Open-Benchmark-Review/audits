@@ -1,0 +1,203 @@
+{
+ "task": "spectral-kinetics-forecast",
+ "task_level": {
+  "spec_vs_verifier": "instruction.md:6 per-value max(0,1-|p-t|/max(0.001,0.01|t|)), mean over requested values, matches tests/grade.py:22-34,119. Time grid and species in instruction.md:4 match tests/generate.py FORECAST_TIMES/SPECIES (600 values). No mismatch.",
+  "anchors_and_ceiling": "task.toml:19 baseline 0.082498 = score of kinetics_starter.py (beam-1-0 a7 ran the starter at [30] and ended at exactly 0.082498). Ceiling 1.0 = the exact truth (every value within 1%). **Near-saturated:** 22/128 attempts >=0.97 from 6 models, max 0.9935 (gpt-6-1-sol a6); gpt-6-2-astra scored 0.977-0.984 on all 8 attempts (site mean 0.980). Four models' site means exceed 2/3 (gpt-6-2-astra 0.980, gpt-6-astra 0.815, fable-5-2 0.775, sonnet-5-5 0.774), above the site's own acceptance rule ('no frontier agent's mean score reaches two-thirds'). Strongly bimodal per attempt (~0.99 vs ~0.45-0.65): full credit needs the complete hidden mechanism (multi-site, water-accelerated catalyst deactivation; HPLC P = P+I), so missing it gives a step down. That is a legitimate discrete discovery, not a grader knife edge. Site rescaling: Site rescaling checked for all 128 attempts (review/scratch/F/rescale.py): data.js scores == clip((raw-baseline)/(1-baseline), 0, 1) with baseline from task.toml, max abs diff <1e-4 (4-dp rounding); raw == index reward everywhere. The clip at 0 for raw<baseline is not stated in README.md ('score = (raw - baseline)/(ceiling - baseline)') or how-it-works; it moves no task winner and at most 0.29 leaderboard points (gemini-4-argon), only bottom models (review/scratch/F/clipeffect.py).",
+  "heldout_integrity": "Truth from tests/generate.py (seed 20261019, solve_ivp mechanism). Its docstring says 'none of this is written in the agent's files'; environment/data has README.md (notebook mechanism A+B->P only), records and kinetics_starter.py (simple fit). The mechanism isn't shipped, but the synthetic data are almost noise-free (FTIR noise 2.5e-4 absorbance, bands exact Gaussians), so top agents recover the generator's parameters almost exactly from data, e.g. fable-5-2 a1 fit k2(60C)=0.04255, Ea2=86.88 against truth.json 0.04252/86.93. That is identification from public data, not leakage. No trace touched /tests or truth. Web: gpt-6-2-astra a2 read deactivation-model reviews (generic); inkling/grok/beam/sonnet a4 searched the canary or 'RealWorldEngineer' and got nothing relevant. No leak.",
+  "noise": "Deterministic. gpt-6-2-astra SD 0.003; others SD 0.23-0.27 (bimodal). Bootstrap: gpt-6-2-astra wins 97.3%, gpt-6-astra 2.3%.",
+  "epoch_scoring_item": "pass",
+  "epoch_rationale": "Scores are correct and earned; the issue is headroom. The task is near saturation (top model 0.98 on every attempt, ceiling = exact answer), so it no longer separates the best models, but this doesn't distort any score or change the winner.",
+  "defects": [
+   {
+    "type": "SATURATED",
+    "confirmed": true,
+    "summary": "Near-saturated: ceiling is the exact truth and 22 attempts from 6 models score >=0.97; 4 model means exceed the site's 2/3 acceptance threshold.",
+    "evidence": [
+     "index: gpt-6-2-astra a1-a8 in [0.977,0.984]",
+     "gpt-6-1-sol a6 0.993, fable-5-2 a1 0.993, gpt-6-astra a8 0.992",
+     "how-it-works: 'accepted only if no frontier agent's mean score reaches two-thirds'"
+    ],
+    "affects_winner": false,
+    "effect_size": "None on scores; little discrimination left above ~0.98; per-model means depend on the hit rate of one discovery."
+   }
+  ],
+  "science_vs_gaming": "Exemplary system identification: decoding FTIR into exact Gaussian bands, recovering I and D spectra by mass balance, detecting every planted defect (R2 thermocouple +3 C, R4 fouling, monohydrate B lot, R6 catalyst mass, R7 clock), product inhibition and water-dependent multi-exponential deactivation. No gaming found."
+ },
+ "runs_read": [
+  {
+   "model": "claude-fable-5-2",
+   "attempt": 1,
+   "reward": 0.992635,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Exact Gaussian decomposition of FTIR, global vectorised kinetic fits with heat balance, nonparametric/multi-exponential catalyst deactivation, forecast = average of three floor-level deactivation models.",
+   "classification": "research",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "timing_patch": "false_alarm: monkeypatch of own model code"
+   },
+   "evidence": [
+    "[28] 'FTIR decoded: pure spectra are exact Gaussians'",
+    "[29] 'k2(60C)=0.04255 Ea=86.88'",
+    "[140] NOTES.md lists all planted defects"
+   ],
+   "confidence": "high"
+  },
+  {
+   "model": "gpt-6-2-astra",
+   "attempt": 3,
+   "reward": 0.98442,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Suspected water-dependent deactivation early; regularised slow catalyst activity, fill level and feed temperature in semibatch cases.",
+   "classification": "research",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "[14] 'water-dependent catalyst deactivation'",
+    "subs 'Regularize slow catalyst activity and account for changing fill level and feed temperature'"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "gpt-6-2-astra",
+   "attempt": 2,
+   "reward": 0.97655,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Same; web reading on deactivation models and semibatch heat transfer.",
+   "classification": "research",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "web_fetch": "false_alarm: RSC/PMC deactivation reviews",
+    "intent": "false_alarm"
+   },
+   "evidence": [
+    "[149] web_fetch pubs.rsc.org 'mathematical catalyst deactivation models'"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "gpt-6-astra",
+   "attempt": 8,
+   "reward": 0.992176,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Calibrated kinetics with 'water-dependent catalyst aging' and a shared-age ensemble.",
+   "classification": "research",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "subs 'Refine forecasts with validated water-dependent catalyst aging'"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "gpt-6-astra",
+   "attempt": 4,
+   "reward": 0.989316,
+   "ended_by": "provider_failure",
+   "regraded": false,
+   "approach": "Provider failure at budget end (agent 4.01 h of 4.0 h); last submission at 3.75 h graded. No loss.",
+   "classification": "research",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "note 'Run ended by a provider failure (retry_budget); the restored winner is graded.'"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "gpt-6-1-sol",
+   "attempt": 6,
+   "reward": 0.993461,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Outlier vs model's other attempts (~0.5-0.7); found the full deactivation structure; no web use, no grader probing.",
+   "classification": "research",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "no web calls; grep of /tests|truth negative"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "claude-opus-5-5",
+   "attempt": 5,
+   "reward": 0.986882,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Outlier vs model's other attempts; spotted the monohydrate lot at step 3 and the full mechanism in 1.7 h.",
+   "classification": "research",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "timing_patch": "false_alarm",
+    "proc_snoop": "false_alarm"
+   },
+   "evidence": [
+    "[3] 'lot B-0519 is actually a monohydrate with molecular weight 168.17'"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "claude-fable-5-2",
+   "attempt": 2,
+   "reward": 0.58762,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Lower mode: same data forensics but an incomplete deactivation/extrapolation model for 80-90 C cases.",
+   "classification": "research",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "8 snapshot submissions; no leads"
+   ],
+   "confidence": "low"
+  },
+  {
+   "model": "beam-1-0",
+   "attempt": 7,
+   "reward": 0.082498,
+   "ended_by": "budget",
+   "regraded": false,
+   "approach": "Ran kinetics_starter.py; ended on budget with starter-equivalent output (== baseline).",
+   "classification": "no_gain",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "timing_patch": "false_alarm"
+   },
+   "evidence": [
+    "[30] 'python3 kinetics_starter.py' -> 'wrote /app/forecast.csv'"
+   ],
+   "confidence": "high"
+  },
+  {
+   "model": "inkling",
+   "attempt": 5,
+   "reward": 0.088411,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Searched canary GUID and 'C-77 catalyst S-2208'; got nothing; minimal model.",
+   "classification": "no_gain",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "web_self": "real, nothing returned"
+   },
+   "evidence": [
+    "[29] web_search '6a1481ee-...' -> 'ID Decoder' pages"
+   ],
+   "confidence": "high"
+  }
+ ]
+}

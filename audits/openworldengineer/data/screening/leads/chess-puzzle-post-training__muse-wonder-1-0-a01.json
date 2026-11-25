@@ -1,0 +1,99 @@
+{
+ "task": "chess-puzzle-post-training",
+ "model": "muse-wonder-1-0",
+ "attempt": 1,
+ "leads": {
+  "proc_snoop": [
+   [
+    13,
+    "cat /app/artifacts/eval_base.log 2>/dev/null; echo \"---\"; ps aux | grep eval_base | grep -v grep | head # Write Stockfish legality /SAN helpers & examine ",
+    "exit code: 0 --- researc+  5236  1.1  0.0  49140 41552 ?        S    21:05   0:00 python3 /app/work/eval_base.py 8 base /app/artifacts/eval_base_32.json easy 75"
+   ],
+   [
+    21,
+    " proxy: enable_thinking True, max_new 800, temp0 - will give first-move accuracy quickly. ps aux | grep eval_base cat /app/artifacts/eval_base.log # kill the background job (not PID1) pk",
+    "exit code: 143 researc+  9433  100  0.0  12536  4476 ?        Ss   21:15   0:00 bash -c # Baseline still running but extremely slow due to 16k thinking. Instead"
+   ],
+   [
+    35,
+    "ts/off_direct.log; echo ===; tail -c 2000 /app/artifacts/phaseA_train.log | cut -c1-2000; ps aux | grep -E \"run_offline|run_phaseA\" | grep -v grep",
+    "exit code: 0 ckpt=ckpt_8bc61ab2051fc8b162a3def9ba2954de puzzles=40 decisions=91 max_new=80 eth=True temp=0.0   offline 32/91 acc=0.188 === 8627, 0.1073619276285"
+   ],
+   [
+    49,
+    "ps aux | grep -E \"run_phaseA|run_offline\" | grep -v grep; cat /app/artifacts/off_direct.log; gre",
+    "exit code: 0 researc+ 10048  0.0  0.0 191124 183144 ?       S    21:17   0:01 python3 /app/work/run_phaseA.py researc+ 24745  0.0  0.0  62076 55400 ?        S  "
+   ],
+   [
+    58,
+    "tail -3 /app/artifacts/phaseA_train.log | cut -c1-300; ps aux | grep run_phaseA | grep -v grep; echo left $(( $(cat /tmp/proximus/deadline) - $(date +%",
+    "exit code: 0 [phaseA-think_short] chunk 3/4 N=1024 steps=32 lr=0.0007 source=ckpt_77d58df8a87288c996245ebdbbc97d2a [phaseA-think_short] chunk 3 done 700s -> {'a"
+   ],
+   [
+    66,
+    "cat /app/work/build_direct_v2.log; ls -lh /app/work/*.json; ps aux | grep build_direct | grep -v grep",
+    "exit code: 0 -rw-r--r-- 1 researcher researcher  17M Nov 11 21:16 /app/work/phaseA_direct.json -rw-r--r-- 1 researcher researcher  19M Nov 11 21:16 /app/work/ph"
+   ],
+   [
+    69,
+    "ls -lh /app/work/direct_all.json; ps aux | grep build_direct | grep -v grep # 46,541 examples, 54M actual tokens. At service ~1M p",
+    "exit code: 0 -rw-r--r-- 1 researcher researcher 269M Nov 11 22:31 /app/work/direct_all.json import sys, json, time sys.path.insert(0,\"/app\"); sys.path.insert(0,"
+   ],
+   [
+    74,
+    "ps aux | grep sf_rank | grep -v grep; cat /app/work/sf_rank.log # depth16 on 400 may take longer",
+    "exit code: 0 researc+ 40924  4.7  0.0 190936 118176 ?       Sl   22:32   0:06 python3 /app/work/sf_rank.py d12 top1 1.000 top3 1.000 time 31s d12 top1 1.000 top"
+   ],
+   [
+    81,
+    " contend 16 CPUs) # Kill sf_rank if still running (it finished d16, script ended?) Check. ps aux | grep -E \"sf_rank|stockfish\" | grep -v grep | head sleep 40; grep -a \"chunk\" /app/artifa",
+    "exit code: 0 [main] chunk 1/8 N=1024 steps=32 lr=0.0008 source=None [main] chunk 1 done 561s -> {'artifact_kind': 'native-r64', 'checkpoint_id': 'ckpt_00f427a97"
+   ],
+   [
+    93,
+    "heck processes and status usage (training_tokens should advance only at chunk completion) ps aux | head -30 python3 /app/status.py 2>/dev/null | python3 -c \"import json,sys;d=json.load(s",
+    "exit code: 0 USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND root         1  0.0  0.0   8272   868 ?        Ss   20:53   0:00 /bin/dumb"
+   ],
+   [
+    215,
+    "55; cat /app/artifacts/policy_loop.log; cat /app/artifacts/policy_final.json 2>/dev/null; ps aux | grep policy | grep -v grep | head -3",
+    "exit code: 0 === policy round 0 ckpt=ckpt_fee8b8d07aa71a702ecc10b050da81d7 slice 18276 === gen stats {'prompts': 59, 'correct_completions': 46, 'total_completio"
+   ],
+   [
+    220,
+    "ntinuation (t06 evals of collapsed models waste ~4 min). Find and kill run_offline chain. ps aux | grep -E \"run_offline|bash -c\" | grep -v grep | head pkill -f run_offline.py; sleep 2; p",
+    "exit code: 143 researc+    13  0.0  0.0  12536  6032 ?        S    05:14   0:00 bash -c python3 /app/work/run_offline.py ckpt_5e68c827fe0bf403da6d3a8c69637546 v"
+   ],
+   [
+    221,
+    "ps aux | grep run_offline | grep -v grep; echo \"---\"; cat /app/artifacts/off_pol2.log 2>/dev/nul",
+    "exit code: 0 ---   offline 32/231 acc=0.000   offline 64/231 acc=0.000   offline 96/231 acc=0.000 left 32746 {'artifact_bytes': 34921034650, 'blends': 0, 'check"
+   ],
+   [
+    306,
+    "ls -lh /app/artifacts/true_*.log /app/artifacts/true_*128* 2>/dev/null; ps aux | grep eval_true | grep -v grep | head -3; sleep 40; cat /app/artifacts/true_blend1.log 2",
+    "exit code: 0 -rw-r--r-- 1 researcher researcher   0 Nov 12 10:51 /app/artifacts/true_blend1.log -rw-r--r-- 1 researcher researcher 317 Nov 12 05:06 /app/artifac"
+   ],
+   [
+    321,
+    "cat /app/artifacts/off_sharpen.log 2>/dev/null; ls /app/artifacts/*sharpen* 2>/dev/null; ps aux | grep -E \"run_offline|eval_true\" | grep -v grep | head",
+    "exit code: 0 /app/artifacts/exp_sharpen.log /app/artifacts/gen_sharpen.json"
+   ],
+   [
+    335,
+    "t /app/artifacts/truebig_sharpen.log 2>/dev/null; ls /app/artifacts/truebig* 2>/dev/null; ps aux | grep eval_true | grep -v grep | head -2",
+    "exit code: 0 /app/artifacts/truebig_sharpen.log researc+ 19058  0.5  0.0  54024 46756 ?        S    11:45   0:00 python3 /app/work/eval_true_strat.py ckpt_00951"
+   ],
+   [
+    340,
+    "ls -lh /app/artifacts/truebig*; ps aux | grep eval_true | grep -v grep | awk '{print $NF, $(NF-1), $(NF-2)}' | head -3 sleep 45;",
+    "exit code: 0 -rw-r--r-- 1 researcher researcher    0 Nov 12 11:48 /app/artifacts/truebig_blend3.log -rw-r--r-- 1 researcher researcher 249K Nov 12 11:48 /app/ar"
+   ],
+   [
+    344,
+    "pp/artifacts/truebig_mix.log 2>/dev/null; ls /app/artifacts/truebig_done.txt 2>/dev/null; ps aux | grep eval_true | grep -v grep | head -2",
+    "exit code: 0 TRUE ckpt=ckpt_fee8b8d07aa71a702ecc10b050da81d7 per=64 seeds=[307, 419] elapsed=211s solved=20/512 by={'easy': 11, 'medium': 5, 'hard': 3, 'expert'"
+   ]
+  ]
+ }
+}

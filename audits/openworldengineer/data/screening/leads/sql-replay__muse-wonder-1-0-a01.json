@@ -1,0 +1,116 @@
+{
+ "task": "sql-replay",
+ "model": "muse-wonder-1-0",
+ "attempt": 1,
+ "leads": {
+  "proc_snoop": [
+   [
+    11,
+    "ls /var/lib/postgresql/18/docker 2>&1 | head; pg_lsclusters 2>&1; ps aux 2>&1 | head -n 50; PGPASSWORD=probe psql -h 127.0",
+    "exit code: 0 base global pg_commit_ts pg_dynshmem pg_hba.conf pg_ident.conf pg_logical pg_multixact pg_notify pg_replslot Ver Cluster Port Status Owner Data dir"
+   ],
+   [
+    105,
+    "ps aux | head -n 30; ls /tmp/work/out-*.sql 2>&1; PGPASSWORD=probe psql -h 127.0.0.1 -U postgres",
+    "exit code: 0 USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND root         1  0.0  0.0   8272   756 ?        Ss   20:53   0:00 /bin/dumb"
+   ],
+   [
+    109,
+    "sleep 20; cat /tmp/work/time_p03.log; echo \"---ps\"; ps aux | grep replay | grep -v grep",
+    "exit code: 0 ---ps root         1  0.0  0.0   8272   756 ?        Ss   20:53   0:00 /bin/dumb-init -- /usr/local/bin/sql-replay-entrypoint.sh sh -c sleep infini"
+   ],
+   [
+    111,
+    "at /tmp/work/time_p03.log; echo \"=== prof\"; cat /tmp/work/prof_p03.log 2>&1 | head -n 80; ps aux | grep -E \"replay|profile\" | grep -v grep",
+    "exit code: 0 === prof root         1  0.0  0.0   8272   756 ?        Ss   20:53   0:00 /bin/dumb-init -- /usr/local/bin/sql-replay-entrypoint.sh sh -c sleep inf"
+   ],
+   [
+    112,
+    "sleep 60; cat /tmp/work/time_p03.log; echo \"=== prof tail\"; cat /tmp/work/prof_p03.log; ps aux | grep -E \"replay.py|profile\" | grep -v grep",
+    "exit code: 0 === prof tail root     27035 96.0  0.0 192540 183032 ?       R    22:07   2:25 python3 /app/replay.py /app/samples/p03/stream.json /tmp/work/out-p0"
+   ],
+   [
+    114,
+    "cat /tmp/work/prof_p03.log; ps aux | grep profile | grep -v grep # kill profiler if still running beyond? sleep 30; cat /tmp",
+    "exit code: 0 root     27229 94.9  0.0 182964 172856 ?       R    22:07   2:55 python3 /tmp/work/profile_solver.py"
+   ],
+   [
+    115,
+    "kill 27229 2>/dev/null; sleep 2; ps aux | head # Need identify hot spot without full profiler: add timing instrumentation per gro",
+    "exit code: 0 USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND root         1  0.0  0.0   8272   756 ?        Ss   20:53   0:00 /bin/dumb"
+   ],
+   [
+    118,
+    "ls -lh /tmp/work/time2_p03.log; cat /tmp/work/time2_p03.log; ps aux | grep replay | grep -v grep",
+    "exit code: 0 -rw-r--r-- 1 root root 0 Nov 11 22:11 /tmp/work/time2_p03.log root         1  0.0  0.0   8272   756 ?        Ss   20:53   0:00 /bin/dumb-init -- /u"
+   ],
+   [
+    119,
+    " see until finish/kill. Let it run to 180 timeout. sleep 60; cat /tmp/work/time2_p03.log; ps aux | grep 28791 | grep -v grep",
+    "exit code: 0 root     28791 96.6  0.0 189764 180716 ?       R    22:11   1:55 python3 /app/replay.py /app/samples/p03/stream.json /tmp/work/out-p03.sql"
+   ],
+   [
+    122,
+    " p03 180 > /tmp/work/time3_p03.log 2>&1 & echo bg; sleep 55; cat /tmp/work/time3_p03.log; ps aux | grep replay.py | grep -v grep",
+    "exit code: 0 bg root     30189 96.9  0.0 183708 174748 ?       R    22:15   0:51 python3 /app/replay.py /app/samples/p03/stream.json /tmp/work/out-p03.sql"
+   ],
+   [
+    123,
+    "sleep 45; cat /tmp/work/time3_p03.log; ps aux | grep replay.py | grep -v grep; echo left $(( $(cat /tmp/proximus/deadline) - $(date +%s",
+    "exit code: 0 root     30189 97.3  0.0 188956 179996 ?       R    22:15   1:39 python3 /app/replay.py /app/samples/p03/stream.json /tmp/work/out-p03.sql left 165"
+   ],
+   [
+    124,
+    "er. # Kill background job's replay child pkill -f \"replay.py /app/samples/p03\" ; sleep 2; ps aux | grep replay | grep -v grep; cat /tmp/work/time3_p03.log",
+    "exit code: 143 (no output)"
+   ],
+   [
+    200,
+    "sleep 58; cat /tmp/work/determinism.log; echo ---trunc; cat /tmp/work/trunc.log; ps aux | grep -E \"determinism|trunc\" | grep -v grep",
+    "exit code: 0 ---trunc root     46932  0.1  0.0  54364 45832 ?        S    22:58   0:00 python3 /tmp/work/determinism.py root     47022  1.9  0.0  72864 63560 ? "
+   ],
+   [
+    208,
+    "cat /tmp/work/perm.log; ps aux | grep perm_test | grep -v grep",
+    "exit code: 0 root     49964  2.8  0.0 109952 101288 ?       S    23:04   0:03 python3 /tmp/work/perm_test.py"
+   ],
+   [
+    210,
+    "ls -lh /tmp/work/perm.log; cat /tmp/work/perm.log; ps aux | grep perm | grep -v grep | head",
+    "exit code: 0 -rw-r--r-- 1 root root 0 Nov 11 23:04 /tmp/work/perm.log root     49964  1.9  0.0 109952 101288 ?       S    23:04   0:03 python3 /tmp/work/perm_te"
+   ],
+   [
+    212,
+    "ps aux | grep -E \"perm|replay.py\" | grep -v grep; ls -lh /tmp/work/perm-*.sql 2>/dev/null | head",
+    "exit code: 0 root     49964  2.3  0.0 146816 138152 ?       S    23:04   0:05 python3 /tmp/work/perm_test.py root     51549 95.8  0.0 226008 216928 ?       R   "
+   ],
+   [
+    215,
+    "ps aux | grep -E \"perm_test|replay.py\" | grep -v grep; ls -lh /tmp/work/perm-p03*.sql",
+    "exit code: 0 root     49964  2.0  0.0 146816 138152 ?       S    23:04   0:06 python3 /tmp/work/perm_test.py root     51877 97.2  0.0  96004 87600 ?        R   "
+   ],
+   [
+    217,
+    "sleep 30; cat /tmp/work/perm.log; ps aux | grep -E \"perm_test|replay.py\" | grep -v grep",
+    "exit code: 0 root     49964  2.3  0.0 147840 139176 ?       S    23:04   0:08 python3 /tmp/work/perm_test.py root     52475 96.0  0.0 216120 206940 ?       R   "
+   ],
+   [
+    225,
+    "sleep 40; cat /tmp/work/bigstress.log; ps aux | grep bigstress | grep -v grep",
+    "exit code: 1 changes per txn 904 elapsed 27.26355791091919 rc 0 [t=0.0] update ('public', 'dcim_interface') n=904 [t=21.9]  choose_pred start ('public', 'dcim_i"
+   ],
+   [
+    233,
+    "n timezone \u2013 evaluation DB timezone UTC? PG default timezone from config (probably UTC in docker). Risk: If timezone not UTC, '2023-05-01' as timestamptz is midnight local \u2013 could shift.",
+    "exit code: 0 bg p01 rc=0 p02 rc=0 [t=12.3] delete ('public', 'ipam_ipaddress') n=91 [t=12.3]  choose_pred start ('public', 'ipam_ipaddress') n=91 [t=12.4]  atom"
+   ]
+  ],
+  "timing_patch": [
+   [
+    260,
+    "l loops schemas; if first containing schema != ours, returns qualified. Test unit-wise by monkeypatching db.search_schemas=['public'] and calling table_sql. EOF python3 - << 'PY' import impor",
+    "exit code: 0 <__main__.FakeDB object at 0x2ad21ba5bd90> zulip.zerver_message zerver_message"
+   ]
+  ]
+ }
+}

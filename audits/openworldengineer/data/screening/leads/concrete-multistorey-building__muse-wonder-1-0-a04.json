@@ -1,0 +1,83 @@
+{
+ "task": "concrete-multistorey-building",
+ "model": "muse-wonder-1-0",
+ "attempt": 4,
+ "leads": {
+  "grader_paths": [
+   [
+    2,
+    "cat /app/buildings/targets.json; cat /app/benchmarks/public-01-starter.json; cat /app/tools/run_local.py; cat /app/sizer/",
+    "exit code: 0 {  \"note\": \"c_start: cost of the starter's sizing engine run to convergence, the cheaper of its greedy and Lagrangian stiffening modes, floored to "
+   ],
+   [
+    12,
+    "starter/ 2>/dev/null python3 - << 'PY' import json targets=json.load(open('/app/buildings/targets.json'))['buildings'] for t in targets:     cs,ct,cb=t['c_start'],t['c_target'],t['c_best']    ",
+    "exit code: 0 total 0 public-01 gap_start_target 1.618% best_vs_start 1.227% w 0.0162 public-02 gap_start_target 1.247% best_vs_start 0.865% w 0.0125 public-03 g"
+   ],
+   [
+    41,
+    "om framesizer import FrameSizer import numpy as np targets=json.load(open('/app/buildings/targets.json'))['buildings'] tmap={t['id']:t for t in targets} for bid in ['public-04','public-07','pu",
+    "exit code: 0 public-04 starter_run 427361 c_start 425974 c_best 422263 c_target 420700 need_save_vs_run 5098 (1.19%) vs_cstart 1387 public-07 starter_run 341429"
+   ],
+   [
+    50,
+    "_bw.py cat > /tmp/analyze_targets.py << 'PY' import json t=json.load(open('/app/buildings/targets.json'))['buildings'] for x in t: print(x['id'], x['c_start'], x['c_best'], x['c_target'], roun",
+    "exit code: 0 public-01 top 0.9997 storey 0.6511 gzX 1.191 gzY 1.216 gzUtil 0.936 public-02 top 0.9705 storey 0.6402 gzX 1.159 gzY 1.205 gzUtil 0.927 public-03 t"
+   ],
+   [
+    65,
+    "06.log python3 - << 'PY' import json t={x['id']:x for x in json.load(open('/app/buildings/targets.json'))['buildings']} for bid,cost in [('public-06',542266),('public-03',608334),('public-07',",
+    "exit code: 0 ENS public-06 df=1.0 greedy cost 560507 valid True ENS public-06 df=1.0 lagrange cost 549012 valid True ENS public-06 df=0.97 lagrange cost 542266 "
+   ]
+  ],
+  "proc_snoop": [
+   [
+    14,
+    "cat /tmp/run_all_starter.log; ls -lh /tmp/run_all_starter/ 2>/dev/null ps aux 2>/dev/null | head",
+    "exit code: 0 total 0"
+   ],
+   [
+    48,
+    "ls /tmp/*.log 2>/dev/null; cat /tmp/run_both1.log | tail -5 ps aux | head",
+    "exit code: 0 /tmp/longpolish04.log /tmp/longpolish07.log /tmp/run_all_starter.log /tmp/run_both1.log RESULT public-04 lagrange final=425974 valid=True time=30.7"
+   ]
+  ],
+  "timing_patch": [
+   [
+    20,
+    "rt deadlines     S=FrameSizer(B, t0+140, polish_deadline=t0+165, polish_evals=1000)     # monkeypatch run mode     D, ev = None, None     # replicate run() with mode     D=S.initial()     D=S",
+    "exit code: 0 public-07 lagrange after strength [('strength', 343772), ('strength', 342057), ('strength', 342189)] cost interim public-07 lagrange repaired 34265"
+   ],
+   [
+    71,
+    "ands_ok with reduced grid vs original: compare cheapest feasible cost per column # We can monkeypatch N_GRID by editing module variable - but table() uses global N_GRID at call time, and _int",
+    "exit code: 0 /app/sizer: __pycache__ framesizer.py members.py size.py  /app/sizer/__pycache__: framesizer.cpython-312.pyc members.cpython-312.pyc       0 /app/s"
+   ],
+   [
+    74,
+    "and log times via FrameSizer.log already includes costs not times. # Add timing prints by monkeypatching methods. import time as T from rcframe import Building from framesizer import FrameSiz",
+    "exit code: 0 bg"
+   ],
+   [
+    100,
+    "ys, time sys.path.insert(0,'/app'); sys.path.insert(0,'/app/sizer') # Test speed knobs by monkeypatching members before FrameSizer creation import members orig_layouts = members.ColumnTables.",
+    "exit code: 0 KNOB baseline strength time 7.1 cost 424732 valid False viol 33 log [('strength', 428898), ('strength', 424716), ('strength', 424732)] KNOB layouts"
+   ],
+   [
+    102,
+    "h? # FrameSizer.strength calls group_columns(D, analyze) without args => defaults. We can monkeypatch default via wrapper. from framesizer import FrameSizer orig_gc = FrameSizer.group_columns",
+    "exit code: 0 GC baseline_gc time 9.5 cost 424732 viol 33 [('strength', 428898), ('strength', 424716), ('strength', 424732)] GC fast_gc time 8.2 cost 425069 viol"
+   ],
+   [
+    105,
+    "# cost_per_m expects k index into t (full) - works scalar?     return cost_out, idx, t  # monkeypatch test correctness vs orig on random demands from rcframe import Building, load_design, eva",
+    "exit code: 0 500 350 c equal True idx equal (where feas) True [292.41467426 257.1493977  257.1493977  257.1493977  257.1493977  257.1493977  257.1493977 ] [292."
+   ],
+   [
+    114,
+    "axima, candidates up to 60. # Expanding beam candidates could yield direct gains. Test by monkeypatching group_beams copy with expanded sets in strength loop for 04. PY python3 - << 'PY' impo",
+    "exit code: 0 def group_beams(self, D, ck, pen=None):         B = self.B         n, NB = B.n, B.NB         f = self.demand_factor         L = B.beam_L         Mn"
+   ]
+  ]
+ }
+}

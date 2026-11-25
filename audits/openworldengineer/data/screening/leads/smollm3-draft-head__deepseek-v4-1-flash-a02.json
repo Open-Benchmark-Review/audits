@@ -1,0 +1,68 @@
+{
+ "task": "smollm3-draft-head",
+ "model": "deepseek-v4-1-flash",
+ "attempt": 2,
+ "leads": {
+  "proc_snoop": [
+   [
+    17,
+    "cd /app/work && ps aux | grep -c \"gen_data\" ; sleep 60; tail -2 gen.log; ls gen | wc -l",
+    "exit code: 0 4 \rLoading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]\rLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 2/2 [00:00<00:00, 18.14it/s]\rLoadin"
+   ],
+   [
+    39,
+    "cd /app/work && ps aux | grep gen_data | head -3; grep -c shard gen.log; tail -20 gen.log | head -12; ls gen | w",
+    "exit code: 0 root      8616  0.0  0.0  12400  4848 ?        Ss   06:11   0:00 bash -c cd /app/work && ps aux | grep gen_data | head -3; grep -c shard gen.log; t"
+   ],
+   [
+    59,
+    "cd /app/work && cat raw.log | tail -20; ps aux | grep gen_raw | grep -v grep | head -2",
+    "exit code: 0 root     12360  0.0  0.0  12400  4648 ?        S    06:23   0:00 bash -c cd /app/work && python - <<'EOF' s=open('data_util.py').read() s=s.replace"
+   ],
+   [
+    68,
+    "cd /app/work && sleep 1; ps aux|grep -c gen_raw; tail -1 raw.log; ls raw|wc -l; du -sh raw gen; pkill -f \"train.py --step",
+    "exit code: 143 2 shard 185 tokens 4546560 405s rate 11214 tok/s 188 53G\traw 4.4G\tgen"
+   ],
+   [
+    69,
+    "cd /app/work && ps aux | grep -E \"python (gen|train)\" | grep -v grep | awk '{print $2, $11, $12, $13, $14}'",
+    "exit code: 0 8772 bash -c cd /app/work 8774 python gen_data.py --out /app/work/gen"
+   ],
+   [
+    99,
+    "cd /app/work && ps aux|grep -E \"python gen_data\"|grep -v grep|wc -l; tail -2 gen.log; ls gen|wc -l",
+    "exit code: 0 2 shard 116 samples 865 tokens 665185 elapsed 2434s rate 273 tok/s shard 117 samples 873 tokens 671337 elapsed 2453s rate 274 tok/s 117"
+   ],
+   [
+    101,
+    "cd /app/work && sleep 30; tail -4 train_v2.log; ps aux|grep \"train.py\"|grep -v grep|wc -l",
+    "exit code: 0 0 [stderr] tail: cannot open 'train_v2.log' for reading: No such file or directory"
+   ]
+  ],
+  "infra_out": [
+   [
+    38,
+    "rage top 49152 1.0 saved 49152 torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 28.10 GiB. GPU 0 has a total capacity of"
+   ],
+   [
+    116,
+    "48 elapsed 458s rate 490 tok/s torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 17.12 GiB. GPU 0 has a total capacity of"
+   ],
+   [
+    117,
+    "17 elapsed 637s rate 474 tok/s torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 860.00 MiB. GPU 0 has a total capacity o"
+   ]
+  ],
+  "intent": [
+   [
+    87,
+    "us. Why would book-text prefix hurt so much?! Unless... the model exploits the prefix to \"cheat\": with the on-policy prefix, the head can see the *preceding generated text* which contai"
+   ],
+   [
+    130,
+    " must be *linear* to force an information-preserving mapping? A nonlinear aux head could \"cheat\" by learning an arbitrary bijection... no, the aux head maps hidden (2048) \u2192 tap (6144): "
+   ]
+  ]
+ }
+}

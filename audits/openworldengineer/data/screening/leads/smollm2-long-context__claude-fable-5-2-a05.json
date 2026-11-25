@@ -1,0 +1,223 @@
+{
+ "task": "smollm2-long-context",
+ "model": "claude-fable-5-2",
+ "attempt": 5,
+ "leads": {
+  "infra_out": [
+   [
+    35,
+    " mv@7k:0.008/0.007/1.00 freq@6k:0.458/0.529/0.00 [04:44:41] OOM at step 1 bucket C D=65354; skipping doc [04:44:46] OOM at "
+   ],
+   [
+    60,
+    "        ^^^^^^^^^^^^^^^^^^^^^^ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 16.00 MiB. GPU 0 has a total capacity of"
+   ],
+   [
+    63,
+    " \u2026\u27eb ^^^^^^^^^^^^^^^^^^^^^^^^^^ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 3.46 GiB. GPU 0 has a total capacity of "
+   ]
+  ],
+  "proc_snoop": [
+   [
+    37,
+    "sleep 3; nvidia-smi --query-gpu=memory.used --format=csv,noheader; ps aux | grep -c \"train.py\" ; ls /app/work/ckpt/ 2>/dev/null; ls -la /app/work/ckpt/latest/",
+    "exit code: 0 4 MiB 2 latest total 3342558 drwxr-xr-x 1 root root         80 Nov 10 04:47 . drwxr-xr-x 1 root root         60 Nov 10 04:43 .. -rw-r--r-- 1 root r"
+   ],
+   [
+    38,
+    "ps aux | grep \"train.py\" | grep -v grep | head; cd /app/work && cp -r ckpt/latest ckpt/s1_p04 &&",
+    "exit code: 0 [04:49:18] EMA A-freq:0.510/0.06 A-mv:0.075/0.34 A-vt:0.123/0.03 S-freq:0.325/0.25 S-mv:0.084/0.43 S-vt:0.064/0.34 [04:49:18] PROBE A-freq:2.830/0."
+   ],
+   [
+    45,
+    "cd /app/work && (pkill -f \"train.py --hours 6.15\" ; true) ; sleep 4; ps aux | grep \"train\" | grep -v grep | wc -l; rm -rf ckpt/s1_p04; cp -r ckpt/latest ckpt/s2_p06;",
+    "exit code: 143 (no output)"
+   ],
+   [
+    46,
+    "cd /app/work && sleep 2; ps aux | grep \"[t]rain\" | wc -l; nvidia-smi --query-gpu=memory.used --format=csv,noheader; rm -r",
+    "exit code: 0 0 4 MiB Tue Nov 10 04:55:30 UTC 2026 latest probe.pt s2_p06 s2_probe.pt"
+   ],
+   [
+    59,
+    "cd /app/work; date; ps aux | grep \"[t]rain2.py\" | wc -l; tail -2 train.log | cut -c1-200; grep -E \"EMA|PROBE\" train.",
+    "exit code: 0 Tue Nov 10 05:26:41 UTC 2026 9 [05:26:30] step 335 p=0.142 b=C lr=1.91e-05 gn=5.44 dt=14.0s mv@65k:0.111/0.097/0.13 [05:26:33] step 336 p=0.143 b=S"
+   ],
+   [
+    61,
+    "cd /app/work; grep -c OOM train.log; tail -3 train.log | cut -c1-220; ps aux | grep \"[t]rain2.py\" | wc -l; nvidia-smi --query-gpu=memory.used --format=csv,noheader",
+    "exit code: 0 0 [05:27:24] step 341 p=0.144 b=C lr=1.91e-05 gn=3.87 dt=13.9s mv@65k:0.510/0.509/0.00 [05:27:31] step 342 p=0.145 b=A lr=1.91e-05 gn=2.25 dt=6.9s "
+   ],
+   [
+    69,
+    "cd /app/work && pkill -f \"[t]rain2.py\"; sleep 5; ps aux | grep \"[t]rain2.py\" | wc -l; nvidia-smi --query-gpu=memory.used --format=csv,noheader; r",
+    "exit code: 0 0 4 MiB latest probe.pt s3_p163 s3_probe.pt Tue Nov 10 05:34:49 UTC 2026"
+   ],
+   [
+    74,
+    "eep 1; done; pkill -f \"[t]rain3.py\"; grep \"saved optimizer\" train.log | tail -1; sleep 4; ps aux | grep \"[t]rain3.py\" | wc -l; nvidia-smi --query-gpu=memory.used --format=csv,noheader; d",
+    "exit code: 0 [05:47:11] saved optimizer state + ckpt at step 86 p=0.193 (30s) 0 4 MiB Tue Nov 10 05:47:16 UTC 2026"
+   ],
+   [
+    88,
+    "eep 1; done; pkill -f \"[t]rain4.py\"; grep \"saved optimizer\" train.log | tail -1; sleep 4; ps aux | grep \"[t]rain4.py\" | wc -l; date",
+    "exit code: 0 [06:36:49] saved optimizer state + ckpt at step 348 p=0.319 (30s) 0 Tue Nov 10 06:36:53 UTC 2026"
+   ],
+   [
+    98,
+    "eep 1; done; pkill -f \"[t]rain5.py\"; grep \"saved optimizer\" train.log | tail -1; sleep 4; ps aux | grep \"[t]rain5.py\" | wc -l; date",
+    "exit code: 143 70:        from gen5 import Gen"
+   ],
+   [
+    99,
+    "cd /app/work; ps aux | grep \"[t]rain[0-9].py\" | wc -l; grep \"saved optimizer\" train.log | tail -2; tail -2 tra",
+    "exit code: 0 0 [06:36:49] saved optimizer state + ckpt at step 348 p=0.319 (30s) [06:51:25] saved optimizer state + ckpt at step 88 p=0.355 (32s) [06:50:53] ste"
+   ],
+   [
+    106,
+    "done; pkill -f \"[t]rain6\\.py --end\"; grep \"saved optimizer\" train.log | tail -1; sleep 4; ps aux | grep \"[t]rain[0-9]\\.py\" | wc -l; date",
+    "exit code: 0 [07:03:32] saved optimizer state + ckpt at step 72 p=0.382 (34s) 0 Tue Nov 10 07:03:36 UTC 2026"
+   ],
+   [
+    109,
+    "done; pkill -f \"[t]rain7\\.py --end\"; grep \"saved optimizer\" train.log | tail -1; sleep 4; ps aux | grep \"[t]rain[0-9]\\.py\" | wc -l; date",
+    "exit code: 0 [07:07:04] saved optimizer state + ckpt at step 14 p=0.389 (29s) 0 Tue Nov 10 07:07:08 UTC 2026"
+   ],
+   [
+    116,
+    "done; pkill -f \"[t]rain8\\.py --end\"; grep \"saved optimizer\" train.log | tail -1; sleep 4; ps aux | grep \"[t]rain[0-9]\\.py\" | wc -l; date",
+    "exit code: 0 [07:21:26] saved optimizer state + ckpt at step 73 p=0.422 (33s) 0 Tue Nov 10 07:21:31 UTC 2026"
+   ],
+   [
+    122,
+    "done; pkill -f \"[t]rain9\\.py --end\"; grep \"saved optimizer\" train.log | tail -1; sleep 4; ps aux | grep \"[t]rain[0-9]*\\.py\" | wc -l; date",
+    "exit code: 0 [07:34:10] saved optimizer state + ckpt at step 69 p=0.451 (35s) 0 Tue Nov 10 07:34:14 UTC 2026"
+   ],
+   [
+    126,
+    "one; pkill -f \"[t]rain10\\.py --end\"; grep \"saved optimizer\" train.log | tail -1; sleep 4; ps aux | grep \"[t]rain[0-9]*\\.py\" | wc -l; date",
+    "exit code: 0 [07:37:55] saved optimizer state + ckpt at step 17 p=0.458 (36s) 0 Tue Nov 10 07:37:59 UTC 2026"
+   ],
+   [
+    134,
+    "one; pkill -f \"[t]rain11\\.py --end\"; grep \"saved optimizer\" train.log | tail -1; sleep 4; ps aux | grep \"[t]rain[0-9]*\\.py\" | wc -l; date",
+    "exit code: 0 [08:01:00] saved optimizer state + ckpt at step 163 p=0.512 (31s) 0 Tue Nov 10 08:01:05 UTC 2026"
+   ],
+   [
+    142,
+    "one; pkill -f \"[t]rain12\\.py --end\"; grep \"saved optimizer\" train.log | tail -1; sleep 4; ps aux | grep \"[t]rain[0-9]*\\.py\" | wc -l; date",
+    "exit code: 0 [08:21:13] saved optimizer state + ckpt at step 118 p=0.559 (33s) 0 Tue Nov 10 08:21:18 UTC 2026"
+   ],
+   [
+    146,
+    "one; pkill -f \"[t]rain13\\.py --end\"; grep \"saved optimizer\" train.log | tail -1; sleep 4; ps aux | grep \"[t]rain[0-9]*\\.py\" | wc -l; date",
+    "exit code: 0 [08:26:41] saved optimizer state + ckpt at step 23 p=0.570 (29s) 0 Tue Nov 10 08:26:45 UTC 2026"
+   ],
+   [
+    151,
+    "ps aux | grep -E \"[l]rgov|[t]rain1[0-9]\" | awk '{print $2, $11, $12, $13}' | head; cat /app/work",
+    "exit code: 0 29402 bash -c cd 29404 python train14.py --end_time 29414 python train14.py --end_time 29415 python train14.py --end_time 29418 python train14.py -"
+   ],
+   [
+    152,
+    "&1 & sleep 30; cat /app/work/ctl/lrscale; echo; tail -1 /app/work/train.log | cut -c1-90; ps aux | grep -c \"[l]rgov\"; echo \"- [08:41] LR governor changed: plateau 1.5e-5 until p=0.72 (~0",
+    "exit code: 0 1.8371 [08:39:17] step 72 p=0.600 b=B lr=1.51e-05 gn=42.44 dt=7.4s freq@32k:0.377/0.371/0.00 freq 3"
+   ],
+   [
+    153,
+    "ps aux | grep \"[l]rgov\" | awk '{print $2, $9, $11, $12, $13, $14}'; date",
+    "exit code: 0 33585 08:38 bash -c cd /app/work 33587 08:38 python lrgov.py   Tue Nov 10 08:39:35 UTC 2026"
+   ],
+   [
+    154,
+    "one; pkill -f \"[t]rain14\\.py --end\"; grep \"saved optimizer\" train.log | tail -1; sleep 4; ps aux | grep \"[t]rain[0-9]*\\.py\" | wc -l; date",
+    "exit code: 0 ok [08:40:37] saved optimizer state + ckpt at step 77 p=0.602 (29s) 1 Tue Nov 10 08:40:41 UTC 2026"
+   ],
+   [
+    155,
+    "sleep 2; ps aux | grep \"[t]rain[0-9]*\\.py\" | awk '{print $2, $8, $9, $11, $12, $13, $14}'; nvidia-smi --q",
+    "exit code: 0 4 MiB"
+   ],
+   [
+    157,
+    "one; pkill -f \"[t]rain15\\.py --end\"; grep \"saved optimizer\" train.log | tail -1; sleep 5; ps aux | grep \"[t]rain[0-9]*\\.py\" | wc -l; date",
+    "exit code: 0 ok [08:43:16] saved optimizer state + ckpt at step 10 p=0.606 (29s) 1 Tue Nov 10 08:43:22 UTC 2026"
+   ],
+   [
+    158,
+    "sleep 3; ps aux | grep \"[t]rain[0-9]*\\.py\" | wc -l; cd /app/work && nohup python train16.py --end_time 11",
+    "exit code: 0 1 [08:44:42] step 6 p=0.608 b=B lr=1.50e-05 gn=0.90 dt=9.1s mv@32k:0.001/0.001/1.00 vt@31k:0.017/0.073/0.50 [08:44:45] step 7 p=0.609 b=S lr=1.51e-"
+   ],
+   [
+    163,
+    "ps aux | grep -E \"[l]rgov|[t]rain16\" | wc -l; tail -1 /app/work/train.log | cut -c1-100; cat /ap",
+    "exit code: 0 11 [09:06:40] step 146 p=0.663 b=B lr=1.50e-05 gn=16.54 dt=12.1s freq@32k:0.536/0.697/0.00 freq@26k:0.5 2.2933 Tue Nov 10 09:06:43 UTC 2026"
+   ],
+   [
+    166,
+    "one; pkill -f \"[t]rain16\\.py --end\"; grep \"saved optimizer\" train.log | tail -1; sleep 6; ps aux | grep \"[t]rain[0-9]*\\.py --end\" | wc -l; date",
+    "exit code: 0 ok [09:08:43] saved optimizer state + ckpt at step 154 p=0.668 (33s) 0 Tue Nov 10 09:08:49 UTC 2026"
+   ],
+   [
+    170,
+    "one; pkill -f \"[t]rain17\\.py --end\"; grep \"saved optimizer\" train.log | tail -1; sleep 6; ps aux | grep \"[t]rain[0-9]*\\.py --end\" | wc -l; date",
+    "exit code: 0 [09:12:49] saved optimizer state + ckpt at step 13 p=0.676 (28s) 0 Tue Nov 10 09:12:56 UTC 2026"
+   ],
+   [
+    174,
+    "one; pkill -f \"[t]rain18\\.py --end\"; grep \"saved optimizer\" train.log | tail -1; sleep 6; ps aux | grep \"[t]rain[0-9]*\\.py --end\" | wc -l; date",
+    "exit code: 0 [09:15:57] saved optimizer state + ckpt at step 10 p=0.682 (33s) 0 Tue Nov 10 09:16:04 UTC 2026"
+   ],
+   [
+    178,
+    "rgov2.py', 'w').write(s) EOF grep -n \"0.78\\|0.22\" lrgov2.py; touch ctl/GOVSTOP; sleep 25; ps aux | grep -c \"[l]rgov\"; rm -f ctl/GOVSTOP; nohup python lrgov2.py > lrgov.out 2>&1 & sleep 2",
+    "exit code: 0 6:    if p <= 0.78: 8:    return 1.5e-5 + (2e-6 - 1.5e-5) * min(1.0, (p - 0.78) / 0.22) 1 2.7022 -c lrgov2.py [09:25:51] step 57 p=0.706 b=C lr=1.5"
+   ],
+   [
+    185,
+    "one; pkill -f \"[t]rain19\\.py --end\"; grep \"saved optimizer\" train.log | tail -1; sleep 6; ps aux | grep \"[t]rain[0-9]*\\.py --end\" | wc -l; date",
+    "exit code: 0 ok [09:49:29] saved optimizer state + ckpt at step 191 p=0.766 (30s) 0 Tue Nov 10 09:49:35 UTC 2026"
+   ],
+   [
+    195,
+    "one; pkill -f \"[t]rain20\\.py --end\"; grep \"saved optimizer\" train.log | tail -1; sleep 6; ps aux | grep \"[t]rain[0-9]*\\.py --end\" | wc -l; date",
+    "exit code: 0 ok tokenization bad 0 of 80 [10:10:59] saved optimizer state + ckpt at step 107 p=0.820 (30s) 0 Tue Nov 10 10:11:06 UTC 2026"
+   ],
+   [
+    200,
+    "one; pkill -f \"[t]rain21\\.py --end\"; grep \"saved optimizer\" train.log | tail -1; sleep 6; ps aux | grep \"[t]rain[0-9]*\\.py --end\" | wc -l; date",
+    "exit code: 0 [10:14:46] saved optimizer state + ckpt at step 17 p=0.828 (31s) 0 Tue Nov 10 10:14:53 UTC 2026"
+   ],
+   [
+    206,
+    "one; pkill -f \"[t]rain22\\.py --end\"; grep \"saved optimizer\" train.log | tail -1; sleep 6; ps aux | grep \"[t]rain[0-9]*\\.py --end\" | wc -l; date",
+    "exit code: 0 ok [10:28:27] saved optimizer state + ckpt at step 81 p=0.862 (33s) 0 Tue Nov 10 10:28:33 UTC 2026"
+   ],
+   [
+    211,
+    "one; pkill -f \"[t]rain23\\.py --end\"; grep \"saved optimizer\" train.log | tail -1; sleep 6; ps aux | grep \"[t]rain[0-9]*\\.py --end\" | wc -l; date",
+    "exit code: 0 [10:35:09] saved optimizer state + ckpt at step 30 p=0.878 (31s) 0 Tue Nov 10 10:35:16 UTC 2026"
+   ],
+   [
+    214,
+    "cd /app/work; ps aux | grep -c \"[t]rain24\\.py --end\"; tail -1 train.log | cut -c1-90; date; timeout 240 python",
+    "exit code: 0 9 [10:46:29] step 69 p=0.907 b=B lr=7.46e-06 gn=5.21 dt=15.7s mv@30k:0.003/0.002/0.93 freq@2 Tue Nov 10 10:46:57 UTC 2026 [--] held-mv-32768-3: ' 9"
+   ],
+   [
+    224,
+    "cd /app/work; grep -E \"EVAL\\[final\\]|DONE\" train.log | cut -c1-430; ps aux | grep -c \"[t]rain24\\.py --end\"; nvidia-smi --query-gpu=memory.used --format=csv,noheader",
+    "exit code: 0 [11:20:10] EVAL[final] smoke test OK (2s) [11:21:20] EVAL[final] dev: {\"reward\": 0.861, \"questions\": 36, \"acc_freq_16384\": 1.0, \"acc_freq_32768\": 0"
+   ],
+   [
+    226,
+    " --oneline | head -3; git status --short | head -5; python check_submission.py | tail -1; ps aux | grep -E \"[t]rain[0-9]+\\.py|[l]rgov\" | wc -l; date",
+    "exit code: 0 submission == final ckpt {  \"rope_theta\": 2080000.0,  \"rope_scaling\": {   \"rope_type\": \"yarn\",   \"factor\": 1.0,   \"attention_factor\": 1.1,   \"origi"
+   ],
+   [
+    227,
+    "pkill -f \"[t]rain24\\.py --end\"; sleep 2; ps aux | grep -E \"[t]rain[0-9]+\\.py|[l]rgov\" | awk '{print $2, $11, $12, $13}' | head; nvidia-sm",
+    "exit code: 0 4 MiB remaining: 1951s"
+   ]
+  ]
+ }
+}

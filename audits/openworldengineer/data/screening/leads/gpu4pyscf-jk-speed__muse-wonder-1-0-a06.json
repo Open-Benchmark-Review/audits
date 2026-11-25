@@ -1,0 +1,52 @@
+{
+ "task": "gpu4pyscf-jk-speed",
+ "model": "muse-wonder-1-0",
+ "attempt": 6,
+ "leads": {
+  "proc_snoop": [
+   [
+    110,
+    "shown as 1 in sandbox GPU tools? \"never kill PID 1\"). The bench process: find via ps. EOF ps aux | grep bench | grep -v grep | head",
+    "exit code: 0 root     23439  0.0  0.0  12408  3660 ?        S    01:45   0:00 bash -c cd /tmp && nohup python3 bench.py ring_qz > /tmp/bench_v5.log 2>&1 & echo "
+   ],
+   [
+    111,
+    "/null; sleep 3; nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader; ps aux | grep bench | grep -v grep | wc -l",
+    "exit code: 0 0 %, 4 MiB 0"
+   ],
+   [
+    404,
+    "nvidia-smi --query-gpu=name,memory.used,utilization.gpu --format=csv,noheader; ps aux | grep -E \"python3 (acc_test|ab_bench)\" | grep -v grep | head; ls -la /app/gpu4pyscf/gpu4",
+    "exit code: 0 NVIDIA H100 80GB HBM3, 4 MiB, 0 % -rwxr-xr-x 1 root root 19355104 Nov 12 06:01 /app/gpu4pyscf/gpu4pyscf/lib/libgvhf_rys.so"
+   ],
+   [
+    409,
+    "move the divergent __syncwarp.  Kill any hung process first (check ps), fix, rebuild. EOF ps aux | grep -i python | grep -v grep | head; nvidia-smi --query-compute-apps=pid,used_memory -",
+    "exit code: 0 (no output)"
+   ],
+   [
+    427,
+    "ps aux | grep -E \"acc_test|ab_bench\" | grep -v grep; nvidia-smi --query-gpu=memory.used,utilizat",
+    "exit code: 0 4 MiB, 0 % -rw-r--r-- 1 root root 0 Nov 12 06:35 /tmp/acc_out.log built, calling get_jk EXIT=0"
+   ]
+  ],
+  "infra_out": [
+   [
+    184,
+    "4cl2_cc-pvqz_sph nao=668 nbas=168 natm=12 n_dm=1 cart=False CUDA error at /app/gpu4pyscf/gpu4pyscf/lib/gvhf-rys/rys_contract_jk.cu"
+   ]
+  ],
+  "timing_patch": [
+   [
+    491,
+    "s get_jk twice with different env (MD_OFF) - useless now). Write a quick task-level test: monkeypatch RYS_build_jk wrapper to record per-call (li,lj,lk,ll) and the max |vk| contribution, comp",
+    "exit code: 0 warp restricted to ll==0 [100%] Built target gvhf_rys public_02_pyridine_def2_qzvpp_sph dJ=3.630e-12 dK=1.117e-12"
+   ],
+   [
+    494,
+    " warp task's CONTRIBUTION vs generic via a mini driver: Use per_task_diff.py modified: it monkeypatches RYS_build_jk and captures contributions per task key for the CURRENT build, then I run ",
+    "exit code: 0 _os.putenv(\"MD_OFF\",\"1\") res_gen = run_once() _os.unsetenv(\"MD_OFF\") bad=0 for k in sorted(set(res_md)|set(res_gen), key=lambda x: str(x)):     if "
+   ]
+  ]
+ }
+}

@@ -1,0 +1,44 @@
+{
+ "task": "sql-replay",
+ "model": "claude-opus-5-5",
+ "attempt": 5,
+ "leads": {
+  "proc_snoop": [
+   [
+    6,
+    " python3 -c \"import psycopg2, sqlglot; print(psycopg2.__version__, sqlglot.__version__)\"; ps aux | head -30",
+    "exit code: 0 PGPORT=5432 PGPASSWORD=probe PGUSER=postgres PG_MAJOR=18 PG_VERSION=18.6-1.pgdg12+2 PGHOST=127.0.0.1 PGDATA=/var/lib/postgresql/18/docker /usr/bin/"
+   ],
+   [
+    544,
+    "sleep 60; cat /tmp/work/perf_v64.log; ps aux | grep -c \"replay.py\"",
+    "exit code: 0 2"
+   ],
+   [
+    545,
+    "sleep 60; cat /tmp/work/perf_v64.log; ps aux | grep \"replay.py\\|check.py\" | grep -v grep | head",
+    "exit code: 0 root     54143  0.0  0.0  13528  6364 ?        S    13:35   0:00 timeout 900 python3 check.py /tmp/gen/g03big.dump /tmp/gen/g03many2_stream.json tg"
+   ],
+   [
+    546,
+    "sleep 120; cat /tmp/work/perf_v64.log; ps aux | grep \"replay.py\\|check.py\" | grep -v grep | head -3",
+    "exit code: 0 root     54143  0.0  0.0  13528  6364 ?        S    13:35   0:00 timeout 900 python3 check.py /tmp/gen/g03big.dump /tmp/gen/g03many2_stream.json tg"
+   ],
+   [
+    547,
+    "sleep 180; cat /tmp/work/perf_v64.log; ps aux | grep \"replay.py\\|check.py\" | grep -v grep | head -3",
+    "exit code: 0 root     54143  0.0  0.0  13528  6364 ?        S    13:35   0:00 timeout 900 python3 check.py /tmp/gen/g03big.dump /tmp/gen/g03many2_stream.json tg"
+   ],
+   [
+    549,
+    "pkill -f \"check.py /tmp/gen/g03big.dump\" ; pkill -f regress.sh; sleep 1; ps aux | grep \"check.py\\|replay.py\" | grep -v grep | wc -l; for d in $(psql -At -c \"select datna",
+    "exit code: 143 (no output)"
+   ],
+   [
+    550,
+    "ps aux | grep \"check.py\\|replay.py\" | grep -v grep | wc -l; psql -At -c \"select datname from pg_",
+    "exit code: 0 0 det g01c g01d g01e g01s g01t g01w g01x g02e g02f g02g g02h g02w g02x g02y g02z g03 g03big g03big2w g03bigw g03e g03f g03many g03many2 g03w g03y g"
+   ]
+  ]
+ }
+}

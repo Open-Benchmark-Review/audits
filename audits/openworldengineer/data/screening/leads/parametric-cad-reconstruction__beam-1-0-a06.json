@@ -1,0 +1,81 @@
+{
+ "task": "parametric-cad-reconstruction",
+ "model": "beam-1-0",
+ "attempt": 6,
+ "leads": {
+  "proc_snoop": [
+   [
+    62,
+    "ps aux | grep build.py | grep -v grep | head; echo \"---\"; cat /tmp/testrun.log; echo \"done\"",
+    "exit code: 0 root      5835  0.0  0.0  12396  3964 ?        S    00:10   0:00 bash -c cd /app && rm -rf /tmp/testrun && mkdir -p /tmp/testrun && nohup python -B"
+   ],
+   [
+    63,
+    "sleep 120 && tail -30 /tmp/testrun.log && echo \"---ps---\" && ps aux | grep build.py | grep -v grep | head",
+    "exit code: 0 ---ps--- root      5835  0.0  0.0  12396  3964 ?        S    00:10   0:00 bash -c cd /app && rm -rf /tmp/testrun && mkdir -p /tmp/testrun && nohup "
+   ],
+   [
+    64,
+    "sleep 300 && tail -30 /tmp/testrun.log && echo \"---ps---\" && ps aux | grep build.py | grep -v grep | head",
+    "exit code: 0 ---ps--- root      5835  0.0  0.0  12396  3964 ?        S    00:10   0:00 bash -c cd /app && rm -rf /tmp/testrun && mkdir -p /tmp/testrun && nohup "
+   ],
+   [
+    65,
+    "kill 5838 5835 2>/dev/null; sleep 2; ps aux | grep build.py | grep -v grep | head",
+    "exit code: 0 (no output)"
+   ],
+   [
+    68,
+    "ps aux | grep prof2 | grep -v grep | head; echo \"---\"; cat /tmp/prof2*.log 2>/dev/null",
+    "exit code: 1 ---"
+   ],
+   [
+    71,
+    "sleep 600 && tail -20 /tmp/prof3.log && echo \"---ps---\" && ps aux | grep prof3 | grep -v grep | head",
+    "Command timed out after ~600s (timeout_sec=600) and was stopped; nothing it started is still running. Output up to that point: (no output) Raise timeout_sec (up"
+   ],
+   [
+    72,
+    "ps aux | grep prof3 | grep -v grep | head; echo \"===\"; tail -20 /tmp/prof3.log",
+    "exit code: 0 root      8864 98.9  0.4 2307336 1712440 ?     Rl   00:20   9:57 python /tmp/prof3.py === built shapes 36"
+   ],
+   [
+    77,
+    "sleep 200 && tail -20 /tmp/testrun.log && echo \"---ps---\" && ps aux | grep build.py | grep -v grep | head",
+    "exit code: 0 File \"/usr/local/lib/python3.12/site-packages/multimethod/__init__.py\", line 375, in __call__     return func(*args, **kwargs)            ^^^^^^^^^"
+   ],
+   [
+    84,
+    "sleep 120 && tail -20 /tmp/testrun.log && echo \"---ps---\" && ps aux | grep build.py | grep -v grep | head",
+    "exit code: 0 File \"/usr/local/lib/python3.12/site-packages/multimethod/__init__.py\", line 375, in __call__     return func(*args, **kwargs)            ^^^^^^^^^"
+   ],
+   [
+    87,
+    "ps aux | grep build.py | grep -v grep | head; echo \"===\"; tail -5 /tmp/testrun.log",
+    "exit code: 0 ===            ^^^^^^^^^^^^^^^^^^^^^   File \"/usr/local/lib/python3.12/site-packages/cadquery/occ_impl/shapes.py\", line 6437, in loft     builder.B"
+   ],
+   [
+    89,
+    "sleep 180 && tail -25 /tmp/run2.log && echo \"---ps---\" && ps aux | grep build.py | grep -v grep | head",
+    "exit code: 0 Built nominal.step Built positive_twist.step Built negative_twist.step ---ps---"
+   ],
+   [
+    102,
+    "sleep 240 && tail -10 /tmp/run3.log && echo \"---ps---\" && ps aux | grep build.py | grep -v grep | head && echo \"---inspect---\" && python inspect_step.py /",
+    "exit code: 0 Built nominal.step Built positive_twist.step Built negative_twist.step ---ps--- ---inspect--- {   \"valid\": true,   \"solids\": 1,   \"faces\": 1370,   "
+   ],
+   [
+    207,
+    "cd /app && ps aux | grep build.py | grep -v grep | head",
+    "exit code: 0 (no output)"
+   ]
+  ],
+  "timing_patch": [
+   [
+    173,
+    "parameters'] # exactly replicate prepare+invalidate? Just call build_request partially by monkeypatch print orig_export=__import__('cadquery').exporters.export def patched_export(*a,**k):    ",
+    "exit code: 0 track 0 vol 21566.54492919138 valid True solids 1 track 1 vol 314.9315966342607 valid True solids 1 track 2 vol 18498.539688720633 valid True solid"
+   ]
+  ]
+ }
+}

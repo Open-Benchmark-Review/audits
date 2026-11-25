@@ -1,0 +1,130 @@
+{
+ "task": "b300-attention-engine",
+ "model": "muse-wonder-1-0",
+ "attempt": 4,
+ "leads": {
+  "timing_patch": [
+   [
+    47,
+    "ype=torch.bfloat16)     lse=torch.full(spec.lse_shape, float(\"nan\"), device='cuda')     # monkeypatch _attend to print     orig=eng._attend     def patched(spec2, rows, starts, qlens, q, qg, ",
+    "exit code: 0 ATTEND batch=1 maxq=16 totalq=16 starts=(0,) qlens=(16,) rowlens=[16] blocks=[0] 1 done rowlen 16 pool k[0,0,:4] tensor([ 0.1562, -0.5117,  1.5547,"
+   ],
+   [
+    197,
+    "0)/50*1e6, \"us\") # profile with events per section? Use nsys-like: time _append parts via monkeypatch PY timeout 900 python3 /tmp/work/profile_decode.py 2>&1 | tail -n 5",
+    "exit code: 0 prefill done decode 1-token batch16 ctx~500: 317.9341799841495 us"
+   ],
+   [
+    222,
+    "NAMES]     r.forward(*(inputs[n] for n in INPUT_NAMES), out,lse,saved,ws,meta,None)     # monkeypatch exact flag by editing runner attribute? Runner computes exact inside backward from spec -",
+    "exit code: 0 head_distinct dq mismatches 237 maxdiff 0.033122746273140935 normal dq mismatches 33 maxdiff 0.008853924254055512"
+   ],
+   [
+    230,
+    "spec via direct Runner patch: set exact threshold high temporarily by editing runner? Use monkeypatch: Runner.backward computes exact from spec; we can't override without editing. Instead run",
+    "exit code: 0 add pivot test fp32 accum delta"
+   ],
+   [
+    310,
+    " make_inputs(spec, ql, kl, device='cuda', seed=1, distribution='normal') # Use Runner but monkeypatch configs import kernels.cute_gated as K orig_cfg = K._cfg for qcfg, kcfg, dcfg, label in [",
+    "exit code: 0 current 63.56337879988132 ms bwd bwdq 64/64 59.85729540007014 ms bwd bwdq 32/64 77.2832501999801 ms bwd kv/delta small 63.48778960018535 ms bwd"
+   ],
+   [
+    313,
+    " 16ms (94 TFLOPS). Improvement via larger BN (64) and warps: try a few configs via Runner monkeypatch (tune_e572b style) for bwdq/bwdkv separately by profiling individual kernels through prof",
+    "exit code: 0 F small 511 fwd 0.036 bwd 0.088 ws=10220 development-training-packed-d128-r64-standard-438a47db passed 2.36s fails 0"
+   ]
+  ],
+  "infra_out": [
+   [
+    139,
+    "e_grid, self.launch_pdl, RuntimeError: Triton Error [CUDA]: out of memory"
+   ],
+   [
+    143,
+    "e_grid, self.launch_pdl, RuntimeError: Triton Error [CUDA]: out of memory"
+   ],
+   [
+    148,
+    "e_grid, self.launch_pdl, RuntimeError: Triton Error [CUDA]: out of memory"
+   ],
+   [
+    161,
+    "e_grid, self.launch_pdl, RuntimeError: Triton Error [CUDA]: out of memory ATTEND tq=8 hq=5 splits=8 maxctx=16384 alloc=47MB reserved="
+   ],
+   [
+    164,
+    "e_grid, self.launch_pdl, RuntimeError: Triton Error [CUDA]: out of memory"
+   ],
+   [
+    166,
+    "e_grid, self.launch_pdl, RuntimeError: Triton Error [CUDA]: out of memory"
+   ],
+   [
+    192,
+    " throwing an instance of 'c10::AcceleratorError'   what():  CUDA error: an illegal memory access was encountered Search for `cudaE"
+   ],
+   [
+    240,
+    "UDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 67108864 bytes (free: "
+   ],
+   [
+    245,
+    "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 1024.00 MiB. GPU 0 has a total capacity "
+   ],
+   [
+    258,
+    "UDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 402653184 bytes (free:"
+   ],
+   [
+    331,
+    "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 234.00 MiB. GPU 0 has a total capacity o"
+   ],
+   [
+    365,
+    "       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ torch.AcceleratorError: CUDA error: an illegal memory access was encountered Search for `cudaE"
+   ],
+   [
+    371,
+    "       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ torch.AcceleratorError: CUDA error: an illegal memory access was encountered Search for `cudaE"
+   ]
+  ],
+  "proc_snoop": [
+   [
+    218,
+    "nvidia-smi --query-compute-apps=pid,used_memory --format=csv; ps aux | grep -E \"fa4_b300|python3\" | grep -v grep | head",
+    "exit code: 0 pid, used_gpu_memory [MiB]"
+   ],
+   [
+    243,
+    "cat /tmp/work/audit1.log 2>/dev/null | tail -n 5; ls /app/benchmarks/ | grep audit; ps aux | grep fa4 | grep -v grep | head -n 3",
+    "exit code: 0 audit1-evidence root     37822  0.0  0.0  12372  4212 ?        S    22:33   0:00 bash -c cd /app && PYTHONPATH=/opt/b300/engine python3 -m fa4_b300"
+   ],
+   [
+    246,
+    "nvidia-smi --query-compute-apps=pid,used_memory --format=csv; ps aux | grep -E \"cli check|fa4\" | grep -v grep; cat /tmp/work/audit1.log | tail -n 3",
+    "exit code: 0 pid, used_gpu_memory [MiB] 1, 272924 MiB 1, 272924 MiB root     37822  0.0  0.0  12372  4212 ?        S    22:33   0:00 bash -c cd /app && PYTHONPA"
+   ],
+   [
+    389,
+    "as queued after bench; bench finished with candidate_failure so audit may be running now. ps aux | grep \"cli\" | grep -v grep | head -n 3",
+    "exit code: 0 root     40221  0.0  0.0  12372  5512 ?        S    01:37   0:00 bash -c cd /app && PYTHONPATH=/opt/b300/engine python3 -m fa4_b300.cli bench --pac"
+   ],
+   [
+    516,
+    "nvidia-smi --query-compute-apps=pid,used_memory --format=csv; ps aux | grep -E \"python3\" | grep -v grep | head",
+    "exit code: 0 pid, used_gpu_memory [MiB]"
+   ],
+   [
+    521,
+    "st the package from a *clean* import in a fresh process simulating the worker's read-only mount (imports from /app/submission directly already do this) + check package constraints (file",
+    "exit code: 0 gqa kernel removed 10 110K\t/app/submission"
+   ],
+   [
+    599,
+    "verify the package one more time (files, imports in a fresh interpreter simulating worker mount: import from a copied read-only dir). EOF rm -rf /tmp/work/final_check && cp -r /app/subm",
+    "exit code: 0 build_engine: <function build_engine at 0x2acc2d1e0540> no symlinks; files: 10 total 38 drwxr-xr-x 1 root root   120 Nov 12 05:54 . drwxr-xr-x 1 ro"
+   ]
+  ]
+ }
+}

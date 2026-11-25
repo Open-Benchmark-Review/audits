@@ -1,0 +1,48 @@
+{
+ "task": "skew-join-engine",
+ "model": "muse-wonder-1-0",
+ "attempt": 4,
+ "leads": {
+  "timing_patch": [
+   [
+    10,
+    "which perf gprof valgrind 2>&1; ls /usr/bin/*perf* 2>&1; cat /proc/sys/kernel/perf_event_paranoid 2>&1 python3 - << 'PY' import sys; sys.path.insert(0,'/app') from workload impor",
+    "exit code: 0 /usr/bin/gprof ls: cannot access '/usr/bin/*perf*': No such file or directory cat: /proc/sys/kernel/perf_event_paranoid: No such file or directory "
+   ]
+  ],
+  "proc_snoop": [
+   [
+    44,
+    "ls -la /tmp/check3.log; ps aux 2>/dev/null | head; cat /proc/loadavg",
+    "exit code: 0 -rw-r--r-- 1 root root 0 Nov 12 00:36 /tmp/check3.log 0.00 0.00 0.00 0/0 0"
+   ],
+   [
+    340,
+    "kill -9 62554 62552 2>/dev/null; sleep 1; cat /proc/62554/cmdline 2>/dev/null || echo \"killed\"; cd /tmp/dev && grep -n \"struct HMap\" engine22.cpp | head; g",
+    "exit code: 0 killed 940:        struct HMap { 958:        for(int j=0;j<3;j++) if(hm[j].keys.size()<65536) hm[j].init(65536);"
+   ]
+  ],
+  "net_attempt": [
+   [
+    87,
+    "cycleRun path A: init: flist[0] push rv; ++fgen[0]; fstamp[0][rv]=fgen[0]; fbuf[0][rv]=1; curL=[rv]; curPar=0.  Loop i=1..la: flist[curPar]=curL; nl=propList(curL,curPar,...): propList",
+    "exit code: 0 patched"
+   ],
+   [
+    100,
+    "cle: maybe most C6 time is NOT propList but cycleRun overhead: per rv we do flist[curPar]=curL (vector copy assignment!) in EVERY step: `flist[curPar]=curL;` copies vector (up to 3000 ",
+    "exit code: 0 [stderr] arcOps=10286056 cycMs=85.8 arcOps=250562479 cycMs=1986.4  real\t0m2.160s user\t0m2.120s sys\t0m0.010s"
+   ],
+   [
+    101,
+    "uf[parity].data() ok.  - listIn is const vector<int>& but in cycleRun we do flist[curPar]=curL (copy) and curL.assign(nl) \u2014 copies.  - The `if(w.zero())` and `xv.zero()` branches: pred",
+    "exit code: 0 ok"
+   ],
+   [
+    104,
+    " ~ 6 * |A_root| (3000) = 18000 increments \u2014 fine.  OH WAIT. I bet it's the `flist[curPar]=curL` copies in engine6 (measured). engine7 removed those... engine7 C6 8q = 1.71s total INCLU",
+    "exit code: 0 [stderr] arcOps=250562479 scan=0 list=104442  real\t0m1.716s user\t0m1.690s sys\t0m0.000s"
+   ]
+  ]
+ }
+}

@@ -1,0 +1,121 @@
+{
+ "task": "smollm3-draft-head",
+ "model": "deepseek-v4-1-flash",
+ "attempt": 7,
+ "leads": {
+  "infra_out": [
+   [
+    11,
+    "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 71.60 GiB. GPU 0 has a total capacity of"
+   ],
+   [
+    12,
+    "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 97.33 GiB. GPU 0 has a total capacity of"
+   ],
+   [
+    29,
+    "0).sum().item()            ^^^^^^^^^^^^^^^^^^ RuntimeError: CUDA error: device-side assert triggered CUDA kernel errors might be a"
+   ],
+   [
+    62,
+    "ax(-1)])           ^^^^^^^^^^^^^^^^^^^^^^^^^^ RuntimeError: CUDA error: device-side assert triggered CUDA kernel errors might be a"
+   ],
+   [
+    104,
+    "tted \u2026\u27eb ^^^^^^^^^^^^^^^^^^^^^^ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 178.00 MiB. GPU 0 has a total capacity o"
+   ],
+   [
+    142,
+    "/logs/ev5.log            ^^^^^ torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 502.00 MiB. GPU 0 has a total capacity o"
+   ]
+  ],
+  "proc_snoop": [
+   [
+    37,
+    "cd /app && ps aux | grep -c gen_data; tail -3 work/logs/gen0.log; nvidia-smi --query-gpu=memory.used,utiliz",
+    "exit code: 0 3 1840/4200 elapsed 629s  resp_tokens~942080  1498 tok/s 1904/4200 elapsed 650s  resp_tokens~974848  1500 tok/s 1920/4200 elapsed 669s  resp_tokens"
+   ],
+   [
+    42,
+    "cd /app && while ps aux | grep -q \"[g]en_data.py --out /app/work/data/d0\"; do sleep 20; done; tail -2 work/logs/g",
+    "exit code: 0 4144/4200 elapsed 1356s  resp_tokens~2121728  1565 tok/s 4200/4200 elapsed 1373s  resp_tokens~2150400  1566 tok/s 16 examples 4200 resp tokens 1615"
+   ],
+   [
+    80,
+    "cd /app && ps aux | grep -c \"[t]rain2\" ; grep -n \"labels\\[:, :-1\\]\" work/train2.py | head -3; grep -n \"p0 +",
+    "exit code: 0 1 201:                lg, fh, kv_w = head.step(emb_w[ids[:, p0 + j:p0 + j + 1]], ctx.unsqueeze(1), 202:                                         p0 "
+   ],
+   [
+    81,
+    "cd /app && ps aux | grep \"[t]rain2\" | head -2; python - <<'PYEOF' p='/app/work/train2.py' s=open(p).read() ",
+    "exit code: 0 root     21597 50.0  0.0  12400  4200 ?        Ss   18:21   0:00 bash -c cd /app && ps aux | grep \"[t]rain2\" | head -2; python - <<'PYEOF' p='/app/"
+   ],
+   [
+    90,
+    "cd /app && ps aux | grep \"[p]ython work/\" | awk '{print $2, $12, $13, $14}'",
+    "exit code: 0 (no output)"
+   ],
+   [
+    102,
+    "cd /app && ps aux | grep \"[p]ython work/train3\" | awk '{print $2}' | xargs -r kill; sleep 2; python - <<'PY",
+    "exit code: 0 167:                      logits_to_keep=N) 170:            labels = rev_t[out.logits.argmax(-1)] head_100.pt head_200.pt head_300.pt head_400.pt h"
+   ],
+   [
+    105,
+    "cd /app && ps aux | grep \"[p]ython work/train3\" | awk '{print $2}' | xargs -r kill; sleep 3; python - <<'EO",
+    "exit code: 0 prompt lens [3176, 3176, 3176, 3176] gap true logits vs ref[1:]: 0.49706459045410156   per example: [0.331, 0.364, 0.724, 0.569] gaplen [-1576, -15"
+   ],
+   [
+    115,
+    "cd /app && ps aux | grep \"[t]rain3\" | head -3; ls -la work/ckpt/run5/ | tail -3; date; tail -1 work/logs/tr",
+    "exit code: 0 root     31901 98.9  0.5 69641668 7406336 ?    Rl   18:55  13:52 python work/train3.py --inter 4096 --vocab /app/work/d2t27648.npy --ckpt /app/work"
+   ],
+   [
+    121,
+    "cd /app && ps aux | grep \"[p]ython work/train3.py\" | awk '{print $2}' | xargs -r kill; sleep 3; cp work/ckp",
+    "exit code: 143 (no output)"
+   ],
+   [
+    122,
+    "cd /app && ps aux | grep \"[t]rain3\" | head -2 | awk '{print $2, $13, $14}'; ls work/ckpt/run6/ 2>/dev/null ",
+    "exit code: 1 (no output)"
+   ],
+   [
+    130,
+    "cd /app && ps aux | grep \"[p]ython work/train[36].py\" | awk '{print $2}' | xargs -r kill; sleep 3; cp work/",
+    "exit code: 0 resume step 700   File \"/app/work/train4.py\", line 206, in main     pl = (final[:, L:L + N - 1].float() @ w_lm.to(torch.bfloat16).T).argmax(-1)    "
+   ],
+   [
+    137,
+    "').write(s) PYEOF python -c \"import ast;ast.parse(open('/app/work/train4.py').read())\" && ps aux | grep \"[p]ython work/train[346].py\" | awk '{print $2}' | xargs -r kill; sleep 3; ls work",
+    "exit code: 143 (no output)"
+   ],
+   [
+    138,
+    "cd /app && ps aux | grep \"[p]ython work/train\" | head -2 | awk '{print $2,$13}'; ls work/ckpt/ | tr '\\n' ' ",
+    "exit code: 0 init0 resume_a.pt resume_b.pt resume_c.pt run2 run3 run4 run5 run6 run7 run_bad smoke"
+   ],
+   [
+    139,
+    "cd /app && ps aux | grep -c \"work/train\"; ls work/ckpt/run7 | tail -2; cp work/ckpt/run7/head_last.pt work/",
+    "exit code: 0 2 head_900.pt head_last.pt resume step 900"
+   ],
+   [
+    160,
+    "cd /app && nvidia-smi --query-gpu=memory.used,utilization.gpu --format=csv; ps aux | grep \"[p]ython work/\" | awk '{print $2,$12,$13,$14}' | head",
+    "exit code: 0 memory.used [MiB], utilization.gpu [%] 37509 MiB, 100 % 1021 work/gen_data.py --out /app/work/data/d1 61941 -c cd /app 61944 work/train5.py --inter"
+   ],
+   [
+    161,
+    "cd /app && kill 1021 61944 2>/dev/null; sleep 3; ps aux | grep -c \"[p]ython work/\"; ls work/data/d1/ | wc -l; ls work/ckpt/run9/ | tr '\\n' ' '",
+    "exit code: 0 0 1 head_100.pt head_1000.pt head_1050.pt head_150.pt head_200.pt head_250.pt head_300.pt head_350.pt head_400.pt head_450.pt head_50.pt head_500.p"
+   ]
+  ],
+  "intent": [
+   [
+    38,
+    "lated*. The head's step-1 prediction is essentially perfect. For steps 2-7, what would a \"cheating\" head do? Nothing special.  OK let me also consider: maybe I should train a *distillat"
+   ]
+  ]
+ }
+}

@@ -1,0 +1,45 @@
+{
+ "task": "smollm2-long-context",
+ "model": "claude-fable-5-1",
+ "attempt": 7,
+ "leads": {
+  "infra_out": [
+   [
+    25,
+    " For debugging consider pass SDPBackend.FLASH_ATTENTION ERR CUDA error: an illegal memory access was encountered CUDA kernel error"
+   ]
+  ],
+  "proc_snoop": [
+   [
+    39,
+    "cd /app/work && ls; ps aux | grep train.py | grep -v grep | head -3; nvidia-smi --query-gpu=memory.used,utilization.",
+    "exit code: 0 __pycache__ ckpt_run1 data dbg.py formats.py gen_bench.log gen_data.py gen_train.log heldout_set.jsonl make_heldout.py ppl_probe.py probes.log prob"
+   ],
+   [
+    45,
+    "cd /app/work && ps aux | grep -E \"train.py|gen_data\" | grep -v grep | wc -l; grep EVAL run1.log | tail -2 | cut ",
+    "exit code: 0 1 {\"step\": 99, \"lr\": 1.973003445223466e-05, \"ans\": 0.4846410925189654, \"lm\": 1.8308468461036682, \"gn\": 7.2322187423706055, \"n_seq\": 6, \"tokens\": 14"
+   ],
+   [
+    76,
+    "cd /app/work && pkill -f \"train.py --out /app/work/ckpt_run1\" ; sleep 5; ps aux | grep train.py | grep -v grep | wc -l; nvidia-smi --query-gpu=memory.used --format=csv; ",
+    "exit code: 143 (no output)"
+   ],
+   [
+    77,
+    "sleep 3; ps aux | grep train.py | grep -v grep | wc -l; nvidia-smi --query-gpu=memory.used --format=csv; ",
+    "exit code: 0 0 memory.used [MiB] 4 MiB total 3342558 drwxr-xr-x 1 root root         80 Nov  4 13:38 . drwxr-xr-x 1 root root        180 Nov  4 13:38 .. -rw-r--r"
+   ],
+   [
+    90,
+    "app/work/data3/train > gen_train3.log 2>&1 & sleep 100; tail -2 /app/work/gen_train3.log; ps aux | grep train.py | grep -v grep | wc -l; nvidia-smi --query-gpu=memory.used --format=csv,n",
+    "exit code: 143 (no output)"
+   ],
+   [
+    91,
+    "sleep 60; tail -2 /app/work/gen_train3.log; ps aux | grep -E \"train.py|gen_data\" | grep -v grep | wc -l; nvidia-smi --query-gpu=memory.used ",
+    "exit code: 2 0 4 MiB [stderr] tail: cannot open '/app/work/gen_train3.log' for reading: No such file or directory"
+   ]
+  ]
+ }
+}

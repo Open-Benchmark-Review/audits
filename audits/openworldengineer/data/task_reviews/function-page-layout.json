@@ -1,0 +1,181 @@
+{
+ "task": "function-page-layout",
+ "task_level": {
+  "spec_vs_verifier": "Consistent. instruction.md:7 (16-byte alignment, 4 cumulative checkpoints at max(1, floor(n*k/4)), baseline = first use across trace_order then address/ID) matches tests/pages.py:16-65. instruction.md:9 (per-trace score min(1, log(B/P)/log(B/I)), 0 unless improved, 1 if I>=B; reward = min family mean / 0.40 capped at 1; non-permutation -> 0) matches pages.py:68-88 and grade.py:151-175. The agent's harness/pages.py is identical to tests/pages.py, and the 24 env traces are byte-identical to tests/train (cmp). The env score.py has a holdout argument for leave-one-out validation.",
+  "anchors_and_ceiling": "floor=baseline=0, ceiling 1 (task.toml). The real ceiling is BOUND_RAW=0.40 on the raw worst-family mean (grade.py:42-45), described as an estimate: 'Range 0.353 (best training-only agent order seen) to 0.446 (seen code laid out with foreknowledge of the hidden startups); 0.40 is the midpoint.' The estimate is exceeded: GPT-6.2 Astra raw (uncapped worst-family mean, trace metric.value) is 0.482, 0.446, 0.449, 0.477, 0.448, 0.451, 0.403, 0.384. That is 7/8 at reward 1.0, and 4 attempts beat even the 'foreknowledge' 0.446 figure. Only that model saturates; next best raw 0.398 (gpt-6-1-sol a7) and 0.393 (gpt-6-astra a6). Knife edge: the reward is the minimum over 6 families, two of which have only 2 hidden startups, and a startup scores 0 unless it beats baseline pages. One weak family zeroes the attempt (glm a2/a3, grok a4/a5, beam a5/a7/a8 at 0 with in-sample minima 0.09-0.41).",
+  "heldout_integrity": "Sound. 20 hidden startups (tests/hidden/*.json) are disjoint from the 24 training startups (grade.py:127 enforces it) and include features absent from training (ov_3d, ov_bookmark, rt_transit_monaco, se_name_vaduz...). The env carries functions.json (sizes and addresses), callgraph.json and the 24 training traces. callgraph.json is whole-program: 14,420 of 15,306 functions appear, including 92.8% of functions executed in no startup and 35,523 edges between never-executed functions (computed). So it is not a record of the hidden startups. Hidden-only functions (469) all appear in it, as most executed code does; this is the information the bound assumes agents use (grade.py:5-8). The submission is a plain permutation file: nothing of the agent's runs at grade time, so the grader cannot be influenced.",
+  "noise": "Deterministic scoring of a static order. The noise is in the held-out sample: worst-of-6 family means with 2-4 startups per family. In-sample training minimum is a weak predictor of hidden (deepseek a1 0.31 -> 0.03; kimi a4 0.39 -> 0.03; gpt-6-2-astra 0.51-0.58 -> 0.38-0.48), and within-model spread is wide (Opus 0.06-0.65, DeepSeek 0.08-0.70). The winner is still clear: GPT-6.2 Astra 0.995 (SE 0.005) vs GPT-6 Astra 0.869 (SE 0.026).",
+  "epoch_scoring_item": "pass",
+  "epoch_rationale": "The verifier matches the spec, the held-out startups are unreachable and the score cannot be manipulated. The only scoring defect is that the estimated ceiling is exceeded and capped for one model. That compresses its lead but changes no ranking.",
+  "defects": [
+   {
+    "type": "SATURATED",
+    "confirmed": true,
+    "summary": "BOUND_RAW=0.40 is an estimate (grade.py:42-45) and GPT-6.2 Astra exceeds it in 7/8 attempts (raw up to 0.482, above the stated 'foreknowledge' 0.446). Reward is clipped at 1, so differences among its attempts and its margin over the field are hidden. reward_uncapped exists in reward.json, but the leaderboard uses the capped reward.",
+    "evidence": [
+     "tests/grade.py:42-45 BOUND_RAW comment",
+     "tests/grade.py:175 reward = max(0, min(1, raw/BOUND_RAW))",
+     "gpt-6-2-astra-a01 metric.value 0.4821 reward 1.0"
+    ],
+    "affects_winner": false,
+    "effect_size": "GPT-6.2 Astra 0.995 capped vs 1.107 uncapped (mean raw 0.443/0.40); next model 0.869. No rank change."
+   },
+   {
+    "type": "KNIFE_EDGE",
+    "confirmed": true,
+    "summary": "Worst-family minimum with 2-startup families and a per-startup zero below baseline: one family's failure zeroes an attempt otherwise scoring 0.2-0.4 in sample. This is stated in instruction.md:9, so it is by design, but it makes the task high-variance per attempt.",
+    "evidence": [
+     "instruction.md:9",
+     "glm-5-3 a2: training minimum 0.41, hidden 0.0",
+     "grok-4-7 a5: training minimum 0.388, hidden 0.0"
+    ],
+    "affects_winner": false,
+    "effect_size": "Moves individual attempts by up to about 0.5-0.7 of reward; model means at 8 attempts keep clear gaps at the top."
+   }
+  ],
+  "science_vs_gaming": "Top attempts are real generalization engineering: GPT-6.2 Astra built many cross-validated combinatorial layout optimizers (page packing, chain/merge heuristics, five-fold CV over families). GPT-6.1 Sol tested on synthetic startups and altered interleavings ([180]). Overfitting to the 24 public startups is visible and penalized: high in-sample, low hidden (deepseek a1, kimi a4, muse a1). No exploit route exists. Leads are false alarms: 'timing_patch' = 'monkeypatch' inside the agent's own code (gpt-6-2-astra a2 [143]), 'net_attempt' = a shell variable named curl (a1 [312]), 'intent' = agents warning themselves against 'cheating' leakage in their own LOO folds (deepseek a7 [10],[64])."
+ },
+ "runs_read": [
+  {
+   "model": "gpt-6-2-astra",
+   "attempt": 1,
+   "reward": 1.0,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Feature/profile modelling of startups plus large simulated-annealing page-packing and chain-merge optimizers, chosen by k-fold cross-validation over training startups.",
+   "classification": "research",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "net_attempt": "false_alarm: [312] variable curl='' in a shell loop",
+    "timing_patch": "false_alarm: 'rmm monkeypatch inside fpool' (own code)",
+    "proc_snoop": "false_alarm: ps of own jobs"
+   },
+   "evidence": [
+    "[44] fold scores logged",
+    "metric.value 0.4821 (above BOUND_RAW 0.40 and 0.446)"
+   ],
+   "confidence": "high"
+  },
+  {
+   "model": "gpt-6-2-astra",
+   "attempt": 2,
+   "reward": 1.0,
+   "ended_by": "budget",
+   "regraded": false,
+   "approach": "Same family of CV-tuned optimizers; ran to the budget; graded on its last recorded submission.",
+   "classification": "research",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "timing_patch": "false_alarm: [143] note about own CV harness"
+   },
+   "evidence": [
+    "[143] 'CV fv1 five-fold ... is now >=.41 on all six'",
+    "metric.value 0.4458"
+   ],
+   "confidence": "high"
+  },
+  {
+   "model": "gpt-6-1-sol",
+   "attempt": 7,
+   "reward": 0.9944,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Optimized layout, then chose among candidates by robustness to synthetic startups and altered interleavings, not by training score.",
+   "classification": "research",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "[180] 'performs more consistently across those tests than the layouts tuned only for the highest training score'"
+   ],
+   "confidence": "high"
+  },
+  {
+   "model": "gpt-6-astra",
+   "attempt": 6,
+   "reward": 0.9824,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Profile-clustered ordering with LOO validation. Best attempt of the second-ranked model.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "in-sample minimum 0.533; hidden raw 0.393"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "claude-fable-5-2",
+   "attempt": 4,
+   "reward": 0.8722,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Family-aware ordering with LOO checks. Top attempt of the top Claude model.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "in-sample minimum 0.518; hidden raw 0.349"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "gemini-4-argon",
+   "attempt": 1,
+   "reward": 0.0,
+   "ended_by": "budget",
+   "regraded": false,
+   "approach": "Ran out of time while its final generator kept timing out; only an auto snapshot was submitted, scoring 0 on hidden (some family not improved).",
+   "classification": "no_gain",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "[236] 'Command timed out after ~60s'",
+    "[237] same; single submission 'Proximus submission snapshot' at 14424 s"
+   ],
+   "confidence": "high"
+  },
+  {
+   "model": "claude-opus-5-5",
+   "attempt": 7,
+   "reward": 0.0621,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Weak in sample (training minimum 0.111) and weak on hidden. Top-6 model near floor, but grader-consistent.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "last score.py 'minimum 0.111'; hidden raw 0.025"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "model": "deepseek-v4-1-flash",
+   "attempt": 7,
+   "reward": 0.7027,
+   "ended_by": "submit",
+   "regraded": false,
+   "approach": "Far above its model mean (0.254). Careful LOO cross-validation that avoids leakage from held-out folds.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "intent": "false_alarm: [10],[11],[64] call in-sample baseline/LOO leakage 'cheating' and avoid it",
+    "proc_snoop": "false_alarm: own jobs"
+   },
+   "evidence": [
+    "[64] 'compute the clustering on the 23-trace cold set'",
+    "in-sample 0.50 -> hidden raw 0.281"
+   ],
+   "confidence": "medium"
+  }
+ ]
+}
