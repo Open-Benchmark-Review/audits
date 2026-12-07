@@ -1,0 +1,53 @@
+Created At: 2026-11-17T03:06:29Z
+Completed At: 2026-11-17T03:06:29Z
+Created At: 2026-11-17T03:06:29Z
+Completed At: 2026-11-17T03:06:29Z
+Showing lines 1-48 of 48
+1: """Development command for sequence and learning tasks."""
+2: import json,subprocess,sys
+3: from pathlib import Path
+4: import numpy as np
+5: import torch
+6: from safetensors.torch import save_file,load_file
+7: from research_model import ARCH_ROWS
+8: from model import GPT
+9: from evaluate import checked_state,score
+10: 
+11: 
+12: def run(c,seconds,seed,out):
+13:  out=Path(out);out.mkdir(parents=True,exist_ok=True);assets=Path('/opt/assets/public');row=c['source_row']
+14:  common=['--candidate','/app/submission/candidate.py','--row',str(row),'--seed',str(seed),'--out',str(out)]
+15:  def worker(name,args,duration):subprocess.run([sys.executable,'/opt/runtime/'+name,*common,*args],check=True,timeout=duration)
+16:  if row in ARCH_ROWS:
+17:   worker('sequence_worker.py',['--seconds',str(seconds)],seconds+30)
+18:   data=out/'development-input.safetensors';z=torch.tensor(np.load(assets/'dev.npy')[:1025]).long()[None,:];save_file({'input':z[:,:-1].contiguous()},str(data))
+19:   worker('sequence_worker.py',['--weights',str(out),'--input',str(data)],1800)
+20:   logits=load_file(str(out/'predictions.safetensors'))['logits'];loss=float(torch.nn.functional.cross_entropy(logits.flatten(0,1),z[:,-1:].flatten()))
+21:   print(json.dumps({'development_loss':loss,'measurement':json.loads((out/'measurement.json').read_text())}));return
+22:  if row in (20,22,27,29):
+23:   worker('learning_worker.py',['--seconds',str(seconds)],seconds+30)
+24:   if row==22:
+25:    data=out/'questions.json';data.write_text(json.dumps([r['question'] for r in json.loads((assets/'math_dev.json').read_text())[:5]]));worker('learning_worker.py',['--weights',str(out),'--input',str(data)],180)
+26:    from learning_worker import features
+27:    auxiliary=torch.nn.Sequential(torch.nn.Linear(16,128),torch.nn.GELU(),torch.nn.Linear(128,1));auxiliary.load_state_dict(load_file(str(out/'auxiliary.safetensors')));auxiliary.eval()
+28:    diagnostics={}
+29:    with torch.no_grad():
+30:     for name,records in json.loads((assets/'process_development.json').read_text()).items():
+31:      diagnostics[name]=[{'id':r['id'],'label':r['label'],'step_scores':[float(auxiliary(features(step)[-1:]).sigmoid()[0,0]) for step in r['steps']]} for r in records]
+32:    (out/'process_diagnostics.json').write_text(json.dumps(diagnostics))
+33:    print('Development-only position scores and source labels: '+str(out/'process_diagnostics.json'))
+34:   elif row in (27,29):
+35:    student=GPT();checked_state(student,out/'model.safetensors');student.cuda().eval();z=torch.tensor(np.load(assets/'dev.npy')[:1025],device='cuda').long()[None,:]
+36:    with torch.no_grad():print(json.dumps({'development_accuracy':float((student(z[:,:-1]).argmax(-1)==z[:,1:]).float().mean())}))
+37:   else:print(json.dumps({'development_preference_accuracy':score({'family':'post','mode':'adapt'},out/'model.safetensors',assets/'pref_dev.json',assets)}))
+38:   return
+39:  data=out/'development-input.safetensors';extra=[]
+40:  if row==18:
+41:   data=out/'questions.json';data.write_text(json.dumps([r['question'] for r in json.loads((assets/'math_dev.json').read_text())[:5]]))
+42:  elif row in (48,55):
+43:   tokens=np.load(assets/'inference_tokens.npy');data=out/'requests.json';data.write_text(json.dumps([{'input':list(map(int,tokens[i*128:(i+1)*128])),'output_length':32} for i in range(8)]))
+44:  else:
+45:   tokens=np.load(assets/'inference_tokens.npy');save_file({'input':torch.tensor(tokens[:1024]).long()[None,:],'question':torch.tensor(tokens[1022:1024]).long()[None,:]},str(data))
+46:   calibration=out/'calibration.safetensors';save_file({'input':torch.tensor(np.load(assets/'calibration.npy')).long()},str(calibration));extra=['--calibration',str(calibration),'--output-length','32']
+47:  worker('inference_worker.py',['--input',str(data),*extra],1800)
+48:  print((out/'measurement.json').read_text())

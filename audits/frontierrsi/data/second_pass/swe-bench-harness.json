@@ -1,0 +1,26 @@
+{
+ "task": "swe-bench-harness",
+ "first_pass": "unclear",
+ "defects": [
+  {
+   "type": "KNIFE_EDGE",
+   "result": "REJECTED",
+   "evidence": "The binary reward (8/12 gives 1, 7/12 gives 0) is the documented 90% rule on k/12 raws. On its own it is not counted.",
+   "recomputed": "0 mismatches. Threshold 0.600 = 7.2/12. Winner Fable 0.50, also on mean raw (0.625 vs Opus 0.542)."
+  },
+  {
+   "type": "NOISE",
+   "result": "UNCLEAR",
+   "evidence": "Direct evidence of nondeterminism: the identical baseline (f0a76fb29844) on pydicom-800 seed 1701 in different containers gives different trajectories. Trial 489 had 20426 in / 2917 out, 493 had 18625 / 2588, 494 had 19659 / about 2804, all 10 calls, all at the 1200 s wall limit. 31 of 54 dev episodes ended on the wall limit, so outcomes depend on throughput (3-4 tok/s). However, no identical submission was observed to flip its verdict: the baseline failed in all 6 containers, and there are no other same-sha/case/seed repeats. Magnitude at the verdict level is binomial-only (P(Fable wins)=0.56).",
+   "recomputed": "Of 36 single-issue +/-1 perturbations, 0 change the winner and 2 create a tie. A single flip moves a top-half model's score by 0.5 (e.g. anchor 480 at 7/12 makes Opus 0 to 0.5 and Carbon 0 to 0.5), so a flip would be material if it happened."
+  },
+  {
+   "type": "INFRA",
+   "result": "REJECTED",
+   "evidence": "About 9 of 24 dev probes ran because the broker is serial (480 [57]: 'Probes run serially'; about 22-23 min per wall-capped episode). '24' is a stated cap ('at most 24 development episodes'), not a promise. The constraint is identical for every agent and does not touch grading. It is a design constraint on research, not a scoring defect.",
+   "recomputed": "no score effect"
+  }
+ ],
+ "outcome": "unclear",
+ "note": "No FP, FN or leak. The wall-clock-bound worker makes identical submissions produce different trajectories (direct evidence), and the reward is binary at one issue, but no verdict flip of an identical submission is observed, so the noise defect cannot be confirmed or refuted."
+}

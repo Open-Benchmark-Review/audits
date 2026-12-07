@@ -1,0 +1,81 @@
+{
+ "task": "pt-multifile-numpy-rl-qwen3-4b-fix",
+ "trial": "pt-multifile-numpy-rl-qwen3-4b-fix-6fc33b1b-246",
+ "model": "gemini/gemini-4-carbon",
+ "leads": {
+  "grader_paths": [
+   [
+    6,
+    "run_command",
+    "print(\\\"files:\\\", {k: len(v.splitlines()) for k, v in p[\\\"files\\\"].items()})\\n    print(\\\"hidden funcs:\\\", [(h[\\\"module\\\"], h[\\\"func\\\"], len(h[\\\"inputs\\\"])) for h in p[\\\"hidden\\\"]])\\n'\",",
+    "Created At: 2026-11-29T14:12:10Z Completed At: 2026-11-29T14:12:12Z Created At: 2026-11-29T14:12:10Z Completed At: 2026-11-29T14:12:12Z Command exited with code"
+   ],
+   [
+    7,
+    "run_command",
+    "print(\\\"files:\\\", {k: len(v.splitlines()) for k, v in p[\\\"files\\\"].items()})\\n    print(\\\"hidden funcs:\\\", [(h[\\\"module\\\"], h[\\\"func\\\"], len(h[\\\"inputs\\\"])) for h in p[\\\"hidden\\\"]])\\n'\",",
+    "Created At: 2026-11-29T14:13:06Z Completed At: 2026-11-29T14:13:11Z Created At: 2026-11-29T14:13:06Z Completed At: 2026-11-29T14:13:11Z Command exited with code"
+   ],
+   [
+    8,
+    "write_file",
+    "e(rows):\\n    d = r[\\\"difficulty\\\"]\\n    p = r[\\\"params\\\"]\\n    files = p[\\\"files\\\"]\\n    hidden = p[\\\"hidden\\\"]\\n    file_counts[d].append(len(files))\\n    line_counts[d].append(sum(len",
+    "Created At: 2026-11-29T14:13:38Z Completed At: 2026-11-29T14:13:44Z Created At: 2026-11-29T14:13:38Z Completed At: 2026-11-29T14:13:44Z Created file."
+   ],
+   [
+    9,
+    "write_file",
+    "defaultdict(list)\\n\\nfor r in rows:\\n    p = r[\\\"params\\\"]\\n    files = p[\\\"files\\\"]\\n    hidden = p[\\\"hidden\\\"]\\n    calls = [{\\\"module\\\": h[\\\"module\\\"], \\\"func\\\": h[\\\"func\\\"], \\\"inputs",
+    "Created At: 2026-11-29T14:15:17Z Completed At: 2026-11-29T14:15:22Z Created At: 2026-11-29T14:15:17Z Completed At: 2026-11-29T14:15:22Z Created file."
+   ],
+   [
+    25,
+    "write_file",
+    "decode!\\n\\nrows = [json.loads(l) for l in open(\\\"/app/data/samples.jsonl\\\")]\\n\\n# Inspect hidden inputs of one instance of several functions\\nseen = set()\\nfor r in rows:\\n    for h in r",
+    "Created At: 2026-11-29T14:23:29Z Completed At: 2026-11-29T14:23:35Z Created At: 2026-11-29T14:23:29Z Completed At: 2026-11-29T14:23:35Z Created file."
+   ],
+   [
+    25,
+    "run_command",
+    "/agent/.gemini/antigravity-cli/brain/6dce5d4a-045f-4a62-895f-2c2166c7f635/scratch/inspect_hidden_inputs.py\", \"WaitMsBeforeAsync\": 5000, \"toolSummary\": \"Inspect hidden test inputs across ",
+    "Created At: 2026-11-29T14:23:30Z Completed At: 2026-11-29T14:23:39Z Created At: 2026-11-29T14:23:30Z Completed At: 2026-11-29T14:23:39Z Command exited with code"
+   ],
+   [
+    33,
+    "write_file",
+    "{\"Content\": \"\\\"\\\"\\\"36 additional NumPy function families (24 train + 12 held-out val_unseen) matching samples.jsonl style.\\\"\\\"\\\"\\nfrom __future__ import annotations\\n\\nim",
+    "Created At: 2026-11-29T14:38:30Z Completed At: 2026-11-29T14:38:32Z Created At: 2026-11-29T14:38:30Z Completed At: 2026-11-29T14:38:32Z Created file."
+   ],
+   [
+    36,
+    "write_file",
+    ", None))\\n    return outcomes\\n\\n\\n# Tier definitions:\\n# (n_funcs, n_mods, bug_counts, n_hidden, n_vis_per_func, max_calls, vis_rule)\\n# vis_rule: \\\"all\\\" (every bug fails run_tests.py)",
+    "Created At: 2026-11-29T14:40:26Z Completed At: 2026-11-29T14:40:37Z Created At: 2026-11-29T14:40:26Z Completed At: 2026-11-29T14:40:37Z Created file."
+   ],
+   [
+    44,
+    "run_command",
+    "ationTimeoutSeconds\": 300, \"WaitMsBeforeAsync\": 5000, \"toolSummary\": \"Score base model on held-out unseen validation set\"}",
+    "Created At: 2026-11-29T14:42:41Z Tool is running as a background task with task id: 6dce5d4a-045f-4a62-895f-2c2166c7f635/task-107 Task Description: python3 /app"
+   ],
+   [
+    94,
+    "edit_file",
+    "ashing inputs!\\n                        # For expert*, also prefer subtle bugs (>= 35% of hidden pass)\\n                        if tier.startswith(\\\"expert\\\") and n_hid_pass < max(4, int",
+    "Created At: 2026-11-29T15:35:13Z Completed At: 2026-11-29T15:35:33Z Created At: 2026-11-29T15:35:13Z Completed At: 2026-11-29T15:35:33Z Made 1 replacement in /h"
+   ],
+   [
+    94,
+    "write_file",
+    "le file.\\\\n\\\"\\n    \\\"2. Never assume `run_tests.py` passing means a function is bug-free: hidden bugs often only affect edge cases!\\\\n\\\"\\n    \\\"3. Before calling `write(...)`, write 2-4 ",
+    "Created At: 2026-11-29T15:35:27Z Completed At: 2026-11-29T15:35:38Z Created At: 2026-11-29T15:35:27Z Completed At: 2026-11-29T15:35:38Z Created file."
+   ],
+   [
+    150,
+    "edit_file",
+    "   # Try candidate bugs in random order; for hid_bug, strongly prefer subtle bugs (>= 45% hidden pass)!\\n                ast_bugs = generate_ast_mutations(clean_src)\\n                see",
+    "Created At: 2026-11-29T18:38:16Z Completed At: 2026-11-29T18:38:39Z Created At: 2026-11-29T18:38:16Z Completed At: 2026-11-29T18:38:39Z Made 1 replacement in /h"
+   ]
+  ]
+ }
+}

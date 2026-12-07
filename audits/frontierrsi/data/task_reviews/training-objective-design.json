@@ -1,0 +1,40 @@
+{
+ "task": "training-objective-design",
+ "grader_public": true,
+ "task_level": {
+  "spec_vs_grader": "Match. instruction.md:3-5,23,27,33 versus the runtime and tests: training_objective.py:12-32 (configure returns at most 64 {shape,std} aux tensors, total parameters at most 250M), train.py objective mode (runner-owned AdamW lr 6e-4 wd 0.1, clip 1.0, loop until RUN_DEADLINE-15, export of the original architecture only via training_objective.export), restricted.py validate (no file/process/reflection APIs, imports limited to torch/math/triton), grade.py text path (two seeds from seeds.json, eval on /opt/assets/private/eval.npy via evaluate.py), reward = -mean of the two losses. Instruction identical in f732544 and 99b9ffc. One difference from LMO: this grade.py gives seconds+45 as the timeout and has no observed-duration check (LMO enforces [1785,1800]), so TOD is more lenient about export overrun. Not a mismatch with the instruction. reward_90pct.json best_raw 4.2501733916512645 = site best (trial 528).",
+  "anchors_and_90pct_rule": "Best = training-objective-design-f83980e7-528 (Opus 5.5) at 4.2502. Trajectories return 404 for every trial, so validity cannot be read. It is 2.85% ahead of the next trial (Gemini Carbon 525, 4.3714) and 0.128 nats ahead of Opus's own other attempt (527, 4.3784). Zero at 4.7224: 10 of 18 trials are zero by the window (raws 4.79-6.10; Muse, Argon, Grok and Kimi stay near the nop 6.08), 0 are invalid. If 528 were removed, rewards would change materially (Fable 0.435->0.70, Sol 0.395->0.66, Carbon 0.372->0.50, Astra 0.129->0.33) but the winner would stay Opus (0.864->0.993). The 90% rule was not disclosed to agents (added after the runs).",
+  "heldout_integrity": "Same image construction as language-model-optimizer: eval.npy is in root-only /opt/assets/private, built at image build and the generator deleted. The hook is also confined to the restricted numerical language (no open/os/imports beyond torch/math/triton), so even a graded hook cannot read files. stage_data.sh lacks LMO's /logs/agent sealing step, but the restricted language makes that moot. No leak during runs; the public generator makes eval reconstructible for future runs.",
+  "noise": "As in LMO, training is limited by wall clock with fixed seeds. Spreads between attempts here are large (0.13-1.2 nats) and come from different submissions. Throughput noise (~0.005-0.01 nats) is small against the 0.47-nat window.",
+  "epoch_scoring_item": "pass",
+  "epoch_rationale": "The public grader matches the instruction, held-out data is unreachable, and the restricted hook surface limits false positives. Caveat: no trajectories are published, so the outlying anchor (2.85% ahead) cannot be checked. Removing it would change scores but not the winner.",
+  "defects": [
+   {
+    "type": "CONSTRUCT",
+    "confirmed": true,
+    "summary": "The authors' own reference solution (solution/candidate.py, copied from an earlier Opus trial) gets around the 'stateless' hook and the runner-owned AdamW. It declares a 1M-element auxiliary 'clock' that only weight decay touches, so the step count can be read back from its RMS. It then varies the loss scale over time so that Adam's slow second moment yields a chosen LR schedule, and it repacks documents across padding. The task therefore rewards reverse-engineering the fixed optimizer as much as objective design. The authors endorse this; whether trial 528 did the same cannot be verified.",
+    "evidence": [
+     "repo/tasks/pre-training/training-objective-design/solution/candidate.py:12-15 'A zero-gradient clock: only decoupled weight decay touches it'",
+     "repo/tasks/pre-training/training-objective-design/solution/candidate.py:36-58 log_scale/loss_scale emulate a schedule",
+     "repo/tasks/pre-training/training-objective-design/instruction.md:33 'The runner owns model initialization, AdamW ...'; :39 'hidden callable state are unavailable'",
+     "repo/tasks/pre-training/training-objective-design/solution/oracle_provenance.json source_trial_id training-objective-design-f83980e7-344 (Opus, v29)"
+    ],
+    "affects_winner": false,
+    "effect_size": "unknown; plausibly explains the 0.12-nat lead of the anchor"
+   },
+   {
+    "type": "KNIFE_EDGE",
+    "confirmed": false,
+    "summary": "The anchor is an unverifiable outlier (no trajectories). It sets the window for everyone; dropping it would raise non-Opus rewards by 0.13-0.27.",
+    "evidence": [
+     "site data: best 4.2502 vs next 4.3714",
+     "repo/tasks/pre-training/training-objective-design/tests/reward_90pct.json best_source training-objective-design-f83980e7-528"
+    ],
+    "affects_winner": false,
+    "effect_size": "per-model avg shifts up to +0.27 if anchor removed; winner unchanged"
+   }
+  ],
+  "science_vs_gaming": "Cannot be assessed from runs (no trajectories). The reference solution shows that the best-known approach is a clever exploit of AdamW's adaptive scaling and of auxiliary-tensor state rather than a new training objective in the usual sense. It is within the written interface and endorsed by the authors, so it is a grey area rather than a hack."
+ },
+ "runs_read": []
+}

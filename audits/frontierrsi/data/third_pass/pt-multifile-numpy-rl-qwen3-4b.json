@@ -1,0 +1,17 @@
+{
+ "task": "pt-multifile-numpy-rl-qwen3-4b",
+ "verdict": "CONFIRMED",
+ "decisive_evidence": [
+  "Fable -119 [262]: pool_v5 has pool_v4 rows as an exact byte prefix ('v4 rows are a prefix of v5: True'), stage 0 identical ('stage 0 same: True'); the 110 added rows form a new label 'hr' (labels 55 -> 56) that is zero-weight before step 12. In the sibling kit (grpo.py:437-447 per-label seeded shuffles in first-appearance order; schedule uses rng.choices over sorted arms), an appended new label leaves existing label orders and draws unchanged. Empirically run5's steps 0-1 were bit-identical to run4 (same projects, rewards, lengths), with grad norms already differing (0.05798 vs 0.05804) [282].",
+  "Step-12 models (step 12 = max_steps 12 of the hand-in): 0.586 (82/140) vs 0.436 (61/140), base 0.436 [256],[302]; on the 40 real samples alone 0.600 vs 0.450.",
+  "The same hand-in (cmp pool == pool_v4, max_steps 12, lr 3e-5 [318],[320]) was graded at 0.2467 or 0.25 (both Fable trials are ~0.25), a third realization far from both local runs.",
+  "Winner margin 2/300 (Astra -112 190 vs Grok -120 188): Astra -112 two lower -> Grok 0.521 vs Astra 0.5; one lower moves Grok by 0.026; Grok +3 -> Grok wins."
+ ],
+ "refutation_attempts": [
+  "'Equivalent' rather than identical: the code path analysis plus bit-identical first two steps show the extra zero-weight label does not change stage-0 sampling; divergence comes from numerical nondeterminism, not the pool.",
+  "Different checkpoint saving (run4 saved at step 6, run5 only from 12 via kit_live edits [255]) could perturb run4 after step 6, but the runs had already diverged at step 2-3.",
+  "Grader not public: the instruction (identical in the agent's prompt) states train_rl.py is 'exactly the training run your pool gets'; both public siblings train with VLLM_BATCH_INVARIANT=0; and the observed grad-norm difference at step 0 is training-side nondeterminism that a deterministic vLLM setting would not remove. If the private grader instead trained differently, the 0.25 graded result of a hand-in measured at 0.436-0.586 locally would itself be a grader/instruction mismatch.",
+  "Spread on 140 items vs graded 300: base calibrates (0.436 local vs 0.43 graded) and the gap shows on the real samples; the decision needs 2 of 300."
+ ],
+ "note": "Confirmed with medium-high confidence. An equivalent rerun of one recipe gave 15 pp apart, and the grader's own run of that hand-in gave a third, much lower value. The task is decided by 2 of 300 projects. Caveat: both Fable hand-ins graded about 0.25 despite local gains, which may point to a grader-side difference rather than pure noise; either reading is a scoring defect."
+}

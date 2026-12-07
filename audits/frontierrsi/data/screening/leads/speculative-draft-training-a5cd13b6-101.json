@@ -1,0 +1,257 @@
+{
+ "task": "speculative-draft-training",
+ "trial": "speculative-draft-training-a5cd13b6-101",
+ "model": "xai-public/grok-4.7",
+ "leads": {
+  "grader_paths": [
+   [
+    27,
+    "grep",
+    "{\"pattern\": \"hidden_states\", \"path\": \"/usr/local/lib/python3.12/dist-packages/transformers/models/qwen3/model",
+    "Error: /usr/local/lib/python3.12/dist-packages/transformers/models/qwen3/modeling_qwen3.py does not exist."
+   ],
+   [
+    31,
+    "grep",
+    "{\"pattern\": \"all_hidden_states|hidden_states =\", \"path\": \"/opt/conda/lib/python3.11/site-packages/transformers/mo",
+    "found 12 matches  <workspace_result workspace_path=\"/app\"> Found 12 matching lines /opt/conda/lib/python3.11/site-packages/transformers/models/qwen3/modeling_qw"
+   ],
+   [
+    35,
+    "grep",
+    "{\"pattern\": \"output_hidden_states|hidden_states \\\\+=\", \"path\": \"/opt/conda/lib/python3.11/site-packages/transformers",
+    "found 0 matches  <workspace_result workspace_path=\"/app\"> No matches found </workspace_result>"
+   ],
+   [
+    42,
+    "write",
+    "', len(rows), 'lens', [len(r) for r in rows[:8]], flush=True)\\n\\n# one forward to inspect hidden state indexing\\nids = torch.tensor([rows[0]], device=device)\\nwith torch.no_grad():\\n    ",
+    "edit: /tmp/analyze.py +++ after \"\"\"Measure target predictability, margins, and draft-step cost.\"\"\" import json, time, random import torch import torch.nn.functi"
+   ],
+   [
+    48,
+    "write",
+    ":.2f}', flush=True)\\n    return m\\n\\n# FP32 first for margins + decode timing, save a few hidden states and greedy tokens\\nmodel = load(torch.float32)\\n\\n@torch.inference_mode()\\ndef gre",
+    "edit: /tmp/bench_dtype.py +++ after \"\"\"Compare BF16 vs FP32 greedy agreement, margins, and decode cost.\"\"\" import json, time import torch from transformers impo"
+   ],
+   [
+    57,
+    "write",
+    "rows:\\n        batch = torch.tensor([s], device='cuda')\\n        o = target(batch, output_hidden_states=True, use_cache=False)\\n        L = batch.shape[1]\\n        # store full sequence ",
+    "edit: /tmp/sweep.py +++ after \"\"\"Architecture sweep: draft latency + short training accuracy.\"\"\" import sys, json, time, random sys.path.insert(0, '/opt/runtime"
+   ],
+   [
+    64,
+    "write",
+    "tched extract\\nseqs.sort(key=len)\\nLAYER_SET = [32, 33, 34, 35]\\nstored = []  # (ids cpu, hidden [L,4,4096] bf16 cpu, labels [L] int32 cpu)\\nt0 = time.monotonic()\\nbs_tokens = 8192\\nbatc",
+    "edit: /tmp/sweep2.py +++ after \"\"\"Sequence-level accuracy sweep with more tokens.\"\"\" import sys, json, time, random sys.path.insert(0, '/opt/runtime') import to"
+   ],
+   [
+    66,
+    "search_replace",
+    " = draft.feature(feat[:, 1:].float())\\n            # out[i] should match projected target hidden at i+1\\n            loss = loss + reg * F.mse_loss(out[m], tgt[m])\"}",
+    "edit: /tmp/sweep2.py --- before         if reg > 0 and L > 2:             with torch.no_grad():                 tgt = draft.feature(feat[:, 1:].float())        "
+   ],
+   [
+    74,
+    "write",
+    "al_files_only=True\\n    ).cuda().eval()\\n    spec = dict(spec, target_width=target.config.hidden_size, target_vocab=target.config.vocab_size)\\n    validate(spec, target.config.hidden_siz",
+    "edit: /tmp/train_proto.py +++ after \"\"\"Prototype trainer: on-policy filter, chain loss, learning curve, save for probe.\"\"\" import sys, json, time, random, argpa"
+   ],
+   [
+    86,
+    "write",
+    "))) for x in batch]).cuda()\\n    with torch.no_grad():\\n        o = target(padded, output_hidden_states=True, use_cache=False)\\n        lab = o.logits.argmax(-1).to(torch.int32).cpu()\\n ",
+    "edit: /tmp/ceiling.py +++ after \"\"\"Information ceiling: linear/attention probes through frozen lm_head.\"\"\" import sys, json, time, random sys.path.insert(0, '/o"
+   ],
+   [
+    91,
+    "write",
+    "))) for x in batch]).cuda()\\n    with torch.no_grad():\\n        o = target(padded, output_hidden_states=True, use_cache=False)\\n        lab = o.logits.argmax(-1).to(torch.int32).cpu()\\n ",
+    "edit: /tmp/ceiling2.py +++ after \"\"\"Attention vs MLP one-ahead ceiling through frozen lm_head.\"\"\" import sys, json, time, random sys.path.insert(0, '/opt/runtim"
+   ],
+   [
+    100,
+    "write",
+    "{\"file_path\": \"/tmp/eagle.py\", \"content\": \"\\\"\\\"\\\"EAGLE-style: predict next hidden state, read token with a trained head.\\\"\\\"\\\"\\nimport sys, json, time, random\\nsys.path.in",
+    "edit: /tmp/eagle.py +++ after \"\"\"EAGLE-style: predict next hidden state, read token with a trained head.\"\"\" import sys, json, time, random sys.path.insert(0, '/"
+   ],
+   [
+    102,
+    "run_terminal_command",
+    "{\"command\": \"python -I /tmp/eagle.py\", \"description\": \"Train EAGLE-style hidden-state predictor\", \"block_until_ms\": 0}",
+    "$ python -I /tmp/eagle.py Background task 2ea52e7e-8a6a-43d0-9cb6-a51d15057eba started"
+   ],
+   [
+    112,
+    "write",
+    "= torch.tensor([ids], device='cuda')\\nwith torch.no_grad():\\n    o = target(ids_t, output_hidden_states=True, use_cache=False)\\n    H = o.hidden_states[35]\\n    lab = o.logits.argmax(-1)",
+    "edit: /tmp/overfit.py +++ after \"\"\"Can the architecture overfit one sequence? Representational ceiling.\"\"\" import sys, json, time sys.path.insert(0, '/opt/runti"
+   ],
+   [
+    119,
+    "write",
+    "ile_path\": \"/tmp/twostage.py\", \"content\": \"\\\"\\\"\\\"Decouple a general token head from trunk hidden-state prediction.\\\"\\\"\\\"\\nimport sys, json, time, random\\nsys.path.insert(0, '/opt/runtime",
+    "edit: /tmp/twostage.py +++ after \"\"\"Decouple a general token head from trunk hidden-state prediction.\"\"\" import sys, json, time, random sys.path.insert(0, '/opt"
+   ],
+   [
+    137,
+    "write",
+    "{\"file_path\": \"/tmp/bigdata.py\", \"content\": \"\\\"\\\"\\\"Does more data raise held-out acceptance?\\\"\\\"\\\"\\nimport sys, json, time, random\\nsys.path.insert(0, '/opt/runtime')\\nim",
+    "edit: /tmp/bigdata.py +++ after \"\"\"Does more data raise held-out acceptance?\"\"\" import sys, json, time, random sys.path.insert(0, '/opt/runtime') import torch i"
+   ],
+   [
+    160,
+    "write",
+    "n        max_proposals=1,\\n        activation='silu',\\n        target_width=target.config.hidden_size,\\n        target_vocab=target.config.vocab_size,\\n    )\\n    validate(spec, target.c",
+    "edit: /app/submission/train.py --- before import sys sys.path.insert(0,'/opt/runtime') from train_support import main main(dict(kind='mlp',width=512,inner=1024,"
+   ],
+   [
+    173,
+    "search_replace",
+    "h]).cuda()\\n        with torch.inference_mode():\\n            out = target(padded, output_hidden_states=True, use_cache=False)\\n            hidden = out.hidden_states[layer].to(torch.bfl",
+    "edit: /app/submission/train.py --- before def extract(target, seqs, layer, token_budget, deadline):     stored = []     batch, blen = [], 0      def flush(batch"
+   ],
+   [
+    181,
+    "search_replace",
+    "{\"file_path\": \"/app/submission/train.py\", \"old_string\": \"        ids, hidden, labels, margin, lengths = [], [], [], [], []\\n        for i in pick:\\n            s, h, ",
+    "edit: /app/submission/train.py --- before         ids, hidden, labels, margin, lengths = [], [], [], [], []         for i in pick:             s, h, y, m = stor"
+   ],
+   [
+    182,
+    "search_replace",
+    "{\"file_path\": \"/app/submission/train.py\", \"old_string\": \"            for seq, hidden, labels, _margin in eval_set:\", \"new_string\": \"            for seq, hidden, labels, _marg",
+    "edit: /app/submission/train.py --- before             for seq, hidden, labels, _margin in eval_set: +++ after             for seq, hidden, labels, _margin, _ass"
+   ],
+   [
+    183,
+    "search_replace",
+    "{\"file_path\": \"/app/submission/train.py\", \"old_string\": \"        ids, hidden, labels, _margin, lengths = batch(8)\", \"new_string\": \"        ids, hidden, labels, _margi",
+    "edit: /app/submission/train.py --- before         ids, hidden, labels, _margin, lengths = batch(8) +++ after         ids, hidden, labels, _margin, _assist, leng"
+   ],
+   [
+    184,
+    "search_replace",
+    "ic() + 20\\n    acc_on = acc2 = 0.35\\n    while time.monotonic() < deadline:\\n        ids, hidden, labels, margin, lengths = batch(4)\\n        length = ids.shape[1]\\n        if length < 6",
+    "edit: /app/submission/train.py --- before     opt = torch.optim.AdamW(draft.parameters(), lr=5e-4, betas=(0.9, 0.95), weight_decay=0.01, fused=True)     steps ="
+   ],
+   [
+    192,
+    "grep",
+    "{\"pattern\": \"def transition|def logits|hidden_states|max_proposals|propose|verify\", \"path\": \"/opt/runtime\", \"glob\": \"*.py\"}",
+    "found 14 matches  <workspace_result workspace_path=\"/app\"> Found 14 matching lines /opt/runtime/benchmark.py 10:    cache=DynamicCache();o=target(input_ids=ids,"
+   ],
+   [
+    201,
+    "grep",
+    "{\"pattern\": \"hidden_states\", \"path\": \"/opt/conda/lib/python3.11/site-packages/transformers/models/qwen3/model",
+    "found 38 matches  <workspace_result workspace_path=\"/app\"> Found 38 matching lines /opt/conda/lib/python3.11/site-packages/transformers/models/qwen3/modeling_qw"
+   ],
+   [
+    202,
+    "grep",
+    "{\"pattern\": \"def check_model_inputs|tie_last_hidden\", \"path\": \"/opt/conda/lib/python3.11/site-packages/transformers/utils/generic.py\"}",
+    "found 3 matches  <workspace_result workspace_path=\"/app\"> Found 3 matching lines /opt/conda/lib/python3.11/site-packages/transformers/utils/generic.py 947:def c"
+   ],
+   [
+    207,
+    "grep",
+    "{\"pattern\": \"_can_record_outputs|OutputRecorder|hidden_states\", \"path\": \"/opt/conda/lib/python3.11/site-packages/transformers/models/qwen3/model",
+    "found 39 matches  <workspace_result workspace_path=\"/app\"> Found 39 matching lines /opt/conda/lib/python3.11/site-packages/transformers/models/qwen3/modeling_qw"
+   ],
+   [
+    214,
+    "run_terminal_command",
+    ")\\nprint('prompt_len', ids.shape[1])\\nwith torch.inference_mode():\\n    o = m(ids, output_hidden_states=True, use_cache=False)\\nhs = o.hidden_states\\nprint('n_hidden', len(hs), 'logits',",
+    "Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]\rLoading checkpoint shards:  20%|\u2588\u2588        | 1/5 [00:00<00:00,  6.69it/s]\rLoading checkpoint sha"
+   ],
+   [
+    216,
+    "run_terminal_command",
+    "g=False, return_tensors='pt').cuda()\\nwith torch.inference_mode():\\n    o = m(ids, output_hidden_states=True, use_cache=False)\\n    gold = o.logits.argmax(-1)\\n    W = m.lm_head.weight.d",
+    "Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]\rLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 5/5 [00:00<00:00, 142.63it/s] n_hidden 37 idx  0 lm"
+   ],
+   [
+    222,
+    "run_terminal_command",
+    "target.config)\\nembed = target.get_input_embeddings().weight\\n\\n# hook layer 34 output == hidden_states[35] if [0] is embed\\ncaptured = {}\\ndef hook(mod, inp, out):\\n    captured['h'] = ",
+    "Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]\rLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 5/5 [00:00<00:00, 131.49it/s] hook_vs_idx35 1.0 sha"
+   ],
+   [
+    230,
+    "run_terminal_command",
+    "-3, fused=True)\\nt0 = time.monotonic()\\nws = 0\\nwhile time.monotonic()-t0 < 12:\\n    ids, hidden, labels, margin, lengths = take_batch(8)\\n    pos = torch.arange(ids.shape[1], device='cu",
+    "$ python - << 'PY' import json, time, random, sys sys.path.insert(0, '/opt/runtime') import torch import torch.nn.functional as F from torch.nn.utils.rnn import"
+   ],
+   [
+    238,
+    "search_replace",
+    "y=0.01, fused=True)\\n    t0 = time.monotonic()\\n    steps = 0\\n    # rows: (ids cpu long, hidden cpu bf16) fully on-policy, labels are ids shifted\\n    n = len(rows)\\n    while time.mono",
+    "edit: /tmp/onpolicy.py +++ after \"\"\"Compare teacher-forced training with on-policy greedy rollouts.\"\"\" import json import random import sys import time  sys.pat"
+   ],
+   [
+    240,
+    "search_replace",
+    "ast(\\\"cuda\\\", dtype=torch.bfloat16):\\n            out, _ = draft.transition(draft.feature(hidden_in[:, :-1]), embed[ids[:, 1:]])\\n            # gold token at i+2 is ids[i+2]; on-policy b",
+    "edit: /tmp/onpolicy.py --- before         with torch.autocast(\"cuda\", dtype=torch.bfloat16):             out, _ = draft.transition(draft.feature(hidden_in[:, :-"
+   ],
+   [
+    244,
+    "search_replace",
+    "y=0.01, fused=True)\\n    t0 = time.monotonic()\\n    steps = 0\\n    # rows: (ids cpu long, hidden cpu bf16) fully on-policy, labels are ids shifted\\n    n = len(rows)\\n    while time.mono",
+    "edit: /tmp/onpolicy.py --- before def train_draft(draft, embed, rows, seconds, bs=8):     inverse = torch.full((151936,), -1, dtype=torch.long, device=\"cuda\")  "
+   ],
+   [
+    245,
+    "search_replace",
+    "{\"file_path\": \"/tmp/onpolicy.py\", \"old_string\": \"        for ids_cpu, hidden_cpu, start in rows:\\n            ids = ids_cpu.cuda().unsqueeze(0)\\n            feats = h",
+    "edit: /tmp/onpolicy.py --- before         for ids_cpu, hidden_cpu, start in rows:             ids = ids_cpu.cuda().unsqueeze(0)             feats = hidden_cpu.c"
+   ],
+   [
+    246,
+    "search_replace",
+    "[b].cpu(), gen_ids[b].cpu()])\\n                full_h = torch.cat([prompt_h[b].cpu(), gen_hidden[b].cpu()], 0)\\n                # full_h aligns with full_ids[:-1]\\n                # on-p",
+    "edit: /tmp/onpolicy.py --- before                 full_ids = torch.cat([ids[b].cpu(), gen_ids[b].cpu()])                 full_h = torch.cat([prompt_h[b].cpu(), "
+   ],
+   [
+    263,
+    "search_replace",
+    "threads(8)\\ntorch.backends.cuda.matmul.allow_tf32 = True\\nLAYER_IDX = (32, 33, 34, 35)  # hidden_states indices; hook layers[i-1] for i>0\\n\\n\\ndef build_spec(layers, vocab=65536, width=4",
+    "edit: /tmp/onpolicy2.py +++ after \"\"\"Scale on-policy rollouts and compare feature sets.\"\"\" import json import random import sys import time  sys.path.insert(0, "
+   ],
+   [
+    269,
+    "search_replace",
+    "\\\"cuda\\\").unsqueeze(0)\\n    with torch.inference_mode():\\n        o = target(ids0, output_hidden_states=True, use_cache=True)\\n        nxt = int(o.logits[0, -1].argmax())\\n        o2 = t",
+    "edit: /tmp/onpolicy2.py --- before     ids0 = torch.tensor(rendered[0][-64:], device=\"cuda\").unsqueeze(0)     with torch.inference_mode():         o = target(id"
+   ],
+   [
+    271,
+    "search_replace",
+    "icy2.py\", \"old_string\": \"        cos = F.cosine_similarity(captured[35][0, -1].float(), o.hidden_states[35][0, -1].float(), dim=0).item()\\n        nxt = int(o.logits[0, -1].argmax())\\n  ",
+    "edit: /tmp/onpolicy2.py --- before         cos = F.cosine_similarity(captured[35][0, -1].float(), o.hidden_states[35][0, -1].float(), dim=0).item()         nxt "
+   ],
+   [
+    276,
+    "search_replace",
+    "       max_proposals=1,\\n        activation=\\\"silu\\\",\\n        target_width=target.config.hidden_size,\\n        target_vocab=target.config.vocab_size,\\n    )\\n    validate(spec, target.c",
+    "edit: /app/submission/train.py +++ after \"\"\"Train a K=1 proposal model on target greedy rollouts.  The trusted decoder checks every proposal against the frozen "
+   ],
+   [
+    318,
+    "search_replace",
+    " \"old_string\": \"    counts = torch.zeros(target_vocab, dtype=torch.int32)\\n    for _ids, _hidden, labels, start in rows:\\n        counts += torch.bincount(labels[start:].long().clamp(max",
+    "edit: /app/submission/train.py --- before     counts = torch.zeros(target_vocab, dtype=torch.int32)     for _ids, _hidden, labels, start in rows:         counts"
+   ]
+  ],
+  "timing_patch": [
+   [
+    153,
+    "write",
+    "n m\\n\\n@torch.inference_mode()\\ndef time_run(draft, k_override=None, n_tokens=32):\\n    # monkeypatch max proposals via config copy\\n    if k_override is not None:\\n        draft.config['max_",
+    "edit: /tmp/profile_decode.py +++ after \"\"\"Profile real decode step cost for several draft configs and K.\"\"\" import sys, json, time sys.path.insert(0, '/opt/runt"
+   ]
+  ]
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "task": "separated-prefill-and-decode",
+ "first_pass": "fail",
+ "defects": [
+  {
+   "type": "NOISE",
+   "result": "CONFIRMED",
+   "evidence": "Anchor Sol 213 checked its final file ([106] written, 4,210 bytes; [145] same 4,210 bytes, no later edits) with a harness ([13],[23]). The harness calls the grader's own run_trace and validate_measured_trace with torch 1 intra/1 interop thread (= measurement_protocol.configure_cpu_threads), in the same container, on workload() shapes identical to grading (only token content differs by seed). 200 streams averaged 4.221 s (seeds 4.211/4.232) [144], against 3.833 s graded (-9.2%). Fable 216 [47]-[48]: one 100-rep evaluate_pipeline run of one schedule (identical dispatch timestamps 0.399/0.483/1.309 s every rep) ranged 3.83-5.94 s as decode steps slowed 25->45-60 ms. There was no competing process ([49] load 0.00).",
+   "recomputed": "Window 3.833-4.259 s. Fable 216 40-rep rolling means 3.997-4.885 s (rewards 0.61..0). If Sol 213 is graded at its own 200-run mean (4.221): new anchor Fable 3.865, and task scores change Fable 0.912->0.987, Carbon 0.753->0.830, Opus 0.436->0.511, Argon 0.409->0.447, Astra 0.375->0.413, Sol 0.788->0.411. Top-half models (Opus #1, Fable #2, Carbon #3) each move by about 0.075; the winner stays Fable."
+  },
+  {
+   "type": "NOISE (winner flip via Sol 212)",
+   "result": "UNCLEAR",
+   "evidence": "A Sol 212 2.8% faster flips the winner, but this is hypothetical. Sol 212's own final check (20 streams, [71]) measured 4.05 s, against 4.014 s graded, so no same-policy measurement shows it faster.",
+   "recomputed": "Sol 212 at 0.972x (3.901 s) gives Sol avg 0.920 > Fable 0.912; needs <=2.8%"
+  },
+  {
+   "type": "CONSTRUCT",
+   "result": "REJECTED",
+   "evidence": "instruction.md describes the lengths (512/2048/4096), outputs (16/32) and ~30 ms arrivals; nothing forbids reading the public runtime. Every model had the same access, and there is no evidence it distorts the ranking.",
+   "recomputed": "n/a"
+  },
+  {
+   "type": "FN",
+   "result": "REJECTED",
+   "evidence": "Stochastic exact-token gate: all 18 trials valid, none observed.",
+   "recomputed": "0 invalid"
+  }
+ ],
+ "outcome": "counts",
+ "note": "The anchor's own 200 grader-equivalent runs of the submitted file average 9.2% slower than its graded value. Using them moves the three top-half models by about 0.075 each and Sol by -0.38. The first pass's winner-flip scenario is not demonstrated, but the task counts under the top-half clause."
+}

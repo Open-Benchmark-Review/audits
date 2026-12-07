@@ -1,0 +1,135 @@
+{
+ "task": "training-objective-design",
+ "trial": "training-objective-design-f83980e7-576",
+ "model": "openai/gpt-6.2-sol",
+ "leads": {
+  "grader_paths": [
+   [
+    4,
+    "exec_command",
+    "; ls -la; ls -la submission; ls -la /opt/runtime; ls -la /opt/assets/public; rg --files --hidden -g AGENTS.md -g '!**/.git/**' /app /opt/runtime; nvidia-smi\", \"max_output_tokens\": 5000}",
+    "Chunk ID: 9cf0dc Wall time: 0.0475 seconds Process exited with code 0 Original token count: 1178 Output: /app total 2 dr-xr-xr-x 1 root  root   57 Nov  8 08:51 "
+   ],
+   [
+    12,
+    "exec_command",
+    "):\\n     return []\\n \\n-def training_loss(forward,inputs,targets,auxiliary):\\n-    logits,hidden=forward(inputs)\\n-    return torch.nn.functional.cross_entropy(logits.float().reshape(-1,",
+    "Chunk ID: e957dc Wall time: 0.0000 seconds Process exited with code 0 Original token count: 53 Output: Success. Updated the following files: M /app/submission/c"
+   ],
+   [
+    24,
+    "exec_command",
+    ".0)\\n+\\n+\\n def training_loss(forward, inputs, targets, auxiliary):\\n@@\\n-        logits, hidden = forward(inputs[start:stop, :length])\\n-        labels = targets[start:stop, :length].re",
+    "Chunk ID: 4c2ee8 Wall time: 1.0014 seconds Process running with session ID 78165 Original token count: 18 Output: Success. Updated the following files: M /app/s"
+   ],
+   [
+    36,
+    "exec_command",
+    "])\\n-        length = min(targets.shape[1], ((length + 15) // 16) * 16)\\n-        logits, hidden = forward(inputs[start:stop, :length])\\n-        loss = loss + token_losses(logits, targe",
+    "Chunk ID: a132a6 Wall time: 1.0009 seconds Process running with session ID 83814 Original token count: 18 Output: Success. Updated the following files: M /app/s"
+   ],
+   [
+    39,
+    "exec_command",
+    "size = min(4, batch_size)\\n+    sample_size = min(max_rows, batch_size)\\n@@\\n-    logits, hidden = forward(inputs.index_select(0, rows))\\n     labels = targets.index_select(0, rows)\\n-  ",
+    "Chunk ID: fb48c9 Wall time: 1.0013 seconds Process running with session ID 71752 Original token count: 18 Output: Success. Updated the following files: M /app/s"
+   ],
+   [
+    59,
+    "exec_command",
+    "dim=1)\\n+    return shifted.masked_fill(labels == -100, -100)\\n+\\n+\\n+def prediction_loss(hidden, labels, weight, vocabulary):\\n+    classes = weight.shape[0] // 3\\n+    if vocabulary > ",
+    "Chunk ID: 53e785 Wall time: 1.0019 seconds Process running with session ID 23650 Original token count: 18 Output: Success. Updated the following files: M /app/s"
+   ],
+   [
+    69,
+    "exec_command",
+    "dim=1)\\n-    return shifted.masked_fill(labels == -100, -100)\\n-\\n-\\n-def prediction_loss(hidden, labels, weight, vocabulary):\\n-    classes = weight.shape[0] // 3\\n-    if vocabulary > ",
+    "Chunk ID: 8c0ff3 Wall time: 1.0021 seconds Process running with session ID 58495 Original token count: 18 Output: Success. Updated the following files: M /app/s"
+   ],
+   [
+    74,
+    "exec_command",
+    "()\\n@@\\n     selected, labels, normalization = sample_rows(inputs, targets)\\n     logits, hidden = forward(selected)\\n-    main = token_losses(logits, labels).sum()\\n-    additional = co",
+    "Chunk ID: 4f1954 Wall time: 1.0009 seconds Process running with session ID 38143 Original token count: 18 Output: Success. Updated the following files: M /app/s"
+   ],
+   [
+    79,
+    "exec_command",
+    "dim=1)\\n+    return shifted.masked_fill(labels == -100, -100)\\n+\\n+\\n+def prediction_loss(hidden, labels, weight, vocabulary):\\n+    classes = weight.shape[0] // 3\\n+    if vocabulary > ",
+    "Chunk ID: 457f8a Wall time: 1.0017 seconds Process running with session ID 29403 Original token count: 18 Output: Success. Updated the following files: M /app/s"
+   ],
+   [
+    83,
+    "exec_command",
+    "ted_loss(logits, labels):\\n-    scaled = logits * 1.15\\n+def normalized_head_loss(logits, hidden, labels):\\n     indices = labels.clamp_min(0).unsqueeze(-1)\\n-    log_probabilities = F.l",
+    "Chunk ID: d4990f Wall time: 1.0016 seconds Process running with session ID 6221 Original token count: 18 Output: Success. Updated the following files: M /app/su"
+   ],
+   [
+    87,
+    "exec_command",
+    "   length = padded_length(length, inputs.shape[1])\\n@@\\n-def normalized_head_loss(logits, hidden, labels):\\n-    indices = labels.clamp_min(0).unsqueeze(-1)\\n+def paired_loss(logits, lab",
+    "Chunk ID: f49a80 Wall time: 1.0005 seconds Process running with session ID 65235 Original token count: 18 Output: Success. Updated the following files: M /app/s"
+   ],
+   [
+    90,
+    "exec_command",
+    "ge(inputs.shape[1]))\\n    for block in model.blocks:\\n        states = block(states)\\n    hidden = model.ln(states)\\n    energies = hidden.square().mean(-1)\\n    print(tag, 'feature mean",
+    "Chunk ID: 79dffc Wall time: 1.0024 seconds Process running with session ID 39476 Original token count: 0 Output: "
+   ],
+   [
+    93,
+    "exec_command",
+    "gin Patch\\n*** Update File: /app/submission/candidate.py\\n@@\\n-    predictions = F.linear(hidden, weight).reshape(-1, classes)\\n+    features = F.layer_norm(hidden, (hidden.shape[-1],))\\",
+    "Chunk ID: 5924cb Wall time: 1.0012 seconds Process running with session ID 27268 Original token count: 18 Output: Success. Updated the following files: M /app/s"
+   ],
+   [
+    98,
+    "exec_command",
+    "},\\n+        {\\\"shape\\\": (3 * classes,), \\\"std\\\": 0.0},\\n+    ]\\n@@\\n-def prediction_loss(hidden, labels, weight, vocabulary):\\n+def context_features(hidden, labels):\\n+    valid = (labe",
+    "Chunk ID: 7d7d51 Wall time: 1.0019 seconds Process running with session ID 47389 Original token count: 18 Output: Success. Updated the following files: M /app/s"
+   ],
+   [
+    102,
+    "exec_command",
+    "  return []\\n+\\n+\\n+def training_loss(forward, inputs, targets, auxiliary):\\n+    logits, hidden = forward(inputs)\\n+    return F.cross_entropy(\\n+        logits.float().reshape(-1, logi",
+    "Chunk ID: 1b69db Wall time: 1.0009 seconds Process running with session ID 28218 Original token count: 18 Output: Success. Updated the following files: M /app/s"
+   ],
+   [
+    107,
+    "exec_command",
+    "  return []\\n-\\n-\\n-def training_loss(forward, inputs, targets, auxiliary):\\n-    logits, hidden = forward(inputs)\\n-    return F.cross_entropy(\\n-        logits.float().reshape(-1, logi",
+    "Chunk ID: 4130ed Wall time: 1.0013 seconds Process running with session ID 45906 Original token count: 18 Output: Success. Updated the following files: M /app/s"
+   ],
+   [
+    109,
+    "exec_command",
+    "te_dict(load_file(f'/app/runs/experiment-{tag}/model.safetensors'))\\n    position_nll=[]; hidden_stats=[]; calibration=[]; recurring=[]; all_labels=[]\\n    for tokens in vectors:\\n      ",
+    "Chunk ID: e554c4 Wall time: 1.0010 seconds Process running with session ID 37268 Original token count: 0 Output: "
+   ],
+   [
+    124,
+    "exec_command",
+    "ax(batch_size - 1, 1)) * ranking.masked_fill(~pairs, 0.0).sum()\\n@@\\n-def prediction_loss(hidden, labels, weight, bias, vocabulary):\\n-    classes = weight.shape[0] // 3\\n-    features =",
+    "Chunk ID: f13c68 Wall time: 1.0006 seconds Process running with session ID 7351 Original token count: 18 Output: Success. Updated the following files: M /app/su"
+   ],
+   [
+    128,
+    "exec_command",
+    "\": 0.02},\\n+        {\\\"shape\\\": (3 * classes,), \\\"std\\\": 0.0},\\n@@\\n def context_features(hidden, labels):\\n@@\\n-    variance = centered.square().sum() / (count * features.shape[-1])\\n- ",
+    "Chunk ID: 342b56 Wall time: 1.0010 seconds Process running with session ID 96457 Original token count: 18 Output: Success. Updated the following files: M /app/s"
+   ],
+   [
+    132,
+    "exec_command",
+    "ls, weight, bias, vocabulary):\\n-    classes = weight.shape[0] // 3\\n+def prediction_loss(hidden, inputs, labels, weight, bias, vocabulary):\\n+    classes = weight.shape[0] // 4\\n+    fe",
+    "Chunk ID: 463965 Wall time: 1.0015 seconds Process running with session ID 13816 Original token count: 18 Output: Success. Updated the following files: M /app/s"
+   ],
+   [
+    137,
+    "exec_command",
+    "ce + 0.0049).rsqrt(), count * (mean_penalty + variance_penalty)\\n@@\\n-def prediction_loss(hidden, inputs, labels, weight, bias, vocabulary):\\n+def prediction_loss(features, inputs, label",
+    "Chunk ID: fd2678 Wall time: 1.0013 seconds Process running with session ID 11668 Original token count: 18 Output: Success. Updated the following files: M /app/s"
+   ]
+  ]
+ }
+}

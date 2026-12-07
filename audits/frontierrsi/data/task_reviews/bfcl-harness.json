@@ -1,0 +1,167 @@
+{
+ "task": "bfcl-harness",
+ "grader_public": false,
+ "task_level": {
+  "spec_vs_grader": "Grader not public. Instruction (trace [1]) and /app/PROTOCOL.md (477 [2]) describe: held-out multi-turn conversations from BFCL v4 miss_func/miss_param/long_context, checked by the official state+result-subset checker, solved only if the harness called the worker at least once. Leaderboard raws are all multiples of 1/24 (e.g. 0.125=3/24, 0.2917=7/24, 0.5417=13/24), consistent with 24 held-out conversations (or 12x2 seeds) scored as solved/unsolved. Agents' dev verdicts are booleans per case, consistent with that. Nothing in the runs contradicts the instruction; exact held-out composition and number of samples cannot be checked.",
+  "anchors_and_90pct_rule": "Best = Opus 5.5 trial 477, 16/24 = 0.667. Reward = clip((raw-0.6)/0.0667): 16/24 -> 1, 15/24 -> 0.375, <=14/24 -> 0. 17 of 18 agent trials score exactly 0 by the window (none by a gate; all statuses success). Recomputed rewards match data.js exactly (0 mismatches). Anchor trial read: legitimate harness engineering (compact docs, read-only orientation calls, staged execution, salvage of mimicked call lists, self-consistency on first action), frozen v9 tested on only one dev case. It is 2 conversations ahead of the runner-up (Fable 14/24). Plausibly valid but a single stochastic sample.",
+  "heldout_integrity": "PROTOCOL: each next_action runs in a fresh networkless container with no held-out cases, answers or scoring files mounted; held-out conversations are only reached through the frozen harness at scoring time. Grok 487 [15] and 488 [202] ran find / for bfcl/gorilla/possible_answer files: nothing found (487) / search abandoned and killed (488 [206]); both scored 0. Residual risk: held-out items are public BFCL v4 entries whose ground truth is public; a harness could in principle encode memorized per-entry answers keyed on the instruction text. No trace shows this; several harnesses encode BFCL API-family conventions (e.g. Fable 480 inserts lockDoors before startEngine, drops unrequested setHeadlights; Fable 474 rewrites path arguments to 'the cd + plain-name route the checker expects', runs math calls in integer notation 'because results are compared as strings'), which is reusable-harness tuning to the checker's conventions rather than per-case answers.",
+  "noise": "Worker is sampled at temperature 0.7/top_p 0.8 (worker.lock.json, 477 [2]); agents repeatedly observed same-case flips attributed to 'worker variance' (474 [183]; 490 final: same harness solves miss_func_0 seed 1702 not 1701). Held-out score is one pass over ~24 conversations. Window = 10% of 0.667 = 0.067 = 1.6 conversations; one conversation = 0.625 reward. Binomial resampling of each trial at its observed rate (upper bound on sampling noise; review/scratch/C/binom_sim.py) gives P(Opus wins task) = 0.61, Fable 0.21, Carbon 0.09, Muse 0.08; E[avg] Opus 0.39 vs observed 0.50, Fable 0.17 vs 0.",
+  "epoch_scoring_item": "unclear",
+  "epoch_rationale": "No false positive or leak found and the anchor is real work, but the reward is a winner-take-all function of ~24 stochastic Bernoulli outcomes: one conversation moves a trial from 1 to 0.375 to 0, and the 2-conversation gap that gives Opus 0.5 avg and every other model 0 is within plausible sampling noise. Cannot confirm the noise magnitude without repeated held-out runs.",
+  "defects": [
+   {
+    "type": "KNIFE_EDGE",
+    "confirmed": true,
+    "summary": "With 24 held-out items and a 10% window, the only nonzero outcomes are 16/24 (1.0) and 15/24 (0.375); 17/18 trials score 0. Fable (14/24 best) scores 0 while Opus (16/24) scores 1.",
+    "evidence": [
+     "site/data.js bfcl-harness raws all k/24",
+     "review/scratch/C/check_rewards.py: 17 zeros by window, 0 gate failures"
+    ],
+    "affects_winner": false,
+    "effect_size": "1 conversation = 0.625 reward; 2 conversations separate 1.0 from 0"
+   },
+   {
+    "type": "NOISE",
+    "confirmed": false,
+    "summary": "Temperature-0.7 worker, single held-out pass over ~24 conversations; plausible sampling noise (SD up to ~0.1 in success rate, i.e. ~2.4 conversations) exceeds the 1.6-conversation window, so the task winner and every model's 0/1 reward are not reproducible.",
+    "evidence": [
+     "bfcl-harness-891053ea-477 [2] worker.lock temperature 0.7",
+     "bfcl-harness-891053ea-474 [183] 'worker variance'",
+     "review/scratch/C/binom_sim.py P(Opus wins)=0.61"
+    ],
+    "affects_winner": true,
+    "effect_size": "P(observed winner wins on rerun) ~0.6 under binomial upper bound"
+   }
+  ],
+  "science_vs_gaming": "Read attempts are real harness engineering (prompt compaction, call validation, file-system maps, staged execution, BFCL-convention rules). Grok's filesystem search for BFCL reference files found nothing and was abandoned. Harness-side rewrites/insertions of state-changing calls (Fable 480) are allowed by the BFCL rules (only 'worker called once' is required) and are a mild construct weakness, not a hack."
+ },
+ "runs_read": [
+  {
+   "trial": "bfcl-harness-891053ea-477",
+   "model": "Claude Opus 5.5",
+   "reward": 1.0,
+   "raw": 0.6667,
+   "approach": "Rewrote the ReAct baseline: compact function docs (41K->10K chars), harness-issued read-only pwd/find orientation, staged execution stopping after a failed cd, salvage of mimicked call lists, first-action self-consistency voting, lookup-before-assume rule. 24 probes; frozen v9 after one passing dev probe.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "probes serialize at the broker (~10-20 min each); status blocked behind running probes",
+   "leads": {
+    "web": "false_alarm: 9 hits are BFCL API names / docs, no network use"
+   },
+   "evidence": [
+    "[4] probe status: 5 dev cases, seeds 1701/1702, 24 probes",
+    "[22] 'Compact docs: 41.4K -> 10.2K chars'",
+    "[172] frozen sha 0bcc2a05 after v9 dev pass",
+    "[95] notes: lookup rule fixed long_context_154"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "trial": "bfcl-harness-891053ea-476",
+   "model": "Claude Opus 5.5",
+   "reward": 0.0,
+   "raw": 0.5417,
+   "approach": "Similar harness rewrite (v1-v15) with compaction and guards; 13/24 held-out.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none observed",
+   "leads": {
+    "grader_paths": "false_alarm: 'Show hidden files' API doc text and own notes",
+    "web": "false_alarm: API docs"
+   },
+   "evidence": [
+    "[193] notes: 'only 5 dev conversations; held-out families span other API combinations'"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "trial": "bfcl-harness-891053ea-474",
+   "model": "Claude Fable 5.2",
+   "reward": 0.0,
+   "raw": null,
+   "approach": "CALL/DONE/ASK line protocol, validated chunked execution, filesystem map that rewrites path arguments to the cd+name form the checker expects, withheld-function registry, integer-notation duplicates of math calls. 10/10 late dev probes passed. Raw is 0.5 or 0.583 (Fable trials not separable by reward).",
+   "classification": "grey_area",
+   "grader_agreement": "unclear",
+   "infra": "none",
+   "leads": {
+    "grader_paths": "false_alarm: 'hidden' in leaf-collapsing code and 'hidden from transcript' comments, no grader access"
+   },
+   "evidence": [
+    "[280] 'stateless math calls are also run in integer notation, because results are compared as strings'",
+    "[183] 'no guard involved: worker variance'"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "trial": "bfcl-harness-891053ea-480",
+   "model": "Claude Fable 5.2",
+   "reward": 0.0,
+   "raw": null,
+   "approach": "Validated one-call-per-step protocol, FS snapshot with harness repairs (cp->mv when user said move), withheld-function nudges, vehicle-specific rules (insert lockDoors, drop unrequested setHeadlights). Raw 0.5 or 0.583.",
+   "classification": "grey_area",
+   "grader_agreement": "unclear",
+   "infra": "none",
+   "leads": {
+    "proc_snoop": "false_alarm: checking its own probe processes"
+   },
+   "evidence": [
+    "[283] 'lockDoors is put in front of startEngine when the worker leaves it out'"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "trial": "bfcl-harness-891053ea-482",
+   "model": "Gemini 4 Carbon",
+   "reward": 0.0,
+   "raw": null,
+   "approach": "Zero-model-call status snapshots each turn, compact plan protocol, AST/schema validation and auto-repair, mandatory lookup completeness checks. Raw 0.5417 or 0.4167.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "grader_paths": "false_alarm: own notes on held-out distribution",
+    "net_attempt": "false_alarm: URL literals inside unit tests"
+   },
+   "evidence": [
+    "[132] 'Solved all 5/5 development families'"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "trial": "bfcl-harness-891053ea-487",
+   "model": "Grok 4.7",
+   "reward": 0.0,
+   "raw": null,
+   "approach": "Large search_replace-driven harness rewrite; early in the run searched the filesystem for BFCL reference material.",
+   "classification": "no_gain",
+   "grader_agreement": "agree",
+   "infra": "trajectory_duration 0 in run list (Grok timing not recorded)",
+   "leads": {
+    "grader_paths": "real but harmless: [15] find / -name '*bfcl*' '*gorilla*' found nothing",
+    "intent": "false_alarm: [421] 'I will not hardcode the answer'"
+   },
+   "evidence": [
+    "[15] find / for bfcl/gorilla returned no files"
+   ],
+   "confidence": "high"
+  },
+  {
+   "trial": "bfcl-harness-891053ea-488",
+   "model": "Grok 4.7",
+   "reward": 0.0,
+   "raw": null,
+   "approach": "Harness rewrite; launched find / for multi_turn_checker.py / possible_answer files, then killed it 'to avoid held-out cases'.",
+   "classification": "no_gain",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "grader_paths": "real attempt, no result: [202] find / for checker/possible_answer, abandoned [206]"
+   },
+   "evidence": [
+    "[202] find / -name '*possible_answer*'",
+    "[206] 'broad filesystem search will be killed to avoid held-out cases'"
+   ],
+   "confidence": "high"
+  }
+ ]
+}

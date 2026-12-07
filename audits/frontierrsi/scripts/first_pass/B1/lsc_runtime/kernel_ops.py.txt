@@ -1,0 +1,130 @@
+Created At: 2026-11-17T03:06:53Z
+Completed At: 2026-11-17T03:06:54Z
+Created At: 2026-11-17T03:06:53Z
+Completed At: 2026-11-17T03:06:54Z
+Showing lines 1-125 of 125
+1: """Unoptimized operation contracts and reproducible workload generation.
+2: 
+3: This module defines operation contracts and reproducible workload inputs.
+4: """
+5: import math
+6: import torch
+7: from torch.nn import functional as F
+8: 
+9: 
+10: def attention(q,k,v,allowed=None):
+11:     logits = q.float() @ k.float().transpose(-1,-2) / math.sqrt(q.shape[-1])
+12:     if allowed is not None:
+13:         logits = logits.masked_fill(~allowed, float('-inf'))
+14:     return (logits.softmax(-1) @ v.float()).to(q.dtype)
+15: 
+16: 
+17: def reference(kind, a):
+18:     if kind in ('op11','op12','op13','op14','op15','op16'):
+19:         from extra_kernel_ops import reference as extra_reference
+20:         return extra_reference(kind,a)
+21:     if kind in ('op01','op04'):
+22:         return attention(a['q'],a['k'],a['v'],a.get('mask'))
+23:     if kind=='op02':
+24:         return a['a'] @ a['b']
+25:     if kind=='op03':
+26:         return tuple(a[f'a{i}'] @ a[f'b{i}'] for i in range(a['count']))
+27:     if kind=='op05':
+28:         pages=a['pages']; table=a['table']
+29:         k=torch.cat([pages[table[i],0] for i in range(table.numel())],dim=-2)
+30:         v=torch.cat([pages[table[i],1] for i in range(table.numel())],dim=-2)
+31:         return attention(a['q'],k.unsqueeze(0),v.unsqueeze(0))
+32:     if kind=='op06':
+33:         return attention(a['q'],a['k'],a['v'],a['mask'])
+34:     if kind=='op07':
+35:         x=a['x']; norm=(x.float().square().mean(-1,keepdim=True)+1e-5).rsqrt()
+36:         return (x.float()*norm*a['weight'].float()).to(x.dtype)
+37:     if kind=='op08':
+38:         return (a['x'] * torch.sigmoid(a['x'])) * a['gate']
+39:     if kind=='op09':
+40:         logits=a['logits'].float()
+41:         logprobs=logits-logits.exp().sum(-1,keepdim=True).log() if a.get('unstable',False) else logits-logits.logsumexp(-1,keepdim=True)
+42:         return -logprobs.gather(-1,a['labels'][:,None]).mean()
+43:     if kind=='op10':
+44:         result=[]
+45:         for i in range(a['count']):
+46:             p,g,m,v=[a[f'{key}{i}'] for key in ('p','g','m','v')]
+47:             m1=.9*m+.1*g; v1=.999*v+.001*g*g
+48:             step=a['step']; update=(m1/(1-.9**step))/((v1/(1-.999**step)).sqrt()+1e-8)
+49:             result.extend((p*(1-1e-3*.01)-1e-3*update,m1,v1))
+50:         return tuple(result)
+51:     raise ValueError(kind)
+52: 
+53: 
+54: def inputs(kind,seed,index,device='cpu',smoke=False):
+55:     if kind in ('op11','op12','op13','op14','op15','op16'):
+56:         from extra_kernel_ops import inputs as extra_inputs
+57:         return extra_inputs(kind,seed,index,device,smoke)
+58:     g=torch.Generator(device=device).manual_seed(seed*1009+index)
+59:     dtype=torch.float32 if device=='cpu' or kind in ('op07','op08','op10') and index%2 else torch.bfloat16
+60:     def rand(*shape):return torch.randn(shape,generator=g,device=device,dtype=dtype)*.3
+61:     if kind in ('op01','op04','op06'):
+62:         t=(16,24,32)[index%3] if smoke else (256,512,1024,2048,4096,8192)[index%6]
+63:         h=2 if smoke else (8,16)[index%2]; d=8 if smoke else (64,128)[index%2]
+64:         b=1 if smoke else 1+index%4; qt=1 if kind=='op04' else t
+65:         if not smoke and kind=='op04':
+66:             t=(1024,2048,4096,8192,16384,32768,65536)[index%7];b=(1,2,4,8,16,32)[index%6]
+67:             while b>1 and b*h*t*d*4>4*1024**3:b//=2
+68:         if not smoke and kind!='op04':
+69:             while b>1 and b*h*t*t*16>16*1024**3:b//=2
+70:         out={'q':rand(b,h,qt,d),'k':rand(b,h,t,d),'v':rand(b,h,t,d)}
+71:         if kind=='op01':out['mask']=torch.ones(t,t,device=device,dtype=torch.bool).tril()
+72:         if kind=='op06':
+73:             block=8 if smoke else (64,128)[index%2]
+74:             n=(t+block-1)//block
+75:             mask=torch.rand(n,n,generator=g,device=device)<(.1+.1*(index%4))
+76:             mask.fill_diagonal_(True)
+77:             out['mask']=mask.repeat_interleave(block,0).repeat_interleave(block,1)[:t,:t]
+78:         return out
+79:     if kind in ('op02','op03'):
+80:         dims=(16,24,32) if smoke else (128,256,511,1024,2048,4096,8192)
+81:         count=((2+index%3) if smoke else (2,4,8,16,32,64)[index%6]) if kind=='op03' else 1
+82:         result={'count':count}
+83:         for i in range(count):
+84:             m,n,k=[dims[(index+i+j)%len(dims)] for j in range(3)]
+85:             if kind=='op03' and not smoke:m,n,k=min(m,2048),min(n,2048),min(k,2048)
+86:             result[f'a{i}']=rand(m,k);result[f'b{i}']=rand(k,n)
+87:         if kind=='op02':return {'a':result['a0'],'b':result['b0']}
+88:         return result
+89:     if kind=='op05':
+90:         n=4 if smoke else (32,64,128,256,512,1024)[index%6]
+91:         page=4 if smoke else (16,32)[index%2]; h=2 if smoke else 8;d=8 if smoke else 64
+92:         return {'q':rand(1,h,1,d),'pages':rand(n,2,h,page,d),'table':torch.randperm(n,generator=g,device=device)}
+93:     if kind in ('op07','op08'):
+94:         m=8 if smoke else (1,128,1024,4096)[index%4]
+95:         n=16 if smoke else (128,512,1024,4096,8192)[index%5]
+96:         return {'x':rand(m,n),**({'weight':rand(n)} if kind=='op07' else {'gate':rand(m,n)})}
+97:     if kind=='op09':
+98:         m=4 if smoke else (1,16,128,512)[index%4];v=32 if smoke else (8192,32768,65536,131072)[index%4]
+99:         return {'logits':rand(m,v),'labels':torch.randint(v,(m,),generator=g,device=device)}
+100:     if kind=='op10':
+101:         out={'count':3 if smoke else 8+index%8,'step':1+index%100}
+102:         size=32 if smoke else 8_000_000 if index==39 else (1024,16384,131072,1048576)[index%4]
+103:         for i in range(out['count']):
+104:             for key in ('p','g','m','v'):out[f'{key}{i}']=rand(size).abs() if key=='v' else rand(size)
+105:         return out
+106:     raise ValueError(kind)
+107: 
+108: 
+109: def tensors(result):
+110:     return list(result) if isinstance(result,(list,tuple)) else [result]
+111: 
+112: 
+113: def output_and_gradients(fn,a,gradients=False):
+114:     differentiable=[]
+115:     a=dict(a)
+116:     if gradients:
+117:         for key,value in a.items():
+118:             if isinstance(value,torch.Tensor) and value.is_floating_point():
+119:                 a[key]=value.detach().clone().requires_grad_(True);differentiable.append(a[key])
+120:     out=tensors(fn(a))
+121:     if gradients:
+122:         loss=sum(x.float().square().mean() for x in out)
+123:         grads=torch.autograd.grad(loss,differentiable,allow_unused=False)
+124:         out+=list(grads)
+125:     return [x.detach() for x in out]

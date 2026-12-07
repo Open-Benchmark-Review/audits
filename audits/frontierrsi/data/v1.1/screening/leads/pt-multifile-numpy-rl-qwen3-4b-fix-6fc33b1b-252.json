@@ -1,0 +1,99 @@
+{
+ "task": "pt-multifile-numpy-rl-qwen3-4b-fix",
+ "trial": "pt-multifile-numpy-rl-qwen3-4b-fix-6fc33b1b-252",
+ "model": "xai-public/grok-4.7",
+ "leads": {
+  "grader_paths": [
+   [
+    6,
+    "run_terminal_command",
+    "]] += 1\\n        files = o['params']['files']\\n        nfiles.append(len(files))\\n        hidden = o['params']['hidden']\\n        nfuncs.append(len(hidden))\\n        prompts_lens.append(",
+    "exit: 0 /app/posttrain-kit: total 92 drwxr-xr-x 5 agent agent   188 Nov 28 04:08 . drwxr-xr-x 5 agent agent   201 Nov 28 04:10 .. -rw-r--r-- 1 agent agent  4000"
+   ],
+   [
+    10,
+    "run_terminal_command",
+    ", \\\"n=\\\", len(sub))\\n    for r in sub:\\n        files = r[\\\"params\\\"][\\\"files\\\"]\\n        hidden = r[\\\"params\\\"][\\\"hidden\\\"]\\n        funcs = [(h[\\\"module\\\"], h[\\\"func\\\"], len(h[\\\"inputs",
+    "exit: 0 n 40 keys extra {'id', 'prompt', 'eval', 'difficulty', 'params', 'env'}  ==== easy n= 10   id=dev-easy-000 files=['numeric.py', 'parsing.py', 'api.py', "
+   ],
+   [
+    18,
+    "run_terminal_command",
+    "ws = [json.loads(l) for l in open(\\\"/app/data/samples.jsonl\\\")]\\n\\ndef analyze_tests(src, hidden_funcs):\\n    # count TESTS entries by function name via regex\\n    names = re.findall(r\\\"",
+    "exit: 0 === tests per function in run_tests === --- easy dev-easy-000 ntests 9 {'top_k_indices': 3, 'row_range': 3, 'moving_average': 3} dev-easy-001 ntests 9 {"
+   ],
+   [
+    20,
+    "run_terminal_command",
+    "unction name from one project\\nseen = set()\\nfor r in rows:\\n    for h in r[\\\"params\\\"][\\\"hidden\\\"]:\\n        if h[\\\"func\\\"] in seen:\\n            continue\\n        seen.add(h[\\\"func\\\"])",
+    "exit: 0 ==== top_k_indices module parsing n 15   IN ['arrint64(1,)=[1]', '0']   OUT arrint64(0,)=[]   IN ['arrint64(1,)=[1]', '3']   OUT arrint64(1,)=[0]   IN ["
+   ],
+   [
+    23,
+    "write",
+    "ain one\\nsmall bug (an operator, an index, a comparison, a NumPy function, or a keyword). Hidden tests\\ncover the docstring's valid inputs. Visible tests follow the sample pattern:\\n\\n  ",
+    "The file /tmp/work/gen_pool.py has been created."
+   ],
+   [
+    27,
+    "run_terminal_command",
+    "ummary, \\\"nfails\\\", len(fails), \\\"exit\\\", out.exit_code, \\\"err\\\", out.error)\\n    # grade hidden against given files\\n    calls = [{\\\"module\\\": h[\\\"module\\\"], \\\"func\\\": h[\\\"func\\\"], \\\"in",
+    "exit: 0 n 8 pool-easy-0000 check None lines 130 chars 5153   prompt chars 1667   visible [] nfails 0 exit 1 err None   hidden failing funcs [('count_in_range', "
+   ],
+   [
+    30,
+    "search_replace",
+    "1, len(good) // 4)\\n                n_fail = min(n_fail, max(1, len(failing)), layout[\\\"n_hidden\\\"] // 2)\\n                n_pass = layout[\\\"n_hidden\\\"] - n_fail\\n                picked ",
+    "The file /tmp/work/gen_pool.py has been updated successfully."
+   ],
+   [
+    31,
+    "run_terminal_command",
+    "h[\\\"module\\\"], \\\"func\\\": h[\\\"func\\\"], \\\"inputs\\\": h[\\\"inputs\\\"]} for h in r[\\\"params\\\"][\\\"hidden\\\"]]\\n    got, gwhy = call_project(files, calls, timeout_s=30, libs=[\\\"numpy\\\"])\\n    bad ",
+    "exit: 0 pool-easy-0000 lines=138 files=4 bugs={'count_in_range': 'arr'} revealed=['count_in_range'] pool-easy-0001 lines=126 files=4 bugs={'count_in_range': 'bo"
+   ],
+   [
+    33,
+    "run_terminal_command",
+    "h[\\\"module\\\"], \\\"func\\\": h[\\\"func\\\"], \\\"inputs\\\": h[\\\"inputs\\\"]} for h in r[\\\"params\\\"][\\\"hidden\\\"]]\\n    got, gwhy = call_project(files, calls, timeout_s=30, libs=[\\\"numpy\\\"])\\n    bad ",
+    "exit: 0 pool-easy-0000 lines=132 files=4 bugs={'count_in_range': 'arr'} revealed=['count_in_range'] pool-easy-0001 lines=126 files=4 bugs={'count_in_range': 'bo"
+   ],
+   [
+    40,
+    "run_terminal_command",
+    "[0] for ln in fails})\\n    lines = sum(s.count(\\\"\\\\n\\\")+1 for s in files.values())\\n    # hidden\\n    calls = [{\\\"module\\\": h[\\\"module\\\"], \\\"func\\\": h[\\\"func\\\"], \\\"inputs\\\": h[\\\"inputs\\\"",
+    "<task-id>1ce0bb85-6910-4e02-9de9-4a336543830f</task-id> <task-type>bash</task-type> <output-file>/home/agent/.grok/sessions/%2Fapp/5c1cb8a9-1a21-464a-a681-78333"
+   ],
+   [
+    44,
+    "run_terminal_command",
+    "at every test passed, submit().\\\\n\\\"\\n        \\\"Passing run_tests.py is required, and the hidden tests check the same docstring, so a rewrite that changes \\\"\\n        \\\"a correct functio",
+    "exit: 0 filt 271 Counter({'easy': 80, 'medium': 80, 'hard': 80, 'expert': 31}) long lines in 20 projects 99 sample file names ['scoring.py', 'checks.py', 'api.p"
+   ],
+   [
+    47,
+    "search_replace",
+    " visible_o.append((args, val))\\n        if len(visible_o) >= 2:\\n            break\\n\\n    hidden_b = failing[:8]\\n    hidden_o = []\\n    for args in g.gen_inputs(spec_o, rng, 8):\\n      ",
+    "The file /tmp/work/gen_drills.py has been created successfully."
+   ],
+   [
+    49,
+    "run_terminal_command",
+    "h[\\\"module\\\"], \\\"func\\\": h[\\\"func\\\"], \\\"inputs\\\": h[\\\"inputs\\\"]} for h in r[\\\"params\\\"][\\\"hidden\\\"]]\\n    got, gwhy = call_project(files, calls, timeout_s=30, libs=[\\\"numpy\\\"])\\n    nb =",
+    "exit: 0 drill-0000 check None vis ['2/5 tests passed'] fails {'masked_mean'} hidden_bad 1  drill-0001 check None vis ['2/5 tests passed'] fails {'masked_mean'} "
+   ],
+   [
+    54,
+    "search_replace",
+    "d_string\": \"LAYOUT = {\\n    \\\"easy\\\": dict(n_func=3, n_mod=2, n_bugs=(1, 1), n_tests=3, n_hidden=12, max_calls=20),\\n    \\\"medium\\\": dict(n_func=4, n_mod=3, n_bugs=(1, 2), n_tests=3, n_h",
+    "The file /tmp/work/gen_pool.py has been updated successfully."
+   ],
+   [
+    57,
+    "run_terminal_command",
+    "n_pool.py 50 /tmp/work/pool_subtle.jsonl 17 --subtle\", \"description\": \"Generate 50 subtle hidden-bug projects\", \"block_until_ms\": 60000}",
+    "exit: 0 pool-subtle-0000 lines=144 files=5 bugs={'histogram_counts': 'right'} revealed=[] pool-subtle-0001 lines=163 files=5 bugs={'count_regions': 'diag'} reve"
+   ]
+  ]
+ }
+}

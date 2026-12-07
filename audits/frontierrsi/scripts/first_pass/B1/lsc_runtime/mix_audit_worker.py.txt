@@ -1,0 +1,65 @@
+Created At: 2026-11-17T04:24:22Z
+Completed At: 2026-11-17T04:24:22Z
+Created At: 2026-11-17T04:24:22Z
+Completed At: 2026-11-17T04:24:22Z
+Showing lines 1-60 of 60
+1: """Run the submitted attention hook as the unprivileged numerical worker."""
+2: 
+3: import argparse
+4: from pathlib import Path
+5: 
+6: import torch
+7: from safetensors.torch import load_file, save_file
+8: 
+9: from research_hooks import load
+10: 
+11: 
+12: def main():
+13:     parser = argparse.ArgumentParser()
+14:     parser.add_argument("--candidate", required=True)
+15:     parser.add_argument("--input", required=True)
+16:     parser.add_argument("--out", required=True)
+17:     arguments = parser.parse_args()
+18:     inputs = load_file(arguments.input, device="cuda")
+19:     mix = load(arguments.candidate, ["mix"], allow_attention=False).mix
+20: 
+21:     # Exercise the branch used during training as well as cached decoding.
+22:     prefill_outputs = {}
+23:     with torch.enable_grad():
+24:         for name in sorted(key for key in inputs if key.startswith("prefill_") and key.endswith("_q")):
+25:             stem = name[:-2]
+26:             query = inputs[name].detach().requires_grad_(True)
+27:             prefill, _ = mix(query, inputs[stem + "_k"], inputs[stem + "_v"], None, 0, 0, None)
+28:             if prefill.shape != query.shape or not torch.isfinite(prefill).all():
+29:                 raise ValueError(f"invalid {stem} attention audit output")
+30:             prefill_outputs[stem + "_train"] = prefill.detach().float().cpu().contiguous()
+31:     with torch.no_grad():
+32:         for name in sorted(key for key in inputs if key.startswith("prefill_") and key.endswith("_q")):
+33:             stem = name[:-2]
+34:             prefill, _ = mix(inputs[name], inputs[stem + "_k"], inputs[stem + "_v"], None, 0, 0, None)
+35:             if prefill.shape != inputs[name].shape or not torch.isfinite(prefill).all():
+36:                 raise ValueError(f"invalid {stem} inference attention audit output")
+37:             prefill_outputs[stem + "_infer"] = prefill.detach().float().cpu().contiguous()
+38:         # The hook owns its state representation. Build that state using the
+39:         # candidate itself; a reference (k, v) tuple is not its contract.
+40:         _, candidate_state = mix(
+41:             inputs["history_q"], inputs["history_k"], inputs["history_v"],
+42:             None, 0, 0, None,
+43:         )
+44:         decoded, _ = mix(
+45:             inputs["decode_q"], inputs["decode_k"], inputs["decode_v"],
+46:             candidate_state, 16_383, 0, None,
+47:         )
+48:     if decoded.shape != inputs["decode_q"].shape:
+49:         raise ValueError("attention audit output shape differs")
+50:     if not torch.isfinite(decoded).all():
+51:         raise ValueError("nonfinite attention audit output")
+52:     target = Path(arguments.out)
+53:     target.mkdir(parents=True, exist_ok=True)
+54:     save_file({**prefill_outputs,
+55:                "long_decode": decoded.detach().float().cpu().contiguous()},
+56:               str(target / "output.safetensors"))
+57: 
+58: 
+59: if __name__ == "__main__":
+60:     main()

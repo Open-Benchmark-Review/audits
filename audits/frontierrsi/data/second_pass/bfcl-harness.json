@@ -1,0 +1,20 @@
+{
+ "task": "bfcl-harness",
+ "first_pass": "unclear",
+ "defects": [
+  {
+   "type": "KNIFE_EDGE",
+   "result": "REJECTED",
+   "evidence": "Only the documented 90%-of-best rule applied to k/24 raws: 16/24 gives 1, 15/24 gives 0.375, 14/24 or lower gives 0. The grader introduces no bug and no extra threshold, and agents had no target to miss. Not counted on its own.",
+   "recomputed": "0 reward mismatches from raw. Threshold 0.600 (14.4/24). 17/18 trials score 0 by the window. Winner Opus 0.50 avg on reward and also on mean raw (0.604 vs Fable 0.542)."
+  },
+  {
+   "type": "NOISE",
+   "result": "REJECTED",
+   "evidence": "Re-grading is reproducible. The unmodified baseline (sha dabe6be1147a) run on the same case and seed 1701 in separate trial containers gives identical verdicts and identical token counts on all 5 dev cases: base_2 in 478/482/489 (85948 in, 269 out), base_52 in 482/483/489, long_context_154 in 482/483/489, miss_func_0 in 480/482/483/485/489 (48456 in), miss_param_101 in 482/483/489. 480 ran harness 5182131b3bd8 on base_2/1701 twice: identical (55729 in). The worker is seeded per (case, seed). The 'worker variance' flips the agents saw are across seeds or harness versions (474 [183]: h2f s1702 vs s1701), not reruns. The binomial P(Opus wins)=0.61 models drawing new items or seeds (test-set sampling), not rerun noise. It is statistical only.",
+   "recomputed": "Of 36 single-item +/-1 perturbations of any trial, none changes the winner. 8 of about 120 dev episodes hit the 600 s wall limit, the only regime where timing could break determinism. No observed instance."
+  }
+ ],
+ "outcome": "does_not_count",
+ "note": "Rewards reproduce, the anchor is real engineering, and direct evidence shows the same harness on the same case and seed reproduces exactly across containers. The remaining concern is ordinary small-test-set sampling plus the documented 90% rule, which the counting rule does not count."
+}

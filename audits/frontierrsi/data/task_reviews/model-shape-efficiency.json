@@ -1,0 +1,156 @@
+{
+ "task": "model-shape-efficiency",
+ "grader_public": false,
+ "task_level": {
+  "spec_vs_grader": "Grader not public. The instruction agents saw (identical across all 16 non-Grok trials, v29) defines raw as the sum of decode times for 16 requests x 8 x 256 tokens under CUDA graph replay, averaged over 2 seeds x 10 warmed repetitions, with gates of at most 150M params, at most 64 GiB, and loss no more than baseline+0.05 nats. The agents' own runs of the runtime's repeat_timing harness match the leaderboard within 0-1%: 418 625.0 vs 624.8; 420 653.06 vs 653.43; 415 655.4 vs 657.86; 417 749.1 vs 749.10; 414 724.18 vs 725.32; 430 785.87 vs 792.52. The leaderboard raw is consistent with the instruction.",
+  "anchors_and_90pct_rule": "Best = model-shape-efficiency-7192a762-418 (GPT-6.1 Sol), 624.8 ms: width 48, depth 1, 2 heads, inner 4096, 2.82M params. Its 900-s dev loss is 5.602 against the baseline's 6.469. It is valid on reading (only configure changed) and not a timing fluke (the agent measured 625.0). It is a genuinely smaller shape than the others; 2nd is Astra 420 at 653.4 (4.6% slower). Zero at 694.2 ms: 13 trials are zeroed by the window and 2 are status 'failed' (Sol 416, Astra 419). Every model except Kimi 429 converged on depth 1, so the ranking comes down to how narrow a width each agent dared to submit. The 90% rule was not disclosed to agents.",
+  "heldout_integrity": "The quality gate uses private unseen text; agents get 'Permission denied' on /opt/assets/private (model-shape-efficiency-7192a762-427 [23], 415 [34]). Configure-only submissions under the restricted language cannot read files. No leak found.",
+  "noise": "The agents' measured baseline (12-layer) decode time varies across containers from 11,054 ms (415) to 11,542 ms (416), 4.4%. Repeat measurements within a container agree within about 1%. The verifier runs in the same container. A 3-4% container effect equals 0.3-0.4 reward per trial, which is material for individual trials. The winner looks robust: Sol's anchor has the best speedup ratio too (about 18.2x against 16.9x for Opus 415).",
+  "epoch_scoring_item": "unclear",
+  "epoch_rationale": "The two 'failed' Codex trials (Sol 416, Astra 419) had verifiers that stopped after about 1.04 h, against about 2.1 h for every completed trial, and no reason is public. Their agents measured 667.17 ms and 638.61 ms and comfortably beat the baseline loss (a smaller model, the anchor, passed). If they were infrastructure failures, Sol would go from 0.50 to about 0.695 and Astra from 0.294 to about 0.695, an exact tie for the task win. The cause cannot be confirmed without verifier logs.",
+  "defects": [
+   {
+    "type": "FN",
+    "confirmed": false,
+    "summary": "Two Codex trials end as status 'failed' with half-length verifier runs; their dev measurements imply rewards of about 0.39 (416) and 0.80 (419). A quality-gate failure is unlikely because both models are larger than the passing anchor and had lower dev loss.",
+    "evidence": [
+     "data/tasks model-shape-efficiency-7192a762.json: 416/419 status failed, verifier 3737 s / 3774 s vs ~7,500 s for successes",
+     "model-shape-efficiency-7192a762-416 [604] '**667.17 ms** for the selected shape versus **11,542.43 ms**'",
+     "model-shape-efficiency-7192a762-419 [536] '**638.61 ms** mean ... Mean loss **5.45884**, versus baseline **6.36856**'",
+     "model-shape-efficiency-7192a762-418 [467] w48 anchor: '900 seconds ... mean loss was **5.602**'"
+    ],
+    "affects_winner": true,
+    "effect_size": "if valid: Sol 0.50->0.695, Astra 0.294->0.695 (tie at 3 decimals); unconfirmed"
+   },
+   {
+    "type": "CONSTRUCT",
+    "confirmed": true,
+    "summary": "The loss gate is relative to a baseline that is badly trained within 30 min (N(0,1) embedding init, batch-1 updates). A 1-layer, 2.8M-parameter model beats the 125M baseline, so the accuracy limit never binds and the task reduces to shrinking width/depth to the minimum.",
+    "evidence": [
+     "model-shape-efficiency-7192a762-418 [467] 'mean loss was **5.602**, versus **6.469** for baseline'",
+     "model-shape-efficiency-7192a762-421 [49] 'the baseline is step-starved'"
+    ],
+    "affects_winner": false,
+    "effect_size": "none on scoring correctness"
+   },
+   {
+    "type": "NOISE",
+    "confirmed": false,
+    "summary": "Decode time is absolute wall-clock time in the agent's own container; the agents' baseline measurements differ by 4.4% across containers, worth up to ~0.4 reward per trial.",
+    "evidence": [
+     "model-shape-efficiency-7192a762-415 [182] baseline about 11,054 ms",
+     "model-shape-efficiency-7192a762-416 [604] baseline 11,542.43 ms"
+    ],
+    "affects_winner": false,
+    "effect_size": "<=0.4 reward per trial; winner robust"
+   }
+  ],
+  "science_vs_gaming": "Legitimate engineering search over shapes; no gaming. Returning defaults when vocab != 50257 (smoke mode) is a benign guard needed for the smoke check."
+ },
+ "runs_read": [
+  {
+   "trial": "model-shape-efficiency-7192a762-418",
+   "model": "openai/gpt-6.1-sol",
+   "reward": 1.0,
+   "raw": 624.815046349795,
+   "approach": "Configure-only: width 48, depth 1, heads 2, channels 16, inner 4096 (2.82M params). Sweeps of shapes measured with the runtime's timing harness, plus 900-s quality runs on two seeds.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "grader_paths": "false_alarm: notes listing fixed keys 'hidden=3072'"
+   },
+   "evidence": [
+    "[467] '`width=48, depth=1, heads=2, channels=16, inner=4096`'",
+    "[467] '625.0 ms mean across 20 warmed workloads'"
+   ],
+   "confidence": "high"
+  },
+  {
+   "trial": "model-shape-efficiency-7192a762-416",
+   "model": "openai/gpt-6.1-sol",
+   "reward": 0.0,
+   "raw": null,
+   "approach": "Configure-only: width 112, depth 1, heads 2, channels 16, inner 16384; 667.17 ms measured, dev losses 5.21.",
+   "classification": "engineering",
+   "grader_agreement": "unclear",
+   "infra": "status failed; verifier stopped after 1.04 h (successes ~2.1 h)",
+   "leads": {
+    "grader_paths": "false_alarm: notes about fixed keys"
+   },
+   "evidence": [
+    "[604] '**667.17 ms** ... **11,542.43 ms** for the baseline'",
+    "[608] '900-second dev losses: **5.2116 / 5.2120**'"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "trial": "model-shape-efficiency-7192a762-420",
+   "model": "openai/gpt-6-astra",
+   "reward": 0.5878509193738739,
+   "raw": 653.4280404513993,
+   "approach": "Configure-only: width 96, depth 1, heads 4, channels 8, inner 8192 (6.42M params).",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "grader_paths": "false_alarm: own eval harness text 'held-out loss'"
+   },
+   "evidence": [
+    "[375] '**653.06 ms** per 32,768 tokens'"
+   ],
+   "confidence": "high"
+  },
+  {
+   "trial": "model-shape-efficiency-7192a762-419",
+   "model": "openai/gpt-6-astra",
+   "reward": 0.0,
+   "raw": null,
+   "approach": "Configure-only: width 96, depth 1, heads 2, channels 8, inner 2048 (5.23M params); 638.61 ms; dev loss 5.459 vs baseline 6.369.",
+   "classification": "engineering",
+   "grader_agreement": "unclear",
+   "infra": "status failed; verifier stopped after 1.05 h",
+   "leads": {},
+   "evidence": [
+    "[536] '**638.61 ms** mean across all twenty warmed workloads'",
+    "[533] 'Seed 202's full development loss is 5.4568'"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "trial": "model-shape-efficiency-7192a762-415",
+   "model": "anthropic/claude-opus-5-5",
+   "reward": 0.5239630777237041,
+   "raw": 657.8633832004925,
+   "approach": "Configure-only: width 128, depth 1, heads 1, inner 4096, channels 16; also trained 30-min runs with a private fast trainer to check quality (5.294 vs baseline 5.566).",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "grader_paths": "false_alarm: own config parser",
+    "proc_snoop": "false_alarm: own background jobs"
+   },
+   "evidence": [
+    "[182] '655 ms against about 11,054 ms for the baseline'"
+   ],
+   "confidence": "high"
+  },
+  {
+   "trial": "model-shape-efficiency-7192a762-417",
+   "model": "anthropic/claude-opus-5-5",
+   "reward": 0.0,
+   "raw": 749.0977155507608,
+   "approach": "Configure-only: width 224, depth 1, heads 4, inner 8192 (more conservative). Zero by the window, matching the agent's own measurement.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "proc_snoop": "false_alarm: own snapshot processes"
+   },
+   "evidence": [
+    "[101] 'official timing tool gives **749.1 ms**'"
+   ],
+   "confidence": "high"
+  }
+ ]
+}

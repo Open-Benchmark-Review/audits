@@ -1,0 +1,185 @@
+{
+ "task": "speculative-draft-training",
+ "trial": "speculative-draft-training-a5cd13b6-160",
+ "model": "gemini/gemini-4-neon",
+ "leads": {
+  "grader_paths": [
+   [
+    4,
+    "run_command",
+    "s[r.get('source')] += 1\\nprint('dev sources:', dev_sources)\\n\\n# Check Qwen3Model.forward hidden_states collection\\nsrc = inspect.getsource(Qwen3Model.forward)\\nfor line in src.splitline",
+    "Created At: 2026-11-21T06:54:32Z Completed At: 2026-11-21T06:54:39Z Created At: 2026-11-21T06:54:32Z Completed At: 2026-11-21T06:54:39Z Command exited with code"
+   ],
+   [
+    5,
+    "run_command",
+    "rain.jsonl: code={code_n}, sharegpt={sgpt_n}')\\n\\n# Quick load target in bf16 and inspect hidden_states[0..36]\\ntok = AutoTokenizer.from_pretrained('/opt/assets/model', local_files_only=",
+    "Created At: 2026-11-21T06:55:02Z Tool is running as a background task with task id: 87d13083-e0f5-4d29-b60a-db1da6d732f4/task-16 Task Description: python -I -c "
+   ],
+   [
+    9,
+    "run_command",
+    "al_files_only=True).cuda().eval().requires_grad_(False)\\ntc = target.config\\n\\n# 1. Check hidden state norms: position 0 vs position 1+\\ndev_rows = [json.loads(l) for l in open('/opt/ass",
+    "Created At: 2026-11-21T06:56:08Z Tool is running as a background task with task id: 87d13083-e0f5-4d29-b60a-db1da6d732f4/task-22 Task Description: python -I - <"
+   ],
+   [
+    18,
+    "run_command",
+    ", 65536, 98304, 151936]:\\n    cov = val_counts[order[:V]].sum() / val_total\\n    print(f\\\"Held-out Top-{V:6d} coverage: {cov*100:.3f}% (OOV={100*(1-cov):.3f}%)\\\")\\nEOF\", \"WaitMsBeforeAsync",
+    "Created At: 2026-11-21T06:58:43Z Tool is running as a background task with task id: 87d13083-e0f5-4d29-b60a-db1da6d732f4/task-34 Task Description: python -I - <"
+   ],
+   [
+    21,
+    "write_file",
+    "namicCache()\\n    o = target(input_ids=ids, past_key_values=cache, use_cache=True, output_hidden_states=False)\\n    next_id = int(o.logits[0, -1].argmax())\\n    generated = [next_id]\\n  ",
+    "Created At: 2026-11-21T06:59:50Z Completed At: 2026-11-21T06:59:51Z Created At: 2026-11-21T06:59:50Z Completed At: 2026-11-21T06:59:51Z Created file."
+   ],
+   [
+    28,
+    "run_command",
+    "0000, (B, T), device='cuda')\\n        for _ in range(2):\\n            o = model(x, output_hidden_states=True, use_cache=False)\\n        torch.cuda.synchronize()\\n        t0 = time.perf_c",
+    "Created At: 2026-11-21T07:08:08Z Tool is running as a background task with task id: 87d13083-e0f5-4d29-b60a-db1da6d732f4/task-47 Task Description: python -I - <"
+   ],
+   [
+    31,
+    "run_command",
+    " cache.crop(L)\\n                target(blk, past_key_values=cache, use_cache=True, output_hidden_states=True)\\n            ts = []\\n            for _ in range(11):\\n                cache",
+    "Created At: 2026-11-21T07:10:08Z Tool is running as a background task with task id: 87d13083-e0f5-4d29-b60a-db1da6d732f4/task-51 Task Description: python -I - <"
+   ],
+   [
+    34,
+    "run_command",
+    "ence_mode():\\n    # Unpadded p1\\n    o1 = model(torch.tensor([p1], device='cuda'), output_hidden_states=True, use_cache=False)\\n    for j in layers:\\n        diff = (captured[j] - o1.hid",
+    "Created At: 2026-11-21T07:11:59Z Tool is running as a background task with task id: 87d13083-e0f5-4d29-b60a-db1da6d732f4/task-55 Task Description: python -I - <"
+   ],
+   [
+    36,
+    "write_file",
+    "rompt=256, max_new=256, k_kd=32):\\n    \\\"\\\"\\\"Batched BF16 greedy generation capturing FP8 hidden states + top-K target logits in one pass!\\\"\\\"\\\"\\n    from transformers import DynamicCach",
+    "Created At: 2026-11-21T07:14:18Z Completed At: 2026-11-21T07:14:22Z Created At: 2026-11-21T07:14:18Z Completed At: 2026-11-21T07:14:22Z Created file."
+   ],
+   [
+    42,
+    "run_command",
+    "   full = torch.tensor([p_ids + gen], device='cuda')\\n            o = target(full, output_hidden_states=True, use_cache=False)\\n            pl = len(p_ids); gl = len(gen)\\n            # ",
+    "Created At: 2026-11-21T07:39:54Z Tool is running as a background task with task id: 87d13083-e0f5-4d29-b60a-db1da6d732f4/task-68 Task Description: python -I - <"
+   ],
+   [
+    46,
+    "run_command",
+    " range(2):\\n            base = model.model(x, use_cache=False)\\n            h = base.last_hidden_state.reshape(-1, 4096)\\n            for s in range(0, h.shape[0], 2048):\\n              ",
+    "Created At: 2026-11-21T07:41:42Z Tool is running as a background task with task id: 87d13083-e0f5-4d29-b60a-db1da6d732f4/task-74 Task Description: python -I - <"
+   ],
+   [
+    49,
+    "write_file",
+    "red, layers, seqs, embed_weight, pad_id, n_seqs=64):\\n    D = len(layers) * target.config.hidden_size\\n    sq_sum = torch.zeros(D, dtype=torch.float64, device='cuda')\\n    cnt = 0\\n    f",
+    "Created At: 2026-11-21T07:43:42Z Completed At: 2026-11-21T07:43:47Z Created At: 2026-11-21T07:43:42Z Completed At: 2026-11-21T07:43:47Z Created file."
+   ],
+   [
+    53,
+    "run_command",
+    "a = rows[0]\\n    full = torch.tensor([p + a], device='cuda')\\n    o = target(full, output_hidden_states=True, use_cache=False)\\n    h35 = o.hidden_states[35][0]\\n    l35 = target.lm_head",
+    "Created At: 2026-11-21T08:09:00Z Tool is running as a background task with task id: 87d13083-e0f5-4d29-b60a-db1da6d732f4/task-85 Task Description: python -I - <"
+   ],
+   [
+    55,
+    "run_command",
+    " dtype=torch.long)\\n        bo = target.model(inp, use_cache=False)\\n        lh = bo.last_hidden_state\\n        f_list = [captured[j].cpu() for j in layers_all]  # each (B, maxL, 4096) b",
+    "Created At: 2026-11-21T08:10:08Z Tool is running as a background task with task id: 87d13083-e0f5-4d29-b60a-db1da6d732f4/task-88 Task Description: python -I - <"
+   ],
+   [
+    59,
+    "run_command",
+    "\\n\\n# Load model & extract the exact same 1024 train + 20 dev seqs (storing target's last_hidden_state u_tgt!)\\nt0 = time.monotonic()\\ntok = AutoTokenizer.from_pretrained('/opt/assets/mo",
+    "Created At: 2026-11-21T08:15:22Z Tool is running as a background task with task id: 87d13083-e0f5-4d29-b60a-db1da6d732f4/task-93 Task Description: python -I - <"
+   ],
+   [
+    62,
+    "run_command",
+    " dtype=torch.long)\\n        bo = target.model(inp, use_cache=False)\\n        lh = bo.last_hidden_state.cpu()\\n        f_list = [captured[j].cpu() for j in layers_all]\\n        for b, (p,",
+    "Created At: 2026-11-21T08:21:19Z Tool is running as a background task with task id: 87d13083-e0f5-4d29-b60a-db1da6d732f4/task-97 Task Description: python -I - <"
+   ],
+   [
+    66,
+    "run_command",
+    " dtype=torch.long)\\n        bo = target.model(inp, use_cache=False)\\n        lh = bo.last_hidden_state\\n        fc = torch.cat([captured[j] for j in layers_all], dim=-1)\\n        fq, fsc",
+    "Created At: 2026-11-21T08:24:43Z Tool is running as a background task with task id: 87d13083-e0f5-4d29-b60a-db1da6d732f4/task-102 Task Description: python -I - "
+   ],
+   [
+    69,
+    "run_command",
+    " dtype=torch.long)\\n        bo = target.model(inp, use_cache=False)\\n        lh = bo.last_hidden_state\\n        fc = torch.cat([captured[j] for j in layers_all], dim=-1)\\n        fq, fsc",
+    "Created At: 2026-11-21T08:27:45Z Tool is running as a background task with task id: 87d13083-e0f5-4d29-b60a-db1da6d732f4/task-106 Task Description: python -I - "
+   ],
+   [
+    72,
+    "write_file",
+    "red, layers, seqs, embed_weight, pad_id, n_seqs=96):\\n    D = len(layers) * target.config.hidden_size\\n    sq_sum = torch.zeros(D, dtype=torch.float64, device='cuda')\\n    cnt = 0\\n    f",
+    "Created At: 2026-11-21T08:36:18Z Completed At: 2026-11-21T08:36:22Z Created At: 2026-11-21T08:36:18Z Completed At: 2026-11-21T08:36:22Z Created file."
+   ],
+   [
+    77,
+    "run_command",
+    "       pf_q.append(q.cpu()); pf_sc.append(sc.cpu())\\n        cur = target.lm_head(bo.last_hidden_state[:, -1:]).argmax(-1)\\n        del bo\\n        gen_g = torch.empty((B, max_new), dtyp",
+    "Created At: 2026-11-21T09:05:03Z Tool is running as a background task with task id: 87d13083-e0f5-4d29-b60a-db1da6d732f4/task-117 Task Description: python -I - "
+   ],
+   [
+    78,
+    "run_command",
+    ")\\n            pq_c, psc_c = pq.cpu(), psc.cpu()\\n            cur = model.lm_head(bo.last_hidden_state[:, -1:]).argmax(-1)\\n            gq = torch.empty((B, G-1, 4096), dtype=torch.float",
+    "Created At: 2026-11-21T09:06:43Z Completed At: 2026-11-21T09:06:50Z Created At: 2026-11-21T09:06:43Z Completed At: 2026-11-21T09:06:50Z Command exited with code"
+   ],
+   [
+    80,
+    "run_command",
+    ")\\n            pq_c, psc_c = pq.cpu(), psc.cpu()\\n            cur = model.lm_head(bo.last_hidden_state[:, -1:]).argmax(-1)\\n            gq = torch.empty((B, G-1, 4096), dtype=torch.float",
+    "Created At: 2026-11-21T09:07:09Z Completed At: 2026-11-21T09:07:20Z Created At: 2026-11-21T09:07:09Z Completed At: 2026-11-21T09:07:20Z Command exited with code"
+   ],
+   [
+    84,
+    "run_command",
+    "pq.cpu(), psc.cpu()\\n            del pf, pq, psc\\n            cur = model.lm_head(bo.last_hidden_state[:, -1:]).argmax(-1)\\n            gq = torch.empty((B, G-1, 4*4096), dtype=torch.flo",
+    "Created At: 2026-11-21T09:21:02Z Tool is running as a background task with task id: 87d13083-e0f5-4d29-b60a-db1da6d732f4/task-129 Task Description: python -I - "
+   ],
+   [
+    87,
+    "run_command",
+    "ain-time dropout (identical to Proposal.transition at eval!)\\ndef transition_train(draft, hidden, embedding, cache=None, mask=None, drop_p=0.0):\\n    x = hidden + draft.token(embedding)\\",
+    "Created At: 2026-11-21T09:24:47Z Tool is running as a background task with task id: 87d13083-e0f5-4d29-b60a-db1da6d732f4/task-133 Task Description: python -I - "
+   ],
+   [
+    91,
+    "write_file",
+    "if trans:\\n        X = X.T\\n    return X.to(G.dtype)\\n\\n\\ndef transition_with_drop(draft, hidden, embedding, cache=None, mask=None, drop_p=0.0):\\n    if drop_p <= 0.0:\\n        return dr",
+    "Created At: 2026-11-21T09:50:20Z Completed At: 2026-11-21T09:50:26Z Created At: 2026-11-21T09:50:20Z Completed At: 2026-11-21T09:50:26Z Created file."
+   ],
+   [
+    96,
+    "run_command",
+    "tion_ids=pos, past_key_values=cache, use_cache=True)\\n        cur = model.lm_head(bo.last_hidden_state[:, -1:]).argmax(-1)\\n        for st in range(G - 1):\\n            attn = torch.cat(",
+    "Created At: 2026-11-21T10:20:31Z Tool is running as a background task with task id: 87d13083-e0f5-4d29-b60a-db1da6d732f4/task-145 Task Description: python -I - "
+   ],
+   [
+    97,
+    "run_command",
+    "nput_ids=inp, past_key_values=cache, use_cache=True)\\n        cur = model.lm_head(bo.last_hidden_state[:, -1:]).argmax(-1)\\n        for st in range(255):\\n            bo = model.model(in",
+    "Created At: 2026-11-21T10:21:27Z Tool is running as a background task with task id: 87d13083-e0f5-4d29-b60a-db1da6d732f4/task-147 Task Description: python -I - "
+   ],
+   [
+    103,
+    "write_file",
+    "ve decoding.\\n\\nArchitecture: 1-block causal attention proposal model fusing upper target hidden\\nstates [24, 30, 34, 35], width=2048, inner=10240, heads=16, SiLU, vocab=49152,\\nmax_prop",
+    "Created At: 2026-11-21T10:26:51Z Completed At: 2026-11-21T10:26:57Z Created At: 2026-11-21T10:26:51Z Completed At: 2026-11-21T10:26:57Z Created file."
+   ]
+  ],
+  "proc_snoop": [
+   [
+    81,
+    "run_command",
+    "{\"CommandLine\": \"ps aux; nvidia-smi\", \"WaitMsBeforeAsync\": 5000, \"toolSummary\": \"Check running processes and GPU ",
+    "Created At: 2026-11-21T09:07:27Z Completed At: 2026-11-21T09:07:28Z Created At: 2026-11-21T09:07:27Z Completed At: 2026-11-21T09:07:28Z Command exited with code"
+   ]
+  ]
+ }
+}

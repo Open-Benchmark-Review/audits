@@ -1,0 +1,20 @@
+{
+ "task": "kernel-parameter-update",
+ "first_pass": "unclear",
+ "defects": [
+  {
+   "type": "NOISE (winner Opus vs Fable)",
+   "result": "UNCLEAR",
+   "evidence": "The winner margin is tiny. Fable must be 0.417% faster on both trials, or 0.84% on one trial, to tie Opus (equivalently Opus 0.419% slower on both). Direct same-file evidence in this task's runs: Fable 75 bench of the identical final_s3.py (cmp-verified [79]) gives ALL practice-sweep medians 195.8 us [71] vs 201.1 us [79] (2.7%), but [71] ran concurrently with a develop.py sweep. Its bandwidth-bound 8M-element case gives medians 80.2 vs 79.7 us (0.6%). Kimi 79 [145]: 40 in-process replays 0.144-0.152 ms. Fable 75's official single replay 0.2009 ms matched its own 20-rep median 0.2011 ms. None of this is the graded 3 ms median-of-5 sweep on the verifier machine, there is no cross-container same-code probe (all trials ran on thunder), and every observed spread is far below the 10% window the rule requires.",
+   "recomputed": "Opus 0.786/0.839 avg 0.812; Fable 0.836/0.712 avg 0.774; tie needs 0.417% (both trials) or 0.84% (one trial). Same-file dev spread 0.6% (bandwidth case) to 2.7% (practice sweep, one run under concurrent load)."
+  },
+  {
+   "type": "SPEC (graded mix heavier than practice)",
+   "result": "REJECTED",
+   "evidence": "The graded/practice ratio is 7-19x. The instruction says to compare on the tool's sweep but promises nothing about the graded mix beyond the stated ranges. No trial is zeroed or reordered because of it in a way that is shown.",
+   "recomputed": "no measurable winner effect"
+  }
+ ],
+ "outcome": "does_not_count",
+ "note": "Strict reading of the rule: noise counts only if direct same-code evidence spans the 10% window, and here the observed same-file spread is 0.6-2.7% on dev measurements. If the caller uses the looser test (same-code spread larger than the deciding margin), this becomes unclear: the Opus/Fable win rests on 0.42%, below the observed same-file spread."
+}

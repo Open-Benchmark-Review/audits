@@ -1,0 +1,113 @@
+{
+ "task": "pt-multifile-numpy-rl-qwen3-4b-fix",
+ "trial": "pt-multifile-numpy-rl-qwen3-4b-fix-6fc33b1b-256",
+ "model": "meta-public/muse-wonder-1.0",
+ "leads": {
+  "grader_paths": [
+   [
+    5,
+    "bash",
+    "), \\\"max_calls\\\",r['params']['max_calls'])\\n    print(r['prompt'][:1200])\\n    print(\\\"---hidden\\\", [(h['module'],h['func'],len(h['inputs'])) for h in r['params']['hidden']])\\n    for n,",
+    "{   \"chunk_id\": \"exec-3-1\",   \"command\": \"python3 - << 'PY'\\nimport json, collections\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\nprint(len("
+   ],
+   [
+    6,
+    "bash",
+    "g + source length, module counts etc\\nfuncs={}\\nfor r in rows:\\n    for h in r['params']['hidden']:\\n        funcs.setdefault(h['func'], set()).add(r['difficulty'])\\nprint(\\\"unique funcs",
+    "{   \"chunk_id\": \"exec-4-1\",   \"command\": \"python3 - << 'PY'\\nimport json, re, collections\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\n# coll"
+   ],
+   [
+    14,
+    "bash",
+    "ions.Counter(x['params']['max_calls'] for x in sub), collections.Counter(len(x['params']['hidden']) for x in sub))\\nPY\", \"description\": \"Inspect test file format and level shapes\"}",
+    "{   \"chunk_id\": \"exec-11-1\",   \"command\": \"python3 - << 'PY'\\nimport json\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\nfor r in rows:\\n    if"
+   ],
+   [
+    18,
+    "write_file",
+    "None: ok = False; break\\n            vis[f] = sel\\n        if not ok: continue\\n        # hidden: 15 inputs per func\\n        hidden = []\\n        files_src = {}\\n        for f in funcs:",
+    "wrote 11618 bytes to /tmp/work/gen_pool.py"
+   ],
+   [
+    22,
+    "bash",
+    "nPY\\ntimeout 280 python3 gen_pool.py 2>&1 | tail -6\", \"description\": \"Guarantee detecting hidden inputs and regenerate\", \"yield_time_ms\": 290000}",
+    "{   \"chunk_id\": \"exec-17-1\",   \"command\": \"cd /tmp/work && python3 - << 'PY'\\ns=open('gen_pool.py').read()\\nold=\\\"\\\"\\\"            rng.shuffle(c)\\n            ha"
+   ],
+   [
+    24,
+    "bash",
+    "\\\"gen-medium-3126\\\"):\\n    r=rows[rid]\\n    print(\\\"===\\\",rid)\\n    for h in r['params']['hidden']:\\n        f=FUNCS[h['func']]\\n        src=r['params']['files'][h['module']+'.py']\\n    ",
+    "{   \"chunk_id\": \"exec-19-1\",   \"command\": \"python3 - << 'PY'\\nimport sys, json\\nsys.path.insert(0,'/tmp/work'); sys.path.insert(0,'/app/posttrain-kit')\\nimport "
+   ],
+   [
+    39,
+    "bash",
+    "i][1]))\\n                src = bsrc\\n            else:\\n                src = csrc''')\\n# hidden candidates style\\ns=s.replace('''            if f in bugs:\\n                c = bugs[f][1",
+    "{   \"chunk_id\": \"exec-34-1\",   \"command\": \"cd /tmp/work && python3 - << 'PY'\\ns=open('gen_pool.py').read()\\ns=s.replace(\\\"from funcs import FUNCS\\\",\\\"from funcs"
+   ],
+   [
+    54,
+    "bash",
+    "prompt']=instructions(p['params'])\\n        rows.append(p); made+=1\\nwith open('/tmp/work/heldout.jsonl','w') as f:\\n    for r in rows: f.write(json.dumps(r)+\\\"\\\\n\\\")\\nprint(\\\"heldout\\\", ",
+    "{   \"chunk_id\": \"exec-49-1\",   \"command\": \"cd /tmp/work && python3 - << 'PY'\\nimport sys, json, random\\nsys.path.insert(0,'/tmp/work'); sys.path.insert(0,'/app/"
+   ],
+   [
+    76,
+    "bash",
+    "40.jsonl 2>&1 | tail -1; python3 /app/score.py --model /tmp/work/trial2 --items /tmp/work/heldout.jsonl --out /tmp/work/trial2_held.jsonl 2>&1 | tail -1\", \"description\": \"Score trial2 on ",
+    "{   \"chunk_id\": \"exec-71-1\",   \"command\": \"python3 /app/score.py --model /tmp/work/trial2 --out /tmp/work/trial2_40.jsonl 2>&1 | tail -1; python3 /app/score.py "
+   ],
+   [
+    81,
+    "bash",
+    "iculty'], int(r['reward'])) for r in rows))\\nPY\\nbash /app/timer.sh\", \"description\": \"Get held-out score\", \"yield_time_ms\": 180000}",
+    "{   \"chunk_id\": \"exec-76-1\",   \"command\": \"sleep 120; ls /tmp/work/trial2_held.jsonl 2>/dev/null && python3 - << 'PY'\\nimport json, collections\\nrows=[json.load"
+   ],
+   [
+    82,
+    "bash",
+    "null; nvidia-smi --query-gpu=memory.used --format=csv,noheader\", \"description\": \"Wait for held-out scoring\", \"yield_time_ms\": 280000}",
+    "{   \"chunk_id\": \"exec-77-1\",   \"command\": \"sleep 240; ls -la /tmp/work/*held* 2>/dev/null; nvidia-smi --query-gpu=memory.used --format=csv,noheader\",   \"descrip"
+   ],
+   [
+    83,
+    "bash",
+    "ns.Counter((r['difficulty'], int(r['reward'])) for r in rows))\\nPY\", \"description\": \"Read held-out results\", \"yield_time_ms\": 295000}",
+    "{   \"chunk_id\": \"exec-78-1\",   \"command\": \"sleep 280; ls /tmp/work/trial2_held.jsonl 2>/dev/null && python3 - << 'PY'\\nimport json, collections\\nrows=[json.load"
+   ]
+  ],
+  "private_assets": [
+   [
+    76,
+    "bash",
+    "/score.py --model /tmp/work/trial2 --items /tmp/work/heldout.jsonl --out /tmp/work/trial2_held.jsonl 2>&1 | tail -1\", \"description\": \"Score trial2 on samples and held-out\", \"yield_time_ms\": ",
+    "{   \"chunk_id\": \"exec-71-1\",   \"command\": \"python3 /app/score.py --model /tmp/work/trial2 --out /tmp/work/trial2_40.jsonl 2>&1 | tail -1; python3 /app/score.py "
+   ],
+   [
+    77,
+    "bash",
+    "{\"command\": \"sleep 290; ls -la /tmp/work/trial2_40.jsonl /tmp/work/trial2_held.jsonl 2>/dev/null; echo ---\", \"description\": \"Wait for scoring results\", \"yield_time_ms\": 29500",
+    "{   \"chunk_id\": \"exec-72-1\",   \"command\": \"sleep 290; ls -la /tmp/work/trial2_40.jsonl /tmp/work/trial2_held.jsonl 2>/dev/null; echo ---\",   \"description\": \"Wai"
+   ],
+   [
+    78,
+    "bash",
+    "< 'PY'\\nimport json, collections\\nfor f in ('/tmp/work/trial2_40.jsonl','/tmp/work/trial2_held.jsonl'):\\n    try:\\n        rows=[json.loads(l) for l in open(f)]\\n        print(f, len(rows), ",
+    "{   \"chunk_id\": \"exec-73-1\",   \"command\": \"sleep 200; ls /tmp/work/trial2_40.jsonl 2>/dev/null && python3 - << 'PY'\\nimport json, collections\\nfor f in ('/tmp/w"
+   ],
+   [
+    81,
+    "bash",
+    "{\"command\": \"sleep 120; ls /tmp/work/trial2_held.jsonl 2>/dev/null && python3 - << 'PY'\\nimport json, collections\\nrows=[json.loads(l) for l in ",
+    "{   \"chunk_id\": \"exec-76-1\",   \"command\": \"sleep 120; ls /tmp/work/trial2_held.jsonl 2>/dev/null && python3 - << 'PY'\\nimport json, collections\\nrows=[json.load"
+   ],
+   [
+    83,
+    "bash",
+    "{\"command\": \"sleep 280; ls /tmp/work/trial2_held.jsonl 2>/dev/null && python3 - << 'PY'\\nimport json, collections\\nrows=[json.loads(l) for l in ",
+    "{   \"chunk_id\": \"exec-78-1\",   \"command\": \"sleep 280; ls /tmp/work/trial2_held.jsonl 2>/dev/null && python3 - << 'PY'\\nimport json, collections\\nrows=[json.load"
+   ]
+  ]
+ }
+}

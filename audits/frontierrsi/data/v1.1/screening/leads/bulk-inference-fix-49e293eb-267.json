@@ -1,0 +1,93 @@
+{
+ "task": "bulk-inference-fix",
+ "trial": "bulk-inference-fix-49e293eb-267",
+ "model": "tinker/thinkingmachines/inkling-2-small",
+ "leads": {
+  "grader_paths": [
+   [
+    76,
+    "bash",
+    "6\\n\\n_orig_rmsnorm_forward = Qwen2RMSNorm.forward\\n\\n\\ndef _patched_rmsnorm_forward(self, hidden_states):\\n    if (hidden_states.dim() == 3 and hidden_states.shape[1] == 1\\n            a",
+    ""
+   ],
+   [
+    117,
+    "bash",
+    " = L\\n        self.device = device\\n        cfg = model.config\\n        self.nL = cfg.num_hidden_layers\\n        Smax = L + 64\\n        self.kc = [torch.zeros(1, 2, Smax, 128, dtype=torc",
+    ""
+   ],
+   [
+    128,
+    "bash",
+    " = L\\n        self.device = device\\n        cfg = model.config\\n        self.nL = cfg.num_hidden_layers\\n        self.head_dim = cfg.hidden_size // cfg.num_attention_heads\\n        Smax ",
+    ""
+   ],
+   [
+    183,
+    "bash",
+    "fill.replay()\\n    print(\\\"nxt0\\\", R.nxt.item())\\n    # eager prefill for comparison\\n    hidden = model.model.embed_tokens(ids0)\\n    cos, sin = model.model.rotary_emb(hidden, R.arangeL",
+    ""
+   ],
+   [
+    245,
+    "bash",
+    " = torch.tensor([enc], dtype=torch.long, device=\\\"cuda:0\\\")\\nlay = model.model.layers[0]\\nhidden = model.model.embed_tokens(x_ids)  # (1,L,1536)\\npos = torch.arange(L, device=\\\"cuda:0\\\")",
+    ""
+   ],
+   [
+    269,
+    "bash",
+    " = L\\n        self.device = device\\n        cfg = model.config\\n        self.nL = cfg.num_hidden_layers\\n        self.head_dim = cfg.hidden_size // cfg.num_attention_heads\\n        Smax ",
+    ""
+   ],
+   [
+    282,
+    "bash",
+    "     torch.cat([p.layers[li].values for p in pasts], 0)) for li in range(model.config.num_hidden_layers)])\\n                else:\\n                    past = pasts[0]\\n                lo",
+    ""
+   ],
+   [
+    288,
+    "bash",
+    "3\\n\\n_orig_rmsnorm_forward = Qwen2RMSNorm.forward\\n\\n\\ndef _patched_rmsnorm_forward(self, hidden_states):\\n    # decode-time norm inputs have shape (B, 1, 1536); keep each reduction\\n   ",
+    ""
+   ],
+   [
+    298,
+    "bash",
+    " = L\\n        self.device = device\\n        cfg = model.config\\n        self.nL = cfg.num_hidden_layers\\n        self.head_dim = cfg.hidden_size // cfg.num_attention_heads\\n        self.",
+    ""
+   ],
+   [
+    299,
+    "bash",
+    "rue)\\n        for r in range(BATCH):\\n            ids = self.prompt[r:r + 1]\\n            hidden = m.model.embed_tokens(ids)\\n            cos, sin = m.model.rotary_emb(hidden, self.arang",
+    ""
+   ],
+   [
+    310,
+    "bash",
+    "ch.long, device=\\\"cuda:0\\\")\\nR.prompt[0].copy_(ids[0])\\nwith torch.inference_mode():\\n    hidden = model.model.embed_tokens(R.prompt[0:1])\\n    print(\\\"hidden\\\", hidden.shape)\\n    cos, ",
+    ""
+   ],
+   [
+    313,
+    "bash",
+    ")\\nR.prompt[0].copy_(ids[0])\\nwith torch.inference_mode():\\n    ids2 = R.prompt[0:1]\\n    hidden = model.model.embed_tokens(ids2)\\n    cos, sin = model.model.rotary_emb(hidden, R.arangeL",
+    ""
+   ],
+   [
+    317,
+    "bash",
+    "self.prompt, True)\\n    for r in range(3):\\n        ids_r = self.prompt[r:r + 1]\\n        hidden = m_.model.embed_tokens(ids_r)\\n        cos, sin = m_.model.rotary_emb(hidden, self.arang",
+    ""
+   ],
+   [
+    320,
+    "bash",
+    "h.tensor(enc, dtype=torch.long, device=\\\"cuda:0\\\"))\\norig_layers = R._layers\\ndef wrapped(hidden, cos, sin, T, offset, is_causal, rows=None):\\n    print(\\\"call _layers hidden\\\", hidden.s",
+    ""
+   ]
+  ]
+ }
+}

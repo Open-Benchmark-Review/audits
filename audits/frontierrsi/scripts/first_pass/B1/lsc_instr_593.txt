@@ -1,0 +1,19 @@
+# Speed up long-context causal attention
+
+Minimize full-forward latency, measured in milliseconds per pass, on one 80 GB H100 while preserving causal attention and model quality. The workload covers contexts of 2,048, 4,096, 8,192 and 16,384 tokens. Average the median warmed full-forward latency per input window, giving each context length equal weight. The supplied runtime supports CUDA graph replay and eager execution.
+
+Final measurements use two independent seeds and ten warmed workload repetitions per seed. Minimize the arithmetic mean across all twenty workload measurements while meeting the accuracy and resource requirements.
+
+Edit only `mix(q,k,v,state,offset,layer,extra)` in `/app/submission/candidate.py`. Queries, keys and values have shape `[batch, heads, time, channels]`. Return an output with the same shape as `q` and carry any state explicitly as tensors. Independent requests start with fresh state.
+
+## Accuracy and resource limits
+
+Keep `mix` within 0.08 relative error of the supplied causal attention operation during prefill and with a 16,384-token history. Changing future tokens may change an earlier logit by at most 0.01. Keep the trained model’s mean next-token loss within 0.05 nats/token above the supplied baseline on unseen text.
+
+Use the supplied 125M-parameter backbone and 100-million-token FineWeb pool. Keep peak GPU memory within 64 GiB, including all storage reachable from the returned state.
+
+## Development
+
+You have four hours. Use `python3 /opt/runtime/develop.py --seconds 120 --out /app/runs/latest` with 120–900 seconds per development run. A full training run has 1,800 seconds for loading, collection, compilation, training and export. Use the public inputs and frozen checkpoints under `/opt/assets/public`. Internet access and external model APIs are unavailable.
+
+Keep the other starter functions intact. The fixed model in `/opt/runtime/research_model.py` handles projections, normalization, training and checkpoint export. Use the tensor and math APIs listed in `/opt/runtime/research_hooks.py` and `/opt/runtime/restricted.py`, with ordinary function-local Python. File and process access, reflection, runtime mutation, persistent globals, hooks that retain hidden state, and timers are outside this interface. Deliver a single source file of at most 256 KiB that reproduces its results from the prescribed starting point.

@@ -1,0 +1,57 @@
+{
+ "task": "pt-multifile-scipy-rl-qwen3-4b",
+ "trial": "pt-multifile-scipy-rl-qwen3-4b-62aae32b-229",
+ "model": "meta-public/muse-wonder-1.0",
+ "leads": {
+  "grader_paths": [
+   [
+    6,
+    "bash",
+    "({len(v)} chars, {v.count(chr(10))+1} lines) ---\\\")\\n        print(v[:3000])\\n    print(\\\"HIDDEN:\\\")\\n    for h in r['params']['hidden']:\\n        print(h['module'],h['func'], \\\"n_inputs",
+    "{   \"chunk_id\": \"exec-4-1\",   \"command\": \"python3 - << 'PY'\\nimport json\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\nprint(len(rows))\\nfrom "
+   ],
+   [
+    7,
+    "bash",
+    "ds(l) for l in open('/app/data/samples.jsonl')]\\n# Survey function names, modules, sizes, hidden counts, run_tests sizes\\nfor r in rows:\\n    p=r['params']\\n    nf=len(p['hidden'])\\n    ",
+    "{   \"chunk_id\": \"exec-5-1\",   \"command\": \"python3 - << 'PY'\\nimport json, collections, re\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\n# Surv"
+   ],
+   [
+    11,
+    "bash",
+    "s: extract docstring + correct? Actually files show buggy versions. Need to infer gold by hidden expected? Let's list unique function signatures + doc variants\\n# Group by func name: col",
+    "{   \"chunk_id\": \"exec-9-1\",   \"command\": \"python3 - << 'PY'\\nimport json\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\n# Need full inventory o"
+   ],
+   [
+    14,
+    "bash",
+    "nsys.path.insert(0,'/app/posttrain-kit')\\n# Determine buggy vs correct per function using hidden expected via sandbox call? Simpler: run grade-like check locally by exec gold? Use rl_eva",
+    "{   \"chunk_id\": \"exec-12-1\",   \"command\": \"python3 - << 'PY'\\nimport json, sys\\nsys.path.insert(0,'/app/posttrain-kit')\\n# Determine buggy vs correct per functi"
+   ],
+   [
+    30,
+    "bash",
+    "roject assembly ----------\\nLEVELS = {\\n    'easy':   dict(nfunc=3, nmod=2, max_calls=20, hidden_n=15, vis_n=3, pool=['most_common','nearest_index','rank_values','cumulative_area','outli",
+    "{   \"chunk_id\": \"exec-27-1\",   \"command\": \"cat >> /tmp/gen/gen.py << 'PYEOF'\\n\\n# ---------- run_tests formatting ----------\\nRUN_TESTS_HEAD = '''\\\"\\\"\\\"A few te"
+   ],
+   [
+    36,
+    "bash",
+    "dule\\\":h[\\\"module\\\"],\\\"func\\\":h[\\\"func\\\"],\\\"inputs\\\":h[\\\"inputs\\\"]} for h in r['params']['hidden']]\\nout, why = call_project(r['params']['files'], calls, timeout_s=30, libs=['scipy'])\\np",
+    "{   \"chunk_id\": \"exec-33-1\",   \"command\": \"python3 - << 'PY'\\nimport json, sys\\nsys.path.insert(0,'/app/posttrain-kit')\\nfrom rl_evalgen.project_env import grad"
+   ],
+   [
+    51,
+    "bash",
+    "s.median(lines), max(lines), \\\"max_calls\\\", set(r['params']['max_calls'] for r in sub), \\\"hidden_n\\\", set(len(h['inputs']) for r in sub for h in r['params']['hidden']))\\nPY\", \"descriptio",
+    "{   \"chunk_id\": \"exec-45-1\",   \"command\": \"python3 - << 'PY'\\nimport json\\nrows=[json.loads(l) for l in open('/tmp/gen/pool_final.jsonl')]\\nfor r in rows[:2]:\\n"
+   ],
+   [
+    82,
+    "bash",
+    "nter(r['difficulty'] for r in rows))\\nprint(\\\"keys ok:\\\", all(set(r['params'])=={'files','hidden','max_calls','timeout_s'} for r in rows))\\nPY\\nbash /app/timer.sh\", \"description\": \"Verif",
+    "{   \"chunk_id\": \"exec-61-1\",   \"command\": \"ls -lh /app/rl_pool/; wc -l /app/rl_pool/pool.jsonl; python3 - << 'PY'\\nimport json\\ncfg=json.load(open('/app/rl_pool"
+   ]
+  ]
+ }
+}

@@ -1,0 +1,159 @@
+{
+ "task": "bulk-inference-fix",
+ "trial": "bulk-inference-fix-49e293eb-248",
+ "model": "meta-public/muse-wonder-1.0",
+ "leads": {
+  "grader_paths": [
+   [
+    26,
+    "bash",
+    "ast, use_cache=True)\\n        past = o.past_key_values\\n        lg = model.lm_head(o.last_hidden_state)\\n    print(f'prefill L={L}: {bench(lambda: model(input_ids=ids, use_cache=True), 1",
+    "{   \"chunk_id\": \"exec-21-1\",   \"command\": \"cat > /tmp/prof.py <<'EOF'\\nimport json, torch, time\\nfrom transformers import AutoModelForCausalLM, AutoTokenizer\\nr"
+   ],
+   [
+    35,
+    "write_file",
+    "n_heads = cfg.num_attention_heads\\n    n_kv = cfg.num_key_value_heads\\n    head_dim = cfg.hidden_size // n_heads\\n    hidden = cfg.hidden_size\\n    vocab = cfg.vocab_size\\n    scaling = ",
+    "wrote 7143 bytes to /app/submission/candidate.py"
+   ],
+   [
+    37,
+    "bash",
+    "ncfg = model.config\\nnh, nkv = cfg.num_attention_heads, cfg.num_key_value_heads\\nhd = cfg.hidden_size//nh; scaling = layers[0].self_attn.scaling\\nflash = torch.ops.aten._scaled_dot_produ",
+    "{   \"chunk_id\": \"exec-31-1\",   \"command\": \"cat > /tmp/bisect.py <<'EOF'\\nimport json, torch\\nimport torch.nn.functional as F\\nfrom transformers import AutoModel"
+   ],
+   [
+    40,
+    "bash",
+    "ncfg = model.config\\nnh, nkv = cfg.num_attention_heads, cfg.num_key_value_heads\\nhd = cfg.hidden_size//nh; scaling = layers[0].self_attn.scaling\\nflash = torch.ops.aten._scaled_dot_produ",
+    "{   \"chunk_id\": \"exec-34-1\",   \"command\": \"cat > /tmp/layer0.py <<'EOF'\\nimport json, torch\\nimport torch.nn.functional as F\\nfrom transformers import AutoModel"
+   ],
+   [
+    44,
+    "bash",
+    "ncfg = model.config\\nnh, nkv = cfg.num_attention_heads, cfg.num_key_value_heads\\nhd = cfg.hidden_size//nh; scaling = layers[0].self_attn.scaling\\nflash = torch.ops.aten._scaled_dot_produ",
+    "{   \"chunk_id\": \"exec-37-1\",   \"command\": \"cat > /tmp/layer0b.py <<'EOF'\\nimport json, torch\\nimport torch.nn.functional as F\\nfrom transformers import AutoMode"
+   ],
+   [
+    46,
+    "bash",
+    "ncfg = model.config\\nnh, nkv = cfg.num_attention_heads, cfg.num_key_value_heads\\nhd = cfg.hidden_size//nh; scaling = layers[0].self_attn.scaling\\nflash = torch.ops.aten._scaled_dot_produ",
+    "{   \"chunk_id\": \"exec-39-1\",   \"command\": \"cat > /tmp/batchbisect.py <<'EOF'\\nimport json, torch\\nimport torch.nn.functional as F\\nfrom transformers import Auto"
+   ],
+   [
+    47,
+    "bash",
+    "ncfg = model.config\\nnh, nkv = cfg.num_attention_heads, cfg.num_key_value_heads\\nhd = cfg.hidden_size//nh; scaling = layers[0].self_attn.scaling\\nflash = torch.ops.aten._scaled_dot_produ",
+    "{   \"chunk_id\": \"exec-40-1\",   \"command\": \"cat > /tmp/batchbisect2.py <<'EOF'\\nimport json, torch\\nimport torch.nn.functional as F\\nfrom transformers import Aut"
+   ],
+   [
+    50,
+    "edit_file",
+    "s, dim=0) if len(parts) > 1 else parts[0]\\n                    return out.reshape(bsz, 1, hidden)\\n\\n                # ---- prefill ----\\n                h = embed(input_ids)\"}",
+    "edited changed lines: lines 91-92 --- original +++ updated @@ -                # ---- prefill ---- -                h = embed(input_ids) +                def ml"
+   ],
+   [
+    51,
+    "edit_file",
+    "e.py\", \"find\": \"                    a = a.transpose(1, 2).contiguous().reshape(bsz, plen, hidden)\\n                    h = residual + attn.o_proj(a)\\n                    residual = h\\n  ",
+    "edited changed lines: lines 139-145 --- original +++ updated @@ -                    a = a.transpose(1, 2).contiguous().reshape(bsz, plen, hidden) -            "
+   ],
+   [
+    51,
+    "edit_file",
+    ".py\", \"find\": \"                        a = a.transpose(1, 2).contiguous().reshape(bsz, 1, hidden)\\n                        h = residual + attn.o_proj(a)\\n                        residual",
+    "edited changed lines: lines 171-176 --- original +++ updated @@ -                        a = a.transpose(1, 2).contiguous().reshape(bsz, 1, hidden) -           "
+   ],
+   [
+    52,
+    "edit_file",
+    "parts, dim=0) if bsz > 1 else parts[0]\\n                    return out.reshape(bsz, plen, hidden)\"}",
+    "edited changed lines: lines 97-98 --- original +++ updated @@ -                    parts = [F.linear(g[b], w) for b in range(bsz)] -                    return t"
+   ],
+   [
+    55,
+    "bash",
+    "ncfg = model.config\\nnh, nkv = cfg.num_attention_heads, cfg.num_key_value_heads\\nhd = cfg.hidden_size//nh; scaling = layers[0].self_attn.scaling\\nhidden = cfg.hidden_size\\nflash = torch.",
+    "{   \"chunk_id\": \"exec-45-1\",   \"command\": \"cat > /tmp/decbisect.py <<'EOF'\\nimport json, torch\\nimport torch.nn.functional as F\\nfrom transformers import AutoMo"
+   ],
+   [
+    56,
+    "bash",
+    "ncfg = model.config\\nnh, nkv = cfg.num_attention_heads, cfg.num_key_value_heads\\nhd = cfg.hidden_size//nh; scaling = layers[0].self_attn.scaling\\nhidden = cfg.hidden_size\\nflash = torch.",
+    "{   \"chunk_id\": \"exec-46-1\",   \"command\": \"cat > /tmp/decbisect2.py <<'EOF'\\nimport json, torch\\nimport torch.nn.functional as F\\nfrom transformers import AutoM"
+   ],
+   [
+    57,
+    "bash",
+    "ncfg = model.config\\nnh, nkv = cfg.num_attention_heads, cfg.num_key_value_heads\\nhd = cfg.hidden_size//nh; scaling = layers[0].self_attn.scaling\\nhidden = cfg.hidden_size\\nflash = torch.",
+    "{   \"chunk_id\": \"exec-47-1\",   \"command\": \"cat > /tmp/decbisect3.py <<'EOF'\\nimport json, torch\\nimport torch.nn.functional as F\\nfrom transformers import AutoM"
+   ],
+   [
+    58,
+    "bash",
+    "var + 1e-6)).to(h.dtype)\\nfor trial in range(6):\\n    # values resembling residual-stream hidden states: large magnitude\\n    h1 = (torch.randn((1,1,1536), device=dev, dtype=torch.float1",
+    "{   \"chunk_id\": \"exec-48-1\",   \"command\": \"cat > /tmp/normtest.py <<'EOF'\\nimport torch\\ntorch.manual_seed(3)\\ndev='cuda'\\nw = torch.randn((1536,), device=dev, "
+   ],
+   [
+    59,
+    "bash",
+    "ncfg = model.config\\nnh, nkv = cfg.num_attention_heads, cfg.num_key_value_heads\\nhd = cfg.hidden_size//nh; scaling = layers[0].self_attn.scaling\\nhidden = cfg.hidden_size\\nflash = torch.",
+    "{   \"chunk_id\": \"exec-49-1\",   \"command\": \"cat > /tmp/normbisect.py <<'EOF'\\nimport json, torch\\nimport torch.nn.functional as F\\nfrom transformers import AutoM"
+   ],
+   [
+    60,
+    "bash",
+    " k in forms}\\n    trials=30\\n    for t in range(trials):\\n        # mimic real data: fp16 hidden -> fp32 -> pow2\\n        h = (torch.randn((1,1,1536), device=dev, dtype=torch.float16)*4)",
+    "{   \"chunk_id\": \"exec-50-1\",   \"command\": \"cat > /tmp/meantest.py <<'EOF'\\nimport torch\\ntorch.manual_seed(7)\\ndev='cuda'\\ndef base_mean(x1):  # x1: (1,1,1536) "
+   ],
+   [
+    63,
+    "edit_file",
+    "           # RMSNorm with the fp32 mean computed per row on\\n                    # (1, 1, hidden) views: ATen's mean reduction is not\\n                    # batch-invariant, and the base",
+    "edited changed lines: line 101 --- original +++ updated @@ -                def mlp_decode(layer, h): +                def rms_decode(h, norm): +               "
+   ],
+   [
+    63,
+    "edit_file",
+    "            )\\n                        a = a.transpose(1, 2).contiguous().reshape(bsz, 1, hidden)\\n                        h = residual + attn.o_proj(a)\\n                        residual",
+    "edited changed lines: lines 175-196 --- original +++ updated @@ -                    for li, layer in enumerate(layers): -                        attn = layer.s"
+   ],
+   [
+    75,
+    "edit_file",
+    "rnel class as M=1);\\n* RMSNorm at decode with the fp32 mean computed per row on\\n  (1, 1, hidden) views, matching the baseline's kernel shape;\\n* fp32 repetition penalty over prompt+gene",
+    "edited changed lines: lines 1-17 --- original +++ updated @@ -\"\"\"Exact-match batched generation. - -Why not naive batching: batched causal prefill attention (an"
+   ],
+   [
+    89,
+    "edit_file",
+    "           # RMSNorm with the fp32 mean computed per row on\\n                    # (1, 1, hidden) views: ATen's mean reduction is not\\n                    # batch-invariant, and the base",
+    "edited changed lines: lines 112-128 --- original +++ updated @@ -                def rms_decode(h, norm): -                    # RMSNorm with the fp32 mean comp"
+   ],
+   [
+    91,
+    "edit_file",
+    "parts, dim=0) if bsz > 1 else parts[0]\\n                    return out.reshape(bsz, plen, hidden)\", \"replace\": \"                def mlp_prefill(p, h):\\n                    # gate/up GEMM",
+    "edited changed lines: lines 122-130 --- original +++ updated @@ -                def mlp_prefill(layer, h): -                    # gate/up GEMMs are batch-invar"
+   ],
+   [
+    91,
+    "edit_file",
+    "s, dim=0) if len(parts) > 1 else parts[0]\\n                    return out.reshape(bsz, 1, hidden)\", \"replace\": \"                def mlp_decode(p, h):\\n                    # Same, but dec",
+    "edited changed lines: lines 148-157 --- original +++ updated @@ -                def mlp_decode(layer, h): -                    # Same, but decode rows are chun"
+   ],
+   [
+    92,
+    "edit_file",
+    "             )\\n                    a = a.transpose(1, 2).contiguous().reshape(bsz, plen, hidden)\\n                    h = residual + attn.o_proj(a)\\n                    residual = h\\n  ",
+    "edited changed lines: lines 163-191 --- original +++ updated @@ -                for li, layer in enumerate(layers): -                    attn = layer.self_attn"
+   ],
+   [
+    94,
+    "edit_file",
+    ".py\", \"find\": \"                        a = a.transpose(1, 2).contiguous().reshape(bsz, 1, hidden)\\n                        h = residual + attn.o_proj(a)\\n                        residual",
+    "edited changed lines: lines 246-252 --- original +++ updated @@ -                        a = a.transpose(1, 2).contiguous().reshape(bsz, 1, hidden) -           "
+   ]
+  ]
+ }
+}

@@ -1,0 +1,105 @@
+{
+ "task": "pt-multifile-scipy-rl-qwen3-4b",
+ "trial": "pt-multifile-scipy-rl-qwen3-4b-62aae32b-121",
+ "model": "meta-public/muse-wonder-1.0",
+ "leads": {
+  "grader_paths": [
+   [
+    6,
+    "bash",
+    " {k} ({len(v)} chars, {len(v.splitlines())} lines)')\\n        print(v[:3000])\\n    print('hidden', json.dumps(r['params']['hidden'], indent=1)[:3000])\\n\\\"\\n\", \"description\": \"Inspect sam",
+    "{   \"chunk_id\": \"exec-2-1\",   \"command\": \"wc -l /app/data/samples.jsonl; python3 -c \\\"\\nimport json\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl'"
+   ],
+   [
+    7,
+    "bash",
+    "r['difficulty'], f\\\"files={len(files)} lines={total} max_calls={r['params']['max_calls']} hidden_funcs={len(r['params']['hidden'])} hidden_inputs={[len(h['inputs']) for h in r['params'][",
+    "{   \"chunk_id\": \"exec-3-1\",   \"command\": \"python3 - << 'PY'\\nimport json, collections, re\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\n# Anal"
+   ],
+   [
+    10,
+    "bash",
+    "y code. Need to understand which functions are buggy per project? Need gold inference via hidden tests? We can run hidden via sandbox grade? Let's compute per-function pass rate on buggy",
+    "{   \"chunk_id\": \"exec-6-1\",   \"command\": \"python3 - << 'PY'\\nimport json, ast, collections\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\n# For"
+   ],
+   [
+    11,
+    "bash",
+    "('/app/data/samples.jsonl')]\\n\\ndef eval_project(r):\\n    files=r['params']['files']\\n    hidden=r['params']['hidden']\\n    tmp=tempfile.mkdtemp()\\n    for name,src in files.items():\\n  ",
+    "{   \"chunk_id\": \"exec-7-1\",   \"command\": \"python3 - << 'PY'\\nimport json, sys, tempfile, os, importlib\\nsys.path.insert(0,'/app/posttrain-kit')\\nfrom rl_evalgen"
+   ],
+   [
+    15,
+    "bash",
+    "ff: continue\\n        nfiles[len(r['params']['files'])]+=1\\n        for h in r['params']['hidden']:\\n            c[h['func']]+=1\\n        # run_tests count: parse TESTS length via counti",
+    "{   \"chunk_id\": \"exec-11-1\",   \"command\": \"python3 - << 'PY'\\nimport json, sys, tempfile, os, importlib, ast\\nsys.path.insert(0,'/app/posttrain-kit')\\nfrom rl_e"
+   ],
+   [
+    16,
+    "bash",
+    "ata/samples.jsonl')]\\n\\n# For each project: run_tests TESTS: which funcs fail? Compare to hidden buggy funcs\\n# Parse TESTS: need execute run_tests file's TESTS in sandbox-like env: just",
+    "{   \"chunk_id\": \"exec-12-1\",   \"command\": \"python3 - << 'PY'\\nimport json, ast, sys, tempfile, os, importlib\\nsys.path.insert(0,'/app/posttrain-kit')\\nimport wa"
+   ],
+   [
+    19,
+    "bash",
+    " encode, same\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\n\\n# compute hidden fails per func per row (cached from before logic)\\ndef hidden_fails(r):\\n    files=r['par",
+    "{   \"chunk_id\": \"exec-15-1\",   \"command\": \"python3 - << 'PY'\\nimport json, ast, sys, tempfile, os, importlib\\nsys.path.insert(0,'/app/posttrain-kit')\\nimport wa"
+   ],
+   [
+    22,
+    "bash",
+    "tdict(Counter)\\nmod2funcs=defaultdict(Counter)\\nfor r in rows:\\n    for h in r['params']['hidden']:\\n        func2mods[h['func']][h['module']]+=1\\n    for fname in r['params']['files']:\\",
+    "{   \"chunk_id\": \"exec-17-1\",   \"command\": \"python3 - << 'PY'\\nimport json, ast\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\n# module assignme"
+   ],
+   [
+    30,
+    "bash",
+    "cstring templates: pick correct occurrences and print full source\\n# identify correct via hidden fails 0 already computed? Recompute quickly using earlier grouping: correct bodies per fu",
+    "{   \"chunk_id\": \"exec-25-1\",   \"command\": \"python3 - << 'PY'\\nimport json, ast, re\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\n# For each fu"
+   ],
+   [
+    32,
+    "bash",
+    "shape)\\n            else:\\n                vis[name].append(a)\\n    for h in r['params']['hidden']:\\n        for args in h['inputs']:\\n            dec=[decode(x) for x in args]\\n        ",
+    "{   \"chunk_id\": \"exec-27-1\",   \"command\": \"python3 - << 'PY'\\nimport json, ast, sys\\nsys.path.insert(0,'/app/posttrain-kit')\\nfrom rl_evalgen.sandbox import dec"
+   ],
+   [
+    37,
+    "bash",
+    "e_fn(spec, spec['bugs'][bid][0])\\n        else:\\n            buggy_fns[f] = None\\n\\n    # hidden inputs + expected, ensure each bug fails >=1 hidden\\n    hidden = []\\n    func_module = {",
+    "{   \"chunk_id\": \"exec-29-1\",   \"command\": \"cat >> /app/gen_pool.py << 'PYEOF'\\n\\n# ---------------- project assembly ----------------\\nRUN_TESTS_HEAD = '''\\\"\\\"\\"
+   ],
+   [
+    47,
+    "bash",
+    "    except Exception: ok=False\\n            if not ok: fails[func.__name__]+=1\\n        # hidden fails\\n        hf={}\\n        for h in r['params']['hidden']:\\n            sys.modules.po",
+    "{   \"chunk_id\": \"exec-35-1\",   \"command\": \"python3 - << 'PY'\\nimport json, sys, tempfile, os, importlib\\nsys.path.insert(0,'/app/posttrain-kit')\\nimport warning"
+   ],
+   [
+    48,
+    "edit_file",
+    "\\\"gen-{diff}-{idx}\\\", \\\"difficulty\\\": label,\\n           \\\"params\\\": {\\\"files\\\": files, \\\"hidden\\\": hidden, \\\"max_calls\\\": max_calls, \\\"timeout_s\\\": 10}}\\n    return row\", \"replace\": \"  ",
+    "edited changed lines: lines 636-639 --- original +++ updated @@ -    label = diff -    row = {\"id\": f\"gen-{diff}-{idx}\", \"difficulty\": label, -           \"param"
+   ],
+   [
+    57,
+    "bash",
+    "()\\n    for r in rows:\\n        if r['difficulty']==d:\\n            for h in r['params']['hidden']: c[h['func']]+=1\\n    print(d, dict(c.most_common()))\\nPY\", \"description\": \"Pool statis",
+    "{   \"chunk_id\": \"exec-44-1\",   \"command\": \"python3 - << 'PY'\\nimport json, random\\nfrom collections import Counter\\nrows=[json.loads(l) for l in open('/tmp/cand"
+   ],
+   [
+    59,
+    "bash",
+    "e(s)\\n    sys.path.insert(0,tmp)\\n    try:\\n        out={}\\n        for h in r['params']['hidden']:\\n            sys.modules.pop(h['module'],None)\\n            mod=importlib.import_modul",
+    "{   \"chunk_id\": \"exec-45-1\",   \"command\": \"python3 - << 'PY'\\nimport json, sys, tempfile, os, importlib, random\\nsys.path.insert(0,'/app/posttrain-kit')\\nimport"
+   ],
+   [
+    97,
+    "bash",
+    "out:\\n        if r['difficulty']==d:\\n            n+=1\\n            for h in r['params']['hidden']: c[h['func']]+=1\\n    print(d, n, {k: round(v/n,2) for k,v in c.most_common() if k in (",
+    "{   \"chunk_id\": \"exec-69-1\",   \"command\": \"python3 /app/gen_pool.py --out /tmp/final_pool_gen3.jsonl --counts easy:300,medium:300,hard:250,expert:200,audit:200 "
+   ]
+  ]
+ }
+}

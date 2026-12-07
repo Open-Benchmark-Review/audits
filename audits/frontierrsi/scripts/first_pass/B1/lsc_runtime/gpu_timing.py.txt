@@ -1,0 +1,83 @@
+Created At: 2026-11-17T03:06:53Z
+Completed At: 2026-11-17T03:06:54Z
+Created At: 2026-11-17T03:06:53Z
+Completed At: 2026-11-17T03:06:54Z
+Showing lines 1-78 of 78
+1: """Time GPU work after giving the host time to enqueue it.
+2: 
+3: A CUDA start event submitted to an idle stream can execute before Python has
+4: submitted the candidate kernels. Its elapsed time then includes host dispatch
+5: and scheduling gaps. A delay *before* that event keeps those gaps outside the
+6: measurement. Calls remain eager: stateful kernels are not graph-replayed.
+7: """
+8: import math
+9: import os
+10: import subprocess
+11: import time
+12: 
+13: import torch
+14: 
+15: MAX_DELAY_CYCLES = 50_000_000
+16: 
+17: 
+18: def queued_cuda_call(fn, delay_cycles=2_000_000, max_attempts=3):
+19:     """Return the real result, GPU milliseconds, and queue diagnostics.
+20: 
+21:     Retry a timing sample if host submission outlasted the queueing allowance.
+22:     Three GHz is a conservative upper clock bound for the pinned H100. No
+23:     result is cached, and a slow/synchronizing implementation is not rejected:
+24:     its final observed interval remains the measurement after bounded attempts.
+25:     Untrusted kernels must use max_attempts=1 and carry next_delay_cycles to
+26:     their next fresh input so each timing sample uses distinct input.
+27:     The allowance is capped because a synchronizing function waits for the
+28:     queue delay itself; feeding that wait back without a cap grows forever.
+29:     """
+30:     if max_attempts not in (1, 2, 3):
+31:         raise ValueError('one to three timing attempts required')
+32:     delay_cycles = min(max(1, int(delay_cycles)), MAX_DELAY_CYCLES)
+33:     for attempt in range(max_attempts):
+34:         start = torch.cuda.Event(enable_timing=True)
+35:         end = torch.cuda.Event(enable_timing=True)
+36:         torch.cuda._sleep(delay_cycles)
+37:         host_start = time.perf_counter()
+38:         start.record()
+39:         result = fn()
+40:         end.record()
+41:         host_seconds = time.perf_counter() - host_start
+42:         torch.cuda.synchronize()
+43:         milliseconds = start.elapsed_time(end)
+44:         if not math.isfinite(milliseconds) or milliseconds <= 0:
+45:             raise ValueError('nonfinite or nonpositive GPU timing')
+46:         prefilled = host_seconds <= delay_cycles / 3_000_000_000 / 2
+47:         next_delay = delay_cycles if prefilled else min(MAX_DELAY_CYCLES, max(delay_cycles * 2, math.ceil(host_seconds * 3_000_000_000 * 2.5)))
+48:         if prefilled or attempt == max_attempts - 1:
+49:             return result, milliseconds, {
+50:                 'delay_cycles': delay_cycles,
+51:                 'next_delay_cycles': next_delay,
+52:                 'host_enqueue_seconds': host_seconds,
+53:                 'queue_prefilled': prefilled,
+54:                 'retries': attempt,
+55:             }
+56:         delay_cycles = next_delay
+57: 
+58: 
+59: def hardware_snapshot(timing_protocol='queued-cuda-events-v1'):
+60:     props = torch.cuda.get_device_properties(0)
+61:     info = {
+62:         'name': props.name, 'sm_count': props.multi_processor_count,
+63:         'total_memory': props.total_memory, 'torch': torch.__version__,
+64:         'cuda': torch.version.cuda, 'cpu_count': os.cpu_count(),
+65:         'timing_protocol': timing_protocol,
+66:         'gpu_count': torch.cuda.device_count(),
+67:     }
+68:     if hasattr(os, 'sched_getaffinity'):
+69:         info['cpu_affinity'] = sorted(os.sched_getaffinity(0))
+70:     try:
+71:         result = subprocess.run([
+72:             'nvidia-smi', '--query-gpu=name,driver_version,pstate,clocks.sm,clocks.mem,power.limit,power.draw,temperature.gpu',
+73:             '--format=csv',
+74:         ], capture_output=True, text=True, timeout=10)
+75:         info['nvidia_smi'] = result.stdout.strip()
+76:     except (OSError, subprocess.TimeoutExpired) as error:
+77:         info['telemetry_error'] = str(error)
+78:     return info

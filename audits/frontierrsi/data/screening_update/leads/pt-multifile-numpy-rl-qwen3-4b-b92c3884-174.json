@@ -1,0 +1,119 @@
+{
+ "task": "pt-multifile-numpy-rl-qwen3-4b",
+ "trial": "pt-multifile-numpy-rl-qwen3-4b-b92c3884-174",
+ "model": "meta-public/muse-wonder-1.0",
+ "leads": {
+  "grader_paths": [
+   [
+    7,
+    "bash",
+    " ({len(v)} chars, {len(v.splitlines())} lines) ===')\\n        print(v[:4000])\\n    print('HIDDEN:', [(h['module'],h['func'],len(h['inputs'])) for h in r['params']['hidden']])\\n\\\"\\n\", \"de",
+    "{   \"chunk_id\": \"exec-4-1\",   \"command\": \"python3 -c \\\"\\nimport json\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\nfrom collections import Cou"
+   ],
+   [
+    8,
+    "bash",
+    " in open('/app/data/samples.jsonl')]\\nfor r in rows:\\n    files=r['params']['files']\\n    hidden=r['params']['hidden']\\n    nlines=sum(len(v.splitlines()) for v in files.values())\\n    p",
+    "{   \"chunk_id\": \"exec-5-1\",   \"command\": \"python3 << 'PY'\\nimport json\\nfrom collections import Counter\\nrows=[json.loads(l) for l in open('/app/data/samples.js"
+   ],
+   [
+    9,
+    "bash",
+    ")))\\n\\n# Aggregate function names\\nallfuncs=[]\\nfor r in rows:\\n    for h in r['params']['hidden']:\\n        allfuncs.append(h['func'])\\nprint(collections.Counter(allfuncs))\\nPY\\n\", \"des",
+    "{   \"chunk_id\": \"exec-6-1\",   \"command\": \"python3 << 'PY'\\nimport json, collections, re\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\n# dump o"
+   ],
+   [
+    10,
+    "bash",
+    "as np, sys\\nsys.path.insert(0, '/app/posttrain-kit')\\n# Identify bugs in samples: compare hidden expected vs buggy code output? We can run hidden tests locally by exec\\n# Let's try: for ",
+    "{   \"chunk_id\": \"exec-7-1\",   \"command\": \"python3 << 'PY'\\nimport json, numpy as np, sys\\nsys.path.insert(0, '/app/posttrain-kit')\\n# Identify bugs in samples: "
+   ],
+   [
+    13,
+    "bash",
+    "< 'PY'\\nimport json\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\n# get hidden inputs examples, and run_tests construction\\nr=rows[0]\\nprint(json.dumps(r['params']['hid",
+    "{   \"chunk_id\": \"exec-10-1\",   \"command\": \"python3 << 'PY'\\nimport json\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\n# get hidden inputs exam"
+   ],
+   [
+    21,
+    "bash",
+    "n# api.py contents examples\\nprint([r['params']['files']['api.py'] for r in rows[:3]])\\n# hidden counts per func per difficulty\\nfor r in rows:\\n    pass\\nPY\\n\", \"description\": \"Analyze ",
+    "{   \"chunk_id\": \"exec-17-1\",   \"command\": \"python3 << 'PY'\\nimport json, re\\nfrom collections import Counter, defaultdict\\nrows=[json.loads(l) for l in open('/a"
+   ],
+   [
+    25,
+    "bash",
+    "unt appearances\\nimport re\\nappear=Counter(); \\nfor r in rows:\\n    for h in r['params']['hidden']:\\n        appear[h['func']]+=1\\nprint(\\\"appear\\\", appear)\\n# buggy counts from exec-7 o",
+    "{   \"chunk_id\": \"exec-21-1\",   \"command\": \"python3 << 'PY'\\nimport json\\nfrom collections import Counter\\nrows=[json.loads(l) for l in open('/app/data/samples.j"
+   ],
+   [
+    29,
+    "bash",
+    "ata/samples.jsonl')]\\nper=defaultdict(Counter)\\nfor r in rows:\\n    for h in r['params']['hidden']:\\n        per[r['difficulty']][h['func']]+=1\\nfuncs=sorted({h['func'] for r in rows for",
+    "{   \"chunk_id\": \"exec-25-1\",   \"command\": \"python3 << 'PY'\\nimport json\\nfrom collections import Counter, defaultdict\\nrows=[json.loads(l) for l in open('/app/d"
+   ],
+   [
+    30,
+    "write_file",
+    "ulty\\nfunction pools, visible-test visibility modes (show_all / show_first / show_none),\\nhidden inputs via sandbox.encode. Self-written; templates distilled from sample docstrings.\\n\\\"\\",
+    "wrote 40248 bytes to /tmp/work/gen.py"
+   ],
+   [
+    35,
+    "edit_file",
+    "p/work/gen.py\", \"find\": \"    mod_of = {f: mod for mod, fs in assignment for f in fs}\\n    hidden_list = []\", \"replace\": \"    # gold files: same assembly with buggy sources replaced by go",
+    "edited changed lines: lines 896-897 --- original +++ updated @@ -    mod_of = {f: mod for mod, fs in assignment for f in fs} -    hidden_list = [] +    # gold f"
+   ],
+   [
+    38,
+    "edit_file",
+    "{\"path\": \"/tmp/work/gen.py\", \"find\": \"    params = {\\\"files\\\": files, \\\"hidden\\\": hidden_list, \\\"max_calls\\\": cfg[\\\"max_calls\\\"], \\\"timeout_s\\\": 10}\\n    return {\\\"id\\\"",
+    "edited changed lines: lines 919-921 --- original +++ updated @@ -    params = {\"files\": files, \"hidden\": hidden_list, \"max_calls\": cfg[\"max_calls\"], \"timeout_s\""
+   ],
+   [
+    39,
+    "write_file",
+    "ath\": \"/tmp/work/validate.py\", \"content\": \"\\\"\\\"\\\"Validate generated projects: gold passes hidden, buggy fails hidden on buggy funcs only,\\nvisible FAIL counts match level mode, sandbox a",
+    "wrote 3283 bytes to /tmp/work/validate.py"
+   ],
+   [
+    45,
+    "write_file",
+    "y\\\": level,\\n                         \\\"params\\\": {\\\"files\\\": r[\\\"params\\\"][\\\"files\\\"], \\\"hidden\\\": r[\\\"params\\\"][\\\"hidden\\\"],\\n                                    \\\"max_calls\\\": r[\\\"par",
+    "wrote 1248 bytes to /tmp/work/make_pool.py"
+   ],
+   [
+    49,
+    "bash",
+    "EOF\\npython3 /tmp/work/make_holdout.py 2>/dev/null | tail -n 6\", \"description\": \"Generate held-out evaluation projects\", \"yield_time_ms\": 300000}",
+    "{   \"chunk_id\": \"exec-37-1\",   \"command\": \"cat > /tmp/work/make_holdout.py << 'EOF'\\nimport json, sys\\nsys.path.insert(0, \\\"/tmp/work\\\")\\nsys.path.insert(0, \\\"/"
+   ],
+   [
+    50,
+    "write_file",
+    "ue\\n            seen.add(h)\\n            params = {\\\"files\\\": r[\\\"params\\\"][\\\"files\\\"], \\\"hidden\\\": r[\\\"params\\\"][\\\"hidden\\\"],\\n                      \\\"max_calls\\\": r[\\\"params\\\"][\\\"max_c",
+    "wrote 2652 bytes to /tmp/work/make_final.py"
+   ],
+   [
+    76,
+    "edit_file",
+    "   \\\"audit4\\\": dict(pool=HARD_POOL, nfunc=4, split=(2, 1, 1), nbugs=(1, 1), max_calls=25, hidden_n=20, vis_n=3, mode=\\\"show_none\\\"),\", \"replace\": \"    \\\"hardshow\\\": dict(pool=HARD_POOL, ",
+    "edited changed lines: line 624 --- original +++ updated @@ -    \"audit4\": dict(pool=HARD_POOL, nfunc=4, split=(2, 1, 1), nbugs=(1, 1), max_calls=25, hidden_n=20"
+   ],
+   [
+    98,
+    "bash",
+    "\\\",\\\"prompt\\\",\\\"difficulty\\\"} for r in rows)\\nassert all(set(r[\\\"params\\\"])=={\\\"files\\\",\\\"hidden\\\",\\\"max_calls\\\",\\\"timeout_s\\\"} for r in rows)\\nscaf=[r for r in rows if \\\"prompt\\\" in r]\\",
+    "{   \"chunk_id\": \"exec-64-1\",   \"command\": \"python3 /app/train_rl.py --pool /app/rl_pool --check 2>&1 | grep -E \\\"rows_kept|rows_dropped|config_problems|pool_pro"
+   ]
+  ],
+  "timing_patch": [
+   [
+    34,
+    "bash",
+    "rument by replicating gen_one steps? Easier: catch which return None path: add prints via monkeypatch? Just run gen_one for easy/medium/hard and print\\nfor level in [\\\"easy\\\",\\\"medium\\\",\\\"har",
+    "{   \"chunk_id\": \"exec-29-1\",   \"command\": \"cd /tmp/work && python3 << 'PY' 2>/dev/null\\nimport gen\\n# debug failure reasons: instrument by replicating gen_one s"
+   ]
+  ]
+ }
+}

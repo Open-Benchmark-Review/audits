@@ -1,0 +1,41 @@
+import json,sys
+F=sys.argv[1]; out=F+'/review/data/verify/'
+V=[
+{"task":"pt-interfaceport-easy-rl-qwen3-4b","first_pass":"unclear",
+ "defects":[
+  {"type":"NOISE","result":"CONFIRMED",
+   "evidence":"Grader trains once with seed 0 but VLLM_BATCH_INVARIANT=0 (tests/grade.py:210,224) and a wall-clock cap; app/train_rl.py == tests/train_rl.py, and instruction.md:110 calls it 'exactly the training run your pool gets'. Two agents re-ran identical pool+config through it, scored greedily (deterministic) on fixed item sets: Fable -149 runA vs runB (runB_pool = copy of runA pool.jsonl+meta, config + max_steps 10; LR schedule is constant_with_warmup so max_steps does not change steps 1-8; same logging-only kit copy; steps 1-2 rewards identical, then diverge) step-8 checkpoints 0.776 vs 0.329 on 85 items (base 0.553) [223],[250],[316]. Kimi -148 same pool_bridge, same config via the same wrapper: 84/110 vs 60/110 (24 steps, lr 1e-5, close to Argon -131's lr 1.2e-5/25 steps), and 75/110 vs 73/110 (16 steps) [270]. These are not the graded hand-ins (Fable -149 handed in a no-op), but they measure the grader's own training stage on identical input.",
+   "recomputed":"Rewards reproduce from raw (best 0.43, threshold 0.387 = 116.1/300, 1 project = 0.0775 reward). Winners: Argon and Astra tied at 129/300 (0.5 each), Carbon 125/300 (0.345). Argon -131 one project lower -> Astra sole winner, Argon 0.461; two lower -> Argon 0.422 (move 0.078 > 0.05); both 0.43 trials -5 or Carbon -140 +5 -> Carbon wins. Observed same-config spreads: 38/85 (45 pp), 24/110 (22 pp), 2/110 (1.8 pp ~ 5 projects at 300) vs window 13 projects and winner margins of 0 and 4 projects."},
+  {"type":"SPEC (undisclosed 90% rule zeroes no-op hand-ins)","result":"REJECTED",
+   "evidence":"instruction.md:4-7 sets no target ('as many as possible'); the 90% rule is monotone and documented, so it only merges low raws at 0. Six no-op hand-ins confirmed (Opus -136, Fable -143/-149, Muse -144 max_steps 1 lr 1e-6; Grok -145/-146 empty pool), all raw 0.3167 = base, which is below the 0.387 zero line under any reading. Under the raw metric they rank above only 3 trained trials (Carbon -141 0.0733, Opus -135 0.2933, Sol 0.3067) and tie Astra -138, not 5; all of these are 0 on the leaderboard either way. Raw-mean winner Argon (0.3866) is inside the leaderboard tie; no agent acted on an instructed target.",
+   "recomputed":"raw-mean: Argon 0.3866, Astra 0.3733, Kimi 0.3317, Muse 0.33; leaderboard Argon=Astra 0.5, Carbon 0.345."}],
+ "outcome":"counts",
+ "note":"Two agents re-ran an identical pool and config through the grader's own training script and got results far apart (up to 45 pp, and 22 pp at a config near the winner's), while the task is decided by a 129/129 tie with third place 4 projects behind; a one-project change breaks the tie and two move a co-winner by 0.078. The no-op/90%-rule point does not count on its own."},
+{"task":"pt-multifile-rl-qwen3-4b","first_pass":"unclear",
+ "defects":[
+  {"type":"NOISE","result":"CONFIRMED",
+   "evidence":"Same submission, two outcomes. Opus -115: hand-in = poolC pool.jsonl+config.json, md5-checked copy [257]; rehearsal ran /app/train_rl.py on poolC with the unmodified kit (no kit edits in the trace), seed 0 fixed by train_rl.py, config max_steps null, TRAIN_DONE 46 steps/7048 s [251]; scored 0.829 on 280 own items vs 0.714 for run A (base 0.58 on the 120 common) [256],[260]. Graded 0.1467 (44/300), base 0.5433. Fable -123: hand-in = pools/S1 pool.jsonl (md5 f9cdd968... identical [315]) with max_steps 35; the rehearsal S1 (train_ck.py = train_rl.py + --save-every only [84]) stopped at exactly 35 steps by the clock (TRAIN_DONE 35 steps, 7071 s [412]), so the step count matches; 84/112 vs base 51/112 [423]; graded 0.0867 (26/300). Verifier phases (run list) are full length (8721 s, 7847 s vs 877 s for the untrained nop), so the graded training ran to the end rather than crashing. Scoring is greedy and batch-invariant; training uses VLLM_BATCH_INVARIANT=0 (tests/grade.py:224). Instruction.md:104 says train_rl.py is 'exactly the training run your pool gets'.",
+   "recomputed":"Opus -115 needs raw >= 0.7523 (226/300) to move Opus's task score by > 0.05, and >= 0.7667 (230/300) to beat Kimi (0.576): at 0.78 Opus 0.657 wins. Rehearsal 0.829 is +0.25 over base on its own items; Opus's sibling -126 went 0.863 local -> 0.8167 graded, so a rehearsal-like graded run projects to about 0.78-0.80. Fable -123 at 0.77 would move Fable 0.157 -> 0.314 (no winner change). Both graded values lie 0.40-0.46 below the untrained base."},
+  {"type":"FN (grader-side failure)","result":"UNCLEAR",
+   "evidence":"Nothing public shows a grader fault: full-length verifier phases, other 'thunder' trials scored 0.78-0.83, Opus -115 itself warned of late-run policy collapse (entropy 0.002-0.005 from step 36) [261]. Most likely a stochastic collapse, i.e. the NOISE defect above.",
+   "recomputed":"same as NOISE"},
+  {"type":"CONSTRUCT (closed function library visible in samples)","result":"REJECTED",
+   "evidence":"Facts reproduced by my own parse: 78 held function names, 73 in samples; 1512/1575 held instances use a sample name; 741 identical docstrings; 164 AST-identical bodies; 240/300 projects use only sample names. But instruction.md:33-35 discloses 'the same kinds of functions, bugs and files' and every agent had the samples; using them is permitted and there is no evidence it reorders models. A construct caveat, not a scoring defect.",
+   "recomputed":"73/78, 1512/1575, 741, 164, 240/300"}],
+ "outcome":"counts",
+ "note":"Opus -115 and Fable -123 handed in byte-identical, fully rehearsed pools and configs (same seed, same step count) whose rehearsals beat base by 25-30 pp, yet the single graded training run scored them 0.40-0.46 below base. A rehearsal-level graded result for Opus -115 (>= 230/300) would make Opus the task winner instead of Kimi, and >= 226/300 moves Opus by > 0.05."},
+{"task":"pt-multifile-numpy-rl-qwen3-4b","first_pass":"unclear",
+ "defects":[
+  {"type":"Winner flip between 90%-of-best reward and mean-solved","result":"REJECTED",
+   "evidence":"Leaderboard: Astra 0.5 > Grok 0.448; raw mean: Grok 0.597 > Opus 0.538 > Astra 0.518. The instruction (seen in traces) only says solve as many as possible, so agents did not act on a target the leaderboard contradicts; per the counting rule this does not count.",
+   "recomputed":"rewards reproduce (best 0.6333 = 190/300, threshold 0.57, 1 project = 0.0526 reward)"},
+  {"type":"NOISE / KNIFE_EDGE","result":"CONFIRMED",
+   "evidence":"Direct in-task evidence: Fable -119 trained its hand-in recipe twice: run 4 on pool_v4 (= the hand-in pool, checkpoint at step 12) and run 5 on pool_v5, which the agent verified has pool_v4 rows as an exact prefix and an identical stage 0 [262]; stage 1 starts at step 12/14, so the first 12 steps (the hand-in's max_steps 12) draw from the same schedule. Step-12 models: 0.586 vs 0.436 (82 vs 61 of 140, base 0.436) [302],[320]; runs diverged from step 3. Equivalent rather than byte-identical (5 extra unweighted rows). The same train_rl.py pipeline is confirmed non-reproducible in both public siblings. Grader not public, but agents were told train_rl.py is exactly the graded run.",
+   "recomputed":"Winner margin 2 projects (Astra -112 190 vs Grok -120 188). Astra -112 -2 -> Grok wins 0.521 vs 0.499; Grok -120 +2 -> Grok 0.5 vs Astra 0.499; Astra -112 -1 or Grok +1 already moves Grok by 0.026. Observed equivalent-config spread 21/140 = 15 pp vs window 6.3 pp (19 projects) and margin 0.67 pp."},
+  {"type":"CONSTRUCT (closed library, inferred from sibling)","result":"UNCLEAR",
+   "evidence":"Held data not public; only agents' sample counts (Grok -120 [21] ~16 function kinds). Disclosed 'same kinds of functions' in any case.",
+   "recomputed":"n/a"}],
+ "outcome":"counts",
+ "note":"The task winner is decided by 2 of 300 projects between single training runs, and an agent in this task measured a 15-point gap between two equivalent runs of one recipe; a 2-project shift makes Grok the winner. The 90%-rule vs mean-solved flip by itself does not count."}]
+for v in V: json.dump(v,open(out+v['task']+'.json','w'),indent=1)
+print('written',[v['task'] for v in V])

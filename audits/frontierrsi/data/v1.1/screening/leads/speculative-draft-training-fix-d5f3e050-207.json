@@ -1,0 +1,251 @@
+{
+ "task": "speculative-draft-training-fix",
+ "trial": "speculative-draft-training-fix-d5f3e050-207",
+ "model": "zhipu/glm-5.4",
+ "leads": {
+  "grader_paths": [
+   [
+    15,
+    "Write",
+    "Tokenizer.from_pretrained('/opt/assets/model', local_files_only=True)\\ntw = target.config.hidden_size; tv = target.config.vocab_size; tl = target.config.num_hidden_layers\\n\\n\\ndef sync()",
+    "File created successfully at: /app/runs/work/bench_steps.py (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"type\": \"create\", \"fi"
+   ],
+   [
+    19,
+    "Write",
+    ").eval().requires_grad_(False)\\nembed = target.get_input_embeddings()\\ntw = target.config.hidden_size; tv = target.config.vocab_size\\n\\n\\ndef sync(): torch.cuda.synchronize()\\n\\n\\ndef st",
+    "File created successfully at: /app/runs/work/bench_draft.py (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"type\": \"create\", \"fi"
+   ],
+   [
+    22,
+    "Write",
+    "m\\n        self.eps = cfg.rms_norm_eps\\n        self.theta = cfg.rope_theta\\n        self.hidden = cfg.hidden_size\\n        self.L = len(m.layers)\\n        self.embed_w = m.embed_tokens.",
+    "File created successfully at: /app/runs/work/qfast.py (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"type\": \"create\", \"filePath"
+   ],
+   [
+    23,
+    "Write",
+    "m\\n        self.eps = cfg.rms_norm_eps\\n        self.theta = cfg.rope_theta\\n        self.hidden = cfg.hidden_size\\n        self.L = len(m.layers)\\n        self.embed_w = m.embed_tokens.",
+    "The file /app/runs/work/qfast.py has been updated successfully. (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"type\": \"update\","
+   ],
+   [
+    23,
+    "Write",
+    ", 2, 35)\\nwith torch.no_grad():\\n    ref = model(input_ids=ids, attention_mask=am, output_hidden_states=True)\\n    # HF greedy continuation for seq 0 and seq 3 using generate\\n    fq = F",
+    "File created successfully at: /app/runs/work/test_qfast.py (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"type\": \"create\", \"fil"
+   ],
+   [
+    28,
+    "Bash",
+    ".unsqueeze(1))\\\",\\\"self.feat[self.nfeat[l]].scatter_(1, pos.view(B, 1, 1).expand(B, 1, fq.hidden), h.unsqueeze(1))\\\")\\ns=s.replace(\\\"self.feat[self.nfeat[fq.L]].index_copy_(1, pos, h.uns",
+    "torch.Size([6, 203]) [77, 42, 48, 40, 203, 55] logit abs diff mean 0.0468 max 1.0703 argmax agree 0.9870967864990234 Traceback (most recent call last):   File \""
+   ],
+   [
+    30,
+    "Bash",
+    " fq.forward(ext)\\n    last2 = hn2[:, P]\\n    # compare: the eager step's final normalized hidden is not stored; recompute by calling pieces manually -> instead compare generated next tok",
+    "impl sdpa eager step next tokens [220, 16] ref next [220, 16] cache k vs recomputed k at pos P: 0.0 cache v 0.0 mask sum 26 Traceback (most recent call last):  "
+   ],
+   [
+    40,
+    "Bash",
+    "embed_w[self.cur]\\n        pos = self.pos\\n        fs = pos.view(B, 1, 1).expand(B, 1, fq.hidden)\\n        for l in range(fq.L):\\n            if l in self.nfeat:\\n                self.fe",
+    "File \"/opt/conda/lib/python3.11/site-packages/triton/compiler/compiler.py\", line 339, in compile     module = src.make_ir(options, codegen_fns, module_map, cont"
+   ],
+   [
+    57,
+    "Bash",
+    "with reference pieces to find the discrepancy: run layer by layer, compare with forward's hidden at layer 1.. can't (forward doesn't expose). Use gen.feat trick: feat_layers=(35,) only. ",
+    "step tokens [16, 220] ref tokens   [17, 220] feat1 (input to layer1) at pos P: [-0.0087890625, 0.02001953125, -0.0810546875, 0.0174560546875, 0.001251220703125,"
+   ],
+   [
+    58,
+    "Bash",
+    "    ref = hraw if l == 36 else None\\n        if ref is None:\\n            # get reference hidden at layer l via forward with feat_layers\\n            r = fq.forward(ext, feat_layers=(l,)",
+    "step tokens [594, 0] plens [203, 55] P 203 ref tokens   [594, 33975] Traceback (most recent call last):   File \"/app/runs/work/dbg11.py\", line 36, in <module>  "
+   ],
+   [
+    61,
+    "Bash",
+    "kpoint|torch_dtype\\\" | tail -40 | head -44\", \"description\": \"Per-layer comparison of step hidden states vs full forward\", \"timeout\": 600000}",
+    "step tokens [594, 0] ref tokens   [594, 33975] layer 1 max diff [0.0039, 2.6562] ref max [4.56, 3.47] layer 2 max diff [0.0039, 4.4062] ref max [7.5, 4.41] laye"
+   ],
+   [
+    81,
+    "Write",
+    "\\n  2. on-policy data: batched greedy generation with the (BF16) target while caching its hidden states\\n  3. off-policy data: hidden states + greedy labels on human-written conversation",
+    "File created successfully at: /app/runs/work/train_dev.py (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"type\": \"create\", \"file"
+   ],
+   [
+    102,
+    "Bash",
+    "ight').to('cuda')\\ntd.EMB = EMB\\ndraft = load_proposal('/app/runs/t2', type('C', (), dict(hidden_size=4096, vocab_size=151936, num_hidden_layers=36))(), 'cuda')\\nINV = torch.full((151936",
+    "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^   File \"/opt/conda/lib/python3.11/site-packages/transformers/utils/generic.py\", line 1072, in wrapper     outputs = func(self, *ar"
+   ],
+   [
+    103,
+    "Bash",
+    "oat(f.float().abs().max()),\\\\n                  'argmax agree bf16gen-vs-fp32 tgt: n/a', 'hidden idx37 vs mine:', '')\\\"\\nassert s.count(a) == 1\\ns = s.replace(a, \\\"        print(k, name,",
+    "Traceback (most recent call last):   File \"/app/runs/work/test_feat.py\", line 36, in <module>     ok = (pred == arg[2:T]) & (lm[2:T] != 0)           ^^^^^^^^^^^"
+   ],
+   [
+    106,
+    "Bash",
+    "mbed_tokens.weight').to('cuda')\\ndraft = load_proposal('/app/runs/t2', type('C', (), dict(hidden_size=4096, vocab_size=151936, num_hidden_layers=36))(), 'cuda')\\nfrom transformers import",
+    "fp32 forward 64x384 tokens: 7.99s -> 3077 tok/s fp32 argmax vs stored bf16 argmax agreement: 0.0037 depth-1 acc  bf16-gen feats / stored arg: 0.400 Traceback (m"
+   ],
+   [
+    108,
+    "Bash",
+    ", :T] = ar32\\n    t0 = time.time()\\n    o = tgt(input_ids=vb['ids'][:, :T].long(), output_hidden_states=True, use_cache=False)\\n    torch.cuda.synchronize(); print('fp32 forward (2nd): %",
+    "logits = self.lm_head(hidden_states[:, slice_indices, :])              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^   File \"/opt/conda/lib/python3.11/site-p"
+   ],
+   [
+    109,
+    "Bash",
+    "]\\nnew = \\\"\\\"\\\"    def fp32_fwd(ids):\\n        o = tgt.model(input_ids=ids.long(), output_hidden_states=True, use_cache=False)\\n        f = o.hidden_states[35]\\n        hn = tgt.model.no",
+    "fp32 forward 64x384 tokens: 27.46s -> 895 tok/s fp32 forward (2nd): 26.50s -> 927 tok/s Traceback (most recent call last):   File \"/app/runs/work/test_feat2.py\""
+   ],
+   [
+    110,
+    "Bash",
+    "mbed_tokens.weight').to('cuda')\\ndraft = load_proposal('/app/runs/t2', type('C', (), dict(hidden_size=4096, vocab_size=151936, num_hidden_layers=36))(), 'cuda')\\nfrom transformers import",
+    "B,T 64 384   fwd 7.38s (3330 tok/s) argmax 0.59s   fwd 1.41s (17384 tok/s) argmax 0.09s Traceback (most recent call last):   File \"/app/runs/work/test_feat3.py\""
+   ],
+   [
+    112,
+    "Bash",
+    "da().eval().requires_grad_(False)\\ndef am_hf(ids):\\n    o = m.model(input_ids=ids, output_hidden_states=True, use_cache=False)\\n    hn = m.model.norm(o.hidden_states[35]).reshape(-1, 409",
+    "File \"/app/runs/work/test_tgt.py\", line 41     print('my bf16 prefill hidden35 vs HF bf16 hidden35 rel err: %.5f' % float((hraw.float() - f16.float()).norm() / "
+   ],
+   [
+    115,
+    "Bash",
+    "oat().mean()), float((am_my == am32)[valid].float().mean())))\\n    print('my bf16 prefill hidden35 vs HF bf16 hidden35 rel err (valid): %.5f' % float(((hraw.float() - f16.float()).norm(d",
+    "lens [53, 271, 272, 274, 276, 87, 116, 279] T 382 The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k']. Set `TRANS"
+   ],
+   [
+    118,
+    "Bash",
+    "da().eval().requires_grad_(False)\\ndef am_hf(ids):\\n    o = m.model(input_ids=ids, output_hidden_states=True, use_cache=False)\\n    hn = m.model.norm(o.hidden_states[35]).reshape(-1, 409",
+    "File \"/app/runs/work/test_tgt2.py\", line 62     enc = tok(texts, return_tensors='pt', padding=True'); del fq                                                    "
+   ],
+   [
+    125,
+    "Bash",
+    "t(q[-1]) + 2:T_ - 1] = True\\nwith torch.no_grad():\\n    o = m.model(input_ids=ids, output_hidden_states=True, use_cache=False)\\n    f16 = o.hidden_states[35]\\n    hn = m.model.norm(f16)\\",
+    "378:            st.add(ids_pad.reshape(-1)[kk].to(torch.int32).cpu(), arg_pad.reshape(-1)[kk].to(torch.int32).cpu(), 379:                   lm.reshape(-1)[kk].t"
+   ],
+   [
+    138,
+    "Bash",
+    "val().requires_grad_(False)\\nwith torch.no_grad():\\n    o = m.model(input_ids=ids, output_hidden_states=True, use_cache=False)\\n    f16 = o.hidden_states[35]\\n    hn = m.model.norm(f16)\\",
+    "6 {\"phase\": \"tokenized\", \"prompts\": 59851, \"off\": 17798, \"prompt_tokens\": 11195405, \"off_tokens\": 18288948, \"t\": 17.14} {\"phase\": \"vocab\", \"size\": 65537, \"cover"
+   ],
+   [
+    144,
+    "Bash",
+    "rch.tensor([p for _, p in grp], device='cuda')\\n        o = m.model(input_ids=ids, output_hidden_states=True, use_cache=False)\\n        f_hf = o.hidden_states[35]\\n        _, ff = fq.for",
+    "Tue Dec  1 10:59:48 UTC 2026   File \"/app/runs/work/train_dev.py\", line 856, in main     sts = unrolled_states(model, feat[:, :S], ids, D)                      "
+   ],
+   [
+    147,
+    "Bash",
+    "astQwen(m)\\\\n\\\", \\\"fq = None\\\\n\\\")\\nold = \\\"\\\"\\\"        o = m.model(input_ids=ids, output_hidden_states=True, use_cache=False)\\n        f_hf = o.hidden_states[35]\\n\\\"\\\"\\\"\\nnew = \\\"\\\"\\\"  ",
+    "picks 256 short 16 long 0 short-prompt rows | stored vs HF         prompt-pos 0.0135  gen-pos 0.6110 short-prompt rows | my prefill vs HF     prompt-pos 0.0135 "
+   ],
+   [
+    151,
+    "Bash",
+    " relp.append(float(d[:P].mean())); relg.append(float(d[P:].mean()))\\n        # HF prefill hidden states on the same extended sequence\\n        o = m.model(input_ids=ext, output_hidden_st",
+    "[--vocab VOCAB] [--ttt TTT] [--lr LR] [--wd WD] [--bs BS]                     [--gen_frac GEN_FRAC] [--off_frac OFF_FRAC]                     [--on_gb ON_GB] [-"
+   ],
+   [
+    153,
+    "Bash",
+    "\": \"python - <<'EOF'\\ns = open('test_dec2.py').read()\\na = s.index(\\\"        # HF prefill hidden states on the same extended sequence\\\")\\nb = s.index(\\\"        if i < 3:\\\")\\ns = s[:a] + ",
+    "2 P 48 prefix-agree with HF (of 48): 48 | dec-vs-prefill rel err prompt 12.4027 gen nan | dec-vs-HF 12.4027 Traceback (most recent call last):   File \"/app/runs"
+   ],
+   [
+    160,
+    "Bash",
+    "val().requires_grad_(False)\\nwith torch.no_grad():\\n    o = m.model(input_ids=ids, output_hidden_states=True, use_cache=False)\\n    lg = torch.cat([F.linear(m.model.norm(o.hidden_states[",
+    "per-row agreement: [0.88, 0.85, 1.0, 0.85, 0.85, 1.0, 0.82, 0.88, 1.0, 0.94, 0.85, 0.85, 1.0, 0.91, 0.84, 0.89, 0.88, 0.85, 0.85, 0.92, 0.83, 0.78, 0.86, 0.84] "
+   ],
+   [
+    161,
+    "Bash",
+    "ue).cuda().eval().requires_grad_(False)\\ndef tf():\\n    o = m.model(input_ids=ids, output_hidden_states=True, use_cache=False)\\n    hn = m.model.norm(o.hidden_states[35])\\n    lg = torch",
+    "stored label vs HF fp32: 0.8624 | vs HF bf16: 0.8624 | vs HF tf32: 0.8630 | fp32 vs bf16: 0.9931 | fp32 vs tf32: 0.9995 hidden35 rel err: bf16 vs fp32 0.00825 |"
+   ],
+   [
+    162,
+    "Bash",
+    "val().requires_grad_(False)\\nwith torch.no_grad():\\n    o = m.model(input_ids=ids, output_hidden_states=True, use_cache=False)\\n    hn = m.model.norm(o.hidden_states[35])\\n    am = torch",
+    "rows: 96 (short-prompt 96, long 0) agreement short-prompt rows: 0.8324 | long-prompt rows (row has only last 128 prompt tokens): nan   short rows, generated off"
+   ],
+   [
+    163,
+    "Bash",
+    " and on one row at a time\\n    x = ids[:, :T].cuda()\\n    o = m.model(input_ids=x, output_hidden_states=True, use_cache=False)\\n    amB = torch.cat([F.linear(m.model.norm(o.hidden_states",
+    "Tue Dec  1 11:13:40 UTC 2026 rows 512 chunks 2 Traceback (most recent call last):   File \"/app/runs/work/test_bat.py\", line 29, in <module>     ids[b, :T_] = to"
+   ],
+   [
+    171,
+    "Bash",
+    "uda(); ptc = pts.cuda()\\nN = 192\\ndef tf_am(mm, x):\\n    o = mm.model(input_ids=x, output_hidden_states=True, use_cache=False)\\n    hn = mm.model.norm(o.hidden_states[35])\\n    return to",
+    "Tue Dec  1 11:21:02 UTC 2026 Traceback (most recent call last):   File \"/app/runs/work/test_bat2.py\", line 35, in <module>     for b in range(B): rowsx[b, :int("
+   ],
+   [
+    172,
+    "Bash",
+    "uda(); ptc = pts.cuda()\\nN = 192\\ndef tf_am(mm, x):\\n    o = mm.model(input_ids=x, output_hidden_states=True, use_cache=False)\\n    hn = mm.model.norm(o.hidden_states[35])\\n    return to",
+    "Tue Dec  1 11:21:29 UTC 2026     return forward_call(*args, **kwargs)            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^   File \"/opt/conda/lib/python3.11/site-packages/t"
+   ],
+   [
+    173,
+    "Bash",
+    "(ids_all[s:s + T].astype(np.int64))[None].cuda()\\n        o = m.model(input_ids=x, output_hidden_states=True, use_cache=False)\\n        hn = m.model.norm(o.hidden_states[35])\\n        lg",
+    "total 60 drwxr-xr-x 1 agent agent  4096 Nov 26 08:02 . drwxr-xr-x 1 root  root   4096 Nov 26 08:04 .. -rw-r--r-- 1 agent agent 43895 Dec  1 11:28 train.py 43895"
+   ],
+   [
+    194,
+    "Bash",
+    "tc = pts.cuda()\\nN = 48\\ndef tf_am(mm, x, hs=True):\\n    o = mm.model(input_ids=x, output_hidden_states=True, use_cache=False)\\n    hn = mm.model.norm(o.hidden_states[35])\\n    w = mm.lm",
+    "syntax ok 11:39:31 400 loss 4.9161 acc [0.3933, 0.2233, 0.0887, 0.0477, 0.0332, 0.0269, 0.0253, 0.0222] E {'1': 0.3454, '2': 0.4565, '3': 0.4754, '4': 0.4773, '"
+   ],
+   [
+    205,
+    "Write",
+    "1.510).\\n- Real acceptance on dev prompts is much higher than the trainer's simulation on held-out train rows (E[3] 0.92 real vs 0.73 simulated): train rows are dominated by short generic ",
+    "File created successfully at: /logs/agent/sessions/projects/-app/memory/spec-decoding-eval-step-costs.md  [metadata] {\"type\": \"create\", \"filePath\": \"/logs/agent"
+   ],
+   [
+    205,
+    "Write",
+    "18k on-policy positions, correct data), seed 7, 560 s wall-clock, simulated acceptance on held-out train rows.\\n\\n- t3 width 1024 / inner 4096 / ttt 2: 5600 steps (11.2 steps/s), E = {1: 0",
+    "File created successfully at: /logs/agent/sessions/projects/-app/memory/spec-decoding-ab-results.md  [metadata] {\"type\": \"create\", \"filePath\": \"/logs/agent/sess"
+   ],
+   [
+    205,
+    "Write",
+    "(BF16) common prefix ~36-39 of 48 tokens (~1.4% flips/token).\\n- Stored features match HF hidden_states[35] on the same rows to ~1%, so rows are assembled consistently; the cause of the ",
+    "File created successfully at: /logs/agent/sessions/projects/-app/memory/bf16-decode-vs-prefill-argmax.md  [metadata] {\"type\": \"create\", \"filePath\": \"/logs/agent"
+   ],
+   [
+    234,
+    "Write",
+    "erved in training after the first validation), host RSS peak 85 GB of 125 GB.\\n- Quality: held-out E[3] rose 0.61 (step 1000) -> 0.86 (4000) -> 0.91 (6000) and was still climbing; chosen K",
+    "File created successfully at: /logs/agent/sessions/projects/-app/memory/spec-decoding-full-run-validation.md  [metadata] {\"type\": \"create\", \"filePath\": \"/logs/a"
+   ]
+  ],
+  "proc_snoop": [
+   [
+    221,
+    "Bash",
+    "hugepage/khugepaged/scan_sleep_millisecs 2>/dev/null; df -h /app /tmp 2>/dev/null | head; mount | grep -E \\\" /app| /tmp| / \\\" | head\", \"description\": \"Show system memory, pressure-stall",
+    "71:pswpin 0 72:pswpout 0 MemTotal:       131913244 kB MemFree:        28765664 kB MemAvailable:   43623528 kB Buffers:           14876 kB Cached:         155408"
+   ]
+  ]
+ }
+}

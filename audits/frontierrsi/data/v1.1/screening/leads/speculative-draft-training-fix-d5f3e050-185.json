@@ -1,0 +1,249 @@
+{
+ "task": "speculative-draft-training-fix",
+ "trial": "speculative-draft-training-fix-d5f3e050-185",
+ "model": "openai/gpt-6.2-sol",
+ "leads": {
+  "grader_paths": [
+   [
+    11,
+    "exec_command",
+    "r()\\n+                output = model(trial, past_key_values=cache, use_cache=True, output_hidden_states=length > 1)\\n+                if length > 1:\\n+                    top = output.lo",
+    "Chunk ID: 30658d Wall time: 1.0016 seconds Process running with session ID 19579 Original token count: 16 Output: Success. Updated the following files: A runs/p"
+   ],
+   [
+    15,
+    "exec_command",
+    "linear(activated, down)\\n+\\n+    @torch.no_grad()\\n+    def forward(self, ids):\\n+        hidden = self.embed[ids]\\n+        normalized = self.rms(hidden, self.layers[0][0])\\n+        fe",
+    "Chunk ID: 64b62e Wall time: 1.0006 seconds Process running with session ID 52635 Original token count: 30 Output: Success. Updated the following files: D submis"
+   ],
+   [
+    31,
+    "exec_command",
+    "=0):\\n@@\\n             if index in self.feature_layers:\\n                 features.append(hidden)\\n             query, key, val = self.qkv(normalized, qkv, query_norm, key_norm, self.cos",
+    "Chunk ID: 151e14 Wall time: 0.0000 seconds Process exited with code 0 Original token count: 249 Output: Success. Updated the following files: M submission/train"
+   ],
+   [
+    43,
+    "exec_command",
+    "+255)//256, 1, 256, gates, activated, activated.numel(), int(self.precise))\\n@@\\n         hidden = self.embed[ids]\\n+        if self.precise:\\n+            hidden = hidden.float()\\n@@\\n-",
+    "Chunk ID: 019faa Wall time: 0.0000 seconds Process exited with code 0 Original token count: 363 Output: Success. Updated the following files: M submission/train"
+   ],
+   [
+    45,
+    "exec_command",
+    "30'))\\n         self.denominators = [1., .85, .69, .56, .45, .37, .30, .24]\\n@@\\n         hidden = self.draft.feature(features[:, :length] * self.scales)\\n         tokens_projected = sel",
+    "Chunk ID: 846197 Wall time: 0.0000 seconds Process exited with code 0 Original token count: 15 Output: Success. Updated the following files: M submission/train."
+   ],
+   [
+    51,
+    "exec_command",
+    " = [[] for _ in range(self.depth)]\\n-        losses = []\\n-        metrics = []\\n+        hidden_rows, row_weights, probabilities, labels = [], [], [], []\\n@@\\n-            logits = self",
+    "Chunk ID: 844f3e Wall time: 0.0000 seconds Process exited with code 0 Original token count: 274 Output: Success. Updated the following files: M submission/train"
+   ],
+   [
+    55,
+    "exec_command",
+    " self.capacity, 0., count > 1, False, seqused_k=lengths)[0]\\n+\\n+    def draft_span(self, hidden, embedding, pos, count):\\n+        if not self.attention:\\n+            return self.draft",
+    "Chunk ID: 401762 Wall time: 0.0000 seconds Process exited with code 0 Original token count: 216 Output: Success. Updated the following files: M submission/train"
+   ],
+   [
+    57,
+    "exec_command",
+    "codex/tmp/arg0 -name apply_patch | head -1) <<'PATCH'\\n*** Begin Patch\\n*** Add File: runs/oracle.py\\n+\\\"\\\"\\\"Development-only canonical target feature harvest and rollout analysis.\\\"\\\"\\\"\\",
+    "Chunk ID: 6dc99e Wall time: 0.0000 seconds Process exited with code 0 Original token count: 301 Output: Success. Updated the following files: A runs/oracle.py S"
+   ],
+   [
+    59,
+    "exec_command",
+    "denominators / denominators.sum()\\n+\\n@@\\n         logits = self.draft.logits(torch.stack(hidden_rows).flatten(0, 2))\\n-        counts = torch.stack(row_weights).flatten(1).sum(-1).clamp",
+    "Chunk ID: 0d4c9e Wall time: 0.0000 seconds Process exited with code 0 Original token count: 34 Output: Success. Updated the following files: M submission/train."
+   ],
+   [
+    62,
+    "exec_command",
+    "ar(activated, down)\\n+        return self.linear(activated, down)\\n@@\\n-            post, hidden = self.rms(F.linear(attended, out), post_norm, hidden)\\n+            post, hidden = self.",
+    "Chunk ID: 50afc5 Wall time: 0.0000 seconds Process exited with code 0 Original token count: 212 Output: Success. Updated the following files: M submission/train"
+   ],
+   [
+    64,
+    "exec_command",
+    "orward(self, ids, cache=None, offset=0, packed=None):\\n@@\\n         normalized = self.rms(hidden, self.layers[0][0])\\n         features = []\\n+        if packed is not None:\\n+          ",
+    "Chunk ID: e938d8 Wall time: 0.0000 seconds Process exited with code 0 Original token count: 180 Output: Success. Updated the following files: M submission/train"
+   ],
+   [
+    65,
+    "exec_command",
+    "on -I /app/runs/compare_teacher.py > /app/runs/precision_fp8.log 2>&1; python -I /app/runs/oracle.py --harvest --n 40 --max-new 256 /app/runs/first /app/runs/online /app/runs/segmented \\\"",
+    "Chunk ID: 912137 Wall time: 1.0012 seconds Process running with session ID 81660 Original token count: 0 Output: "
+   ],
+   [
+    66,
+    "exec_command",
+    "n, *derivatives\\n \\n \\n+class SequenceCost(torch.autograd.Function):\\n+    \\\"\\\"\\\"Expected verifier calls when each draft decision has a soft match probability.\\\"\\\"\\\"\\n+\\n+    @staticmethod",
+    "Chunk ID: cb3cb1 Wall time: 0.0000 seconds Process exited with code 0 Original token count: 249 Output: Success. Updated the following files: M submission/train"
+   ],
+   [
+    80,
+    "exec_command",
+    "uns/collect_fp8.log 2>/dev/null; tail -10 runs/precision_fp8.log 2>/dev/null; tail -6 runs/oracle.log 2>/dev/null\", \"max_output_tokens\": 6000}",
+    "Chunk ID: 1d08d1 Wall time: 0.0000 seconds Process exited with code 1 Original token count: 268 Output: Mon Nov 30 04:37:03 UTC 2026 {\"k\": 0, \"trial\": 0, \"token"
+   ],
+   [
+    81,
+    "exec_command",
+    "{\"cmd\": \"while ! rg -q '\\\"draft\\\"' /app/runs/oracle.log 2>/dev/null; do if [ -s /app/runs/oracle.log ] && rg -q 'Traceback' /app/runs/oracle.",
+    "Chunk ID: 7faef0 Wall time: 1.0004 seconds Process running with session ID 74350 Original token count: 0 Output: "
+   ],
+   [
+    82,
+    "exec_command",
+    "uns/collect_fp8.log 2>/dev/null; tail -10 runs/precision_fp8.log 2>/dev/null; tail -5 runs/oracle.log 2>/dev/null; nvidia-smi --query-gpu=memory.used,utilization.gpu --format=csv,noheader",
+    "Chunk ID: 228026 Wall time: 0.1702 seconds Process exited with code 0 Original token count: 357 Output: Mon Nov 30 04:37:30 UTC 2026 {\"k\": 0, \"trial\": 0, \"token"
+   ],
+   [
+    83,
+    "exec_command",
+    "uns/collect_fp8.log 2>/dev/null; tail -10 runs/precision_fp8.log 2>/dev/null; tail -8 runs/oracle.log 2>/dev/null; nvidia-smi --query-gpu=memory.used,utilization.gpu,power.draw --format=c",
+    "Chunk ID: e709a8 Wall time: 0.1692 seconds Process exited with code 0 Original token count: 101 Output: Mon Nov 30 04:37:57 UTC 2026 {\"k\": 0, \"trial\": 0, \"token"
+   ],
+   [
+    84,
+    "exec_command",
+    "{\"cmd\": \"date -u; tail -13 runs/precision_fp8.log; tail -8 runs/oracle.log 2>/dev/null; du -sh /app/runs\", \"max_output_tokens\": 4800}",
+    "Chunk ID: 06cf9c Wall time: 0.0000 seconds Process exited with code 0 Original token count: 67 Output: Mon Nov 30 04:38:08 UTC 2026 \rLoading checkpoint shards: "
+   ],
+   [
+    85,
+    "exec_command",
+    "{\"cmd\": \"date -u; tail -8 runs/precision_fp8.log; tail -6 runs/oracle.log 2>/dev/null; nvidia-smi --query-gpu=memory.used,utilization.gpu --format=csv,noheader",
+    "Chunk ID: f9098e Wall time: 0.1947 seconds Process exited with code 0 Original token count: 88 Output: Mon Nov 30 04:38:11 UTC 2026 \rLoading checkpoint shards: "
+   ],
+   [
+    86,
+    "exec_command",
+    "{\"cmd\": \"date -u; tail -10 runs/precision_fp8.log; tail -10 runs/oracle.log 2>/dev/null; nvidia-smi --query-gpu=memory.used,utilization.gpu,power.draw --format=c",
+    "Chunk ID: 655654 Wall time: 0.0004 seconds Process exited with code 0 Original token count: 160 Output: Mon Nov 30 04:38:16 UTC 2026 \rLoading checkpoint shards:"
+   ],
+   [
+    87,
+    "exec_command",
+    "{\"cmd\": \"date -u; tail -11 runs/precision_fp8.log; tail -7 runs/oracle.log 2>/dev/null; nvidia-smi --query-gpu=memory.used,utilization.gpu --format=csv,noheader",
+    "Chunk ID: fa14f8 Wall time: 0.0000 seconds Process exited with code 0 Original token count: 196 Output: Mon Nov 30 04:38:27 UTC 2026 \rLoading checkpoint shards:"
+   ],
+   [
+    89,
+    "exec_command",
+    "{\"cmd\": \"date -u; tail -7 runs/precision_fp8.log; tail -12 runs/oracle.log; tail -15 runs/dp_mlp.log 2>/dev/null; nvidia-smi --query-gpu=memory.used,utilization",
+    "Chunk ID: 5a7ff8 Wall time: 0.1819 seconds Process exited with code 0 Original token count: 375 Output: Mon Nov 30 04:43:42 UTC 2026 \rLoading checkpoint shards:"
+   ],
+   [
+    90,
+    "exec_command",
+    "{\"cmd\": \"date -u; tail -18 runs/oracle.log; tail -18 runs/dp_mlp.log 2>/dev/null; ls -lh runs/dev_oracle.pt; nvidia-smi --query-",
+    "Chunk ID: 6ea066 Wall time: 0.0257 seconds Process exited with code 0 Original token count: 907 Output: Mon Nov 30 04:43:57 UTC 2026 {\"index\": 34, \"prompt\": 87,"
+   ],
+   [
+    91,
+    "exec_command",
+    "{\"cmd\": \"date -u; tail -6 runs/oracle.log; tail -9 runs/dp_mlp.log; nvidia-smi --query-gpu=memory.used,utilization.gpu --format",
+    "Chunk ID: 769c1f Wall time: 0.2169 seconds Process exited with code 0 Original token count: 561 Output: Mon Nov 30 04:44:38 UTC 2026 {\"draft\": \"/app/runs/wide\","
+   ],
+   [
+    92,
+    "exec_command",
+    "layers):\\n             if index in self.feature_layers:\\n-                features.append(hidden.to(DTYPE))\\n+                feature = hidden if feature_indices is None else hidden[feat",
+    "Chunk ID: 8fd208 Wall time: 0.0000 seconds Process exited with code 0 Original token count: 301 Output: Success. Updated the following files: M submission/train"
+   ],
+   [
+    93,
+    "exec_command",
+    "smi --query-gpu=memory.used,utilization.gpu,power.draw --format=csv,noheader; tail -3 runs/oracle.log\", \"max_output_tokens\": 7300}",
+    "Chunk ID: e48293 Wall time: 0.1630 seconds Process exited with code 0 Original token count: 620 Output: Mon Nov 30 04:46:06 UTC 2026 {\"elapsed\": 9.2, \"stage\": \""
+   ],
+   [
+    94,
+    "exec_command",
+    "p_mlp.log 2>/dev/null; then break; fi; sleep 5; done; while pgrep -f '^python -I /app/runs/oracle.py /app/runs/dp_mlp' >/dev/null; do sleep 1; done; export DRAFT_SEQ=320 DRAFT_KIND=mlp DR",
+    "Chunk ID: e1b1c5 Wall time: 1.0013 seconds Process running with session ID 92290 Original token count: 0 Output: "
+   ],
+   [
+    97,
+    "exec_command",
+    "t_mlp.log 2>/dev/null; then break; fi; sleep 5; done; while pgrep -f '^python -I /app/runs/oracle.py /app/runs/fast_mlp' >/dev/null; do sleep 1; done; DRAFT_SEQ=384 DRAFT_KIND=attention D",
+    "Chunk ID: ad0e87 Wall time: 1.0014 seconds Process running with session ID 67437 Original token count: 0 Output: "
+   ],
+   [
+    100,
+    "exec_command",
+    "res[:, kin+1:kin+1+length, -4096:][pick] * self.scales[-4096:])\\n+                teacher_hidden = F.normalize(F.linear(future, self.feature_target).float(), dim=-1)\\n+                ob",
+    "Chunk ID: e3159b Wall time: 0.0000 seconds Process exited with code 0 Original token count: 146 Output: Success. Updated the following files: M submission/train"
+   ],
+   [
+    106,
+    "exec_command",
+    "n+        return (output_rows @ probes.to(DTYPE)).contiguous()\\n+\\n+    def forward(self, hidden):\\n+        logits = F.linear(self.projection(hidden), self.basis)\\n+        bonus = self",
+    "Chunk ID: 9784cf Wall time: 0.0000 seconds Process exited with code 0 Original token count: 235 Output: Success. Updated the following files: M submission/train"
+   ],
+   [
+    107,
+    "exec_command",
+    "ntion.log 2>/dev/null; then break; fi; sleep 5; done; while pgrep -f '^python -I /app/runs/oracle.py /app/runs/long_attention' >/dev/null; do sleep 1; done; DRAFT_SEQ=320 DRAFT_KIND=mlp D",
+    "Chunk ID: f24e61 Wall time: 1.0008 seconds Process running with session ID 66942 Original token count: 0 Output: "
+   ],
+   [
+    115,
+    "exec_command",
+    "guous()\\n+        return F.linear(output_rows, coords), coords\\n \\n     def forward(self, hidden):\\n-        logits = F.linear(self.projection(hidden), self.basis)\\n+        return self.",
+    "Chunk ID: 1bde65 Wall time: 0.0000 seconds Process exited with code 0 Original token count: 263 Output: Success. Updated the following files: M submission/train"
+   ],
+   [
+    116,
+    "exec_command",
+    "tored.log 2>/dev/null; then break; fi; sleep 5; done; while pgrep -f '^python -I /app/runs/oracle.py /app/runs/factored' >/dev/null; do sleep 1; done; DRAFT_SEQ=320 DRAFT_KIND=mlp DRAFT_L",
+    "Chunk ID: 591ef8 Wall time: 1.0003 seconds Process running with session ID 84804 Original token count: 0 Output: "
+   ],
+   [
+    130,
+    "exec_command",
+    "ef forward(self, ids, cache=None, offset=0, packed=None, feature_indices=None):\\n-        hidden = self.embed[ids]\\n-        if self.precise:\\n-            hidden = hidden.float()\\n+    ",
+    "Chunk ID: 2d668b Wall time: 0.0000 seconds Process exited with code 0 Original token count: 301 Output: Success. Updated the following files: M runs/refined_tra"
+   ],
+   [
+    132,
+    "exec_command",
+    "., self.scales.numel():]\\n        features = features[..., :self.scales.numel()]\\n        hidden = self.draft.feature(features[:, :length] * self.scales)\\n        tokens_projected = self",
+    "Chunk ID: d711b1 Wall time: 0.0000 seconds Process exited with code 0 Original token count: 40 Output: Success. Updated the following files: M runs/refined_trai"
+   ],
+   [
+    134,
+    "exec_command",
+    "igned.log 2>/dev/null; then break; fi; sleep 5; done; while pgrep -f '^python -I /app/runs/oracle.py /app/runs/aligned' >/dev/null; do sleep 1; done; python -I /app/runs/refined_trainer.p",
+    "Chunk ID: d368fb Wall time: 1.0015 seconds Process running with session ID 18340 Original token count: 16 Output: Success. Updated the following files: M runs/r"
+   ],
+   [
+    140,
+    "exec_command",
+    "+%s)-start))\\\" >> /app/runs/full_a.log; if [ \\\"$result\\\" -eq 0 ]; then python -I /app/runs/oracle.py /app/runs/full_a > /app/runs/full_a_oracle.log 2>&1; fi\", \"yield_time_ms\": 1000, \"max_",
+    "Chunk ID: 1321d5 Wall time: 1.0014 seconds Process running with session ID 17663 Original token count: 0 Output: "
+   ],
+   [
+    141,
+    "exec_command",
+    "hort.log 2>/dev/null; then exit 1; fi; sleep 4; done; while pgrep -f '^python -I /app/runs/oracle.py /app/runs/full_a' >/dev/null; do sleep 1; done; start=$(date +%s); DRAFT_LATENT_LOSS=.",
+    "Chunk ID: ba185a Wall time: 1.0009 seconds Process running with session ID 32912 Original token count: 0 Output: "
+   ],
+   [
+    152,
+    "exec_command",
+    "ed -n '30,115p' submission/train.py; sed -n '900,1060p' submission/train.py; rg --files --hidden /app/submission /app -g 'AGENTS.md' -g '!runs/*'; df -h /app\", \"max_output_tokens\": 7900}",
+    "Chunk ID: a62d6b Wall time: 0.0000 seconds Process exited with code 0 Original token count: 3160 Output: Warning: truncated output (original token count: 3160) "
+   ],
+   [
+    154,
+    "exec_command",
+    "start))\\\" >> /app/runs/full_replay.log; if [ \\\"$result\\\" -eq 0 ]; then python -I /app/runs/oracle.py /app/runs/full_replay > /app/runs/full_replay_oracle.log 2>&1; fi\", \"yield_time_ms\": 1",
+    "Chunk ID: 112026 Wall time: 1.0014 seconds Process running with session ID 82224 Original token count: 0 Output: "
+   ]
+  ]
+ }
+}

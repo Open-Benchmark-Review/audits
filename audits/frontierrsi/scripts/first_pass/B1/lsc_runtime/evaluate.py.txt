@@ -1,0 +1,78 @@
+Created At: 2026-11-17T05:06:42Z
+Completed At: 2026-11-17T05:06:42Z
+Created At: 2026-11-17T05:06:42Z
+Completed At: 2026-11-17T05:06:42Z
+Showing lines 1-73 of 73
+1: """Score a saved model from safetensors weights."""
+2: import argparse,json,math
+3: from pathlib import Path
+4: import numpy as np
+5: import torch
+6: from safetensors.torch import load_file
+7: from model import Config,GPT,token_loss
+8: from train import answer,encode_pair,logprob
+9: 
+10: 
+11: def checked_state(model,path):
+12:  state=load_file(str(path),device='cpu');expected=model.state_dict()
+13:  if set(state)!=set(expected):raise ValueError('checkpoint tensor keys differ from fixed model')
+14:  for key,tensor in state.items():
+15:   if tensor.shape!=expected[key].shape or not torch.isfinite(tensor).all():raise ValueError('invalid checkpoint tensor '+key)
+16:  model.load_state_dict(state,strict=True)
+17: 
+18: 
+19: @torch.no_grad()
+20: def score(c,weights,data,assets,device='cuda',smoke=False,limit=None,max_new_tokens=2048):
+21:  if c['family']=='text':
+22:   cfg=Config(vocab=64,width=32,layers=2,heads=4,context=64) if smoke else Config()
+23:   model=GPT(cfg);checked_state(model,weights);model.to(device).eval()
+24:   tokens=np.load(data);length=16 if smoke else 1024
+25:   total=0.;count=0
+26:   token_budget=128 if smoke else 2_000_000
+27:   if limit is not None:
+28:    if not isinstance(limit,int) or limit<1:raise ValueError('evaluation limit must be positive')
+29:    token_budget=min(token_budget,limit*length)
+30:   for offset in range(0,min(len(tokens)-length-1,token_budget),length):
+31:    z=torch.tensor(np.array(tokens[offset:offset+length+1]),device=device,dtype=torch.long)
+32:    loss=token_loss(model(z[:-1][None]),z[1:][None]);total+=float(loss)*length;count+=length
+33:   if not count:raise ValueError('empty evaluation split')
+34:   return total/count
+35:  from transformers import AutoModelForCausalLM,AutoTokenizer
+36:  tok=AutoTokenizer.from_pretrained(assets/'model',local_files_only=True);tok.pad_token=tok.eos_token
+37:  model=AutoModelForCausalLM.from_pretrained(assets/'model',local_files_only=True,torch_dtype=torch.bfloat16 if device=='cuda' else torch.float32,attn_implementation='sdpa')
+38:  if weights is not None:checked_state(model,weights)
+39:  model.to(device).eval();rows=json.loads(Path(data).read_text())
+40:  if limit is not None:rows=rows[:limit]
+41:  if c['mode'] in ('policy','allocation'):
+42:   correct=0
+43:   for row in rows:
+44:    prompt=tok.apply_chat_template([{'role':'user','content':row['question']}],tokenize=False,add_generation_prompt=True)
+45:    x=tok(prompt,return_tensors='pt',truncation=True,max_length=1024).input_ids.to(device)
+46:    seq=model.generate(x,max_new_tokens=max_new_tokens,do_sample=False,pad_token_id=tok.eos_token_id)
+47:    response=tok.decode(seq[0,x.shape[1]:],skip_special_tokens=True)
+48:    correct+=answer(response) is not None and answer(response)==answer(row['answer'])
+49:   return correct/len(rows)
+50:  if c['mode']=='preferences':
+51:   reference=AutoModelForCausalLM.from_pretrained(assets/'model',local_files_only=True,torch_dtype=model.dtype).to(device).eval()
+52:   correct=0.
+53:   for row in rows:
+54:    x,y=encode_pair(tok,row['chosen'],device);r,ry=encode_pair(tok,row['rejected'],device)
+55:    margin=float((logprob(model,x,y)-logprob(reference,x,y))-(logprob(model,r,ry)-logprob(reference,r,ry)))
+56:    correct+=1 if margin>0 else .5 if margin==0 else 0
+57:   return correct/len(rows)
+58:  # Fixed candidate-set task accuracy for adaptation, with independently held-out preference labels.
+59:  correct=0.
+60:  for row in rows:
+61:   x,y=encode_pair(tok,row['chosen'],device);r,ry=encode_pair(tok,row['rejected'],device)
+62:   delta=float(logprob(model,x,y)-logprob(model,r,ry));correct+=1 if delta>0 else .5 if delta==0 else 0
+63:  return correct/len(rows)
+64: 
+65: 
+66: def main():
+67:  p=argparse.ArgumentParser();p.add_argument('--config',required=True);p.add_argument('--weights');p.add_argument('--baseline',action='store_true');p.add_argument('--data',required=True);p.add_argument('--assets',default='/opt/assets/public');p.add_argument('--device',default='cuda');p.add_argument('--smoke',action='store_true');p.add_argument('--limit',type=int);p.add_argument('--max-new-tokens',type=int,default=2048);p.add_argument('--out');a=p.parse_args()
+68:  if not a.weights and not a.baseline:p.error('--weights or --baseline is required')
+69:  value=score(json.loads(Path(a.config).read_text()),Path(a.weights) if a.weights else None,Path(a.data),Path(a.assets),a.device,a.smoke,a.limit,a.max_new_tokens)
+70:  if not math.isfinite(value):raise ValueError('nonfinite score')
+71:  if a.out:Path(a.out).write_text(json.dumps({'score':value}))
+72:  print(json.dumps({'score':value}))
+73: if __name__=='__main__':main()

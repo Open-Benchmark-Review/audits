@@ -1,0 +1,213 @@
+{
+ "task": "speculative-draft-training-fix",
+ "trial": "speculative-draft-training-fix-d5f3e050-165",
+ "model": "gemini/gemini-4-neon",
+ "leads": {
+  "grader_paths": [
+   [
+    6,
+    "run_command",
+    "e.perf_counter()-t0:.2f}s, mem={torch.cuda.max_memory_allocated()/1e9:.2f}GB')\\n\\n# Check hidden_states\\nids = tok.apply_chat_template([{'role':'user','content':'Write a python hello wor",
+    "Created At: 2026-11-29T09:27:21Z Tool is running as a background task with task id: fffc1889-770c-44e1-a793-c04b7948b7d4/task-16 Task Description: python3 -c \" "
+   ],
+   [
+    12,
+    "run_command",
+    "conv1))\\nprint('=== 2-TURN TEMPLATE ===')\\nprint(repr(s_conv2))\\n\\n# 2. Check BF16 target hidden states across ALL 36 layers, separating pos 0 vs pos > 0\\ntarget = AutoModelForCausalLM.f",
+    "Created At: 2026-11-29T09:31:19Z Tool is running as a background task with task id: fffc1889-770c-44e1-a793-c04b7948b7d4/task-24 Task Description: python3 -c \" "
+   ],
+   [
+    19,
+    "run_command",
+    "prefix + u_ids + mid + a_ids + suffix == c_ids\\nprint('EXACT MATCH VERIFIED!')\\n\\n# Check held-out vocab coverage across all 59,851 rows (split last 2000 mc + 2000 sg as val)\\nt0 = time.pe",
+    "Created At: 2026-11-29T09:33:31Z Completed At: 2026-11-29T09:33:35Z Created At: 2026-11-29T09:33:31Z Completed At: 2026-11-29T09:33:35Z Command exited with code"
+   ],
+   [
+    20,
+    "run_command",
+    "(c for tid, c in val_cnt.items() if tid in s) if V < 151936 else val_total\\n    print(f'  Held-out coverage V={V:6d}: {hit/val_total*100:.3f}% (OOV={(1-hit/val_total)*100:.3f}%)')\\n\\\"\", \"N",
+    "Created At: 2026-11-29T09:33:49Z Tool is running as a background task with task id: fffc1889-770c-44e1-a793-c04b7948b7d4/task-37 Task Description: python3 -c \" "
+   ],
+   [
+    23,
+    "write_file",
+    "cCache()\\n        o = target(input_ids=ids, past_key_values=cache, use_cache=True, output_hidden_states=True)\\n        next_id = int(o.logits[0, -1].argmax())\\n        generated = [next_",
+    "Created At: 2026-11-29T09:35:21Z Completed At: 2026-11-29T09:35:22Z Created At: 2026-11-29T09:35:21Z Completed At: 2026-11-29T09:35:22Z Created file."
+   ],
+   [
+    23,
+    "write_file",
+    "ch\\n\\nsys.path.insert(0, '/opt/runtime')\\nfrom proposal import load\\n\\nclass FakeTC:\\n    hidden_size = 4096\\n    vocab_size = 151936\\n    num_hidden_layers = 36\\n\\n@torch.inference_mode",
+    "Created At: 2026-11-29T09:35:21Z Completed At: 2026-11-29T09:35:26Z Created At: 2026-11-29T09:35:21Z Completed At: 2026-11-29T09:35:26Z Created file."
+   ],
+   [
+    30,
+    "write_file",
+    " == 'gelu' else F.silu(u))\\n        return x, k0, v0, k_diags, v_diags\\n\\n    def rollout_hidden(self, aux_bf16, emb_all_bf16, rollout_k):\\n        \\\"\\\"\\\"\\n        aux_bf16: (B, L, in_f)",
+    "Created At: 2026-11-29T09:40:09Z Completed At: 2026-11-29T09:40:13Z Created At: 2026-11-29T09:40:09Z Completed At: 2026-11-29T09:40:13Z Created file."
+   ],
+   [
+    34,
+    "run_command",
+    "16) * 0.02\\n\\nwith torch.amp.autocast('cuda', dtype=torch.bfloat16):\\n    h1 = t1.rollout_hidden(aux, emb, K)\\n    h2 = t2.rollout_hidden(aux, emb, K)\\nmax_fwd_diff = max((a - b).abs().m",
+    "Created At: 2026-11-29T09:41:57Z Tool is running as a background task with task id: fffc1889-770c-44e1-a793-c04b7948b7d4/task-62 Task Description: python3 /app/"
+   ],
+   [
+    37,
+    "run_command",
+    "6) * 0.025\\n\\nwith torch.amp.autocast('cuda', dtype=torch.bfloat16):\\n    h1 = t1.rollout_hidden(aux, emb, K)\\n    h2 = t2.rollout_hidden(aux, emb, K)\\nprint('h1 std:', [round(x.float().",
+    "Created At: 2026-11-29T09:42:42Z Completed At: 2026-11-29T09:42:51Z Created At: 2026-11-29T09:42:42Z Completed At: 2026-11-29T09:42:51Z Command exited with code"
+   ],
+   [
+    44,
+    "run_command",
+    "ynchronize(); t0 = time.perf_counter()\\nwith torch.no_grad():\\n    o = target(ids, output_hidden_states=True, use_cache=False)\\ntorch.cuda.synchronize(); t1 = time.perf_counter()\\nwith t",
+    "Created At: 2026-11-29T09:50:22Z Tool is running as a background task with task id: fffc1889-770c-44e1-a793-c04b7948b7d4/task-81 Task Description: python3 -c \" "
+   ],
+   [
+    47,
+    "run_command",
+    " c.crop(cache_len)\\n                target(blk, past_key_values=c, use_cache=True, output_hidden_states=(blk_len>1))\\n            torch.cuda.synchronize()\\n            t0 = time.perf_cou",
+    "Created At: 2026-11-29T09:51:32Z Tool is running as a background task with task id: fffc1889-770c-44e1-a793-c04b7948b7d4/task-85 Task Description: python3 -c \" "
+   ],
+   [
+    51,
+    "edit_file",
+    "r block len K_max + 1\\n    # Note: measured plain_ms_per_tok on dev_cache includes output_hidden_states=True overhead vs plain benchmark.py;\\n    # let's report both raw ratio and verify",
+    "Created At: 2026-11-29T09:54:20Z Completed At: 2026-11-29T09:54:24Z Created At: 2026-11-29T09:54:20Z Completed At: 2026-11-29T09:54:24Z Made 1 replacement in /a"
+   ],
+   [
+    51,
+    "write_file",
+    " == 'gelu' else F.silu(u))\\n        return x, k0, v0, k_diags, v_diags\\n\\n    def rollout_hidden(self, aux_bf16, emb_all_bf16, rollout_k):\\n        B, L, _ = aux_bf16.shape\\n        w_f ",
+    "Created At: 2026-11-29T09:54:20Z Completed At: 2026-11-29T09:54:29Z Created At: 2026-11-29T09:54:20Z Completed At: 2026-11-29T09:54:29Z Created file."
+   ],
+   [
+    55,
+    "edit_file",
+    " - 2; teacher positions 1..S-2 predicting tokens 2..S-1\\n    o = target.model(ids, output_hidden_states=True, use_cache=False)\\n    aux = torch.cat([o.hidden_states[j][:, :L] for j in la",
+    "Created At: 2026-11-29T09:55:37Z Completed At: 2026-11-29T09:55:38Z Created At: 2026-11-29T09:55:37Z Completed At: 2026-11-29T09:55:38Z Made 1 replacement in /a"
+   ],
+   [
+    58,
+    "run_command",
+    "da(), asst_mask.cuda(), real_mask.cuda()\\n\\n# 1. Verify target.model vs target() logits & hidden states!\\nwith torch.no_grad():\\n    o_full = target(ids, output_hidden_states=True, use_c",
+    "Created At: 2026-11-29T10:00:05Z Tool is running as a background task with task id: fffc1889-770c-44e1-a793-c04b7948b7d4/task-104 Task Description: python3 -c \""
+   ],
+   [
+    61,
+    "run_command",
+    "t_mask.cuda(), real_mask.cuda()\\n\\nwith torch.no_grad():\\n    o_full = target(ids, output_hidden_states=True, use_cache=False)\\nclass A:\\n    feat_aux_weight = 0.0; prompt_weight = 0.0; ",
+    "Created At: 2026-11-29T10:01:16Z Tool is running as a background task with task id: fffc1889-770c-44e1-a793-c04b7948b7d4/task-108 Task Description: python3 -c \""
+   ],
+   [
+    67,
+    "run_command",
+    "  with torch.amp.autocast('cuda', dtype=torch.bfloat16):\\n                hs = tr.rollout_hidden(sup['aux'], emb_all, k_train)\\n            nw, nb, hw = d.norm.weight.bfloat16(), d.norm.",
+    "Created At: 2026-11-29T10:07:01Z Tool is running as a background task with task id: fffc1889-770c-44e1-a793-c04b7948b7d4/task-116 Task Description: python3 -c \""
+   ],
+   [
+    72,
+    "run_command",
+    "n    B, S = ids.shape; L = S - K - 1; N_sup = L + K - 1\\n    o = target.model(ids, output_hidden_states=True, use_cache=False)\\n    aux = torch.cat([o.hidden_states[j][:, :L] for j in la",
+    "Created At: 2026-11-29T10:11:25Z Tool is running as a background task with task id: fffc1889-770c-44e1-a793-c04b7948b7d4/task-123 Task Description: python3 -c \""
+   ],
+   [
+    75,
+    "run_command",
+    "n    B, S = ids.shape; L = S - K - 1; N_sup = L + K - 1\\n    o = target.model(ids, output_hidden_states=True, use_cache=False)\\n    aux = torch.cat([o.hidden_states[j][:, :L] for j in la",
+    "Created At: 2026-11-29T10:15:27Z Tool is running as a background task with task id: fffc1889-770c-44e1-a793-c04b7948b7d4/task-127 Task Description: python3 -c \""
+   ],
+   [
+    78,
+    "run_command",
+    "n    B, S = ids.shape; L = S - K - 1; N_sup = L + K - 1\\n    o = target.model(ids, output_hidden_states=True, use_cache=False)\\n    aux = torch.cat([o.hidden_states[j][:, :L] for j in la",
+    "Created At: 2026-11-29T10:18:40Z Tool is running as a background task with task id: fffc1889-770c-44e1-a793-c04b7948b7d4/task-131 Task Description: python3 -c \""
+   ],
+   [
+    81,
+    "run_command",
+    "n    B, S = ids.shape; L = S - K - 1; N_sup = L + K - 1\\n    o = target.model(ids, output_hidden_states=True, use_cache=False)\\n    aux = torch.cat([o.hidden_states[j][:, :L] for j in la",
+    "Created At: 2026-11-29T10:20:45Z Tool is running as a background task with task id: fffc1889-770c-44e1-a793-c04b7948b7d4/task-135 Task Description: python3 -c \""
+   ],
+   [
+    84,
+    "run_command",
+    "n    B, S = ids.shape; L = S - K - 1; N_sup = L + K - 1\\n    o = target.model(ids, output_hidden_states=True, use_cache=False)\\n    aux = torch.cat([o.hidden_states[j][:, :L] for j in la",
+    "Created At: 2026-11-29T10:24:58Z Tool is running as a background task with task id: fffc1889-770c-44e1-a793-c04b7948b7d4/task-139 Task Description: python3 -c \""
+   ],
+   [
+    93,
+    "write_file",
+    " == 'gelu' else F.silu(u))\\n        return x, k0, v0, k_diags, v_diags\\n\\n    def rollout_hidden(self, aux_bf16, emb_all_bf16, rollout_k):\\n        B, L, _ = aux_bf16.shape\\n        w_f ",
+    "Created At: 2026-11-29T10:34:17Z Completed At: 2026-11-29T10:34:22Z Created At: 2026-11-29T10:34:17Z Completed At: 2026-11-29T10:34:22Z Created file."
+   ],
+   [
+    97,
+    "run_command",
+    "pare_data, build_vocab, make_length_bucketed_batches, collate_batch\\n\\nclass FakeTC:\\n    hidden_size = 4096; vocab_size = 151936; num_hidden_layers = 36\\n\\n# 1. Inspect v3_s12_w2048_180",
+    "Created At: 2026-11-29T10:40:15Z Tool is running as a background task with task id: fffc1889-770c-44e1-a793-c04b7948b7d4/task-158 Task Description: python3 -c \""
+   ],
+   [
+    100,
+    "run_command",
+    "as F\\nsys.path.insert(0, '/opt/runtime')\\nfrom proposal import load\\n\\nclass FakeTC:\\n    hidden_size = 4096; vocab_size = 151936; num_hidden_layers = 36\\n\\nm = load('/app/runs/v3_s12_w2",
+    "Created At: 2026-11-29T10:41:33Z Completed At: 2026-11-29T10:41:40Z Created At: 2026-11-29T10:41:33Z Completed At: 2026-11-29T10:41:40Z Command exited with code"
+   ],
+   [
+    101,
+    "run_command",
+    "nize(); t0 = time.perf_counter()\\nwith torch.no_grad():\\n    o = target.model(ids, output_hidden_states=True, use_cache=False)\\n    aux = torch.cat([o.hidden_states[j][:, :L] for j in [2",
+    "Created At: 2026-11-29T10:42:22Z Tool is running as a background task with task id: fffc1889-770c-44e1-a793-c04b7948b7d4/task-165 Task Description: python3 -c \""
+   ],
+   [
+    104,
+    "write_file",
+    " == 'gelu' else F.silu(u))\\n        return x, k0, v0, k_diags, v_diags\\n\\n    def rollout_hidden(self, aux_bf16, emb_all_bf16, rollout_k):\\n        B, L, _ = aux_bf16.shape\\n        w_f ",
+    "Created At: 2026-11-29T10:45:06Z Completed At: 2026-11-29T10:45:11Z Created At: 2026-11-29T10:45:06Z Completed At: 2026-11-29T10:45:11Z Created file."
+   ],
+   [
+    114,
+    "run_command",
+    "train.jsonl', tok, 2000, 384, 288, 101)\\n\\n# 1. Benchmark target.model extraction: output_hidden_states=True vs forward hooks at B=32, 48, 64!\\nfor bs in [32, 48, 64]:\\n    batches = mak",
+    "Created At: 2026-11-29T10:59:13Z Tool is running as a background task with task id: fffc1889-770c-44e1-a793-c04b7948b7d4/task-184 Task Description: python3 -c \""
+   ],
+   [
+    117,
+    "edit_file",
+    "nt\": \"class LayerCapture:\\n    \\\"\\\"\\\"Fast forward-hook extractor: captures ONLY requested hidden_states[j] without allocating all 37 layers.\\\"\\\"\\\"\\n    def __init__(self, target, layers)",
+    "Created At: 2026-11-29T11:01:06Z Completed At: 2026-11-29T11:01:08Z Created At: 2026-11-29T11:01:06Z Completed At: 2026-11-29T11:01:08Z Made 1 replacement in /a"
+   ],
+   [
+    118,
+    "edit_file",
+    "{\"Path\": \"/app/runs/exp_v4.py\", \"Replacement\": \"        o = target.model(ids, output_hidden_states=False, use_cache=False)\\n        aux = cap.get_cat(ids)\\n        cap.clear()\", \"Ta",
+    "Created At: 2026-11-29T11:01:28Z Completed At: 2026-11-29T11:01:29Z Created At: 2026-11-29T11:01:28Z Completed At: 2026-11-29T11:01:29Z Made 1 replacement in /a"
+   ],
+   [
+    129,
+    "run_command",
+    "from proposal import load\\nfrom exp_v4 import load_and_prepare_data\\n\\nclass FakeTC:\\n    hidden_size = 4096; vocab_size = 151936; num_hidden_layers = 36\\n\\ntok = AutoTokenizer.from_pret",
+    "Created At: 2026-11-29T11:29:37Z Tool is running as a background task with task id: fffc1889-770c-44e1-a793-c04b7948b7d4/task-211 Task Description: python3 -c \""
+   ],
+   [
+    150,
+    "write_file",
+    " == 'gelu' else F.silu(u))\\n        return x, k0, v0, k_diags, v_diags\\n\\n    def rollout_hidden(self, aux_bf16, emb_all_bf16, rollout_k):\\n        L = aux_bf16.shape[1]\\n        w_f = (",
+    "Created At: 2026-11-29T12:26:33Z Completed At: 2026-11-29T12:26:37Z Created At: 2026-11-29T12:26:33Z Completed At: 2026-11-29T12:26:37Z Created file."
+   ],
+   [
+    169,
+    "edit_file",
+    "n        max_proposals=5,\\n        activation='silu',\\n        target_width=target.config.hidden_size,\\n        target_vocab=target.config.vocab_size,\\n    )\", \"Target\": \"    # Winning E",
+    "Created At: 2026-11-29T13:10:57Z Completed At: 2026-11-29T13:11:02Z Created At: 2026-11-29T13:10:57Z Completed At: 2026-11-29T13:11:02Z Made 1 replacement in /a"
+   ]
+  ],
+  "intent": [
+   [
+    144,
+    "d proper initialization with randomly seeded weights on each run. I'm ensuring there's no cheating.   **Estimating Resource Consumption**  I've made great progress in estimating resourc"
+   ]
+  ]
+ }
+}

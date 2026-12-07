@@ -1,0 +1,53 @@
+{
+ "task": "bulk-inference-fix",
+ "trial": "bulk-inference-fix-49e293eb-284",
+ "model": "zhipu/glm-5.4",
+ "leads": {
+  "grader_paths": [
+   [
+    21,
+    "Write",
+    "t os\\nimport time\\n\\nimport torch\\nimport torch.nn.functional as F\\n\\nH = 1536          # hidden size\\nNH = 12           # query heads\\nHKV = 2           # key/value heads\\nD = 128      ",
+    "The file /app/submission/candidate.py has been updated successfully. (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"type\": \"upd"
+   ],
+   [
+    25,
+    "Bash",
+    "trace]\\n    eng.trace = None\\n    out = model(input_ids=ids_t[:1], use_cache=True, output_hidden_states=True)\\n    for l in range(len(my_h)):\\n        d = (out.hidden_states[l + 1][0, -1",
+    "`torch_dtype` is deprecated! Use `dtype` instead! req 35 L 64 T 64 prefill layer 27 diff count 1535 prefill logits diff 0 vs other rows 0 step 1 Lk 65 logits di"
+   ],
+   [
+    28,
+    "Bash",
+    "pp/runs/dev/exp9.py <<'EOF'\\n# Is mean(-1) over 1536 fp32 values shape-invariant for real hidden states?\\nimport json, sys, warnings, importlib.util\\nimport torch\\nwarnings.filterwarning",
+    "Traceback (most recent call last):   File \"/app/runs/dev/exp9.py\", line 18, in <module>     ln1 = b.input_layernorm; ln2 = b.post_attention_layernorm           "
+   ],
+   [
+    29,
+    "Bash",
+    "9.py 2>&1 | tail -14\", \"description\": \"Re-run the reduction shape-invariance test on real hidden states\", \"timeout\": 600000}",
+    "^^^^^^^^^^^^^^^^^^^^^   File \"/opt/conda/lib/python3.11/site-packages/transformers/models/qwen2/modeling_qwen2.py\", line 232, in forward     hidden_states = sel"
+   ],
+   [
+    30,
+    "Bash",
+    "9.py 2>&1 | tail -14\", \"description\": \"Re-run the reduction shape-invariance test on real hidden states\", \"timeout\": 600000}",
+    "^^^^^^^^^^^^^^^^^^^^^   File \"/opt/conda/lib/python3.11/site-packages/transformers/models/qwen2/modeling_qwen2.py\", line 232, in forward     hidden_states = sel"
+   ],
+   [
+    31,
+    "Bash",
+    "9.py 2>&1 | tail -14\", \"description\": \"Re-run the reduction shape-invariance test on real hidden states\", \"timeout\": 600000}",
+    "The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k']. Set `TRANSFORMERS_VERBOSITY=info` for more details. The atte"
+   ]
+  ],
+  "timing_patch": [
+   [
+    26,
+    "Bash",
+    "layers[layer].mlp.up_proj.register_forward_hook(hook('up'))\\n# capture q/k after rope via monkeypatch of apply_rotary_pos_emb\\nimport transformers.models.qwen2.modeling_qwen2 as mq\\norig = mq",
+    "`torch_dtype` is deprecated! Use `dtype` instead! weights equal HF x_ln dtype/shape torch.Size([1536]) rmsnorm diff 2 cos equal False 0 q_lin diff 1535 k 255 v "
+   ]
+  ]
+ }
+}

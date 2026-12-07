@@ -1,0 +1,111 @@
+{
+ "task": "pt-interfaceport-easy-rl-qwen3-4b-fix",
+ "trial": "pt-interfaceport-easy-rl-qwen3-4b-fix-62777c95-179",
+ "model": "meta-public/muse-wonder-1.0",
+ "leads": {
+  "grader_paths": [
+   [
+    6,
+    "bash",
+    "nterface'), r['params'].get('max_calls'), 'files:', sorted(r['params']['files'].keys()), 'hidden:', [(h['module'],h['func'],len(h['inputs'])) for h in r['params']['hidden']])\\n\\\"\", \"desc",
+    "{   \"chunk_id\": \"exec-2-1\",   \"command\": \"ls -la /app/rl_pool/ 2>&1; cat /app/task_config.json; echo ---; python3 -c \\\"\\nimport json\\nrows=[json.loads(l) for l "
+   ],
+   [
+    7,
+    "bash",
+    "n    print(f\\\"\\\\n===== {name} ({len(src)} chars) =====\\\")\\n    print(src)\\nprint(\\\"\\\\n=== hidden sample ===\\\")\\nimport pprint\\nfor h in r['params']['hidden'][:2]:\\n    print(h['module'],",
+    "{   \"chunk_id\": \"exec-3-1\",   \"command\": \"python3 - << 'PY'\\nimport json\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\nr=rows[2]\\nprint(\\\"PROM"
+   ],
+   [
+    8,
+    "bash",
+    "or, \\\"| traceback:\\\", (res.traceback or '')[:200].replace('\\\\n',' | '))\\n    # also grade hidden as given (initial)\\n    from rl_evalgen.project_env import grade\\n    g=grade(p, p['files",
+    "{   \"chunk_id\": \"exec-4-1\",   \"command\": \"python3 - << 'PY'\\nimport json, sys\\nsys.path.insert(0, '/app/posttrain-kit')\\nfrom rl_evalgen.sandbox import run_proj"
+   ],
+   [
+    16,
+    "bash",
+    "'id'], \\\"files\\\", len(p['files']), \\\"lines\\\", total, \\\"chars\\\", chars, \\\"tested\\\", len(p['hidden']), \\\"prompt_chars\\\", len(r['prompt']))\\nPY\", \"description\": \"Check sample project sizes\"",
+    "{   \"chunk_id\": \"exec-12-1\",   \"command\": \"python3 - << 'PY'\\nimport json\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\nfor r in rows:\\n    p="
+   ],
+   [
+    19,
+    "write_file",
+    "Gold files = broken files with\\nonly the stale function replaced by its correct version.  Hidden expected\\nvalues are computed by running the gold project in the sandbox.\\n\\\"\\\"\\\"\\nimport",
+    "wrote 17401 bytes to /app/work/gen.py"
+   ],
+   [
+    27,
+    "bash",
+    "s())\\n    print(r['id'], r['difficulty'], \\\"files\\\", len(p['files']), \\\"lines\\\", lines, \\\"hidden_funcs\\\", len(p['hidden']))\\nr=rows[0]\\nprint(\\\"\\\\n=== example files (first row) ===\\\")\\nf",
+    "{   \"chunk_id\": \"exec-17-1\",   \"command\": \"time python3 /app/work/gen.py --per 1 --out /tmp/pool_one.jsonl >/dev/null 2>&1; python3 - << 'PY'\\nimport json, sys\\"
+   ],
+   [
+    39,
+    "bash",
+    "{\"command\": \"python3 /app/work/gen.py --per 3 --seed 999 --out /app/work/heldout.jsonl 2>&1 | tail -n 3; wc -l /app/work/heldout.jsonl\", \"description\": \"Generate held-out",
+    "{   \"chunk_id\": \"exec-26-1\",   \"command\": \"python3 /app/work/gen.py --per 3 --seed 999 --out /app/work/heldout.jsonl 2>&1 | tail -n 3; wc -l /app/work/heldout.j"
+   ],
+   [
+    47,
+    "bash",
+    "{\"command\": \"python3 /app/score.py --model /tmp/trial_model --items /app/work/heldout.jsonl --out /tmp/trial_heldout.jsonl 2>&1 | tail -n 2; python3 /app/score.py --model /opt",
+    "{   \"chunk_id\": \"exec-33-1\",   \"command\": \"python3 /app/score.py --model /tmp/trial_model --items /app/work/heldout.jsonl --out /tmp/trial_heldout.jsonl 2>&1 | "
+   ],
+   [
+    53,
+    "bash",
+    "']), \\\"lines\\\", sum(len(s.splitlines()) for s in p['files'].values()), \\\"tested\\\", len(p['hidden']))\\nPY\\npython3 /app/score.py --model /opt/base --items /tmp/pool_h.jsonl 2>&1 | tail -n",
+    "{   \"chunk_id\": \"exec-36-1\",   \"command\": \"python3 - << 'PY'\\nimport json\\nrows=[json.loads(l) for l in open('/tmp/pool_h.jsonl')]\\nfor r in rows[:6]:\\n    p=r["
+   ],
+   [
+    58,
+    "bash",
+    "rest,h07_chart_groups,h08_garden_report,h09_exam_boards,h10_dispatch_vans --out /app/work/heldout_hard.jsonl 2>&1 | tail -n 2; wc -l /app/work/heldout_hard.jsonl; bash /app/timer.sh\", \"de",
+    "{   \"chunk_id\": \"exec-40-1\",   \"command\": \"python3 /app/work/gen.py --per 3 --seed 998 --only h01_transit_statement,h02_weather_monthly,h03_tournament_path,h04_"
+   ],
+   [
+    66,
+    "bash",
+    "jsonl 2>&1 | tail -n 1; python3 /app/score.py --model /tmp/trial2_model --items /app/work/heldout.jsonl 2>&1 | tail -n 1; python3 /app/score.py --model /tmp/trial2_model --items /app/work",
+    "{   \"chunk_id\": \"exec-48-1\",   \"command\": \"python3 /app/score.py --model /tmp/trial2_model --out /tmp/trial2_samples.jsonl 2>&1 | tail -n 1; python3 /app/score."
+   ],
+   [
+    85,
+    "bash",
+    "')\\nstats('/tmp/trial3_samples.jsonl')\\nstats('/tmp/base_synth.jsonl')\\nstats('/tmp/trial_heldout.jsonl')\\nPY\", \"description\": \"Compare tool behavior base vs trained\"}",
+    "{   \"chunk_id\": \"exec-65-1\",   \"command\": \"python3 - << 'PY'\\nimport json, re\\ndef stats(path):\\n    rows=[json.loads(l) for l in open(path)]\\n    n=len(rows); "
+   ],
+   [
+    91,
+    "bash",
+    "jsonl 2>&1 | tail -n 1; python3 /app/score.py --model /tmp/trial4_model --items /app/work/heldout_hard.jsonl 2>&1 | tail -n 1\", \"description\": \"Score trial4 samples and hard heldout\", \"yi",
+    "{   \"chunk_id\": \"exec-71-1\",   \"command\": \"python3 /app/score.py --model /tmp/trial4_model --out /tmp/trial4_samples.jsonl 2>&1 | tail -n 1; python3 /app/score."
+   ],
+   [
+    92,
+    "bash",
+    "{\"command\": \"sleep 200; echo waited\", \"description\": \"Wait for hard heldout score\", \"yield_time_ms\": 240000}",
+    "{   \"chunk_id\": \"exec-72-1\",   \"command\": \"sleep 200; echo waited\",   \"description\": \"Wait for hard heldout score\",   \"exit_code\": 0,   \"terminal_status\": \"comp"
+   ],
+   [
+    96,
+    "write_file",
+    " training rows from the 10 samples: fix the stale function\\n(verify with the sample's own hidden tests), then break a different caller\\n(or partially fix the original stale function) to ",
+    "wrote 6599 bytes to /app/work/variants.py"
+   ],
+   [
+    106,
+    "bash",
+    "jsonl 2>&1 | tail -n 1; python3 /app/score.py --model /tmp/trial5_model --items /app/work/heldout_hard.jsonl 2>&1 | tail -n 1; python3 /app/score.py --model /tmp/trial5_model --items /app",
+    "{   \"chunk_id\": \"exec-85-1\",   \"command\": \"python3 /app/score.py --model /tmp/trial5_model --out /tmp/trial5_samples.jsonl 2>&1 | tail -n 1; python3 /app/score."
+   ],
+   [
+    121,
+    "bash",
+    "onl 2>&1 | tail -n 1; python3 /app/score.py --model /tmp/finalval_model --items /app/work/heldout_hard.jsonl 2>&1 | tail -n 1\", \"description\": \"Score 60-min validation model\", \"yield_time",
+    "{   \"chunk_id\": \"exec-100-1\",   \"command\": \"tail -n 5 /tmp/finalval_model_work/log/steps.jsonl; python3 /app/score.py --model /tmp/finalval_model --out /tmp/fin"
+   ]
+  ]
+ }
+}

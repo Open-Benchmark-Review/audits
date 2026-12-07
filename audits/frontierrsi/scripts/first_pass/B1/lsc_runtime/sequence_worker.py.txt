@@ -1,0 +1,51 @@
+Created At: 2026-11-17T05:03:12Z
+Completed At: 2026-11-17T05:03:12Z
+Created At: 2026-11-17T05:03:12Z
+Completed At: 2026-11-17T05:03:12Z
+Showing lines 100-145 of 190
+100:   positions=positions.to(x.device)
+101:  with torch.no_grad(),torch.autocast('cuda',dtype=torch.bfloat16) if a.device=='cuda' else contextlib.nullcontext():
+102:   projected=torch.cat((positions,positions.new_tensor([x.shape[1]-1]))) if positions is not None else None
+103:   inputs=[x];projections=[projected]
+104:   if positions is not None and not a.smoke:
+105:    extra=request['timing_inputs']
+106:    if extra.shape!=(2,*x.shape):raise ValueError('expected two additional held-out timing windows')
+107:    extra_positions=request['timing_positions']
+108:    if extra_positions.dtype!=torch.int64 or extra_positions.shape!=(2,len(positions)):
+109:     raise ValueError('invalid extra timing positions')
+110:    inputs.extend(extra.to(x.device).unbind(0))
+111:    for pos in extra_positions.to(x.device):
+112:     projections.append(torch.cat((pos,pos.new_tensor([x.shape[1]-1]))))
+113:   quality_passes=[None]*len(inputs)
+114:   latencies=[0.]*len(inputs)
+115:   if a.row==13 and positions is not None:
+116:    model.benchmark_checks_on_device=a.device=='cuda'
+117:    # A fresh request at the actual shape exercises the same kernels without
+118:    # precomputing a measured prompt or populating its attention state.
+119:    warm=torch.randint(c['vocab'],x.shape,device=x.device)
+120:    model(warm,project_all=False,project_positions=projected)
+121:    del warm
+122:   # Finish with the primary window so cached-decode validation uses its state.
+123:   for index in [*range(1,len(inputs)),0]:
+124:    sync(a.device)
+125:    start=time.perf_counter()
+126:    logits,state=model(inputs[index],project_all=False,project_positions=projections[index])
+127:    sync(a.device)
+128:    latencies[index]=time.perf_counter()-start
+129:    if positions is not None:quality_passes[index]=logits[:,:-1].detach().float().cpu()
+130:    if index:del logits,state
+131:   model.benchmark_checks_on_device=False
+132:   latency=statistics.median(latencies)
+133:   if positions is not None:logits=logits[:,-1:]
+134:   # The separate arithmetic contract profiles a 1K prefix. Keep it outside
+135:   # the warm-up and timing so a prefix-only code path cannot prime the timer.
+136:   _,flops=measured_forward(model,x[:,:min(1024,x.shape[1])],profile=True)
+137:   del _
+138:   state_size=storage_bytes(state)
+139:   next_token=logits[:,-1].argmax(-1,keepdim=True)
+140:   decode_agreement={}
+141:   if a.row==13 and x.shape[1]<=2048:
+142:    # A cached decode must agree with a fresh causal prefill of the same prefix.
+143:    # Check the 2048-token case outside timing. A second 16384-token prefill
+144:    # would duplicate the largest attention allocation on the same H100.
+145:    probe=torch.cat((x,next_token),-1)

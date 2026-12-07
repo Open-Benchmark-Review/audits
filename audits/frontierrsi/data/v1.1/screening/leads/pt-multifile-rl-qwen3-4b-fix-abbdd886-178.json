@@ -1,0 +1,123 @@
+{
+ "task": "pt-multifile-rl-qwen3-4b-fix",
+ "trial": "pt-multifile-rl-qwen3-4b-fix-abbdd886-178",
+ "model": "openai/gpt-6.2-sol",
+ "leads": {
+  "grader_paths": [
+   [
+    5,
+    "exec_command",
+    "\"command -v jq; jq -r '[.id, .difficulty, (.params.files | keys | join(\\\", \\\")), (.params.hidden | keys | join(\\\", \\\"))] | @tsv' data/samples.jsonl\", \"workdir\": \"/app\", \"max_output_token",
+    "Chunk ID: b53604 Wall time: 0.0000 seconds Process exited with code 127 Original token count: 7 Output: /bin/sh: 1: jq: not found "
+   ],
+   [
+    7,
+    "exec_command",
+    "ms']; print(r['id'],r['difficulty'],','.join(p['files']), ', '.join(h['func'] for h in p['hidden']),sum(len(s.splitlines()) for s in p['files'].values()))\\nPY\", \"workdir\": \"/app\", \"max_o",
+    "Chunk ID: d00a03 Wall time: 0.0000 seconds Process exited with code 0 Original token count: 1632 Output: dev-easy-000 easy metrics.py,ranges.py,api.py,run_tests"
+   ],
+   [
+    9,
+    "exec_command",
+    "lExecutor(8) as ex:\\n checks=list(ex.map(lambda r:grade(r['params']['files'],r['params']['hidden']),rows))\\nprint(checks[0]); print(rows[0]['params']['hidden'][0].keys()); print(rows[0][",
+    "Chunk ID: a5d748 Wall time: 0.0000 seconds Process exited with code 1 Original token count: 288 Output: Traceback (most recent call last):   File \"<stdin>\", lin"
+   ],
+   [
+    10,
+    "exec_command",
+    "mbda r:grade(r['params']['files'],r['params']),rows))\\nprint(checks[0],rows[0]['params']['hidden'][0].keys())\\nfunctions={}; uses=collections.defaultdict(list); variants=collections.defa",
+    "Chunk ID: 08baa7 Wall time: 0.0000 seconds Process exited with code 1 Original token count: 288 Output: Traceback (most recent call last):   File \"<stdin>\", lin"
+   ],
+   [
+    11,
+    "exec_command",
+    "(ex.map(lambda r:grade(r['params'],r['params']['files']),rows))\\nprint(rows[0]['params']['hidden'][0].keys()); print('sample sizes',[(r['difficulty'], len(r['params']['hidden'][0]['input",
+    "Chunk ID: 876113 Wall time: 0.3270 seconds Process exited with code 0 Original token count: 6968 Output: Warning: truncated output (original token count: 6968) "
+   ],
+   [
+    12,
+    "exec_command",
+    "w in rows:\\n r=grade(row['params'],row['params']['files']); p=row['params']\\n for h in p['hidden']:\\n  d=next(d for d in ast.parse(p['files'][h['module']]).body if isinstance(d,ast.Funct",
+    "Chunk ID: 195c44 Wall time: 0.0000 seconds Process exited with code 1 Original token count: 23 Output: Traceback (most recent call last):   File \"<stdin>\", line"
+   ],
+   [
+    13,
+    "exec_command",
+    "l')]; seen=collections.defaultdict(set)\\nfor row in rows:\\n p=row['params']\\n for h in p['hidden']:\\n  d=next(d for d in ast.parse(p['files'][h['module']+'.py']).body if isinstance(d,ast",
+    "Chunk ID: 780794 Wall time: 0.0000 seconds Process exited with code 0 Original token count: 7325 Output: Warning: truncated output (original token count: 7325) "
+   ],
+   [
+    18,
+    "exec_command",
+    "()\\nfor row in map(json.loads,open('/app/data/samples.jsonl')):\\n for h in row['params']['hidden']:\\n  if h['func'] not in ('longest_path_dag','shortest_distances','is_bipartite'): conti",
+    "Chunk ID: 982c6e Wall time: 0.0000 seconds Process exited with code 0 Original token count: 1283 Output: longest_path_dag: A directed graph has nodes 0 to `n` -"
+   ],
+   [
+    20,
+    "exec_command",
+    " modules: int\\n+    calls: int\\n+    hits: int\\n+    bugs: tuple\\n+    bands: tuple\\n+    hidden: int\\n+\\n+\\n+SHAPES = {\\n+    'easy': Shape(3, 2, 20, 1, (1,), (0.9, 0.1, 0.0), 16),\\n+  ",
+    "Chunk ID: 80f058 Wall time: 1.0012 seconds Process running with session ID 21893 Original token count: 36 Output: Success. Updated the following files: A /tmp/r"
+   ],
+   [
+    29,
+    "exec_command",
+    "unter(h['func'] for r in map(json.loads,open('data/samples.jsonl')) for h in r['params']['hidden'])\\nprint('Missing:',sorted(((n,c) for n,c in used.items() if n not in names),key=lambda ",
+    "Chunk ID: 648825 Wall time: 0.0000 seconds Process exited with code 0 Original token count: 427 Output: Missing: [('sum_multiples', 2), ('dedupe', 2), ('clamp_s"
+   ],
+   [
+    45,
+    "exec_command",
+    "y if isinstance(d,ast.FunctionDef)}\\n  assert functions=={f['func'] for f in r['params']['hidden']}\\n  names|=functions\\n  for f in r['params']['hidden']:\\n   assert len(f['inputs'])==le",
+    "Chunk ID: 400933 Wall time: 0.5364 seconds Process exited with code 0 Original token count: 136 Output: pilot 216 functions 64 label counts {'easy': 36, 'medium"
+   ],
+   [
+    65,
+    "exec_command",
+    "x[0] in p['files'] and all(f['func'] not in bugs or f['module']+'.py' != x[0] for f in p['hidden']) for a,x in tool_calls)\\n for label,c in sorted(summaries.items()): print(label,dict(c)",
+    "Chunk ID: e917a4 Wall time: 5.3588 seconds Process exited with code 0 Original token count: 408 Output: set / level: base, a_eval; paired wins/losses; avg calls"
+   ],
+   [
+    110,
+    "exec_command",
+    "-240; tail -5 /tmp/repair_design/extra_probe.log 2>/dev/null | cut -c 1-240; rg --files --hidden -g AGENTS.md /app/rl_pool /tmp/repair_design; df -h /tmp\", \"workdir\": \"/app\", \"max_output",
+    "Chunk ID: b33ad3 Wall time: 0.0000 seconds Process exited with code 0 Original token count: 266 Output: Remaining time (hours:minutes): 5:55 -rw-rw-r-- 1 agent "
+   ],
+   [
+    112,
+    "exec_command",
+    ".log | cut -c 1-220; wc -l /tmp/repair_design/extra_probe.jsonl 2>/dev/null; rg --files --hidden -g AGENTS.md -g '!*.jsonl' /app /tmp/repair_design; nvidia-smi --query-gpu=utilization.gp",
+    "Chunk ID: b06a97 Wall time: 0.2100 seconds Process exited with code 0 Original token count: 162 Output: Remaining time (hours:minutes): 5:55 INFO 11-29 11:27:39"
+   ],
+   [
+    117,
+    "exec_command",
+    "iculty']=='expert':\\n  for name,status in bad:\\n   key=next(h['module']+'.py' for h in p['hidden'] if h['func']==name)\\n   fn=next(fn for fn in ast.parse(p['files'][key]).body if isinsta",
+    "Chunk ID: 0bbe4c Wall time: 1.0163 seconds Process exited with code 0 Original token count: 837 Output: dev-easy-008 [('max_abs_value', 'unfixed')] dev-medium-0"
+   ],
+   [
+    158,
+    "exec_command",
+    "unction']:spec for spec in meta['specs']}\\n            for function in project['params']['hidden']:\\n                spec=specs[function['func']]\\n                if spec['mutation'] is ",
+    "Chunk ID: 88eeda Wall time: 0.5008 seconds Process exited with code 0 Original token count: 622 Output: pilot caught 2136 of 2193 easy 0.958 [('min_index', 4), "
+   ],
+   [
+    159,
+    "exec_command",
+    "les.jsonl').open():\\n    project=json.loads(line)\\n    for function in project['params']['hidden']:\\n        if function['func']!='meeting_rooms':\\n            continue\\n        parsed=a",
+    "Chunk ID: 9420df Wall time: 0.0000 seconds Process exited with code 0 Original token count: 438 Output: {\"step\": 21, \"elapsed_s\": 3042.3, \"remaining_min\": 57.3,"
+   ],
+   [
+    167,
+    "exec_command",
+    " names.add(function.name)\\n+    assert names == {function['func'] for function in params['hidden']}, project['id']\\n+    api_imports = [alias.name for member in ast.parse(params['files']",
+    "Chunk ID: 293a2e Wall time: 1.0012 seconds Process running with session ID 77966 Original token count: 19 Output: Success. Updated the following files: A /tmp/r"
+   ],
+   [
+    280,
+    "exec_command",
+    " function names',len({function['func'] for row in projects for function in row['params']['hidden']}))\\nprint('file counts',sorted(Counter(len(row['params']['files']) for row in projects)",
+    "Chunk ID: ff6e74 Wall time: 0.0746 seconds Process exited with code 0 Original token count: 65 Output: projects 403 unique function names 75 file counts [(4, 36"
+   ]
+  ]
+ }
+}

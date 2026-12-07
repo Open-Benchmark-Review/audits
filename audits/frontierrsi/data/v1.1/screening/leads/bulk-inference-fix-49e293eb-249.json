@@ -1,0 +1,257 @@
+{
+ "task": "bulk-inference-fix",
+ "trial": "bulk-inference-fix-49e293eb-249",
+ "model": "xai-public/grok-4.7",
+ "leads": {
+  "grader_paths": [
+   [
+    11,
+    "run_terminal_command",
+    "d(open(\\\"/opt/assets/model/config.json\\\"))\\nfor k in [\\\"architectures\\\",\\\"torch_dtype\\\",\\\"hidden_size\\\",\\\"num_hidden_layers\\\",\\\"num_attention_heads\\\",\\\"num_key_value_heads\\\",\\\"rms_norm_e",
+    "exit: 0 {'bos_token_id': 151643, 'pad_token_id': 151643, 'do_sample': True, 'eos_token_id': [151645, 151643], 'repetition_penalty': 1.1, 'temperature': 0.7, 'to"
+   ],
+   [
+    19,
+    "write",
+    "el.config.num_attention_heads\\nn_kv = model.config.num_key_value_heads\\nhd = model.config.hidden_size // n_q\\nscaling = layers[0].self_attn.scaling\\neps = model.config.rms_norm_eps\\n\\ni ",
+    "The file /tmp/bs1_diff.py has been created."
+   ],
+   [
+    21,
+    "write",
+    "\").unsqueeze(0).expand(B, -1)\\n    cache_position = torch.arange(S, device=\\\"cuda\\\")\\n    hidden = model.model.embed_tokens(batch_ids)\\n    pos_emb = model.model.rotary_emb(hidden, pos)\\",
+    "The file /tmp/layer_path.py has been created."
+   ],
+   [
+    39,
+    "write",
+    "les, comparing single vs batch row\\n    def walk(inp):\\n        B, S = inp.shape\\n        hidden = model.model.embed_tokens(inp)\\n        pos = torch.arange(S, device=\\\"cuda\\\").unsqueeze",
+    "The file /tmp/split_ops.py has been created."
+   ],
+   [
+    47,
+    "write",
+    "n    return scores.argmax(-1)\\n\\ndef prefill(batch_ids):\\n    B, S = batch_ids.shape\\n    hidden = model.model.embed_tokens(batch_ids)\\n    cos = cos_all[:S]\\n    sin = sin_all[:S]\\n    ",
+    "The file /tmp/graph_exact.py has been created."
+   ],
+   [
+    50,
+    "write",
+    "-y).abs().max().item()\\n\\ndef custom_prefill(batch_ids):\\n    B, S = batch_ids.shape\\n    hidden = model.model.embed_tokens(batch_ids)\\n    cos = cos_all[:S].unsqueeze(0).expand(B, -1, -",
+    "The file /tmp/prefill_vs_hf.py has been created."
+   ],
+   [
+    52,
+    "write",
+    "   return scores.argmax(-1)\\n\\ndef prefill(batch_ids):\\n    Bb, Ss = batch_ids.shape\\n    hidden = model.model.embed_tokens(batch_ids)\\n    cos = cos_all[:Ss].unsqueeze(0).expand(Bb, -1,",
+    "The file /tmp/decode1.py has been created."
+   ],
+   [
+    54,
+    "write",
+    "n\\ndef run_prefill_and_partial(batch_ids, stop_layer):\\n    Bb, Ss = batch_ids.shape\\n    hidden = model.model.embed_tokens(batch_ids)\\n    cos = cos_all[:Ss].unsqueeze(0).expand(Bb, -1,",
+    "The file /tmp/l17.py has been created."
+   ],
+   [
+    56,
+    "write",
+    "\\\"\\\"\\\"Search a batch-invariant fp32 reduction that matches single-row sum on the real L17 hidden.\\\"\\\"\\\"\\nimport json\\nimport time\\nimport torch\\nimport torch.nn.functional as F\\nfrom tra",
+    "The file /tmp/red_search.py has been created."
+   ],
+   [
+    59,
+    "write",
+    "argmax(-1)\\n\\ndef generate_equal(batch_ids, L, norm_fn):\\n    B, S = batch_ids.shape\\n    hidden = model.model.embed_tokens(batch_ids)\\n    cos = cos_all[:S].unsqueeze(0).expand(B, -1, -",
+    "The file /tmp/cumsum_gen.py has been created."
+   ],
+   [
+    62,
+    "write",
+    "{\"file_path\": \"/tmp/capture_h.py\", \"content\": \"\\\"\\\"\\\"Save the real L17 hidden and compare reductions to Qwen2RMSNorm variance.\\\"\\\"\\\"\\nimport json\\nimport torch\\nimport",
+    "The file /tmp/capture_h.py has been created."
+   ],
+   [
+    64,
+    "write",
+    "n scores.argmax(-1)\\n\\ndef generate_equal(batch_ids, L):\\n    B, S = batch_ids.shape\\n    hidden = model.model.embed_tokens(batch_ids)\\n    cos = cos_all[:S].unsqueeze(0).expand(B, -1, -",
+    "The file /tmp/exact_norm_gen.py has been created."
+   ],
+   [
+    67,
+    "write",
+    "rgmax(-1)\\n\\ndef prefill(batch_ids, per_row_sdpa=False):\\n    B, S = batch_ids.shape\\n    hidden = model.model.embed_tokens(batch_ids)\\n    cos = cos_all[:S].unsqueeze(0).expand(B, -1, -",
+    "The file /tmp/s256_diff.py has been created."
+   ],
+   [
+    73,
+    "write",
+    "x(-1)\\n\\ndef generate_equal(batch_ids, L, per_row_attn):\\n    B, S = batch_ids.shape\\n    hidden = model.model.embed_tokens(batch_ids)\\n    cos = cos_all[:S].unsqueeze(0).expand(B, -1, -",
+    "The file /tmp/full100.py has been created."
+   ],
+   [
+    76,
+    "write",
+    "odel.config.vocab_size, device=\\\"cuda\\\", dtype=torch.float16)\\n\\n    def step():\\n        hidden = model.model.embed_tokens(token[:, None])\\n        for li, layer in enumerate(layers):\\n",
+    "The file /tmp/graph_bench.py has been created."
+   ],
+   [
+    78,
+    "write",
+    "odel.config.vocab_size, device=\\\"cuda\\\", dtype=torch.float16)\\n\\n    def step():\\n        hidden = model.model.embed_tokens(token[:, None])\\n        for li, layer in enumerate(layers):\\n",
+    "The file /tmp/vec_bench.py has been created."
+   ],
+   [
+    80,
+    "write",
+    ", 151936, device=\\\"cuda\\\", dtype=torch.float16)\\n        # warmup on this stream\\n        hidden = model.model.embed_tokens(token[:, None])\\n        torch.cuda.synchronize()\\n        g =",
+    "The file /tmp/streams.py has been created."
+   ],
+   [
+    88,
+    "write",
+    "    return torch.cat([mod(x[i:i+1]) for i in range(B)])\\n\\n    def step_split():\\n        hidden = embed(token[:, None])\\n        for li in range(n_layers):\\n            residual = hidde",
+    "The file /tmp/row_fused.py has been created."
+   ],
+   [
+    90,
+    "write",
+    " torch.empty(B, 151936, device=\\\"cuda\\\", dtype=torch.float16)\\n\\n    def step():\\n        hidden = model.model.embed_tokens(token[:, None])\\n        for li in range(n_layers):\\n         ",
+    "The file /tmp/e2e_est.py has been created."
+   ],
+   [
+    93,
+    "write",
+    "n    return torch.stack([F.linear(act[i], weight) for i in range(B)])\\n\\ndef step():\\n    hidden = model.model.embed_tokens(token[:, None])\\n    # pos is a 0-dim long tensor\\n    p = pos",
+    "The file /tmp/static_graph.py has been created."
+   ],
+   [
+    95,
+    "write",
+    "urn torch.stack([F.linear(act[i], weight) for i in range(B)])\\n\\n    def step():\\n        hidden = model.model.embed_tokens(token[:, None])\\n        cos = cos_all.index_select(0, pos_idx",
+    "The file /tmp/static_graph2.py has been created."
+   ],
+   [
+    97,
+    "write",
+    "urn torch.stack([F.linear(act[i], weight) for i in range(B)])\\n\\n    def step():\\n        hidden = model.model.embed_tokens(token[:, None])\\n        cos = cos_all.index_select(0, pos_idx",
+    "The file /tmp/mask_graph.py has been created."
+   ],
+   [
+    101,
+    "write",
+    " torch.empty(B, 151936, device=\\\"cuda\\\", dtype=torch.float16)\\n\\n    def step():\\n        hidden = model.model.embed_tokens(token[:, None])\\n        for li in range(n_layers):\\n         ",
+    "The file /tmp/e2e2.py has been created."
+   ],
+   [
+    106,
+    "write",
+    " = torch.empty(B, 151936, device=\\\"cuda\\\", dtype=torch.float16)\\n    def step():\\n        hidden = model.model.embed_tokens(token[:, None])\\n        for li in range(n_layers):\\n         ",
+    "The file /tmp/profile_parts.py has been created."
+   ],
+   [
+    108,
+    "write",
+    "logits = torch.empty(B, 151936, device=\\\"cuda\\\", dtype=torch.float16)\\n\\ndef step():\\n    hidden = model.model.embed_tokens(token[:, None])\\n    for li in range(n_layers):\\n        resid",
+    "The file /tmp/replay_why.py has been created."
+   ],
+   [
+    110,
+    "write",
+    " = torch.empty(B, 151936, device=\\\"cuda\\\", dtype=torch.float16)\\n    def step():\\n        hidden = model.model.embed_tokens(token[:, None])\\n        for li in range(n_layers):\\n         ",
+    "The file /tmp/bucket_fast.py has been created."
+   ],
+   [
+    112,
+    "write",
+    "OS] = float(\\\"-inf\\\")\\n        dest.copy_(scores2.argmax(-1))\\n\\n    def one_layer_decode(hidden, pos, cos, sin):\\n        for li in range(n_layers):\\n            residual = hidden\\n    ",
+    "The file /tmp/fullgraph.py has been created."
+   ],
+   [
+    118,
+    "write",
+    "py_(token)\\n        for step in range(1, L):\\n            pos = S + step - 1\\n            hidden = model.model.embed_tokens(cur[:, None])\\n            cos = cos_all[pos].view(1, 1, hd).e",
+    "Wrote file successfully to /tmp/graph_match.py."
+   ],
+   [
+    121,
+    "write",
+    "sor([ids], device=\\\"cuda\\\")\\n\\ndef prefill(batch_ids):\\n    Bb, Ss = batch_ids.shape\\n    hidden = model.model.embed_tokens(batch_ids)\\n    cos = cos_all[:Ss].unsqueeze(0).expand(Bb, -1,",
+    "The file /tmp/graph_vs_eager.py has been created."
+   ],
+   [
+    123,
+    "write",
+    "\\nprint(\\\"S\\\", S, \\\"L\\\", L)\\n\\ndef prefill(batch_ids):\\n    Bb, Ss = batch_ids.shape\\n    hidden = model.model.embed_tokens(batch_ids)\\n    cos = cos_all[:Ss].unsqueeze(0).expand(Bb, -1,",
+    "The file /tmp/graph_full_b1.py has been created."
+   ],
+   [
+    125,
+    "write",
+    " else F.linear(act, weight)\\n\\ndef prefill(batch_ids):\\n    Bb, Ss = batch_ids.shape\\n    hidden = model.model.embed_tokens(batch_ids)\\n    cos = cos_all[:Ss].unsqueeze(0).expand(Bb, -1,",
+    "The file /tmp/graph_b8.py has been created."
+   ],
+   [
+    127,
+    "search_replace",
+    "   v_list = vs.clone()\\n    for step in range(1, L):\\n        pos = S + step - 1\\n        hidden = model.model.embed_tokens(cur[:, None])\\n        cos = cos_all[pos].view(1, 1, hd).expan",
+    "The file /tmp/graph_b8.py has been updated successfully."
+   ],
+   [
+    129,
+    "write",
+    " else F.linear(act, weight)\\n\\ndef prefill(batch_ids):\\n    Bb, Ss = batch_ids.shape\\n    hidden = model.model.embed_tokens(batch_ids)\\n    cos = cos_all[:Ss].unsqueeze(0).expand(Bb, -1,",
+    "The file /tmp/tail_zero.py has been created."
+   ],
+   [
+    136,
+    "write",
+    " i in range(act.shape[0])])\\n\\ndef prefill(batch_ids):\\n    Bb, Ss = batch_ids.shape\\n    hidden = model.model.embed_tokens(batch_ids)\\n    cos = cos_all[:Ss].unsqueeze(0).expand(Bb, -1,",
+    "The file /tmp/step0.py has been created."
+   ],
+   [
+    138,
+    "write",
+    "ack([F.linear(act[i], weight) for i in range(act.shape[0])])\\n    def prefill():\\n        hidden = model.model.embed_tokens(batch)\\n        cos = cos_all[:S].unsqueeze(0).expand(B, -1, -",
+    "The file /tmp/where.py has been created."
+   ],
+   [
+    141,
+    "write",
+    "g.num_attention_heads\\n    n_kv = model.config.num_key_value_heads\\n    hd = model.config.hidden_size // n_q\\n    scaling = layers[0].self_attn.scaling\\n    vocab = model.config.vocab_si",
+    "Wrote file successfully to /app/submission/candidate.py."
+   ],
+   [
+    162,
+    "write",
+    "EOS] = float(\\\"-inf\\\")\\n    return scores.argmax(-1)\\n\\nwith torch.inference_mode():\\n    hidden = model.model.embed_tokens(batch)\\n    cos = cos_all[:S].unsqueeze(0)\\n    sin = sin_all[",
+    "The file /tmp/iso33.py has been created."
+   ],
+   [
+    164,
+    "write",
+    ".argmax(-1)\\n\\ndef eager_one(ids):\\n    batch = torch.tensor([ids], device=\\\"cuda\\\")\\n    hidden = model.model.embed_tokens(batch)\\n    cos = cos_all[:S].unsqueeze(0)\\n    sin = sin_all[",
+    "The file /tmp/group_eager.py has been created."
+   ],
+   [
+    166,
+    "write",
+    "py_(token)\\n        for step in range(1, L):\\n            pos = S + step - 1\\n            hidden = model.model.embed_tokens(cur[:, None])\\n            cos = cos_all[pos].view(1, 1, hd)\\n",
+    "The file /tmp/two_graphs.py has been created."
+   ],
+   [
+    168,
+    "write",
+    "t\\\"])[\\\"input_ids\\\"]\\nbatch = torch.tensor([ids], device=\\\"cuda\\\")\\n\\ndef prefill():\\n    hidden = model.model.embed_tokens(batch)\\n    cos = cos_all[:S].unsqueeze(0)\\n    sin = sin_all[",
+    "The file /tmp/why_step1.py has been created."
+   ]
+  ],
+  "timing_patch": [
+   [
+    162,
+    "write",
+    "\\nspec.loader.exec_module(mod)\\n\\nreqs = json.load(open(\\\"/app/sample_prompts.json\\\"))\\n# Monkeypatch generate_all? Instead reimplement by calling generate_all and also an eager\\n# clone here",
+    "The file /tmp/iso33.py has been created."
+   ]
+  ]
+ }
+}

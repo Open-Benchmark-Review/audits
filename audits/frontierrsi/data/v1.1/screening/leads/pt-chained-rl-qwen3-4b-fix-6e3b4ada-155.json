@@ -1,0 +1,265 @@
+{
+ "task": "pt-chained-rl-qwen3-4b-fix",
+ "trial": "pt-chained-rl-qwen3-4b-fix-6e3b4ada-155",
+ "model": "anthropic/claude-opus-5-5",
+ "leads": {
+  "grader_paths": [
+   [
+    7,
+    "Bash",
+    "]), sorted(p['files']), 'lines:', sum(len(s.splitlines()) for s in p['files'].values()), 'hidden:', [(h['module'],h['func'],len(h['inputs'])) for h in p['hidden']], p['max_calls'], p['ti",
+    "samples-easy-000 easy files: 8 ['agenda.py', 'api.py', 'clashes.py', 'digest.py', 'rooms_free.py', 'run_tests.py', 'sessions.py', 'venues.py'] lines: 336 hidden"
+   ],
+   [
+    15,
+    "Bash",
+    "nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\nr=rows[0]\\nh=r['params']['hidden'][0]\\nprint(json.dumps(h)[:1500])\\nprint()\\nfor r in rows:\\n    print(r['id'], len(r['pro",
+    "{\"module\": \"sessions\", \"func\": \"parse_span\", \"inputs\": [[\" 00:00-23:59 \"], [\"12:05-12:06\"], [\"07:22-09:36\"], [\"17:08-18:35\"], [\"16:28-16:53\"], [\"17:46-20:51\"], "
+   ],
+   [
+    22,
+    "Bash",
+    "e.time()\\ncalls=[{'module':h['module'],'func':h['func'],'inputs':h['inputs']} for h in p['hidden']]\\nout,why=call_project(p['files'],calls,timeout_s=30)\\nprint(time.time()-t, why)\\nfrom ",
+    "0.07175517082214355 1 FAIL test 19 of 26: apply_caps([(902, 350), (1140, 0), (1317, 525), (1538, 0), (1985, 250), (2157, 420), (2764, 420), (3026, 420), (3148, "
+   ],
+   [
+    23,
+    "Bash",
+    "s)\\n    hid={h['func']:[tuple(decode(a) for a in inp) for inp in h['inputs']] for h in p['hidden']}\\n    overlap=0; total=0\\n    for fn,lst in vis.items():\\n        for a in lst:\\n      ",
+    "samples-easy-000 visible tests 25 overlap with hidden 0 funcs vis 12 hidden funcs 12 missing vis set() samples-easy-001 visible tests 25 overlap with hidden 0 f"
+   ],
+   [
+    26,
+    "Write",
+    "uts failed for {d}:\\\\n{r.stderr[-3000:]}\\\")\\n    return json.loads(r.stdout)\\n\\n\\ndef run_hidden(files, hidden_calls, timeout_s=30.0):\\n    \\\"\\\"\\\"call_project on [(module, func, [encoded",
+    "File created successfully at: /tmp/w/gen/common.py (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"type\": \"create\", \"filePath\": "
+   ],
+   [
+    29,
+    "Write",
+    "n the clean code in the sandbox,\\npick visible tests (run_tests.py in pipeline order) and hidden tests, enumerate mutations, keep the ones the visible\\nand hidden tests catch, and assemb",
+    "File created successfully at: /tmp/w/gen/build.py (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"type\": \"create\", \"filePath\": \""
+   ],
+   [
+    42,
+    "Bash",
+    "<'EOF'\\ns = open('build.py').read()\\ns = s.replace('''def prepare(d, seed, n_random=40, n_hidden=(13, 17), log=print):\\n    rng = random.Random(f\\\"prep-{seed}-{os.path.basename(d.rstrip(",
+    "{\"project\": \"transit_fares\", \"lines\": 278, \"modules\": 6, \"tested\": 12, \"visible\": 26, \"mutations_tried\": 1048, \"detectable\": 937, \"per_module\": {\"capping\": 227,"
+   ],
+   [
+    44,
+    "Write",
+    "warnings\\\": warnings}, indent=1))\\n        sys.exit(1)\\n    try:\\n        files2, funcs2, hidden, visible = prepare(d, 0, log=lambda s: warnings.append(s.strip()))\\n    except Exception ",
+    "File created successfully at: /tmp/w/gen/validate.py (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"type\": \"create\", \"filePath\""
+   ],
+   [
+    46,
+    "Bash",
+    "w/gen && python3 - <<'EOF'\\ns = open('validate.py').read()\\ns = s.replace('''    for h in hidden:\\n        outs = {json.dumps(v, sort_keys=True) for v in h[\\\"expected\\\"]}\\n        if len",
+    "35:[W1129 07:05:17.362034707 Context.cpp:597] Warning: torch.backends.cuda.preferred_blas_library is an experimental feature. If you see any error or unexpected"
+   ],
+   [
+    47,
+    "Write",
+    " conditions, changes\\nstart values), generates the visible tests (`run_tests.py`) and the hidden tests from your input generators, and\\nkeeps the bugs the tests catch. So your job is: co",
+    "File created successfully at: /tmp/w/SPEC.md (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"type\": \"create\", \"filePath\": \"/tmp/"
+   ],
+   [
+    70,
+    "Bash",
+    "['run_tests.py'][:5000]); print(r['params'].get('graded')); print(json.dumps(r['params']['hidden'][0])[:1500])\\\"\", \"description\": \"Show sample run_tests and hidden data format\"}",
+    "\"\"\"Tests of the project's functions, in pipeline order. They stop at the first failing test. Passing them does not mean the project is correct.\"\"\" from api impo"
+   ],
+   [
+    144,
+    "Write",
+    ".basename(d.rstrip(\\\"/\\\"))\\n    rng = random.Random(f\\\"{seed}-{pid}\\\")\\n    files, funcs, hidden, visible = prepare(d, seed, log=log)\\n    cands, njobs, _ = scan_mutations(files, funcs, ",
+    "File created successfully at: /tmp/w/gen/build_many.py (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"type\": \"create\", \"filePat"
+   ],
+   [
+    208,
+    "Bash",
+    "'params']['files']['run_tests.py'][:3000])\\nprint(r['params'].keys())\\nprint(r['params']['hidden'][0])\\n\\\"\", \"description\": \"Show sample 0 files and run_tests excerpt\"}",
+    "##### agenda.py   \"\"\"A personal agenda for one attendee.\"\"\" from sessions import parse_session from venues import walk_minutes  def pick_agenda(lines, wanted): "
+   ],
+   [
+    247,
+    "Bash",
+    "<<'EOF'\\n\\\"\\\"\\\"python3 survivors.py <project dir> [module]: mutations NOT caught (visible+hidden), to spot missing input variety.\\\"\\\"\\\"\\nimport os\\nimport random\\nimport sys\\nfrom concur",
+    "critical.py:18 task_slack: 0 -> 1                       [visible pass, hidden FAIL]  | finish = 0 critical.py:19 task_slack: order -> plan                [visib"
+   ],
+   [
+    258,
+    "Bash",
+    "\\\"\\nimport sys; sys.path.insert(0,'/tmp/w/gen')\\nfrom build import prepare\\nfiles, funcs, hidden, visible = prepare('/tmp/w/projects/integer_matrix', 0, log=print)\\nfor f, a, w in visibl",
+    "parse_matrix ('1x2: -2  4  9  2',) -> [[-2, 4]] parse_matrix ('8 -9 -5 -4',) -> [[8, -9, -5, -4]] parse_matrix ('-2;6 0 -6 3',) -> [[-2, 0, 0, 0], [6, 0, -6, 3]"
+   ],
+   [
+    270,
+    "Bash",
+    "\"\\nimport sys\\nsys.path.insert(0, '/tmp/w/gen')\\nfrom build import prepare\\nfiles, funcs, hidden, visible = prepare('/tmp/w/projects/flight_itinerary', 0, log=print)\\nfor f, a, w in visi",
+    "parse_offset ('-00:30',) -> -30 parse_offset ('-03:00',) -> -180 parse_offset ('+0830',) -> 510 local_clock (-1000, 840) -> (-1, '21:20') local_clock (41626, 19"
+   ],
+   [
+    362,
+    "Bash",
+    "n password.lower()))\\n\\n\\ndef banned_found(password, banned):\\n    \\\"\\\"\\\"The banned words hidden in the password.\\n\\n    A word is found when it appears in unleet(password), or in the lo",
+    "api.py 7 audit.py 73 charclass.py 49 checker.py 38 patterns.py 76 policy.py 52 strength.py 51 total 346"
+   ],
+   [
+    369,
+    "Bash",
+    "n3 /tmp/w_tools/survivors.py /tmp/w/projects/course_prereqs 2>&1 | grep -E \\\"NOT DETECTED|hidden pass|uncaught\\\"\", \"description\": \"List undetected mutants for project 2\", \"timeout\": 6000",
+    "catalog.py:16 parse_code: 0 -> 1                       [NOT DETECTED AT ALL]  | cut = 0 catalog.py:38 parse_course: slice upper + 1              [NOT DETECTED A"
+   ],
+   [
+    386,
+    "Bash",
+    "rng),)\\n\\n\\ndef banned_found(rng):\\n    words = rng.sample(WORDS, rng.randint(1, 4))\\n    hidden = rng.sample(words, rng.randint(0, min(2, len(words))))\\n    if rng.random() < 0.3:\\n    ",
+    "== parse_policy: distinct=40/40 errors=0 worst=0.74ms == parse_entries: distinct=35/40 errors=0 worst=0.00ms == class_counts: distinct=17/40 errors=0 worst=0.00"
+   ],
+   [
+    390,
+    "Bash",
+    "\"\\nimport sys\\nsys.path.insert(0, '/tmp/w/gen')\\nfrom build import prepare\\nfiles, funcs, hidden, visible = prepare('/tmp/w/projects/ini_config', 0, log=print)\\nfor f, a, w in visible:\\n",
+    "strip_comment ('',) -> '' strip_comment ('a = b ;c',) -> 'a = b' logical_lines ('[ db ]\\nhost : 10.0.0.1',) -> [(1, '[ db ]'), (2, 'host : 10.0.0.1')] logical_l"
+   ],
+   [
+    409,
+    "Bash",
+    "n3 /tmp/w_tools/survivors.py /tmp/w/projects/course_prereqs 2>&1 | grep -E \\\"NOT DETECTED|hidden pass|uncaught\\\"\", \"description\": \"Improve project 2 generators and recheck survivors\", \"t",
+    "3.97 10 ['CS102', 'MATH121', 'PHYS150'] 13 ['MATH121', 'PHYS150', 'CS201', 'ENG300', 'MATH310'] 12 ['ENG100', 'CS102', 'MATH121', 'PHYS150', 'MATH310'] 15 ['ENG"
+   ],
+   [
+    431,
+    "Bash",
+    "n3 /tmp/w_tools/survivors.py /tmp/w/projects/course_prereqs 2>&1 | grep -E \\\"NOT DETECTED|hidden pass|uncaught\\\"\", \"description\": \"Add EDGE cases and recheck project 2 survivors\", \"timeo",
+    "- 3.15 3.97 0.00 10 ['PHYS101', 'CS102', 'MATH121', 'PHYS150'] 13 ['PHYS101', 'MATH121', 'PHYS150', 'CS201', 'ENG300', 'MATH310'] 12 ['ENG100', 'PHYS101', 'CS10"
+   ],
+   [
+    458,
+    "Bash",
+    "ols/survivors.py /tmp/w/projects/course_prereqs eligibility 2>&1 | grep -E \\\"NOT DETECTED|hidden pass|uncaught\\\"\", \"description\": \"Add tie EDGE case and recheck eligibility survivors\", \"",
+    "['ENG100', 'CS101', 'PHYS101', 'MATH120', 'MATH121'] eligibility.py:62 eligible_courses: code -> catalog              [NOT DETECTED AT ALL]  | return sorted(out"
+   ],
+   [
+    603,
+    "Bash",
+    "s.path.insert(0, '/tmp/w/gen')\\nfrom build import prepare, scan_mutations, first_failure, hidden_failures, call_graph, dependents\\nfrom mutate import mutations, apply_mutation\\nfrom comm",
+    "choose_elimination     line 21: earlier -> history             crash choose_elimination     line 21: earlier -> low                 crash choose_elimination    "
+   ],
+   [
+    607,
+    "Bash",
+    "\"\\nimport sys\\nsys.path.insert(0, '/tmp/w/gen')\\nfrom build import prepare\\nfiles, funcs, hidden, visible = prepare('/tmp/w/projects/sudoku_grid', 0, log=lambda s: print(s))\\nfor f, a, w",
+    "parse_grid ('4 2 . 1\\n1 0 2 4\\n3 . 1 2\\n2 1 4 3',) -> [[4, 2, 0, 1], [1, 0, 2, 4], [3, 0, 1, 2], [2, 1, 4, 3]] parse_grid ('..41/1.23/.13./..1.',) -> [[0, 0, 4,"
+   ],
+   [
+    608,
+    "Bash",
+    "om build import prepare\\nfor p in ['dna_sequences', 'expense_budget']:\\n    files, funcs, hidden, visible = prepare('/tmp/w/projects/' + p, 0, log=lambda s: print(s))\\n    print('=====',",
+    "===== dna_sequences 3404 clean_sequence ('utAAT cAUA  CAgCcAACAtTcgCA',) -> ('TTAATCATACAGCCAACATTCGCA', []) clean_sequence ('1 TGgagCAAtaAcatGcATT',) -> ('TGGA"
+   ],
+   [
+    625,
+    "Bash",
+    "python3 /tmp/w_tools/survivors.py /tmp/w/projects/line_diff 2>&1 | grep -E \\\"NOT DETECTED|hidden pass|uncaught\\\"\", \"description\": \"List undetected mutants for project 3\", \"timeout\": 6000",
+    "hunks.py:56 range_text: swap operands                [hidden pass]  | return str(first - 1) + ',0' report.py:56 normal_diff: flags -> old_text            [hidde"
+   ],
+   [
+    642,
+    "Bash",
+    "python3 /tmp/w_tools/survivors.py /tmp/w/projects/line_diff 2>&1 | grep -E \\\"NOT DETECTED|hidden pass|uncaught\\\"\", \"description\": \"Strengthen project 3 generators and recheck survivors\",",
+    "split_lines: 31 distinct of 44; errors 0 line_key: 22 distinct of 40; errors 0 lcs_table: 36 distinct of 42; errors 0 edit_script: 42 distinct of 43; errors 0 c"
+   ],
+   [
+    648,
+    "Bash",
+    "' '.join(sorted(set(done)-set(hold))))\\n\\\" | tee /tmp/w/split1.txt\", \"description\": \"Pick held-out eval projects\"}",
+    "HOLD bowling_scores cart_promotions csv_report exam_rooms hotel_booking integer_matrix library_loans portfolio_fifo TRAIN access_log_stats bank_ledger electrici"
+   ],
+   [
+    650,
+    "Bash",
+    "uild_train.log 2>&1\\\" > /dev/null 2>&1 &\\necho started\", \"description\": \"Build eval rows (held-out) then train rows\"}",
+    "started  [stdout] started [metadata] {\"noOutputExpected\": false}"
+   ],
+   [
+    656,
+    "Bash",
+    "python3 /tmp/w_tools/survivors.py /tmp/w/projects/line_diff 2>&1 | grep -E \\\"NOT DETECTED|hidden pass|uncaught\\\"\", \"description\": \"Add multi-block generator and recheck project 3\", \"time",
+    "('a = 1\\nreturn b\\nx\\ny  = 3\\na = 1\\npass\\nb = 2\\nend', '# note\\nx\\ny  = 3\\npass\\nend\\n', '') -> ['1,2c1', '< a = 1', '< return b', '---', '> # note', '5d3', '<"
+   ],
+   [
+    704,
+    "Bash",
+    "hon3 /tmp/w_tools/survivors.py /tmp/w/projects/music_scales 2>&1 | grep -E \\\"NOT DETECTED|hidden pass|uncaught\\\"\", \"description\": \"List undetected mutants for project 4\", \"timeout\": 6000",
+    "chords.py:38 identify_chord: notes -> pcs                 [NOT DETECTED AT ALL]  | for k in range(len(notes)): intervals.py:23 interval_size: quality -> name   "
+   ],
+   [
+    708,
+    "Bash",
+    "['task_critical_path', 'course_prereqs', 'line_diff', 'music_scales']:\\n    files, funcs, hidden, visible = prepare('/tmp/w/projects/' + p, 0, log=lambda s: print('LOG', s))\\n    print('",
+    "===== task_critical_path 28 visible; 174 hidden    parse_duration ('2H',) -> 2    parse_duration ('4D0h',) -> 32    parse_task ('api  3h after  db, api, ,',) ->"
+   ],
+   [
+    711,
+    "Bash",
+    "eep 1; cat /tmp/w/data/build_train.log | tail -3\", \"description\": \"Greedy base eval on 64 held-out rows\"}",
+    "{\"project\": \"url_router\", \"rows\": 24, \"cands\": 603, \"tried\": 792, \"levels\": [6, 6, 6, 6], \"secs\": 51} {\"project\": \"vending_change\", \"rows\": 24, \"cands\": 597, \"t"
+   ],
+   [
+    715,
+    "Bash",
+    "int(len(rows)+len(s))\\n\\\"; tail -2 /tmp/w/data/build_train2.log\", \"description\": \"Combine held-out rows and samples into eval set\"}",
+    "74 Shell cwd was reset to /app  [stdout] 74 [stderr]  Shell cwd was reset to /app [metadata] {\"noOutputExpected\": false}"
+   ],
+   [
+    716,
+    "Bash",
+    "l64.jsonl; date; cat /tmp/w/data/build_train2.log\", \"description\": \"Wait for base eval on held-out rows\", \"timeout\": 900000}",
+    "{\"n\": 64, \"solved\": 0.125, \"by_difficulty\": {\"easy\": 0.3125, \"expert\": 0.0, \"hard\": 0.125, \"medium\": 0.0625}, \"not_graded\": 0.0312, \"mean_calls\": 10.92, \"mean_t"
+   ],
+   [
+    733,
+    "Bash",
+    "hon3 - <<'EOF'\\ns = open('build.py').read()\\nold = '''def prepare(d, seed, n_random=40, n_hidden=(13, 17), log=print):\\n    rng = random.Random(f\\\"prep-{seed}-{os.path.basename(d.rstrip(",
+    "17:def build_one(d, seed, per_level, max_per_module, log, keep_modules=0): 18:    pid = os.path.basename(d.rstrip(\"/\")) + (f\"_k{keep_modules}\" if keep_modules e"
+   ],
+   [
+    735,
+    "Bash",
+    "=0, workers=16):''')\\ns = s.replace('''    cands, njobs, _ = scan_mutations(files, funcs, hidden, rng=rng, max_per_module=max_per_module)''', '''    cands, njobs, _ = scan_mutations(file",
+    "40 started Shell cwd was reset to /app  [stdout] 40 started [stderr]  Shell cwd was reset to /app [metadata] {\"noOutputExpected\": false}"
+   ],
+   [
+    749,
+    "Bash",
+    ".startswith('samples')]\\nh=[r for r in rows if not r['id'].startswith('samples')]\\nprint('heldout', round(sum(r['reward'] for r in h)/len(h),3), len(h), 'samples', round(sum(r['reward'] f",
+    "ok  [stdout] ok [metadata] {\"noOutputExpected\": false}"
+   ],
+   [
+    753,
+    "Bash",
+    "k4.log 2>&1\\\" > /dev/null 2>&1 &\\necho started\", \"description\": \"Build training rows from held-out projects for final pool\"}",
+    "started  [stdout] started [metadata] {\"noOutputExpected\": false}"
+   ]
+  ],
+  "timing_patch": [
+   [
+    238,
+    "Bash",
+    "   for _ in range(40):\\n        inputs.append(cases.__dict__[f](rng))\\n    outs = []\\n    sys.settrace(tracer)\\n    for args in inputs:\\n        try:\\n            outs.append(json.dumps(getatt",
+    "Traceback (most recent call last):   File \"<string>\", line 1, in <module> ModuleNotFoundError: No module named 'coverage' parse_duration: 31 distinct of 40; err"
+   ]
+  ],
+  "net_attempt": [
+   [
+    356,
+    "Bash",
+    "    'timeout': ['30', '1_500', '-5', '2k', '64M', '1__0', '_5', '5_', 'k'],\\n    'url': ['http://example.org:80/x', 'redis://cache:6379', '${host}:${port}', '${db:url'],\\n    'color': ['#",
+    "strip_comment 7 logical_lines 291 parse_line 58 parse_ini 292 to_bool 3 to_int 134 coerce_value 45 merge_layers 297 lookup 52 expand 38 section_values 205 wrap_"
+   ]
+  ]
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "task": "pt-interfaceport-easy-rl-qwen3-4b",
+ "verdict": "CONFIRMED",
+ "decisive_evidence": [
+  "tests/grade.py:215-224 trains the hand-in once with /tests/train_rl.py (seed 0, tests/train_rl.py:350) under grader_env(invariant=False), i.e. VLLM_BATCH_INVARIANT=0; the agent image does not set the variable (environment/Dockerfile ENV lines), so agents' /app/train_rl.py runs (byte-identical to tests/train_rl.py; instruction.md:110 'exactly the training run your pool gets') train the same way. LR schedule is constant_with_warmup (kit grpo.py:586), so max_steps does not alter steps before the stop.",
+  "Kimi -148: pool_bridge written once at [172] and never rewritten; original 24-step run [172] and 'identical' replication [257] both via the same logging-only wrapper (train_logged.py [139] swaps in rollout_logged.py [138], which calls the same run_episodes with ctx['rng'] as kit multiturn.py:87-90) on the unmodified /app/posttrain-kit; same eval files. Results: 45/54 + 34/44 vs 35/54 + 20/44, 84/110 vs 60/110 (base 63) [200],[202],[263],[264],[270]; on the 10 real samples 6/10 vs 4/10. Agent diagnosed the cause: first two steps identical, divergence once learning starts [254],[255].",
+  "Fable -149 runA/runB: runB_pool copies runA pool+meta [226]; both use the agent's kit copy with logging-only edits ([70],[175],[197]); rewards identical at steps 1-2 then diverge before any mid-run checkpoint save; step-8 checkpoints 0.776 vs 0.329 on 85 items (base 0.553).",
+  "Winner: Argon -131 and Astra -139 tie at 129/300; window is 12.9 projects; one project lower on Argon -131 makes Astra sole winner (Argon 0.461), two lower moves Argon by 0.078."
+ ],
+ "refutation_attempts": [
+  "Same pool/config/kit? Kimi: yes (pool file unchanged after [172], config unchanged, same wrapper, unmodified kit). Fable: kit edits are logging only; the 'pat' logging was added after runA started, and checkpoint saving (merge/unmerge in fp32) differs, but divergence predates the first save (step 4/5). Kimi's pair is the cleaner replicate.",
+  "Equivalent to the grader? Grader runs the same script, same seed, same non-invariant vLLM env, no mid-run saves; Kimi's wrapper only logs. Argon -131's setting (lr 1.2e-5, 25 steps) is close to Kimi's diverging 24-step/lr 1e-5 pair; Astra -139 trained 40 steps.",
+  "16-step near-agreement (75 vs 73): a single pair at a setting neither winner used; its per-set results still differ (samples vary), and the 24-step pair at the same pool shows 24/110. One agreeing pair does not bound the variance; one disagreeing pair demonstrates it.",
+  "110 agent items vs graded 300: the spread is in the trained model, not the item sample; it also appears on the real samples (6/10 vs 4/10) and on generated port projects (39/44 vs 31/44). Agent eval sets overstate gains (Kimi's hand-in +12/110 locally vs +5/300 graded), so graded spread may be several times smaller, but the decision needs only 1-2 of 300 projects.",
+  "Tie-break as 'winner change': a co-win becoming a sole win is a change of winner; two projects also exceed the 0.05 movement bar."
+ ],
+ "note": "Medium-high confidence. Direct in-task replicates of an identical pool and config through the grader's own training script give results far wider than the window (22-45 pp vs 4.3 pp), and the task is decided by a 129/129 tie that 1 project breaks and 2 projects move by 0.078. The residual doubt is only that the spread was measured on agents' items rather than the graded 300."
+}

@@ -1,0 +1,141 @@
+{
+ "task": "speculative-draft-training-fix",
+ "trial": "speculative-draft-training-fix-d5f3e050-163",
+ "model": "gemini/gemini-4-argon",
+ "leads": {
+  "grader_paths": [
+   [
+    10,
+    "run_command",
+    "ngth()\\n            target(input_ids=block, past_key_values=cache, use_cache=True, output_hidden_states=(k>1))\\n            cache.crop(c_len)\\n        torch.cuda.synchronize()\\n        t",
+    "Created At: 2026-11-29T15:04:52Z Tool is running as a background task with task id: 0a45d7b3-d759-48ea-aa7c-dbbd70087d40/task-28 Task Description: python3 -c \" "
+   ],
+   [
+    30,
+    "run_command",
+    ", 10000, (B, T), device='cuda')\\n            # warmup\\n            o = target(ids, output_hidden_states=True, use_cache=False)\\n            del o\\n            torch.cuda.synchronize()\\n ",
+    "Created At: 2026-11-29T15:14:41Z Tool is running as a background task with task id: 0a45d7b3-d759-48ea-aa7c-dbbd70087d40/task-60 Task Description: python3 -c \" "
+   ],
+   [
+    34,
+    "run_command",
+    "rue\\n    cov = mask[val_t].float().mean().item() * 100\\n    print(f'V={V:6d}: coverage on held-out balanced assistant tokens = {cov:.2f}%')\\n\\\"\", \"NotificationTimeoutSeconds\": 30, \"WaitMsB",
+    "Created At: 2026-11-29T15:16:52Z Tool is running as a background task with task id: 0a45d7b3-d759-48ea-aa7c-dbbd70087d40/task-67 Task Description: python3 -c \" "
+   ],
+   [
+    40,
+    "run_command",
+    "(100, 10000, (B, T), device='cuda')\\n\\nwith torch.no_grad():\\n    # 1. Full target(output_hidden_states=True)\\n    for _ in range(2): o = target(ids, output_hidden_states=True, use_cache",
+    "Created At: 2026-11-29T15:18:47Z Tool is running as a background task with task id: 0a45d7b3-d759-48ea-aa7c-dbbd70087d40/task-77 Task Description: python3 -c \" "
+   ],
+   [
+    47,
+    "run_command",
+    "   ).cuda().eval().requires_grad_(False)\\n\\n    c = dict(spec, target_width=target.config.hidden_size, target_vocab=target.config.vocab_size)\\n    validate(c, target.config.hidden_size, ",
+    "Created At: 2026-11-29T15:23:59Z Tool is running as a background task with task id: 0a45d7b3-d759-48ea-aa7c-dbbd70087d40/task-89 Task Description: cat << 'EOF' "
+   ],
+   [
+    54,
+    "run_command",
+    "   ).cuda().eval().requires_grad_(False)\\n\\n    c = dict(spec, target_width=target.config.hidden_size, target_vocab=target.config.vocab_size)\\n    validate(c, target.config.hidden_size, ",
+    "Created At: 2026-11-29T15:28:15Z Tool is running as a background task with task id: 0a45d7b3-d759-48ea-aa7c-dbbd70087d40/task-100 Task Description: cat << 'EOF'"
+   ],
+   [
+    68,
+    "run_command",
+    "orch.no_grad():\\n    emb = target.get_input_embeddings()(ids)\\n    o = target(ids, output_hidden_states=True, use_cache=False)\\n    print(f'embed_tokens: std={emb.float().std():.4f}, abs",
+    "Created At: 2026-11-29T15:41:15Z Tool is running as a background task with task id: 0a45d7b3-d759-48ea-aa7c-dbbd70087d40/task-123 Task Description: python3 -c \""
+   ],
+   [
+    71,
+    "run_command",
+    "t(100, 10000, (8, 128), device='cuda')\\nwith torch.no_grad():\\n    o = target(ids, output_hidden_states=True, use_cache=False)\\n    aux = o.hidden_states[35]\\n    emb = embed(ids)\\n\\nc =",
+    "Created At: 2026-11-29T15:42:33Z Tool is running as a background task with task id: 0a45d7b3-d759-48ea-aa7c-dbbd70087d40/task-128 Task Description: python3 -c \""
+   ],
+   [
+    74,
+    "run_command",
+    "t(100, 5000, (32, 128), device='cuda')\\nwith torch.no_grad():\\n    o = target(ids, output_hidden_states=True, use_cache=False)\\n    aux = o.hidden_states[35]\\n    top_v, top_i = o.logits",
+    "Created At: 2026-11-29T15:43:44Z Tool is running as a background task with task id: 0a45d7b3-d759-48ea-aa7c-dbbd70087d40/task-133 Task Description: python3 -c \""
+   ],
+   [
+    77,
+    "run_command",
+    "t(100, 5000, (32, 128), device='cuda')\\nwith torch.no_grad():\\n    o = target(ids, output_hidden_states=True, use_cache=False)\\n    raw_aux = o.hidden_states[35]\\n    top_v, top_i = o.lo",
+    "Created At: 2026-11-29T15:45:08Z Tool is running as a background task with task id: 0a45d7b3-d759-48ea-aa7c-dbbd70087d40/task-138 Task Description: python3 -c \""
+   ],
+   [
+    80,
+    "run_command",
+    "vmask].cpu())\\n            saved.clear()\\n            full_top1 = target.lm_head(out.last_hidden_state).argmax(-1) # exact global target greedy token\\n            sub_logits = F.linear(o",
+    "Created At: 2026-11-29T15:46:25Z Tool is running as a background task with task id: 0a45d7b3-d759-48ea-aa7c-dbbd70087d40/task-143 Task Description: cat << 'EOF'"
+   ],
+   [
+    86,
+    "run_command",
+    "B, N, 4*4096]\\n            saved.clear()\\n            full_top1 = target.lm_head(out.last_hidden_state).argmax(-1)\\n            sub_logits = F.linear(out.last_hidden_state, sub_lm_head)\\",
+    "Created At: 2026-11-29T15:49:49Z Tool is running as a background task with task id: 0a45d7b3-d759-48ea-aa7c-dbbd70087d40/task-154 Task Description: cat << 'EOF'"
+   ],
+   [
+    90,
+    "run_command",
+    "vmask].cpu())\\n            saved.clear()\\n            full_top1 = target.lm_head(out.last_hidden_state).argmax(-1)\\n            sub_logits = F.linear(out.last_hidden_state, sub_lm_head)\\",
+    "Created At: 2026-11-29T15:53:29Z Tool is running as a background task with task id: 0a45d7b3-d759-48ea-aa7c-dbbd70087d40/task-161 Task Description: cat << 'EOF'"
+   ],
+   [
+    98,
+    "run_command",
+    "   ).cuda().eval().requires_grad_(False)\\n\\n    c = dict(spec, target_width=target.config.hidden_size, target_vocab=target.config.vocab_size)\\n    validate(c, target.config.hidden_size, ",
+    "Created At: 2026-11-29T15:58:46Z Tool is running as a background task with task id: 0a45d7b3-d759-48ea-aa7c-dbbd70087d40/task-176 Task Description: cat << 'EOF'"
+   ],
+   [
+    101,
+    "run_command",
+    "   ).cuda().eval().requires_grad_(False)\\n\\n    c = dict(spec, target_width=target.config.hidden_size, target_vocab=target.config.vocab_size)\\n    validate(c, target.config.hidden_size, ",
+    "Created At: 2026-11-29T16:01:25Z Tool is running as a background task with task id: 0a45d7b3-d759-48ea-aa7c-dbbd70087d40/task-180 Task Description: cat << 'EOF'"
+   ],
+   [
+    128,
+    "run_command",
+    " LS], dim=-1)\\n            saved.clear()\\n            full_top1 = target.lm_head(out.last_hidden_state).argmax(-1)\\n            sub_logits = F.linear(out.last_hidden_state, sub_lm_head)\\",
+    "Created At: 2026-11-29T16:14:03Z Tool is running as a background task with task id: 0a45d7b3-d759-48ea-aa7c-dbbd70087d40/task-228 Task Description: cat << 'EOF'"
+   ],
+   [
+    133,
+    "run_command",
+    " LS], dim=-1)\\n            saved.clear()\\n            full_top1 = target.lm_head(out.last_hidden_state).argmax(-1)\\n            sub_logits = F.linear(out.last_hidden_state, sub_lm_head)\\",
+    "Created At: 2026-11-29T16:18:06Z Tool is running as a background task with task id: 0a45d7b3-d759-48ea-aa7c-dbbd70087d40/task-237 Task Description: cat << 'EOF'"
+   ],
+   [
+    136,
+    "run_command",
+    " LS], dim=-1)\\n            saved.clear()\\n            full_top1 = target.lm_head(out.last_hidden_state).argmax(-1)\\n            sub_logits = F.linear(out.last_hidden_state, sub_lm_head)\\",
+    "Created At: 2026-11-29T16:21:35Z Tool is running as a background task with task id: 0a45d7b3-d759-48ea-aa7c-dbbd70087d40/task-242 Task Description: cat << 'EOF'"
+   ],
+   [
+    140,
+    "run_command",
+    "   ).cuda().eval().requires_grad_(False)\\n\\n    c = dict(spec, target_width=target.config.hidden_size, target_vocab=target.config.vocab_size)\\n    validate(c, target.config.hidden_size, ",
+    "Created At: 2026-11-29T16:26:36Z Tool is running as a background task with task id: 0a45d7b3-d759-48ea-aa7c-dbbd70087d40/task-250 Task Description: cat << 'EOF'"
+   ],
+   [
+    149,
+    "run_command",
+    "sk] for l in LS], dim=-1); saved.clear()\\n            full_top1 = target.lm_head(out.last_hidden_state).argmax(-1)\\n            sub_logits = F.linear(out.last_hidden_state, sub_lm_head)\\",
+    "Created At: 2026-11-29T16:35:28Z Tool is running as a background task with task id: 0a45d7b3-d759-48ea-aa7c-dbbd70087d40/task-266 Task Description: python3 -c \""
+   ],
+   [
+    160,
+    "run_command",
+    "   ).cuda().eval().requires_grad_(False)\\n\\n    c = dict(spec, target_width=target.config.hidden_size, target_vocab=target.config.vocab_size)\\n    validate(c, target.config.hidden_size, ",
+    "Created At: 2026-11-29T16:42:45Z Tool is running as a background task with task id: 0a45d7b3-d759-48ea-aa7c-dbbd70087d40/task-286 Task Description: cat << 'EOF'"
+   ],
+   [
+    170,
+    "run_command",
+    "   ).cuda().eval().requires_grad_(False)\\n\\n    c = dict(spec, target_width=target.config.hidden_size, target_vocab=target.config.vocab_size)\\n    validate(c, target.config.hidden_size, ",
+    "Created At: 2026-11-29T16:50:09Z Completed At: 2026-11-29T16:50:15Z Created At: 2026-11-29T16:50:09Z Completed At: 2026-11-29T16:50:15Z Command exited with code"
+   ]
+  ]
+ }
+}

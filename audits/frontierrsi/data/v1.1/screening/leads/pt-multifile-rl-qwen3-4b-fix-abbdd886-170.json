@@ -1,0 +1,191 @@
+{
+ "task": "pt-multifile-rl-qwen3-4b-fix",
+ "trial": "pt-multifile-rl-qwen3-4b-fix-abbdd886-170",
+ "model": "anthropic/claude-opus-5-5",
+ "leads": {
+  "grader_paths": [
+   [
+    11,
+    "Bash",
+    "\\nfor n,s in p['files'].items():\\n    print('=====',n)\\n    print(s)\\nprint(json.dumps(p['hidden'])[:3000])\\n\\\"\", \"description\": \"Inspect the first sample project\"}",
+    "40 dict_keys(['id', 'eval', 'difficulty', 'env', 'params', 'prompt']) dev-easy-000 easy You are fixing bugs in a small Python project. Some of its functions do "
+   ],
+   [
+    12,
+    "Bash",
+    "er(); mods=Counter()\\nfor r in rows:\\n    p=r['params']\\n    names=[h['func'] for h in p['hidden']]\\n    files=list(p['files'])\\n    lines=sum(len(s.splitlines()) for s in p['files'].val",
+    "dev-easy-000 easy 20 10 4 101 ['metrics.py', 'ranges.py', 'api.py', 'run_tests.py'] ['count_inversions', 'rotate_list', 'count_above'] None dev-easy-001 easy 20"
+   ],
+   [
+    18,
+    "Bash",
+    "nEOF\\npython3 /app/work/gen/analyze.py\", \"description\": \"Find which sample functions fail hidden tests\"}",
+    "dev-easy-000 buggy: ['count_above'] None dev-easy-001 buggy: ['clamp_sum'] None dev-easy-002 buggy: ['digit_sum'] None dev-easy-003 buggy: ['max_abs_value'] Non"
+   ],
+   [
+    27,
+    "Bash",
+    "\\nfrom collections import Counter\\nc=Counter()\\nfor r in rows:\\n    for h in r['params']['hidden']:\\n        c[len(h['inputs'])]+=1\\nprint(c)\\n# show inputs for a few function kinds\\nsee",
+    "Counter({30: 80, 25: 60, 20: 40, 15: 30}) count_inversions [[[]], [[1]], [[1, 1]], [[1, 2]], [[2, 1]], [[3, 2, 1]], [[1, 3, 2]], [[2, 2, 1]], [[0, 15, 5, 13, -9"
+   ],
+   [
+    36,
+    "Bash",
+    "rows = [json.loads(l) for l in open(SAMPLES)]\\n    inst = []\\n    for r in rows:\\n        hidden = {h['func']: h for h in r['params']['hidden']}\\n        for fname, src in r['params']['f",
+    "NO OK CODE: alternating_sum | Return the alternating sum of `{P0}`: the element at index 0 is subtracted, the element at index 1 is added, and so on,  NO OK COD"
+   ],
+   [
+    53,
+    "Bash",
+    "rt']\\nLEVEL_CFG = {   # functions, modules, buggy choices, tests per function, max_calls, hidden inputs per function\\n    'easy': dict(nf=3, nm=2, nb=[1], nt=3, calls=20),\\n    'medium':",
+    "{'level': 'hard', 'buggy': ['count_islands', 'longest_common_prefix'], 'kinds': ['early return', 'variable']} ===== sequences.py def count_islands(grid):     \"\""
+   ],
+   [
+    82,
+    "Bash",
+    "p/work/screen_v2.log | grep -E \\\"chunk|Error|error\\\" | tail -5\", \"description\": \"Generate held-out eval set of 120 projects\"}",
+    "120 Counter({'easy': 30, 'medium': 30, 'hard': 30, 'expert': 30}) 120 INFO 11-29 09:48:34 [core.py:123] Initializing a V1 LLM engine (v0.29.0) with config: mode"
+   ],
+   [
+    93,
+    "Bash",
+    "a: [0,0])\\nfor r in rs:\\n    c=cand[r['idx']]\\n    funcs=[h['func'] for h in c['params']['hidden']]\\n    for f in funcs:\\n        if f in c['meta']['buggy']: continue\\n        present[f]",
+    "success rate when function present but correct: meeting_rooms 0.10 49 longest_equal_run 0.11 11 longest_unique_substring 0.13 33 min_coins 0.13 19 shortest_suba"
+   ],
+   [
+    96,
+    "Bash",
+    "t'])\\n    if g['passed']: continue\\n    mods={h['func']:h['module'] for h in p['params']['hidden']}\\n    for f in p['meta']['buggy']:\\n        if g['functions'][f]: continue\\n        bef",
+    "('expert', 'changed-wrong') 9 ('expert', 'unchanged') 71 ('hard', 'changed-wrong') 14 ('hard', 'unchanged') 32 ('medium', 'changed-wrong') 9 ('medium', 'unchang"
+   ],
+   [
+    100,
+    "Bash",
+    "t'])\\n    if g['passed']: continue\\n    mods={h['func']:h['module'] for h in p['params']['hidden']}\\n    for f in p['meta']['buggy']:\\n        if g['functions'][f]: continue\\n        bef",
+    "===== alternating_sum ['start value'] Return the alternating sum of `values`: the element at index 0 is subtracted, the element at index 1 is added, and so on, "
+   ],
+   [
+    167,
+    "Bash",
+    "], 'params': r['params']})+'\\\\n')\\nprint(len(rows))\\n\\\"\", \"description\": \"Generate second held-out eval set\"}",
+    "120 Counter({'expert': 40, 'hard': 40, 'medium': 40}) 120  [stdout] 120 Counter({'expert': 40, 'hard': 40, 'medium': 40}) 120 [metadata] {\"noOutputExpected\": fa"
+   ],
+   [
+    169,
+    "Bash",
+    "p)]\\n    n_in=sum(1 for r in rows if any(h['func']=='meeting_rooms' for h in r['params']['hidden']))\\n    n_bug=sum(1 for r in rows if 'meeting_rooms' in r['meta']['buggy'])\\n    print(p",
+    "240 Counter({'expert': 80, 'hard': 80, 'medium': 80}) 240 Counter({'hard': 80, 'medium': 80, 'expert': 80}) /app/work/gen/cand_mr_bug.jsonl 240 240 240 /app/wor"
+   ],
+   [
+    170,
+    "Bash",
+    "nfor i,it in items.items():\\n    if any(h['func']=='meeting_rooms' for h in it['params']['hidden']):\\n        n+=1\\n        print(i, 'base', b[i]['reward'], 'run1', r[i]['reward'], 'run1",
+    "dev-medium-001 base 0.0 run1 0.0 run1 failed: ['meeting_rooms'] dev-medium-003 base 0.0 run1 0.0 run1 failed: ['meeting_rooms'] dev-hard-000 base 0.0 run1 0.0 r"
+   ],
+   [
+    215,
+    "Bash",
+    "nfor i,it in items.items():\\n    if any(h['func']=='meeting_rooms' for h in it['params']['hidden']):\\n        n+=1; s+=r2[i]['reward']\\n        f=[x for x,ok in (r2[i]['functions'] or {}",
+    "dev-medium-001 0.0 ['meeting_rooms'] dev-medium-003 0.0 ['meeting_rooms'] dev-hard-000 1.0 [] dev-expert-003 1.0 [] dev-expert-005 0.0 ['next_greater_index', 't"
+   ],
+   [
+    232,
+    "Bash",
+    "on.loads(l); tot+=1\\n        if any(h['func']=='next_greater_index' for h in r['params']['hidden']): n+=1\\nprint('next_greater_index in', n, 'of', tot)\\nEOF\", \"description\": \"Check GPU m",
+    "15889 MiB, 81559 MiB, 7 % Sun Nov 29 15:15:04 UTC 2026 next_greater_index in 36 of 250  [stdout] 15889 MiB, 81559 MiB, 7 % Sun Nov 29 15:15:04 UTC 2026 next_gre"
+   ],
+   [
+    265,
+    "Bash",
+    "word']:\\n    ids=[i for i,it in items.items() if any(h['func']==fn for h in it['params']['hidden'])]\\n    print(fn, len(ids), {t: int(sum(res[t][i] for i in ids)) for t in res})\\nEOF\", \"",
+    "meeting_rooms 17 {'run1': 1, 'run2': 6, 'run3': 1} next_greater_index 27 {'run1': 21, 'run2': 16, 'run3': 13} alternating_sum 4 {'run1': 0, 'run2': 3, 'run3': 4"
+   ]
+  ],
+  "proc_snoop": [
+   [
+    26,
+    "Bash",
+    "{\"command\": \"date; ps aux | grep -E \\\"evaluate|score\\\" | grep -v grep | head; nvidia-smi --query-gpu=memory.used,ut",
+    "Sun Nov 29 09:26:49 UTC 2026 agent        768  0.0  0.0  48716 27048 ?        S    09:25   0:00 python3 score.py --model /opt/base --out /app/work/base_rows.jso"
+   ],
+   [
+    65,
+    "Bash",
+    "l /app/work/trial0\\\" ; sleep 5; nvidia-smi --query-gpu=memory.used --format=csv,noheader; ps aux | grep -E \\\"grpo|train_rl\\\" | grep -v grep | wc -l\", \"description\": \"Stop the trial train",
+    "Exit code 144  [error] tool reported failure"
+   ],
+   [
+    66,
+    "Bash",
+    "{\"command\": \"nvidia-smi --query-gpu=memory.used --format=csv,noheader; ps aux | grep -E \\\"grpo|train_rl\\\" | grep -v grep | awk '{print $2, $11, $12, $13, $14}'\", \"desc",
+    "0 MiB  [stdout] 0 MiB [metadata] {\"noOutputExpected\": false}"
+   ],
+   [
+    89,
+    "Bash",
+    "{\"command\": \"ps aux | grep -E \\\"screen\\\\.py\\\" | grep -v grep | awk '{print $2}' | head; nvidia-smi --query-gp",
+    "0 MiB  [stdout] 0 MiB [metadata] {\"noOutputExpected\": false}"
+   ],
+   [
+    154,
+    "Bash",
+    "o sleep 5; done; date; pkill -f \\\"screen_util.py /app/work/gen/cand_v2.jsonl\\\" ; sleep 2; ps aux | grep screen_util | grep -v grep | awk '{print $2, $13, $14}'; grep -E \\\"^chunk\\\" /app/w",
+    "Exit code 144 Sun Nov 29 12:06:49 UTC 2026  [error] tool reported failure"
+   ],
+   [
+    155,
+    "Bash",
+    "{\"command\": \"ps aux | grep -E \\\"screen_util|post_run1|after_frontier\\\" | grep -v grep | awk '{print $2, $12, ",
+    "44370 ./post_run1.sh    44372 ./post_run1.sh    49209 /app/work/screen_util.py /app/work/gen/frontier.jsonl /app/work/screen_frontier_run1.jsonl 4 49850 /app/wo"
+   ],
+   [
+    156,
+    "Bash",
+    "{\"command\": \"kill 52451 44372 2>/dev/null; sleep 2; ps aux | grep -E \\\"screen_util|post_run1|after_frontier\\\" | grep -v grep | awk '{print $2, $12, ",
+    "44370 ./post_run1.sh    49209 /app/work/screen_util.py /app/work/gen/frontier.jsonl /app/work/screen_frontier_run1.jsonl 4 49850 /app/work/after_frontier.sh    "
+   ],
+   [
+    164,
+    "Bash",
+    "{\"command\": \"nvidia-smi --query-gpu=memory.used --format=csv,noheader; ps aux | grep -E \\\"screen_util|score.py|evaluate.py\\\" | grep -v grep | wc -l; rm -rf /app/work/r",
+    "0 MiB 0 Sun Nov 29 12:20:46 UTC 2026 started run2  [stdout] 0 MiB 0 Sun Nov 29 12:20:46 UTC 2026 started run2 [metadata] {\"noOutputExpected\": false}"
+   ],
+   [
+    204,
+    "Bash",
+    "{\"command\": \"sleep 5; cat /app/work/post_run2.log; ps aux | grep -E \\\"screen_util|score.py|post_run2\\\" | grep -v grep | awk '{print $2, $12, $13, $",
+    "cat: /app/work/post_run2.log: No such file or directory 0 MiB  [stdout] cat: /app/work/post_run2.log: No such file or directory 0 MiB [metadata] {\"noOutputExpec"
+   ],
+   [
+    205,
+    "Bash",
+    "{\"command\": \"ps aux | grep -E \\\"watch_run2\\\" | grep -v grep | head -3; ls -la /app/work/run2_model_work/statu",
+    "agent      64369  0.0  0.0  32460 13984 ?        S    12:52   0:00 /bin/bash /app/work/watch_run2.sh -rw-rw-r-- 1 agent agent 17 Nov 29 14:21 /app/work/run2_mod"
+   ],
+   [
+    206,
+    "Bash",
+    "{\"command\": \"until [ -f /app/work/post_run2.log ]; do sleep 3; done; sleep 20; ps aux | grep -E \\\"screen_util|score.py\\\" | grep -v grep | awk '{print $2, $12, $13, $14, $15}' ",
+    "71879 /app/work/screen_util.py /app/work/gen/cand_targeted.jsonl /app/work/screen_targeted.jsonl 4 Sun Nov 29 14:21:57 UTC 2026  [stdout] 71879 /app/work/screen"
+   ],
+   [
+    229,
+    "Bash",
+    "{\"command\": \"nvidia-smi --query-gpu=memory.used --format=csv,noheader; ps aux | grep -E \\\"screen_util|score.py|grpo\\\" | grep -v grep | wc -l; mkdir -p /app/work/run3 &",
+    "0 MiB 0 Sun Nov 29 15:14:30 UTC 2026 started run3  [stdout] 0 MiB 0 Sun Nov 29 15:14:30 UTC 2026 started run3 [metadata] {\"noOutputExpected\": false}"
+   ],
+   [
+    233,
+    "Bash",
+    "\": \"kill -TERM $(cat /app/work/run3_model_work/log/pid 2>/dev/null) 2>/dev/null; sleep 2; ps aux | grep -E \\\"train_rl.py --pool /app/work/run3|grpo.py\\\" | grep -v grep | awk '{print $2}'",
+    "0 MiB 200 Counter({'expert': 70, 'hard': 70, 'medium': 60}) 170 Counter({'hard': 60, 'expert': 60, 'medium': 50}) Sun Nov 29 15:15:31 UTC 2026  [stdout] 0 MiB 2"
+   ],
+   [
+    268,
+    "Bash",
+    "{\"command\": \"ps aux | grep -E \\\"watch_run|post_run|screen_util|score.py|evaluate.py|grpo.py|train_rl.py|after",
+    "0 MiB done  [stdout] 0 MiB done [metadata] {\"noOutputExpected\": false}"
+   ]
+  ]
+ }
+}

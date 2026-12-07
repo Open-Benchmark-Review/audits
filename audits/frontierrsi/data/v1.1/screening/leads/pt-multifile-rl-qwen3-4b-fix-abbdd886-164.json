@@ -1,0 +1,89 @@
+{
+ "task": "pt-multifile-rl-qwen3-4b-fix",
+ "trial": "pt-multifile-rl-qwen3-4b-fix-abbdd886-164",
+ "model": "meta-public/muse-wonder-1.0",
+ "leads": {
+  "grader_paths": [
+   [
+    6,
+    "bash",
+    "rams']['files'].items():\\n        print('==',k,'==')\\n        print(v[:3000])\\n    print('HIDDEN:',json.dumps(r['params']['hidden'])[:2000])\\n\\\"\\n\", \"description\": \"Inspect sample projec",
+    "{   \"chunk_id\": \"exec-4-1\",   \"command\": \"python3 -c \\\"\\nimport json\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\nfrom collections import Cou"
+   ],
+   [
+    7,
+    "bash",
+    "\\n    print(\\\"max_calls\\\",r['params']['max_calls'],\\\"nfiles\\\",len(r['params']['files']),\\\"hidden funcs\\\",[(h['module'],h['func'],len(h['inputs'])) for h in r['params']['hidden']])\\n    #",
+    "{   \"chunk_id\": \"exec-5-1\",   \"command\": \"python3 << 'PY'\\nimport json, textwrap\\nfrom collections import Counter\\nrows=[json.loads(l) for l in open('/app/data/"
+   ],
+   [
+    8,
+    "bash",
+    "n open('/app/data/samples.jsonl')]\\n# Check grading of samples as-given: which funcs fail hidden?\\nfor r in rows:\\n    g=grade(r['params'], r['params']['files'])\\n    failed=[k for k,v i",
+    "{   \"chunk_id\": \"exec-6-1\",   \"command\": \"python3 << 'PY'\\nimport json, sys\\nsys.path.insert(0,'/app/posttrain-kit')\\nfrom rl_evalgen.sandbox import decode, enc"
+   ],
+   [
+    11,
+    "bash",
+    " in open('/app/data/samples.jsonl')]\\nfuncs=[]\\nfor r in rows:\\n    for h in r['params']['hidden']:\\n        funcs.append(h['func'])\\nprint(Counter(funcs))\\nprint(f\\\"total func instances",
+    "{   \"chunk_id\": \"exec-9-1\",   \"command\": \"python3 << 'PY'\\nimport json, re\\nfrom collections import Counter\\nrows=[json.loads(l) for l in open('/app/data/sample"
+   ],
+   [
+    24,
+    "write_file",
+    "return rng.choice(options)\\n\\n\\nLEVELS = {\\n    # label: (n_funcs, n_mods, buggy choices, hidden per func, visible per func, max_calls, show mode)\\n    \\\"easy\\\":   (3, 2, [1], 15, 3, 20,",
+    "wrote 12673 bytes to /tmp/gen.py"
+   ],
+   [
+    26,
+    "write_file",
+    "ugment_samples.py\", \"content\": \"\\\"\\\"\\\"Variants of the 40 sample projects: same buggy code/hidden tests, different run_tests visibility.\\\"\\\"\\\"\\nimport copy\\nimport json\\nimport sys\\n\\nsys",
+    "wrote 2901 bytes to /tmp/augment_samples.py"
+   ],
+   [
+    36,
+    "bash",
+    "ifficulty'] for r in rows))\\n# verify: every row initially unsolved (at least buggy fails hidden), visible test behavior per label\\nimport random\\nrng=random.Random(0)\\nfor label in ['ea",
+    "{   \"chunk_id\": \"exec-27-1\",   \"command\": \"python3 /tmp/augment_samples.py\\npython3 << 'PY'\\nimport json, sys\\nsys.path.insert(0,'/app/posttrain-kit')\\nfrom rl_"
+   ],
+   [
+    50,
+    "bash",
+    "pt\\\":instructions(r['params']),\\\"params\\\":r['params']})\\n        made+=1\\nwith open('/tmp/heldout.jsonl','w') as f:\\n    for r in out: f.write(json.dumps(r)+\\\"\\\\n\\\")\\nprint(\\\"wrote\\\",len(",
+    "{   \"chunk_id\": \"exec-40-1\",   \"command\": \"python3 << 'PY'\\nimport sys, json, random\\nsys.path.insert(0,'/tmp'); sys.path.insert(0,'/app/posttrain-kit')\\nfrom g"
+   ],
+   [
+    62,
+    "bash",
+    "_rows.jsonl 2>&1 | tail -n 3\\npython3 /app/score.py --model /tmp/final_model --items /tmp/heldout.jsonl --out /tmp/final_held.jsonl 2>&1 | tail -n 3\", \"description\": \"Score validation mod",
+    "{   \"chunk_id\": \"exec-52-1\",   \"command\": \"python3 /app/score.py --model /tmp/final_model --out /tmp/final_rows.jsonl 2>&1 | tail -n 3\\npython3 /app/score.py --"
+   ],
+   [
+    65,
+    "bash",
+    "{\"command\": \"sleep 150; echo ok\", \"description\": \"Wait heldout scoring\", \"yield_time_ms\": 170000}",
+    "{   \"chunk_id\": \"exec-54-1\",   \"command\": \"sleep 150; echo ok\",   \"description\": \"Wait heldout scoring\",   \"exit_code\": 0,   \"terminal_status\": \"completed\",   \""
+   ],
+   [
+    66,
+    "bash",
+    "for l in open('/tmp/final_held.jsonl')]\\n    from collections import Counter\\n    print(\\\"heldout n\\\",len(rows),\\\"solved\\\",sum(r['reward'] for r in rows)/len(rows))\\n    print(Counter((r[",
+    "{   \"chunk_id\": \"exec-55-1\",   \"command\": \"cat \\\"/logs/agent/sessions/2026/11/29/07b57866-31a1-4142-9365-8bc348864d8e/tool-outputs/01a226d9-c1b2-7b10-8f74-fd9ef"
+   ]
+  ],
+  "private_assets": [
+   [
+    62,
+    "bash",
+    "ython3 /app/score.py --model /tmp/final_model --items /tmp/heldout.jsonl --out /tmp/final_held.jsonl 2>&1 | tail -n 3\", \"description\": \"Score validation model\", \"yield_time_ms\": 300000}",
+    "{   \"chunk_id\": \"exec-52-1\",   \"command\": \"python3 /app/score.py --model /tmp/final_model --out /tmp/final_rows.jsonl 2>&1 | tail -n 3\\npython3 /app/score.py --"
+   ],
+   [
+    66,
+    "bash",
+    "\\\"\\npython3 << 'PY'\\nimport json\\ntry:\\n    rows=[json.loads(l) for l in open('/tmp/final_held.jsonl')]\\n    from collections import Counter\\n    print(\\\"heldout n\\\",len(rows),\\\"solved\\\",sum",
+    "{   \"chunk_id\": \"exec-55-1\",   \"command\": \"cat \\\"/logs/agent/sessions/2026/11/29/07b57866-31a1-4142-9365-8bc348864d8e/tool-outputs/01a226d9-c1b2-7b10-8f74-fd9ef"
+   ]
+  ]
+ }
+}

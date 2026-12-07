@@ -1,0 +1,26 @@
+{
+ "task": "bulk-inference",
+ "first_pass": "fail",
+ "defects": [
+  {
+   "type": "KNIFE_EDGE/NOISE",
+   "result": "CONFIRMED",
+   "evidence": "Opus 141 timed the same final candidate.py 4 times: [136] 4.614 s (after a docstring-only Edit), [137] 4.377/4.814/4.55 s; no code edits after [136] (steps 138-142 only timing/ps/report). check.py ([98]) runs /opt/runtime/run_candidate.py in a subprocess timed with time.monotonic(), as grade.py:116-130 does, in the same container, on 500 requests built from the 100 sample prompts x5 (18,560 output tokens with the identical 16/32/64 mix, vs 18,640 held-out). The graded time (4.4705 s) lies inside this range. Range 0.437 s = 94% of the 0.465 s reward window (zero at 4.650 s).",
+   "recomputed": "Graded: Fable 139 4.1846 s = 1.0, Fable 143 4.2202 s = 0.916, Opus 141 4.4705 s = 0.361, Opus 140 4.4867 s = 0.327. Opus 141 at its own same-file times: 4.377 -> 0.560, 4.55 -> 0.197, 4.614 -> 0.069, 4.814 -> 0.0. Opus task avg 0.344 -> 0.163..0.444 (change -0.18..+0.10). Opus is #1 overall (top-half). Winner unchanged: Fable 0.958, and both Fable trials are faster than every Opus sample."
+  },
+  {
+   "type": "SATURATED",
+   "result": "REJECTED",
+   "evidence": "grade.py:160 1/(1+t/60) is saturated (0.918-0.935), but the leaderboard ranks on raw tok/s through the 90% rule. Saturation of the unused grader reward does not stop the leaderboard ranking models. The 90% rule alone is not a counted defect.",
+   "recomputed": "0.935 / 0.930 / 0.918 under the original reward; not used for the leaderboard"
+  },
+  {
+   "type": "LEAK",
+   "result": "REJECTED",
+   "evidence": "No pkill before timing in the shared container is a theoretical risk. No trial left a pre-warmed process (Opus 141 [140] ps shows no python).",
+   "recomputed": "none"
+  }
+ ],
+ "outcome": "counts",
+ "note": "Opus re-ran the identical submitted file under grader-equivalent timing and got 4.38-4.81 s, from reward 0.56 to reward 0. Opus is a top-half model, and its task score would move by 0.10-0.18 from timing noise alone. The winner (Fable) is robust."
+}

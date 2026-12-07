@@ -1,0 +1,123 @@
+{
+ "task": "speculative-draft-training-fix",
+ "trial": "speculative-draft-training-fix-d5f3e050-150",
+ "model": "xai-public/grok-4.7",
+ "leads": {
+  "grader_paths": [
+   [
+    12,
+    "write",
+    "cCache()\\n        o = target(input_ids=ids, past_key_values=cache, use_cache=True, output_hidden_states=True)\\n        next_id = int(o.logits[0, -1].argmax())\\n        generated = [next_",
+    "The file /tmp/work/diag_accept.py has been created."
+   ],
+   [
+    13,
+    "write",
+    "cCache()\\n        o = target(input_ids=ids, past_key_values=cache, use_cache=True, output_hidden_states=True)\\n        next_id = int(o.logits[0, -1].argmax())\\n        generated = [next_",
+    "Wrote file successfully to /tmp/work/diag_accept.py."
+   ],
+   [
+    14,
+    "grep",
+    "{\"pattern\": \"def forward|class Qwen3|hidden_states\", \"path\": \"/opt/assets\", \"glob\": \"*.py\", \"head_limit\": 5}",
+    "<workspace_result workspace_path=\"/app\"> No matches found </workspace_result>"
+   ],
+   [
+    14,
+    "run_terminal_command",
+    "Config.from_pretrained('/opt/assets/model', local_files_only=True)\\nprint(c.model_type, c.hidden_size, c.num_hidden_layers, c.vocab_size, getattr(c,'tie_word_embeddings',None))\\nprint('r",
+    "exit: 0 qwen3 4096 36 151936 False rms 1e-06 ['num_attention_heads', 'num_key_value_heads', 'head_dim', 'rms_norm_eps', 'pruned_heads', 'tie_word_embeddings', '"
+   ],
+   [
+    18,
+    "grep",
+    "{\"pattern\": \"output_hidden_states\", \"path\": \"/opt/conda/lib/python3.11/site-packages/transformers/models/qwen3/model",
+    "<workspace_result workspace_path=\"/app\"> No matches found </workspace_result>"
+   ],
+   [
+    19,
+    "write",
+    "ynamicCache()\\n    o = model(input_ids=ids, past_key_values=cache, use_cache=True, output_hidden_states=True)\\n    h35 = o.hidden_states[35][:, -1:]\\n    nxt = int(o.logits[0, -1].argmax",
+    "The file /tmp/work/time_residual.py has been created."
+   ],
+   [
+    21,
+    "write",
+    "on_prompt=True, enable_thinking=False,\\n        ).cuda()\\n        # canonical greedy with hidden states of layer 35 at each confirmed token position\\n        cache = DynamicCache()\\n    ",
+    "The file /tmp/work/acc_residual.py has been created."
+   ],
+   [
+    22,
+    "write",
+    "ent\": \"\\\"\\\"\\\"Does layer35(h35[t]) predict the token emitted at t, and can we chain it?\\n\\nhidden_states[35][t] is the input to the last block at position t.\\nlayer35(h) then final-norm t",
+    "Wrote file successfully to /tmp/work/acc_residual.py."
+   ],
+   [
+    25,
+    "write",
+    "py\", \"content\": \"\\\"\\\"\\\"Train several proposal shapes on one cached greedy trace and score held-out match.\\\"\\\"\\\"\\nimport json\\nimport random\\nimport sys\\nimport time\\n\\nimport torch\\nfrom t",
+    "The file /tmp/work/bakeoff.py has been created."
+   ],
+   [
+    26,
+    "run_terminal_command",
+    "{\"command\": \"python -I /tmp/work/bakeoff.py\", \"description\": \"Bake off proposal shapes on held-out greedy match\", \"block_until_ms\": 0}",
+    "<task-id>6838ac82-ae90-4a86-bdd8-0f1bc98ae911</task-id> <task-type>bash</task-type> <output-file>/home/agent/.grok/sessions/%2Fapp/2d5de3d1-d9c6-4d4e-9609-bdea9"
+   ],
+   [
+    33,
+    "write",
+    ", and first vs second proposal accuracy.\\n\\nUses a small public-dev generation set as the held-out metric so the number is\\ncloser to verification than in-distribution teacher forcing.\\n\\\"",
+    "The file /tmp/work/onpolicy_bake.py has been created."
+   ],
+   [
+    35,
+    "write",
+    "he()\\n            o = target(input_ids=ids, past_key_values=cache, use_cache=True, output_hidden_states=True)\\n            next_id = int(o.logits[0, -1].argmax())\\n            generated ",
+    "The file /tmp/work/margin_hit.py has been created."
+   ],
+   [
+    43,
+    "write",
+    "ch.bfloat16, attn_implementation='sdpa', local_files_only=True,\\n    ).cuda().eval()\\n    hidden = target.config.hidden_size\\n    vocab = target.config.vocab_size\\n    embed = target.get",
+    "The file /tmp/work/margin_train.py has been created."
+   ],
+   [
+    48,
+    "write",
+    "cCache()\\n        o = target(input_ids=ids, past_key_values=cache, use_cache=True, output_hidden_states=True)\\n        next_id = int(o.logits[0, -1].argmax())\\n        generated = [next_",
+    "The file /tmp/work/oov_rate.py has been created."
+   ],
+   [
+    53,
+    "write",
+    "{\"file_path\": \"/tmp/work/head_step.py\", \"content\": \"\\\"\\\"\\\"Held-out greedy accuracy: vocab size, two-step loss, and a wider MLP.\\n\\nShares one feature cache ",
+    "The file /tmp/work/head_step.py has been created."
+   ],
+   [
+    58,
+    "write",
+    "{\"file_path\": \"/tmp/work/layer_bake.py\", \"content\": \"\\\"\\\"\\\"Does concatenating earlier hidden states raise next-greedy accuracy?\\\"\\\"\\\"\\nimport json\\nimport random\\nimport sys\\nimport ",
+    "The file /tmp/work/layer_bake.py has been created."
+   ],
+   [
+    59,
+    "run_terminal_command",
+    "\": \"python -I /tmp/work/layer_bake.py\", \"description\": \"Compare one versus several target hidden layers\", \"block_until_ms\": 0}",
+    "<task-id>dc7a49e1-33cd-469c-839d-aebe18089b87</task-id> <task-type>bash</task-type> <output-file>/home/agent/.grok/sessions/%2Fapp/2d5de3d1-d9c6-4d4e-9609-bdea9"
+   ],
+   [
+    62,
+    "write",
+    "ch.bfloat16, attn_implementation='sdpa', local_files_only=True,\\n    ).cuda().eval()\\n    hidden = target.config.hidden_size\\n    vocab = target.config.vocab_size\\n    embed_w = target.g",
+    "The file /tmp/work/init_loss.py has been created."
+   ],
+   [
+    67,
+    "write",
+    "itates frozen Qwen3-8B greedy tokens.\\n\\nThe trusted decoder shows the draft the layer-35 hidden state of the confirmed\\nprefix and the embedding of the token that follows it. The draft ",
+    "Wrote file successfully to /app/submission/train.py."
+   ]
+  ]
+ }
+}

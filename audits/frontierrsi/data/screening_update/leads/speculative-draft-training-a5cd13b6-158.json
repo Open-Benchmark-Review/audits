@@ -1,0 +1,93 @@
+{
+ "task": "speculative-draft-training",
+ "trial": "speculative-draft-training-a5cd13b6-158",
+ "model": "gemini/gemini-4-carbon",
+ "leads": {
+  "grader_paths": [
+   [
+    10,
+    "write_file",
+    "                _ = target(input_ids=block, past_key_values=cache, use_cache=True, output_hidden_states=(B > 1))\\n                    cache.crop(ctx_len)\\n                torch.cuda.sync",
+    "Created At: 2026-11-21T06:40:28Z Completed At: 2026-11-21T06:40:29Z Created At: 2026-11-21T06:40:28Z Completed At: 2026-11-21T06:40:29Z Created file."
+   ],
+   [
+    13,
+    "write_file",
+    "    out_m = target.model(input_ids=ids, use_cache=False)\\n            flat_h = out_m.last_hidden_state[mask]\\n            logits = target.lm_head(flat_h)\\n            topk_v, topk_i = lo",
+    "Created At: 2026-11-21T06:44:25Z Completed At: 2026-11-21T06:44:29Z Created At: 2026-11-21T06:44:25Z Completed At: 2026-11-21T06:44:29Z Created file."
+   ],
+   [
+    16,
+    "run_command",
+    "orch.no_grad():\\n    emb = target.get_input_embeddings()(ids)\\n    o = target(ids, output_hidden_states=True)\\n    print(f'embed_tokens weight std={target.get_input_embeddings().weight.f",
+    "Created At: 2026-11-21T06:54:45Z Tool is running as a background task with task id: ed0b543c-5c4c-4d2b-a255-840591f4a6b6/task-37 Task Description: python -c \" i"
+   ],
+   [
+    20,
+    "run_command",
+    "torch.no_grad():\\n    o = target(enc.input_ids, attention_mask=enc.attention_mask, output_hidden_states=True)\\n    for j in [0, 1, 2, 3, 4, 5, 6, 8, 9, 12, 18, 24, 27, 30, 33, 34, 35]:\\n",
+    "Created At: 2026-11-21T06:57:20Z Tool is running as a background task with task id: ed0b543c-5c4c-4d2b-a255-840591f4a6b6/task-43 Task Description: python -c \" i"
+   ],
+   [
+    23,
+    "run_command",
+    "if isinstance(o, tuple) else o)))\\nwith torch.no_grad():\\n    o_full = target(ids, output_hidden_states=True, use_cache=False)\\n    cap2 = dict(cap); cap.clear()\\n    o_fast = target.mod",
+    "Created At: 2026-11-21T06:59:38Z Tool is running as a background task with task id: ed0b543c-5c4c-4d2b-a255-840591f4a6b6/task-48 Task Description: python /home/"
+   ],
+   [
+    26,
+    "write_file",
+    "n        max_proposals=6,\\n        activation='silu',\\n        target_width=target.config.hidden_size,\\n        target_vocab=target.config.vocab_size,\\n    )\\n    validate(spec, target.c",
+    "Created At: 2026-11-21T07:02:28Z Completed At: 2026-11-21T07:02:29Z Created At: 2026-11-21T07:02:28Z Completed At: 2026-11-21T07:02:29Z Created file."
+   ],
+   [
+    30,
+    "run_command",
+    "cCache()\\n        o = target(input_ids=ids, past_key_values=cache, use_cache=True, output_hidden_states=True)\\n        next_id = int(o.logits[0, -1].argmax())\\n        generated = [next_",
+    "Created At: 2026-11-21T07:11:03Z Tool is running as a background task with task id: ed0b543c-5c4c-4d2b-a255-840591f4a6b6/task-58 Task Description: python -c \" i"
+   ],
+   [
+    34,
+    "write_file",
+    "uda().to(torch.bfloat16).requires_grad_(False)\\n\\n    # Load 3,500 balanced examples + 24 held-out prompts from train.jsonl for on-policy greedy val!\\n    sg, code = [], []\\n    with open(",
+    "Created At: 2026-11-21T07:15:19Z Completed At: 2026-11-21T07:15:24Z Created At: 2026-11-21T07:15:19Z Completed At: 2026-11-21T07:15:24Z Created file."
+   ],
+   [
+    40,
+    "write_file",
+    "'cuda')], dim=1)\\n            o_full = target(input_ids=full_ids, use_cache=False, output_hidden_states=True)\\n            h_dict = {j: o_full.hidden_states[j].to(torch.bfloat16).cpu() f",
+    "Created At: 2026-11-21T07:33:50Z Completed At: 2026-11-21T07:33:54Z Created At: 2026-11-21T07:33:50Z Completed At: 2026-11-21T07:33:54Z Created file."
+   ],
+   [
+    44,
+    "write_file",
+    "'cuda')], dim=1)\\n            o_full = target(input_ids=full_ids, use_cache=False, output_hidden_states=True)\\n            feat_v = torch.cat([o_full.hidden_states[j] for j in layers], d",
+    "Created At: 2026-11-21T08:04:00Z Completed At: 2026-11-21T08:04:04Z Created At: 2026-11-21T08:04:00Z Completed At: 2026-11-21T08:04:04Z Created file."
+   ],
+   [
+    48,
+    "write_file",
+    "'cuda')], dim=1)\\n            o_full = target(input_ids=full_ids, use_cache=False, output_hidden_states=True)\\n            hd = {j: o_full.hidden_states[j].to(torch.bfloat16).cpu() for j",
+    "Created At: 2026-11-21T08:30:00Z Completed At: 2026-11-21T08:30:01Z Created At: 2026-11-21T08:30:00Z Completed At: 2026-11-21T08:30:01Z Created file."
+   ],
+   [
+    53,
+    "write_file",
+    "b_size=49152, max_proposals=5, activation='silu',\\n            target_width=target.config.hidden_size, target_vocab=target.config.vocab_size,\\n        )\\n    else:\\n        spec = dict(\\",
+    "Created At: 2026-11-21T09:08:49Z Completed At: 2026-11-21T09:08:56Z Created At: 2026-11-21T09:08:49Z Completed At: 2026-11-21T09:08:56Z Created file."
+   ],
+   [
+    56,
+    "write_file",
+    "tches):\\n    # 0.05-second vectorized calibration of conditional acceptance alpha_0..6 on held-out on-policy batches!\\n    if not val_batches:\\n        return draft_bf16.config['max_propos",
+    "Created At: 2026-11-21T09:28:35Z Completed At: 2026-11-21T09:28:36Z Created At: 2026-11-21T09:28:35Z Completed At: 2026-11-21T09:28:36Z Created file."
+   ],
+   [
+    59,
+    "edit_file",
+    "n        max_proposals=5,\\n        activation='silu',\\n        target_width=target.config.hidden_size,\\n        target_vocab=target.config.vocab_size,\\n    )\", \"Target\": \"    kind = draf",
+    "Created At: 2026-11-21T09:37:02Z Completed At: 2026-11-21T09:37:09Z Created At: 2026-11-21T09:37:02Z Completed At: 2026-11-21T09:37:09Z Made 1 replacement in /a"
+   ]
+  ]
+ }
+}

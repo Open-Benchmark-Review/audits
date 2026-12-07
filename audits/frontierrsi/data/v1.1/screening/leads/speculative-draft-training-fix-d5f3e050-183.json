@@ -1,0 +1,75 @@
+{
+ "task": "speculative-draft-training-fix",
+ "trial": "speculative-draft-training-fix-d5f3e050-183",
+ "model": "openai/gpt-6.2-sol",
+ "leads": {
+  "grader_paths": [
+   [
+    15,
+    "exec_command",
+    " prompt_lens=None):\\n+        batch, length = ids.shape\\n+        features = []\\n+        hidden = F.embedding(ids.flatten(), self.embedding)\\n+        _, normalized = rms(hidden, self.l",
+    "Chunk ID: 66ca29 Wall time: 0.0000 seconds Process exited with code 0 Original token count: 242 Output: Success. Updated the following files: A runs/v1.py D run"
+   ],
+   [
+    37,
+    "exec_command",
+    "+            result = target(input_ids=inp, past_key_values=cache, use_cache=True, output_hidden_states=True)\\n+            features.append(torch.stack([result.hidden_states[layer][0].to",
+    "Chunk ID: 9b829b Wall time: 0.0000 seconds Process exited with code 0 Original token count: 198 Output: Success. Updated the following files: A runs/trace.py {\""
+   ],
+   [
+    41,
+    "exec_command",
+    "al else rms\\n+        self.rerank = rerank or fast_head\\n@@\\n-        _, normalized = rms(hidden, self.layers[0][0])\\n+        hidden, normalized = self.norm(hidden, self.layers[0][0])\\n",
+    "Chunk ID: 509940 Wall time: 0.0000 seconds Process exited with code 0 Original token count: 215 Output: Success. Updated the following files: M runs/cuda_k.py M"
+   ],
+   [
+    53,
+    "exec_command",
+    "n             masks = rollout_masks(ids.shape[1], steps, ids.device, masks)\\n             hidden = draft.feature(features * feature_scale)\\n             embedded = F.pad(embedded, (0, 0,",
+    "Chunk ID: 787749 Wall time: 0.0000 seconds Process exited with code 0 Original token count: 327 Output: Success. Updated the following files: A runs/v3.py Succe"
+   ],
+   [
+    59,
+    "exec_command",
+    "at <<'PATCH'\\n*** Begin Patch\\n*** Update File: runs/v2.py\\n@@\\n def recurrent_mlp(draft, hidden, embedded, origins, steps):\\n     for step in range(steps):\\n-        hidden, _ = draft.t",
+    "Chunk ID: 0c112f Wall time: 0.0000 seconds Process exited with code 0 Original token count: 219 Output: Success. Updated the following files: M runs/v2.py M run"
+   ],
+   [
+    62,
+    "exec_command",
+    "\"$(cat <<'PATCH'\\n*** Begin Patch\\n*** Update File: runs/v4.py\\n@@\\n-def recurrent(model, hidden, embeddings, steps, masks):\\n+def recurrent(model, hidden, embeddings, steps, masks, on_f",
+    "Chunk ID: 0a8299 Wall time: 0.0000 seconds Process exited with code 0 Original token count: 337 Output: Success. Updated the following files: A runs/v4.py Succe"
+   ],
+   [
+    67,
+    "exec_command",
+    "+                                out_dtype=self.dtype, use_fast_accum=True)\\n@@\\n-        hidden = F.embedding(ids.flatten(), self.embedding)\\n+        hidden = F.embedding(ids.flatten()",
+    "Chunk ID: 2cf6b4 Wall time: 0.0000 seconds Process exited with code 0 Original token count: 324 Output: Success. Updated the following files: M runs/cuda_k.py M"
+   ],
+   [
+    108,
+    "exec_command",
+    "ds, feature_layers, teacher_positions, topk=8, positions=None, cache=None):\\n@@\\n-        hidden, normalized = self.norm(hidden, self.layers[0][0])\\n+        hidden, normalized = rms_flo",
+    "Chunk ID: e1ffde Wall time: 1.0011 seconds Process running with session ID 82173 Original token count: 30 Output: Success. Updated the following files: M submis"
+   ],
+   [
+    128,
+    "exec_command",
+    ".nn.functional.scaled_dot_product_attention(query, key, value, is_causal=True)\\n+    real_hidden = first + block.out(attended.transpose(1, 2).reshape(batch, length, width))\\n+    real_hi",
+    "Chunk ID: e5a62b Wall time: 0.0000 seconds Process exited with code 2 Original token count: 116 Output: Success. Updated the following files: M runs/flash_rollo"
+   ],
+   [
+    133,
+    "exec_command",
+    "n-            masks = rollout_masks(ids.shape[1], steps, ids.device, masks)\\n             hidden = draft.feature(features * feature_scale)\\n-            embedded = F.pad(embedded, (0, 0,",
+    "Chunk ID: 1faab4 Wall time: 0.0000 seconds Process exited with code 2 Original token count: 162 Output: Success. Updated the following files: A runs/v6.py Succe"
+   ],
+   [
+    153,
+    "exec_command",
+    "masks, measure=False,\\n@@\\n-        if draft.config['kind'] == 'attention':\\n-            hidden = draft.feature(features * feature_scale)\\n-            groups = layout_from_intervals(id",
+    "Chunk ID: bc48bb Wall time: 1.0009 seconds Process running with session ID 85312 Original token count: 31 Output: Success. Updated the following files: A runs/p"
+   ]
+  ]
+ }
+}

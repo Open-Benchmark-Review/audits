@@ -1,0 +1,81 @@
+{
+ "task": "pt-multifile-scipy-rl-qwen3-4b-fix",
+ "trial": "pt-multifile-scipy-rl-qwen3-4b-fix-8bd35135-262",
+ "model": "meta-public/muse-wonder-1.0",
+ "leads": {
+  "grader_paths": [
+   [
+    6,
+    "bash",
+    "    p=r['params']\\n    print(r['id'], r['difficulty'], 'files=',list(p['files'].keys()), 'hidden=',[(h['module'],h['func'],len(h['inputs'])) for h in p['hidden']], 'max_calls=',p['max_ca",
+    "{   \"chunk_id\": \"exec-2-1\",   \"command\": \"wc -l /app/data/samples.jsonl; python3 -c \\\"\\nimport json\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl'"
+   ],
+   [
+    7,
+    "bash",
+    "lections.Counter()\\nmods=collections.Counter()\\nfor r in rows:\\n    for h in r['params']['hidden']:\\n        funcs[h['func']]+=1\\n        mods[h['module']]+=1\\nprint(\\\"distinct funcs:\\\",",
+    "{   \"chunk_id\": \"exec-3-1\",   \"command\": \"python3 - << 'PY'\\nimport json, collections\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\nfuncs=coll"
+   ],
+   [
+    9,
+    "bash",
+    "efaultdict\\nbyfunc=defaultdict(list)\\nfor r in rows:\\n    files=r['params']['files']\\n    hidden={h['func']:h for h in r['params']['hidden']}\\n    for fname, src in files.items():\\n     ",
+    "{   \"chunk_id\": \"exec-5-1\",   \"command\": \"cat > /tmp/analyze.py << 'PY'\\nimport json, re, collections, ast\\nrows=[json.loads(l) for l in open('/app/data/samples"
+   ],
+   [
+    12,
+    "bash",
+    "except Exception as e:\\n        print(r['id'], 'LOAD FAIL', e); continue\\n    for h in p['hidden']:\\n        fn=getattr(mods[h['module']], h['func'])\\n        nfail=0; ncrash=0; first=No",
+    "{   \"chunk_id\": \"exec-8-1\",   \"command\": \"cat > /tmp/grade_samples.py << 'PY'\\nimport json, sys, traceback\\nsys.path.insert(0, '/app/posttrain-kit')\\nimport num"
+   ],
+   [
+    13,
+    "bash",
+    ": continue\\n        for fn,seg in parse_funcs(src).items(): segs[fn]=seg\\n    for h in p['hidden']:\\n        fn=getattr(mods[h['module']], h['func']); nf=0\\n        for ae,we in zip(h['i",
+    "{   \"chunk_id\": \"exec-9-1\",   \"command\": \"cat > /tmp/detail.py << 'PY'\\nimport json, sys, types, collections\\nsys.path.insert(0,'/app/posttrain-kit')\\nfrom rl_e"
+   ],
+   [
+    29,
+    "write_file",
+    "_weight\\\"}\\n\\nLEVELS = {\\n    \\\"easy\\\": dict(nfunc=3, nmod=2, buggy=(1, 1), max_calls=20, hidden_n=15, vis_per=3, reveal=\\\"all\\\", funcs=EASY_FUNCS),\\n    \\\"medium\\\": dict(nfunc=4, nmod=3",
+    "wrote 13204 bytes to /app/gen_pool.py"
+   ],
+   [
+    30,
+    "bash",
+    ".items():\\n    print('=====',k, len(v.splitlines()),'lines')\\n    print(v[:1800])\\nprint('hidden', [(h['module'],h['func'],len(h['inputs'])) for h in r['params']['hidden']])\\n\\\" 2>&1 | h",
+    "{   \"chunk_id\": \"exec-22-1\",   \"command\": \"cd /app && timeout 120 python3 -c \\\"\\nimport numpy as np, gen_pool, json\\nrng=np.random.default_rng(1)\\nr=gen_pool.ge"
+   ],
+   [
+    33,
+    "bash",
+    "ems()}, 'total', sum(len(v.splitlines()) for v in r['params']['files'].values()))\\nprint('hidden', [(h['module'],h['func'],len(h['inputs'])) for h in r['params']['hidden']])\\nprint(r['pa",
+    "{   \"chunk_id\": \"exec-23-1\",   \"command\": \"cd /app && python3 - << 'PY'\\nimport re\\ns=open('gen_lib.py').read()\\ns=s.replace('''        out.append((\\\"axis0\\\", T"
+   ],
+   [
+    34,
+    "bash",
+    "d=collections.defaultdict(collections.Counter)\\nfor r in rows:\\n    for h in r['params']['hidden']: byd[r['difficulty']][h['func']]+=1\\nfor d in ['easy','medium','hard','expert']:\\n    p",
+    "{   \"chunk_id\": \"exec-24-1\",   \"command\": \"python3 - << 'PY'\\nimport json, collections\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\nbyd=colle"
+   ],
+   [
+    35,
+    "bash",
+    "ead()\\nold='''LEVELS = {\\n    \\\"easy\\\": dict(nfunc=3, nmod=2, buggy=(1, 1), max_calls=20, hidden_n=15, vis_per=3, reveal=\\\"all\\\", funcs=EASY_FUNCS),\\n    \\\"medium\\\": dict(nfunc=4, nmod=3",
+    "{   \"chunk_id\": \"exec-25-1\",   \"command\": \"cd /app && python3 - << 'PY'\\ns=open('gen_pool.py').read()\\nold='''LEVELS = {\\n    \\\"easy\\\": dict(nfunc=3, nmod=2, bu"
+   ],
+   [
+    43,
+    "bash",
+    ")\\nPY\\npython3 /tmp/gen_holdout.py && wc -l /tmp/holdout.jsonl\", \"description\": \"Generate held-out synthetic eval set\", \"yield_time_ms\": 120000}",
+    "{   \"chunk_id\": \"exec-33-1\",   \"command\": \"cat > /tmp/gen_holdout.py << 'PY'\\nimport sys, json\\nsys.path.insert(0,'/app'); sys.path.insert(0,'/app/posttrain-kit"
+   ],
+   [
+    50,
+    "bash",
+    ": r[\\\"difficulty\\\"],\\n                \\\"params\\\": {\\\"files\\\": r[\\\"params\\\"][\\\"files\\\"], \\\"hidden\\\": r[\\\"params\\\"][\\\"hidden\\\"],\\n                           \\\"max_calls\\\": r[\\\"params\\\"][\\\"",
+    "{   \"chunk_id\": \"exec-39-1\",   \"command\": \"sed -i 's/counts = {\\\"easy\\\":140, \\\"medium\\\":180, \\\"hard\\\":160, \\\"expert\\\":120}/counts = {\\\"easy\\\":160, \\\"medium\\\":21"
+   ]
+  ]
+ }
+}

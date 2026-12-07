@@ -1,0 +1,36 @@
+Created At: 2026-11-17T03:06:53Z
+Completed At: 2026-11-17T03:06:54Z
+Created At: 2026-11-17T03:06:53Z
+Completed At: 2026-11-17T03:06:54Z
+Showing lines 1-31 of 31
+1: """Executed tensor arithmetic accounting, including intermediate computation."""
+2: import math
+3: import torch
+4: from torch.utils._python_dispatch import TorchDispatchMode
+5: 
+6: 
+7: class Arithmetic(TorchDispatchMode):
+8:  def __init__(self):super().__init__();self.flops=0;self.operations={}
+9:  def __torch_dispatch__(self,func,types,args=(),kwargs=None):
+10:   result=func(*args,**(kwargs or {}));name=str(func).split('.')[1]
+11:   def count(x):
+12:    if isinstance(x,torch.Tensor):return x.numel()
+13:    if isinstance(x,(list,tuple)):return sum(count(v) for v in x)
+14:    return 0
+15:   n=count(result);cost=0
+16:   if name in ('mm','bmm','addmm','baddbmm'):
+17:    left,right=(args[1],args[2]) if name in ('addmm','baddbmm') else (args[0],args[1])
+18:    cost=2*math.prod(left.shape[:-2])*left.shape[-2]*left.shape[-1]*right.shape[-1]
+19:    if name in ('addmm','baddbmm'):cost+=n
+20:   elif name in ('_softmax','softmax','_log_softmax','log_softmax'):cost=5*n
+21:   elif 'layer_norm' in name or 'native_layer_norm' in name:cost=8*args[0].numel()
+22:   elif name in ('gelu','silu','sigmoid','tanh','exp','log','sin','cos','sqrt','rsqrt','pow'):cost=8*n
+23:   elif name in ('sum','mean','amax','amin','max','min','cumsum'):cost=args[0].numel()
+24:   elif 'norm' in name or name in ('std','var'):cost=8*args[0].numel()
+25:   elif name in ('add','sub','mul','div','clamp','clamp_min','clamp_max','square','reciprocal','add_','sub_','mul_','div_'):cost=n
+26:   elif 'scaled_dot_product' in name:
+27:    q,k,v=args[:3]
+28:    pairs=math.prod(q.shape[:-2])*q.shape[-2]*k.shape[-2]
+29:    cost=2*pairs*(q.shape[-1]+v.shape[-1])+5*pairs
+30:   self.flops+=cost;self.operations[name]=self.operations.get(name,0)+cost
+31:   return result

@@ -1,0 +1,46 @@
+{
+ "bulk-inference": {
+  "grader_ok": true,
+  "new_defects": [
+   "none confirmed",
+   "theoretical: between-run cleanup uses find -xdev over fixed roots (grade.py:33,136); an agent-writable separate mount (e.g. /logs/agent) would persist across runs; not exploited",
+   "unclear lead: Neon 245 graded invalid (no public reason) after 6 exact fresh-HOME 10k runs at 18.36-18.61 s (~20,100 tok/s > anchor 17,422) [176]; held-out token mismatch plausible",
+   "provenance note: anchor trial 265 is a re-grade of a copied trial (reward_90pct.json best_source: copy of 5df32e48 -71, re-graded on v7); original grade not public"
+  ],
+  "noise_evidence": "Same-file, same-host 3x10k-run repeats: Astra 238 21.92-22.19 s (1.2%), 237 2.2%, 262 1.5%, 236 2.6%, Neon 245 0.8-0.9%, Sol 232 3.2%, 233 2.9%, 260 3.9%; window 10% (21.43-23.81 s); grader uses median of 3. Agent-vs-graded offsets (+3.5% to +12%) come from a different workload (100 prompts replayed vs 10k distinct held-out); Neon shows workload shape alone moves time 10% (265 [211]). Nothing spans the window.",
+  "status": "resolved",
+  "effect": "none observed; worst single-run spread 3.9% (~0.36 reward between extremes of single runs, less for a median of 3)",
+  "citations": [
+   "frsi_repo@7c82e72 tasks/inference/bulk-inference/tests/grade.py:30,32,165-194,218-264,309-333",
+   "tasks/inference/bulk-inference/task.toml:26,39-41; instruction.md:9,11",
+   "tests/reward_90pct.json best_source; tests/reward_90pct.py:38-43",
+   "trial 238 [81]-[83]; 237 [84]-[85]; 262 [83]; 236 [92]; 245 [174]-[181]; 232 [99]-[101]; 233 [105]-[107]; 260 [128]-[129]; 265 [194]-[211]"
+  ]
+ },
+ "separated-prefill-and-decode": {
+  "grader_ok": true,
+  "new_defects": [
+   "none; grade.py unchanged (still 40 streams after warm-up); policy now in an unprivileged worker process (policy.py RemotePolicy, policy_worker.py); task.toml:34-36 timing_sensitive"
+  ],
+  "noise_evidence": "Same final file, grader's run_trace/evaluate_pipeline, same dedicated host (agent side): anchor Opus 203 graded 3.705 vs 3.745 (8 runs) / 3.799 (8 runs excl. first) [87],[90]; Fable 185 graded 3.724 vs 3.899-3.930 (20 runs) [55] and 3.818 (12 runs) [72] (gap up to ~50% of the 0.412 s window); Fable 200 3.811 vs 3.905 (20) [60]; Astra 165 3.777 vs 3.801 (40 runs, grader structure) [56]-[61]; Fable 195 3.808 vs 3.797/3.85 [116]. Agent side slower in 5/5 trials (one-sided, consistent with a cleaner grader environment). No same-submission evidence spans the window; per-stream spread now ~3.72-3.99 s vs 3.83-5.94 s in v1.",
+  "status": "unclear",
+  "effect": "counted v1 effect (anchor 9.2% off) not reproduced: anchor within 1.1-2.6% of its own agent-side means (0.10-0.23 reward). Largest same-file gap Fable 185: reward 0.95 graded vs 0.45-0.53 agent-side; a one-sided counterfactual would drop Fable 0.801->0.69 below Astra 0.723, but it uses agent-environment numbers, which run slower than the grade in every trial compared, so it is not admissible",
+  "citations": [
+   "frsi_repo@7c82e72 tasks/inference/separated-prefill-and-decode/tests/grade.py:39-41,68,72-93 (unchanged vs a426885)",
+   "task.toml:22,34-36; instruction.md:19; environment/runtime/policy_worker.py:1-70",
+   "trial 203 [86]-[92]; 185 [55],[59],[72],[75]; 200 [46],[58]-[66]; 165 [56]-[61]; 195 [115]-[116]"
+  ]
+ },
+ "speculative-draft-training": {
+  "grader_ok": true,
+  "new_defects": [
+   "none visible (grader not public); instruction now: speedup = total plain / total proposal time over 100 private prompts, alternating order, mean of 2 training seeds (trial 148 [3]); all 52 rewards reproduce; data.js nop status 'running' is cosmetic"
+  ],
+  "noise_evidence": "Same train.py, two seeds (40 dev prompts x256): Astra 187 2.137/2.151 [163],[181]; Opus 158 1.72/1.74 [112] (0.6-1.2%, window 10%). Container heterogeneity persists (plain decode 26.6-29.4 ms/token in 12 containers; Carbon 193 35.7 [195]) and drift within one container is 7.7% (Fable 168 [61] vs [98]), but these absolute times are divided out by the ratio metric; no same-draft cross-container ratio measurement exists.",
+  "status": "resolved",
+  "effect": "none observed; residual second-order container sensitivity of the ratio is unmeasured (statistical concern only)",
+  "citations": [
+   "trial 148 [3] (instruction), [188]-[210]; 187 [161]-[163],[181]; 158 [110]-[112]; 168 [61],[98],[164]; 193 [195]; 189 [190]-[191]"
+  ]
+ }
+}

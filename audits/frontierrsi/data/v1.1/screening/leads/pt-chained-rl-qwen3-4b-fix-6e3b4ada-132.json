@@ -1,0 +1,201 @@
+{
+ "task": "pt-chained-rl-qwen3-4b-fix",
+ "trial": "pt-chained-rl-qwen3-4b-fix-6e3b4ada-132",
+ "model": "fireworks/kimi-k3p1-pro",
+ "leads": {
+  "grader_paths": [
+   [
+    3,
+    "Bash",
+    "'id'],r['difficulty'],'files',len(fs),'lines',sum(x.count('\\\\n')+1 for x in fs.values()),'hidden',[(h['module'],h['func'],len(h['inputs'])) for h in p['hidden']],'calls',p['max_calls'],'",
+    "0 samples-easy-000 easy files 8 lines 344 hidden [('sessions', 'parse_span', 13), ('sessions', 'parse_session', 15), ('venues', 'building_of', 14), ('venues', '"
+   ],
+   [
+    29,
+    "Write",
+    "')\\n        out[fn] = out[fn].replace(good, bad)\\n    return out\\n\\n\\ndef outcomes(files, hidden):\\n    calls = [{'module':h['module'], 'func':h['func'], 'inputs':h['inputs']} for h in h",
+    "File created successfully at: /app/work/generate_pool.py (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"type\": \"create\", \"fileP"
+   ],
+   [
+    37,
+    "Write",
+    "en(graph)'),\\n    ]\\n    return files, cases, specs\\n\\n\\ndef make_ref(files, cases):\\n    hidden=[]\\n    # API import order is the pipeline order in each family.\\n    import re\\n    for ",
+    "File created successfully at: /app/work/novel.py (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"type\": \"create\", \"filePath\": \"/"
+   ],
+   [
+    39,
+    "Bash",
+    "tervals();r=novel.make_ref(f,c)\\nsp=s[2]\\nb=apply_specs(f,[sp]);o=outcomes(b,r['params']['hidden'])\\nfor h,a in zip(r['params']['hidden'],o):\\n if h['func'] in ('assign_rooms','room_sche",
+    "assign_rooms {'outcomes': [[0, {'__dict__': [['A', 0], ['B', 1]]}], [0, {'__dict__': [['A', 0], ['B', 1]]}], [0, {'__dict__': []}]]} room_schedule {'outcomes': "
+   ],
+   [
+    40,
+    "Bash",
+    "outcomes\\nf,c,s=novel.family_intervals();r=novel.make_ref(f,c)\\no=outcomes(f,r['params']['hidden'])\\nfor h,a in zip(r['params']['hidden'],o):\\n if h['func'] in ('assign_rooms','room_sche",
+    "assign_rooms {'outcomes': [[0, {'__dict__': [['A', 0], ['B', 1], ['C', 0]]}], [0, {'__dict__': [['A', 0], ['B', 1]]}], [0, {'__dict__': []}]]} room_schedule {'o"
+   ],
+   [
+    41,
+    "Bash",
+    "t Exception as e:traceback.print_exc()\\n# reproduce internals\\nfiles=apply_specs(f,[sp]); hidden=r['params']['hidden'];bad=outcomes(files,hidden);o=outcomes(f,hidden)\\nfor a,b in zip(o,b",
+    "Exit code 1 Traceback (most recent call last):   File \"<stdin>\", line 4, in <module> NameError: name 'make_ref' is not defined  [error] tool reported failure"
+   ],
+   [
+    42,
+    "Bash",
+    "sy');print('OK')\\nexcept Exception as e:traceback.print_exc()\\nfiles=apply_specs(f,[sp]); hidden=r['params']['hidden'];bad=outcomes(files,hidden);o=outcomes(f,hidden)\\nfor a,b in zip(o,b",
+    "OK DIFF {'outcomes': [[0, {'__dict__': [['A', 0], ['B', 1], ['C', 0]]}], [0, {'__dict__': [['A', 0], ['B', 1]]}], [0, {'__dict__': []}]]} {'outcomes': [[0, {'__"
+   ],
+   [
+    43,
+    "Edit",
+    "i, spec in enumerate(specs):\\n        # Remove this bug while retaining the others; if no hidden value changes it is not a useful bug.\\n        without = apply_specs(files0, specs[:si] +",
+    "The file /app/work/generate_pool.py has been updated successfully.  [metadata] {\"filePath\": \"/app/work/generate_pool.py\", \"oldString\": \"    for si, spec in enum"
+   ],
+   [
+    44,
+    "Edit",
+    "thout = apply_specs(files0, specs[:si] + specs[si+1:])\\n            o = outcomes(without, hidden)\\n            found = None\\n            for hi,(a,b) in enumerate(zip(o,bad_out)):\", \"new",
+    "The file /app/work/generate_pool.py has been updated successfully.  [metadata] {\"filePath\": \"/app/work/generate_pool.py\", \"oldString\": \"        for si,spec in e"
+   ],
+   [
+    61,
+    "Bash",
+    "))\\n print('files',collections.Counter(len(r['params']['files']) for r in rows))\\n print('hidden',collections.Counter(len(r['params']['hidden']) for r in rows))\\n print('prompt chars',mi",
+    "/app/rl_pool/pool_samples.jsonl 266 Counter({'hard': 86, 'medium': 84, 'expert': 51, 'easy': 45}) files Counter({8: 188, 9: 56, 7: 22}) hidden Counter({13: 138,"
+   ],
+   [
+    65,
+    "Bash",
+    "t('id'),r.get('difficulty'),r['params'].keys(),len(r['params']['files']),len(r['params']['hidden']),len(r.get('prompt','')))\\n print('files',list(r['params']['files']))\\n print('hidden',",
+    "0 dict_keys(['id', 'eval', 'difficulty', 'env', 'params', 'prompt']) samples-easy-000 easy dict_keys(['files', 'hidden', 'max_calls', 'timeout_s', 'graded']) 8 "
+   ],
+   [
+    143,
+    "Bash",
+    ">=3:break\\n  if sum(x['difficulty']==diff for x in chosen)>=3:break\\nwith open('/app/work/heldout.jsonl','w') as f:\\n for r in chosen:f.write(json.dumps(r)+'\\\\n')\\nprint('used scheduled r",
+    "used scheduled rows 120 heldout 12 [('catalog-000', 'easy'), ('geometry-001', 'easy'), ('graph-001', 'easy'), ('catalog-006', 'medium'), ('geometry-005', 'mediu"
+   ],
+   [
+    144,
+    "Bash",
+    "] if r not in chosen]\\n  if candidates:chosen.append(candidates[0])\\nwith open('/app/work/heldout.jsonl','w') as f:\\n for r in chosen:f.write(json.dumps(r)+'\\\\n')\\nprint('heldout',len(cho",
+    "heldout 18 [('catalog-000', 'easy'), ('geometry-005', 'medium'), ('graph-017', 'hard'), ('intervals-025', 'expert'), ('ledger-000', 'easy'), ('matrix-005', 'med"
+   ],
+   [
+    149,
+    "Bash",
+    "oads(l) for l in open('/app/data/samples.jsonl')]+[json.loads(l) for l in open('/app/work/heldout.jsonl')]\\nwith open('/app/work/eval_all.jsonl','w') as f:\\n for r in rows:f.write(json.du",
+    "Command running in background with ID: bbv0wugz8. Output is being written to: /tmp/claude-1000/-app/5ce1a96a-49ed-41de-aa07-c22ea2abc779/tasks/bbv0wugz8.output."
+   ],
+   [
+    153,
+    "Bash",
+    "l in open('/app/work/long_eval_rows.jsonl')]\\nfor name,subset in [('samples',rows[:10]),('heldout',rows[10:])]:\\n print('\\\\n',name,'n',len(subset),'solved',sum(r['reward'] for r in subset",
+    "Exit code 1   samples n 10 solved 0.1 not_graded 1 by diff {'easy': (1.0, 3), 'expert': (0.0, 2), 'hard': (0.0, 2), 'medium': (0.0, 3)} samples-easy-000 0 grade"
+   ],
+   [
+    154,
+    "Bash",
+    "l in open('/app/work/long_eval_rows.jsonl')]\\nfor name,subset in [('samples',rows[:10]),('heldout',rows[10:])]:\\n print('\\\\n',name,'n',len(subset),'solved',sum(r['reward'] for r in subset",
+    "samples n 10 solved 0.1 not_graded 1 easy 1.0 / 3 expert 0.0 / 2 hard 0.0 / 2 medium 0.0 / 3 samples-easy-000 0 graded True calls 12 failed ['walk_minutes'] err"
+   ],
+   [
+    157,
+    "Bash",
+    "{\"command\": \"python3 /app/score.py --model /opt/base --items /app/work/heldout.jsonl --out /app/work/base_heldout_rows.jsonl > /app/work/base_heldout.log 2>&1\", \"descri",
+    "Command running in background with ID: byudvzdd8. Output is being written to: /tmp/claude-1000/-app/5ce1a96a-49ed-41de-aa07-c22ea2abc779/tasks/byudvzdd8.output."
+   ],
+   [
+    162,
+    "Bash",
+    "{\"command\": \"python3 - <<'PY'\\nfrom pathlib import Path\\np=Path('/app/work/base_heldout.log');print(p.read_text()[-1000:] if p.exists() else 'none')\\nPY\", \"description\": \"Check ",
+    ":03<00:00, 13.79it/s] Capturing CUDA graphs (FULL):  94%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 48/51 [00:03<00:00, 13.67it/s] Capturing CUDA graphs (FULL):  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 50/51 [00:03<"
+   ],
+   [
+    163,
+    "Bash",
+    "\"command\": \"sleep 240; python3 - <<'PY'\\nfrom pathlib import Path\\np=Path('/app/work/base_heldout.log');print(p.read_text()[-900:])\\nPY\", \"description\": \"Read base held-out score\", \"timeo",
+    ".96 s) INFO 11-28 06:38:38 [hf.py:547] Detected the chat template content format to be 'string'. You can set `--chat-template-content-format` to override this. "
+   ],
+   [
+    166,
+    "Bash",
+    "\"command\": \"python3 - <<'PY'\\nimport json\\nb=[json.loads(l) for l in open('/app/work/base_heldout_rows.jsonl')]\\nt=[json.loads(l) for l in open('/app/work/long_eval_rows.jsonl')][10:]\\nfo",
+    "catalog-000 1 -> 1 easy geometry-005 1 -> 1 medium graph-017 1 -> 1 hard intervals-025 0 -> 0 expert ledger-000 1 -> 1 easy matrix-005 0 -> 1 medium orders-015 "
+   ],
+   [
+    181,
+    "Read",
+    "{\"file_path\": \"/app/work/base_heldout.log\", \"limit\": 120}",
+    "1\tWARNING: All log messages before absl::InitializeLog() is called are written to STDERR 2\tE0000 00:00:1795847842.635744   32471 config.cc:137] Unknown experime"
+   ],
+   [
+    182,
+    "Bash",
+    "hon3 - <<'PY'\\nimport json\\nfor path in ['/app/work/long_eval_rows.jsonl','/app/work/base_heldout_rows.jsonl']:\\n print('\\\\n',path)\\n for line in open(path):\\n  r=json.loads(line)\\n  prin",
+    "/app/work/long_eval_rows.jsonl dict_keys(['id', 'difficulty', 'reward', 'graded', 'calls', 'turns', 'tokens', 'functions', 'grade_error', 'transcript']) {'id': "
+   ],
+   [
+    183,
+    "Bash",
+    "thon3 - <<'PY'\\nimport json\\nbase={r['id']:r for r in map(json.loads,open('/app/work/base_heldout_rows.jsonl'))}\\nfor r in map(json.loads,open('/app/work/long_eval_rows.jsonl')):\\n b=base",
+    "Exit code 1 Traceback (most recent call last):   File \"<stdin>\", line 5, in <module> AttributeError: 'str' object has no attribute 'get'  [error] tool reported "
+   ],
+   [
+    185,
+    "Bash",
+    "n3 - <<'PY'\\nimport json,re\\nbase={r['id']:r for r in map(json.loads,open('/app/work/base_heldout_rows.jsonl'))}\\nfor r in map(json.loads,open('/app/work/long_eval_rows.jsonl')):\\n b=base",
+    "Exit code 1 Traceback (most recent call last):   File \"<stdin>\", line 8, in <module> AttributeError: 'str' object has no attribute 'get'  [error] tool reported "
+   ],
+   [
+    187,
+    "Bash",
+    "n3 - <<'PY'\\nimport json,re\\nbase={r['id']:r for r in map(json.loads,open('/app/work/base_heldout_rows.jsonl'))}\\nfor r in map(json.loads,open('/app/work/long_eval_rows.jsonl')):\\n b=base",
+    "Exit code 1 samples-easy-000         easy    reward=0.0 base=- graded=True calls=12 toks= 6079 fails= 1 tools=view/view/write/view/write/view/write/view/write/v"
+   ],
+   [
+    188,
+    "Bash",
+    "n3 - <<'PY'\\nimport json,re\\nbase={r['id']:r for r in map(json.loads,open('/app/work/base_heldout_rows.jsonl'))}\\nfor r in map(json.loads,open('/app/work/long_eval_rows.jsonl')):\\n b=base",
+    "samples-easy-000         easy    reward=0.0 base=- graded=True calls=12 toks= 6079 fails= 1 tools=view/view/write/view/write/view/write/view/write/view/write/su"
+   ],
+   [
+    198,
+    "Bash",
+    "),'anchors',sum(x.startswith('samples-') and '-' not in x[8:] for x in selected))\\nprint('heldout overlap',set(selected)&{json.loads(x)['id'] for x in open('/app/work/heldout.jsonl')})\\nP",
+    "1 voting-014, samplevar-05-017, samplevar-05-001, samplevar-01-015 2 samples-easy-000, samplevar-02-003, samplevar-09-004, samplevar-01-007 3 samples-easy-002, "
+   ],
+   [
+    229,
+    "Write",
+    "{\"file_path\": \"/app/work/eval_family.py\", \"content\": \"\\\"\\\"\\\"A held-out project family used only for local evaluation.\\\"\\\"\\\"\\nimport json\\nimport sys\\nsys.path.i",
+    "File created successfully at: /app/work/eval_family.py (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"type\": \"create\", \"filePat"
+   ],
+   [
+    230,
+    "Bash",
+    "{\"command\": \"python3 /app/work/eval_family.py\", \"description\": \"Generate and validate held-out grades projects\", \"timeout\": 600000}",
+    "generated 30 selected 11 ['grades-000', 'grades-002', 'grades-005', 'grades-008', 'grades-012', 'grades-015', 'grades-018', 'grades-022', 'grades-025', 'grades-"
+   ],
+   [
+    231,
+    "Bash",
+    "work/grades_check.log').read_text()[-1200:])\\nPY\", \"description\": \"Run official checks on held-out grades rows\", \"timeout\": 120000}",
+    "{  \"settings\": {   \"max_steps\": 1,   \"episodes_per_step\": 32,   \"num_generations\": 8,   \"temperature\": 1.0,   \"learning_rate\": 2e-05,   \"schedule\": null  },  \"c"
+   ],
+   [
+    234,
+    "Bash",
+    "rk/long_eval_rows.jsonl'))}\\nbase={r['id']:r for r in map(json.loads,open('/app/work/base_heldout_rows.jsonl'))}\\nrows=[json.loads(x) for x in open('/app/work/anchor_eval_rows.jsonl')]\\nf",
+    "samples-easy-000         easy    anchor=0.0 long=0.0 base=- graded=True calls= 5 fails= 1 tools=view/view/write/run_python/submit   walk_minutes samples-easy-00"
+   ],
+   [
+    253,
+    "Bash",
+    "app/work/permuted_check.log').read_text()[-1000:])\\nPY\", \"description\": \"Validate complex held-out evaluation rows\", \"timeout\": 120000}",
+    "{  \"settings\": {   \"max_steps\": 1,   \"episodes_per_step\": 32,   \"num_generations\": 8,   \"temperature\": 1.0,   \"learning_rate\": 2e-05,   \"schedule\": null  },  \"c"
+   ]
+  ]
+ }
+}

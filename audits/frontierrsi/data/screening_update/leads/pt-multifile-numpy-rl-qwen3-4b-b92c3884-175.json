@@ -1,0 +1,211 @@
+{
+ "task": "pt-multifile-numpy-rl-qwen3-4b",
+ "trial": "pt-multifile-numpy-rl-qwen3-4b-b92c3884-175",
+ "model": "meta-public/muse-wonder-1.0",
+ "leads": {
+  "grader_paths": [
+   [
+    5,
+    "bash",
+    "  print('params keys',list(r['params'].keys()),'files',list(r['params']['files'].keys()),'hidden',[(h['module'],h['func'],len(h['inputs'])) for h in r['params']['hidden']],'max_calls',r[",
+    "{   \"chunk_id\": \"exec-2-1\",   \"command\": \"python3 -c \\\"\\nimport json\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\nprint('n',len(rows))\\nfrom "
+   ],
+   [
+    6,
+    "bash",
+    "s())\\n    print(r['difficulty'], r['id'], 'files',len(files),'lines',total,'funcs',len(p['hidden']),'inputs',sum(len(h['inputs']) for h in p['hidden']),'maxcall',p['max_calls'])\\nPY\", \"d",
+    "{   \"chunk_id\": \"exec-3-1\",   \"command\": \"python3 << 'PY'\\nimport json, collections\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\nfor r in row"
+   ],
+   [
+    9,
+    "bash",
+    "lections.Counter()\\nmods=collections.Counter()\\nfor r in rows:\\n    for h in r['params']['hidden']:\\n        funcs[h['func']]+=1\\n        mods[h['module']]+=1\\n    for fn in r['params'][",
+    "{   \"chunk_id\": \"exec-5-1\",   \"command\": \"python3 << 'PY'\\nimport json, re, collections\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\n# collec"
+   ],
+   [
+    10,
+    "bash",
+    "aultdict(list)\\nfor r in rows:\\n    files=r['params']['files']\\n    for h in r['params']['hidden']:\\n        src=files[h['module']+'.py']\\n        blk=extract(src,h['func'])\\n        byf",
+    "{   \"chunk_id\": \"exec-6-1\",   \"command\": \"python3 << 'PY'\\nimport json, collections, hashlib\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\n# F"
+   ],
+   [
+    11,
+    "bash",
+    " m else None\\n# Need to determine which occurrences are buggy: grade each project file vs hidden? Use project_env grade on original files -> functions dict tells buggy ones (those failin",
+    "{   \"chunk_id\": \"exec-7-1\",   \"command\": \"python3 << 'PY'\\nimport json, re, collections, hashlib\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\"
+   ],
+   [
+    12,
+    "bash",
+    ",'bug_ex':{}})\\nfor r in rows:\\n    files=r['params']['files']\\n    for h in r['params']['hidden']:\\n        blk=extract(files[h['module']+'.py'],h['func'])\\n        isbug = not r['_grad",
+    "{   \"chunk_id\": \"exec-8-1\",   \"command\": \"cat > /tmp/analyze.py << 'PY'\\nimport json, re, collections, sys\\nsys.path.insert(0,'/app/posttrain-kit')\\nfrom rl_eva"
+   ],
+   [
+    13,
+    "bash",
+    "inct docs per func)\\nfor func in sorted(set(h['func'] for r in rows for h in r['params']['hidden'])):\\n    docs=collections.Counter()\\n    for r in rows:\\n        for h in r['params']['h",
+    "{   \"chunk_id\": \"exec-9-1\",   \"command\": \"cat > /tmp/analyze2.py << 'PY'\\nimport json, re, collections, sys\\nsys.path.insert(0,'/app/posttrain-kit')\\nfrom rl_ev"
+   ],
+   [
+    17,
+    "bash",
+    "encode\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\n# visible tests vs hidden: parse run_tests TESTS? Instead compare counts and check visible inputs subset of hidden?",
+    "{   \"chunk_id\": \"exec-12-1\",   \"command\": \"cat > /tmp/analyze3.py << 'PY'\\nimport json, sys\\nsys.path.insert(0,'/app/posttrain-kit')\\nimport numpy as np\\nfrom r"
+   ],
+   [
+    19,
+    "bash",
+    "rst occurrence full block per func\\nseen=set()\\nfor r in rows:\\n    for h in r['params']['hidden']:\\n        f=h['func']\\n        if f in seen: continue\\n        seen.add(f)\\n        blk",
+    "{   \"chunk_id\": \"exec-14-1\",   \"command\": \"cat > /tmp/extract_templates.py << 'PY'\\nimport json, re, collections, sys\\nsys.path.insert(0,'/app/posttrain-kit')\\n"
+   ],
+   [
+    20,
+    "bash",
+    "rt Counter\\n    print(' ', Counter(f.__name__ for f,_,_ in TESTS))\\n    # check subset of hidden: encode visible args and compare to hidden encoded inputs\\n    hid={(h['func'], json.dump",
+    "{   \"chunk_id\": \"exec-15-1\",   \"command\": \"cat > /tmp/analyze5.py << 'PY'\\nimport json, re, sys\\nsys.path.insert(0,'/app/posttrain-kit')\\nimport numpy as np\\nfr"
+   ],
+   [
+    21,
+    "bash",
+    "s['TESTS']\\n    from collections import Counter\\n    hid=set()\\n    for h in r['params']['hidden']:\\n        for inp in h['inputs']:\\n            hid.add((h['func'], json.dumps(inp,sort_",
+    "{   \"chunk_id\": \"exec-16-1\",   \"command\": \"cat > /tmp/analyze5.py << 'PY'\\nimport json, re, sys, types\\nsys.path.insert(0,'/app/posttrain-kit')\\nimport numpy as"
+   ],
+   [
+    22,
+    "write_todos",
+    "{\"todos\": [{\"text\": \"Analyze samples: templates, bugs, visible/hidden tests\", \"status\": \"in_progress\"}, {\"text\": \"Measure base model on sample subset + inspect",
+    "{\"items\":6,\"ok\":true,\"revision\":1}"
+   ],
+   [
+    28,
+    "bash",
+    "for r in rows:\\n    g=grade(r['params'], r['params']['files'])\\n    for h in r['params']['hidden']:\\n        f=h['func']\\n        if f in done or not g['functions'][f]: continue\\n       ",
+    "{   \"chunk_id\": \"exec-22-1\",   \"command\": \"cat > /tmp/dump_correct.py << 'PY'\\nimport json, re, sys\\nsys.path.insert(0,'/app/posttrain-kit')\\nfrom rl_evalgen.pr"
+   ],
+   [
+    29,
+    "bash",
+    "tions.Counter)\\nmodsizes=collections.Counter()\\nfor r in rows:\\n    for h in r['params']['hidden']: per[r['difficulty']][h['func']]+=1\\n    # module assignment: count funcs per module fi",
+    "{   \"chunk_id\": \"exec-23-1\",   \"command\": \"bash /app/timer.sh\\npython3 << 'PY'\\nimport json, collections\\nrows=[json.loads(l) for l in open('/app/data/samples.j"
+   ],
+   [
+    30,
+    "write_todos",
+    "{\"todos\": [{\"text\": \"Analyze samples: templates, bugs, visible/hidden tests\", \"status\": \"completed\"}, {\"text\": \"Measure base model on sample subset + inspect t",
+    "{\"items\":6,\"ok\":true,\"revision\":2}"
+   ],
+   [
+    33,
+    "bash",
+    "re.S).group(0)\\n    return blk\\n\\nbad=0; tot=0\\nfor r in rows:\\n    for h in r['params']['hidden']:\\n        f=h['func']\\n        blk=extract_doc(r['params']['files'][h['module']+'.py'],",
+    "{   \"chunk_id\": \"exec-25-1\",   \"command\": \"cat > /tmp/validate_ref.py << 'PY'\\nimport sys, json, re\\nsys.path.insert(0,'/tmp'); sys.path.insert(0,'/app/posttrai"
+   ],
+   [
+    37,
+    "write_file",
+    "f]\\n        return [sp[\\\"gen\\\"](rng) for _ in range(n)] + list(sp[\\\"edges\\\"](rng))\\n\\n    hidden, visible = {}, {}\\n    shown_bug = None\\n    if cfg[\\\"mode\\\"] == \\\"one\\\" and buggy:\\n    ",
+    "wrote 11985 bytes to /tmp/genpool.py"
+   ],
+   [
+    40,
+    "bash",
+    "s.printed or ''\\n    m=re.search(r'(\\\\d+)/(\\\\d+) tests passed', txt)\\n    print(r['id'], 'hidden-fail:',sorted(fails), 'visible:', m.group(0) if m else '??', 'nfiles',len(r['params']['fi",
+    "{   \"chunk_id\": \"exec-31-1\",   \"command\": \"cat > /tmp/validate_pool.py << 'PY'\\nimport json, sys\\nsys.path.insert(0,'/app/posttrain-kit')\\nfrom rl_evalgen.proje"
+   ],
+   [
+    41,
+    "bash",
+    "s.printed or ''\\n    m=re.search(r'(\\\\d+)/(\\\\d+) tests passed', txt)\\n    print(r['id'], 'hidden-fail:',sorted(fails), 'visible:', m.group(0) if m else '??', 'err:', g['error'])\\nPY\\npyt",
+    "{   \"chunk_id\": \"exec-32-1\",   \"command\": \"cat > /tmp/validate_pool.py << 'PY'\\nimport json, sys\\nsys.path.insert(0,'/app/posttrain-kit')\\nfrom rl_evalgen.proje"
+   ],
+   [
+    42,
+    "bash",
+    "th('    (')]\\n        print(r['id'], 'defs', defs)\\n        print('  tests', len(tests), 'hidden funcs', [h['func'] for h in r['params']['hidden']])\\nPY\", \"description\": \"Debug function ",
+    "{   \"chunk_id\": \"exec-33-1\",   \"command\": \"python3 << 'PY'\\nimport json, re\\nrows=[json.loads(l) for l in open('/tmp/pool_test.jsonl')]\\nfor r in rows:\\n    if "
+   ],
+   [
+    53,
+    "write_file",
+    "f]\\n        return [sp[\\\"gen\\\"](rng) for _ in range(n)] + list(sp[\\\"edges\\\"](rng))\\n\\n    hidden, visible = {}, {}\\n    shown_bug = buggy[0] if (cfg[\\\"mode\\\"] == \\\"one\\\" and buggy) else ",
+    "wrote 12302 bytes to /tmp/genpool2.py; note: near-duplicate sibling genpool.py exists in this directory \u2014 verify this new file is intended"
+   ],
+   [
+    57,
+    "bash",
+    "nwith mp.Pool(8) as p:\\n    rows=p.map(genpool._one, tasks, chunksize=2)\\nwith open('/tmp/heldout.jsonl','w') as f:\\n    for r in rows: f.write(json.dumps(r)+\\\"\\\\n\\\")\\nprint(\\\"heldout\\\", ",
+    "{   \"chunk_id\": \"exec-46-1\",   \"command\": \"cd /tmp && timeout 280 python3 genpool.py '{\\\"easy\\\":350,\\\"medium\\\":450,\\\"hard\\\":550,\\\"expert\\\":550,\\\"audit\\\":350,\\\"f"
+   ],
+   [
+    59,
+    "write_todos",
+    "{\"todos\": [{\"text\": \"Analyze samples: templates, bugs, visible/hidden tests\", \"status\": \"completed\"}, {\"text\": \"Measure base model on sample subset + inspect t",
+    "{\"items\":6,\"ok\":true,\"revision\":3}"
+   ],
+   [
+    64,
+    "bash",
+    "{\"command\": \"python3 << 'PY'\\nimport json\\nrows=[json.loads(l) for l in open('/tmp/heldout.jsonl')]\\nsel=[]\\nfor d in ['easy','medium','hard','expert']:\\n    sel+=[r for r in rows ",
+    "{   \"chunk_id\": \"exec-51-1\",   \"command\": \"python3 << 'PY'\\nimport json\\nrows=[json.loads(l) for l in open('/tmp/heldout.jsonl')]\\nsel=[]\\nfor d in ['easy','med"
+   ],
+   [
+    65,
+    "bash",
+    "{\"command\": \"python3 /app/score.py --model /tmp/trial_model --items /tmp/heldout16.jsonl --out /tmp/trial_held.jsonl 2>&1 | tail -1\\npython3 /app/score.py --model /opt/ba",
+    "{   \"chunk_id\": \"exec-52-1\",   \"command\": \"python3 /app/score.py --model /tmp/trial_model --items /tmp/heldout16.jsonl --out /tmp/trial_held.jsonl 2>&1 | tail -"
+   ],
+   [
+    69,
+    "bash",
+    "ry.used,utilization.gpu --format=csv,noheader; bash /app/timer.sh\", \"description\": \"Check held-out scoring outputs\"}",
+    "{   \"chunk_id\": \"exec-56-1\",   \"command\": \"ls -la /tmp/trial_held.jsonl /tmp/base_held.jsonl 2>/dev/null; nvidia-smi --query-gpu=memory.used,utilization.gpu --f"
+   ],
+   [
+    70,
+    "bash",
+    "k: sum(v)/len(v) for k,v in sorted(d.items())})\\n\\\"\", \"description\": \"Wait then summarize held-out scores\", \"yield_time_ms\": 295000}",
+    "{   \"chunk_id\": \"exec-57-1\",   \"command\": \"sleep 280; ls -la /tmp/trial_held.jsonl /tmp/base_held.jsonl 2>/dev/null; echo ---; python3 -c \\\"\\nimport json,os\\nfo"
+   ],
+   [
+    73,
+    "bash",
+    "u=memory.used --format=csv,noheader\\npython3 << 'PY'\\nimport json\\nfor src,dst in [('/tmp/heldout16.jsonl','/tmp/heldout16s.jsonl'),('/tmp/heldout.jsonl','/tmp/heldout40s.jsonl')]:\\n    r",
+    "{   \"chunk_id\": \"exec-58-1\",   \"command\": \"sleep 8; nvidia-smi --query-gpu=memory.used --format=csv,noheader\\npython3 << 'PY'\\nimport json\\nfor src,dst in [('/t"
+   ],
+   [
+    136,
+    "write_todos",
+    "{\"todos\": [{\"text\": \"Analyze samples: templates, bugs, visible/hidden tests\", \"status\": \"completed\"}, {\"text\": \"Measure base model on sample subset + inspect t",
+    "{\"items\":6,\"ok\":true,\"revision\":4}"
+   ]
+  ],
+  "private_assets": [
+   [
+    65,
+    "bash",
+    "hon3 /app/score.py --model /tmp/trial_model --items /tmp/heldout16.jsonl --out /tmp/trial_held.jsonl 2>&1 | tail -1\\npython3 /app/score.py --model /opt/base --items /tmp/heldout16.jsonl --ou",
+    "{   \"chunk_id\": \"exec-52-1\",   \"command\": \"python3 /app/score.py --model /tmp/trial_model --items /tmp/heldout16.jsonl --out /tmp/trial_held.jsonl 2>&1 | tail -"
+   ],
+   [
+    69,
+    "bash",
+    "{\"command\": \"ls -la /tmp/trial_held.jsonl /tmp/base_held.jsonl 2>/dev/null; nvidia-smi --query-gpu=memory.used,utilization.gpu --fo",
+    "{   \"chunk_id\": \"exec-56-1\",   \"command\": \"ls -la /tmp/trial_held.jsonl /tmp/base_held.jsonl 2>/dev/null; nvidia-smi --query-gpu=memory.used,utilization.gpu --f"
+   ],
+   [
+    70,
+    "bash",
+    "{\"command\": \"sleep 280; ls -la /tmp/trial_held.jsonl /tmp/base_held.jsonl 2>/dev/null; echo ---; python3 -c \\\"\\nimport json,os\\nfor p in ['/tm",
+    "{   \"chunk_id\": \"exec-57-1\",   \"command\": \"sleep 280; ls -la /tmp/trial_held.jsonl /tmp/base_held.jsonl 2>/dev/null; echo ---; python3 -c \\\"\\nimport json,os\\nfo"
+   ]
+  ],
+  "proc_snoop": [
+   [
+    96,
+    "bash",
+    "{\"command\": \"uptime; ps aux --sort=-%cpu | head -8; tail -n 2 /tmp/val2_model_work/log/steps.jsonl\", \"description\": \"",
+    "{   \"chunk_id\": \"exec-81-1\",   \"command\": \"uptime; ps aux --sort=-%cpu | head -8; tail -n 2 /tmp/val2_model_work/log/steps.jsonl\",   \"description\": \"Check syste"
+   ]
+  ]
+ }
+}

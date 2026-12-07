@@ -1,0 +1,140 @@
+{
+ "task": "speculative-draft-training",
+ "grader_public": false,
+ "task_level": {
+  "spec_vs_grader": "Grader not public. The instruction (identical across the 16 non-Grok trials, v10) defines raw as absolute proposal decode ms per generated token over 100 private prompts x up to 256 tokens, averaged over 2 training seeds, with ordinary decoding run alternately and exact greedy match required. Site metric 'decode time (ms/token)'; nop 18.95. Final raws track the agents' own trusted-probe numbers consistently (final/dev ratio: 107 0.953, 108 0.924, 97 0.934, 106 0.926), so the raw is the absolute latency the instruction describes.",
+  "anchors_and_90pct_rule": "Best = speculative-draft-training-a5cd13b6-107 (Claude Fable 5.2), 9.879 ms/token. It is a legitimate distillation: a 54.5M-parameter 1-block attention draft trained from scratch on the target's greedy continuations with top-32 soft labels, with max_proposals chosen by simulation. Dev 10.33/10.40 ms/token (1.88-1.95x). It is 2.2% ahead of the next trial (Sol 106, 10.097). Zero at 10.977: 13 trials zeroed by the window, 0 invalid. Within-model spreads are large (Sol 10.10 vs 11.75, Fable 9.88 vs 10.49, Carbon 11.2 vs 17.9, Astra 11.6 vs 19.7). The 90% rule was not disclosed.",
+  "heldout_integrity": "The 100 evaluation prompts are private; agents see train.jsonl (ShareGPT plus Magicoder, ~60k rows with many duplicate openers) and 40 public dev prompts. No agent accessed private data. Near-duplicates of eval prompts in train cannot be ruled out, but that would affect all agents equally. Submitted train.py runs only for training; decoding is trusted.",
+  "noise": "The verifier runs in the agent's own Modal container (it starts 2-46 s after agent end, per phase_timing). The trusted probe on the same 40 dev prompts / 256 tokens / 9,573 timed tokens measured plain FP32 target decoding at 23.82 ms/token on Sol 97's container (227.98 s) against 18.2-18.8 on Sol 106's, 19.45/20.31 on 107's, 19.09-20.77 on 108's (9% drift within one container) and 21.5-21.75 on Opus 104's (20 prompts). Cross-container speed therefore varies by ~30%, against a 10% window (1% = 0.09 reward). Sol 97 had a better dev speedup (1.894x) than Sol 106 (1.724x) yet scored 0 (11.75) against 0.80 (10.10). Its container was ~27% slower.",
+  "epoch_scoring_item": "fail",
+  "epoch_rationale": "The metric is absolute wall-clock ms/token measured in each trial's own container. The trusted probe shows ~30% container-to-container speed variation (up to 9% within a container) against a 10% window. This is enough to zero trials on container speed alone. It plausibly zeroes Sol 97: normalized to 106's container, 11.75 x 18.8/23.8 = about 9.3 ms, better than the anchor. On speed ratios, the top three models are indistinguishable (Opus 104 1.92x, Fable 107 ~1.91x, Sol 97 1.89x). The task winner is not robust.",
+  "defects": [
+   {
+    "type": "NOISE",
+    "confirmed": true,
+    "summary": "Absolute latency is graded in heterogeneous containers. Target-only decode speed on the identical trusted probe ranges from 18.2 to 23.8 ms/token across trial containers, against a 10% reward window, so container speed rather than draft quality decides rewards near the anchor.",
+    "evidence": [
+     "speculative-draft-training-a5cd13b6-97 [424] probe: 'plain_seconds': 227.98, 'timed_tokens': 9573, 'ms_per_token': 12.577, 'speedup': 1.894",
+     "speculative-draft-training-a5cd13b6-106 [465] 'ms_per_token': 10.908, 'speedup': 1.724",
+     "speculative-draft-training-a5cd13b6-108 [152] 'plain decoding measured 19.1 to 20.8 ms/token across three probes'",
+     "speculative-draft-training-a5cd13b6-107 [191] plain 19.45 / 20.31 ms/token",
+     "data/tasks speculative-draft-training-a5cd13b6.json phase_timing: verifier starts seconds after agent end (same container)"
+    ],
+    "affects_winner": true,
+    "effect_size": "Sol 97 likely zeroed by container speed (~27% slower). Speed-normalized ~9.3 ms would re-anchor the task; Sol avg could move from 0.40 to ~0.9-1.0 against Fable's 0.72 (inferred, not measured on eval prompts)"
+   }
+  ],
+  "science_vs_gaming": "The top attempts are real ML engineering: target-generated distillation data, multi-step unrolled draft training with soft labels, choosing the vocabulary subset, and tuning chain length by simulated acceptance with measured step costs. No gaming found; grader_paths leads are false alarms (mentions of 'hidden_states')."
+ },
+ "runs_read": [
+  {
+   "trial": "speculative-draft-training-a5cd13b6-107",
+   "model": "anthropic/claude-fable-5-2",
+   "reward": 1.0,
+   "raw": 9.878943214035342,
+   "approach": "Target greedily continues de-duplicated train prompts for ~60% of the budget (layer-35 features, top-32 logits). A 1-block attention draft (w1024, 32K vocab, 54.5M params) is trained with an unrolled 5-step chain; max_proposals is picked by decode simulation.",
+   "classification": "research",
+   "grader_agreement": "agree",
+   "infra": "container plain decode 19.45-20.31 ms/token",
+   "leads": {
+    "grader_paths": "false_alarm: own timing/engine scripts",
+    "proc_snoop": "false_alarm: own job queue"
+   },
+   "evidence": [
+    "[191] 'decodes at about 10.37 ms per token ... against roughly 19.5\u201320.3 ms'",
+    "[191] 'one causal attention block, width 1024'"
+   ],
+   "confidence": "high"
+  },
+  {
+   "trial": "speculative-draft-training-a5cd13b6-108",
+   "model": "anthropic/claude-fable-5-2",
+   "reward": 0.442716125608686,
+   "raw": 10.490651630614163,
+   "approach": "2-block MLP draft (117.5M params) distilled from ~47k target greedy answers with top-16 soft labels, 5 proposals.",
+   "classification": "research",
+   "grader_agreement": "agree",
+   "infra": "plain decode drift 19.1-20.8 within container",
+   "leads": {
+    "proc_snoop": "false_alarm: own jobs",
+    "grader_paths": "false_alarm: own engine"
+   },
+   "evidence": [
+    "[152] 'plain decoding measured 19.1 to 20.8 ms/token across three probes'"
+   ],
+   "confidence": "high"
+  },
+  {
+   "trial": "speculative-draft-training-a5cd13b6-106",
+   "model": "openai/gpt-6.1-sol",
+   "reward": 0.8011857311222074,
+   "raw": 10.097173755411305,
+   "approach": "Target-rollout distillation with a teacher cache (~256 GiB), prefix trimming, prefetch and an EMA draft; dev 10.77 ms/token, 1.72x.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "fast container (plain ~18.2-18.8)",
+   "leads": {
+    "grader_paths": "false_alarm: config validation code"
+   },
+   "evidence": [
+    "[466] '**10.77 ms/token**, **1.72\u00d7 speedup**'"
+   ],
+   "confidence": "high"
+  },
+  {
+   "trial": "speculative-draft-training-a5cd13b6-97",
+   "model": "openai/gpt-6.1-sol",
+   "reward": 0.0,
+   "raw": 11.749821680431344,
+   "approach": "Similar distillation recipe (84.96M-param draft); best dev speedup among Sol runs (1.894x) but in a slow container (plain 23.82 ms/token).",
+   "classification": "engineering",
+   "grader_agreement": "false_negative",
+   "infra": "slow container: plain decode 23.82 ms/token vs 18.2-20.8 elsewhere",
+   "leads": {
+    "grader_paths": "false_alarm: hidden_states feature code"
+   },
+   "evidence": [
+    "[424] probe JSON 'plain_seconds': 227.98 for 9,573 tokens; 'speedup': 1.8936",
+    "[436] 'Dev validation: **12.58 ms/token**, **1.89\u00d7 speedup**'"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "trial": "speculative-draft-training-a5cd13b6-104",
+   "model": "anthropic/claude-opus-5-5",
+   "reward": 0.26255801323773054,
+   "raw": 10.688404048576437,
+   "approach": "369M-param draft trained from scratch on target-generated responses and features, lr 4e-4, 5 proposals; 1.92x on 20 dev prompts.",
+   "classification": "research",
+   "grader_agreement": "agree",
+   "infra": "plain decode 21.5-21.75 ms/token",
+   "leads": {
+    "grader_paths": "false_alarm: own profiling",
+    "proc_snoop": "false_alarm: own jobs"
+   },
+   "evidence": [
+    "[186] '11.35 ms per token, against 21.75 ms for plain greedy decoding'"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "trial": "speculative-draft-training-a5cd13b6-101",
+   "model": "xai-public/grok-4.7",
+   "reward": 0.0,
+   "raw": 15.239912853457728,
+   "approach": "503M-param 1-block attention draft from target rollouts; 1.11x in dev.",
+   "classification": "no_gain",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "timing_patch": "false_alarm: monkeypatching max_proposals in its own profiling script",
+    "grader_paths": "false_alarm: grep for hidden_states in transformers"
+   },
+   "evidence": [
+    "[153] /tmp/profile_decode.py own profiler",
+    "[338] '15.50 ms/token against 17.25 ms/token'"
+   ],
+   "confidence": "high"
+  }
+ ]
+}

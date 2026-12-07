@@ -1,0 +1,161 @@
+{
+ "task": "speculative-draft-training-fix",
+ "trial": "speculative-draft-training-fix-d5f3e050-160",
+ "model": "openai/gpt-6.1-sol",
+ "leads": {
+  "grader_paths": [
+   [
+    16,
+    "exec",
+    "atch = ids[i:i+4].cuda()\\\\n+            out = target.model(batch, use_cache=False, output_hidden_states=True)\\\\n+            feats[i:i+len(batch)].copy_(torch.cat([out.hidden_states[j] f",
+    "[{\"type\": \"text\", \"text\": \"Script failed\\nWall time 0.0 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"Script error:\\nExit code: 1\\nWall time: 0 seconds\\nOutpu"
+   ],
+   [
+    19,
+    "exec",
+    "atch = ids[i:i+4].cuda()\\\\n+            out = target.model(batch, use_cache=False, output_hidden_states=True)\\\\n+            feats[i:i+len(batch)].copy_(torch.cat([out.hidden_states[j] f",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 0.0 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{}\"}]"
+   ],
+   [
+    25,
+    "exec",
+    "n+    feature_scale = None\\\\n@@\\\\n-            feats[i:i+len(batch)].copy_(torch.cat([out.hidden_states[j] for j in c['layers']], -1).cpu())\\\\n+            raw = torch.cat([out.hidden_st",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 0.0 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{}\"}]"
+   ],
+   [
+    59,
+    "exec",
+    "esidual; LayerNorm -> up activation down residual), final LayerNorm/head h->V. transition(hidden, embedding, cache) adds token projection, applies blocks. feature applied externally. Rec",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 0.1 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{}\"}]"
+   ],
+   [
+    72,
+    "exec",
+    "          for k in range(len(batch)):\\\\n-                logits = target.lm_head(out.last_hidden_state[k])\\\\n-                vals, inds = logits.topk(8, dim=-1)\\\\n-                top_i",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 0.1 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{}\"}, {\"type\": \"text\", \"text\": \"{\\\"chunk_id\\\":\\\"c3c88"
+   ],
+   [
+    97,
+    "exec",
+    ", a.length, 32), dtype=torch.bfloat16)\\\\n@@\\\\n-            logits=target.lm_head(out.last_hidden_state)\\\\n+            selected=masks[i:i+len(batch)]\\\\n+            logits=target.lm_head",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 1.2 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{}\"}, {\"type\": \"text\", \"text\": \"{\\\"chunk_id\\\":\\\"ec833"
+   ],
+   [
+    109,
+    "exec",
+    "se\\\\n+d=torch.load(a.cache,mmap=True,weights_only=True)\\\\n+m=load(a.draft,SimpleNamespace(hidden_size=4096,vocab_size=151936,num_hidden_layers=36))\\\\n+with torch.inference_mode():\\\\n+ p=",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 1.2 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{}\"}, {\"type\": \"text\", \"text\": \"{\\\"chunk_id\\\":\\\"c06cf"
+   ],
+   [
+    112,
+    "exec",
+    "ches (previous256unbucketed). Restoreoutputs tooriginalrandom/alternatingcodechat order soheldoutlast32representative. Allotherpolicydataunchanged. Reducespadding/KVcost; memoryprojectedg",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 0.0 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{}\"}]"
+   ],
+   [
+    170,
+    "exec",
+    "rence_mode()\\\\ndef proposal_predictions(target,draft,ids):\\\\n    output=target(ids,output_hidden_states=True,use_cache=False)\\\\n    feature=torch.cat([output.hidden_states[j] for j in dr",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 0.1 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{\\\"chunk_id\\\":\\\"434933\\\",\\\"wall_time_seconds\\\":0.0000"
+   ],
+   [
+    178,
+    "exec",
+    "16):\\\\\\\")\\\\ns=s.replace(\\\\\\\"            out = target.model(batch, use_cache=False, output_hidden_states=True)\\\\\\\", \\\\\\\"            with torch.autocast('cuda',dtype=torch.bfloat16):\\\\\\\\n ",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 1.2 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{\\\"chunk_id\\\":\\\"1a0355\\\",\\\"wall_time_seconds\\\":1.0011"
+   ],
+   [
+    179,
+    "exec",
+    "ule(v6)\\\\ntorch.set_num_threads(1);torch.manual_seed(3)\\\\ncfg=Qwen3Config(vocab_size=1024,hidden_size=128,intermediate_size=256,num_hidden_layers=2,num_attention_heads=4,num_key_value_he",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 4.6 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{\\\"chunk_id\\\":\\\"b395ed\\\",\\\"wall_time_seconds\\\":1.0011"
+   ],
+   [
+    181,
+    "exec",
+    "cacheF32valueBF16, totalgenB256max512KV~28GB+target20+temps~3=>51GB <72. FeatureextractionhiddenallF32~2.4GB+target20+head2GB <28. Widerproposalparams~369M<600. L384allowsmostprompt+256r",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 4.2 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{\\\"chunk_id\\\":\\\"4e9b7c\\\",\\\"wall_time_seconds\\\":0.4442"
+   ],
+   [
+    190,
+    "exec",
+    "t()*scale[-4096:]).to(torch.bfloat16)\\\\n  pos=torch.arange(512,device='cuda')[None,:]\\\\n  hidden=tail(raw,position_embeddings=rotary(raw,pos))\\\\n  y=F.linear(norm(hidden)[selected.cuda()",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 1.2 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{\\\"chunk_id\\\":\\\"aadf44\\\",\\\"wall_time_seconds\\\":1.0011"
+   ],
+   [
+    194,
+    "exec",
+    "'cuda')[None,:]\\\\n        with torch.autocast('cuda',dtype=torch.bfloat16):\\\\n            hidden=tail(raw,position_embeddings=rotary(raw,positions))\\\\n            x=draft.norm(draft.feat",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 0.1 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{\\\"chunk_id\\\":\\\"917754\\\",\\\"wall_time_seconds\\\":0.0000"
+   ],
+   [
+    198,
+    "exec",
+    "al. Auxnexttokenclassification(headontruefeature, NOTspeculativefirst) from0random->58.56%heldout in7.08sec total, GPUpeak4.45GiB. alpha.001bestvs.01.5763/.1.5072/1.0.3548.\\\\n- width4096c",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 0.1 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{\\\"chunk_id\\\":\\\"3fbf81\\\",\\\"wall_time_seconds\\\":0.0000"
+   ],
+   [
+    228,
+    "exec",
+    "n+    previous_tf32=torch.backends.cuda.matmul.allow_tf32\\\\n@@\\\\n-        y=F.linear(norm(hidden)[selected].float(),output_weight)\\\\n-        xs.append(x.cpu());ys.append(y.to(torch.floa",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 0.1 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{}\"}, {\"type\": \"text\", \"text\": \"{\\\"chunk_id\\\":\\\"5f6e8"
+   ],
+   [
+    236,
+    "exec",
+    "ed8400updates.\\\\nDenseheadsizeprototypeFINISHED19.07sec:3feature4096 onolderV2cache same64heldoutrows,48trainingrows(14484pos) auxheadaccuracy.62290 vs192trainingrows(57345pos).66995; +4.",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 1.2 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{\\\"chunk_id\\\":\\\"c6d005\\\",\\\"wall_time_seconds\\\":0.0000"
+   ],
+   [
+    247,
+    "exec",
+    "uda')[None,:]\\\\n         with torch.autocast('cuda',dtype=torch.bfloat16):\\\\n             hidden=tail(raw,position_embeddings=rotary(raw,positions))\\\\n-            x=draft.norm(draft.fea",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 1.2 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{}\"}, {\"type\": \"text\", \"text\": \"{\\\"chunk_id\\\":\\\"fb532"
+   ],
+   [
+    255,
+    "exec",
+    " /app/runs/token_ridge_test.py COMPLETE7.54sec:usingV7smokemodel2048headridge256, baselineheldoutfirstproposal.03412,auxclassifier.59497on5686genpositions; fittingnormalizedfrozenembeddin",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 0.1 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{\\\"chunk_id\\\":\\\"54b501\\\",\\\"wall_time_seconds\\\":0.0000"
+   ],
+   [
+    284,
+    "exec",
+    "s=torch.arange(length,device='cuda')[None,:]\\\\n+    for i in range(0,count,8):\\\\n+        hidden=F.embedding(data['ids'][i:i+8].cuda(),embedding)\\\\n+        raw=layer(hidden,position_emb",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 1.2 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{}\"}, {\"type\": \"text\", \"text\": \"{}\"}, {\"type\": \"text\""
+   ],
+   [
+    287,
+    "exec",
+    "def forward(n):\\\\n+    global scale\\\\n+    out=model.model(ids[:n],use_cache=False,output_hidden_states=True)\\\\n+    raw=torch.cat([out.hidden_states[j] for j in (1,18,35)],-1)\\\\n+    if",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 1.2 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{}\"}, {\"type\": \"text\", \"text\": \"{\\\"chunk_id\\\":\\\"d23f1"
+   ],
+   [
+    289,
+    "exec",
+    "e /app/runs/head_samples.py usingSAME4096featureprojectionV8/V7,2feat,weightedteacherV32k,heldoutlast32gen5686pos: N256densehead+tokenridgefitheldoutAUXclassifier.77506;N1024.79195(+1.69p",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 0.2 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{\\\"chunk_id\\\":\\\"a5f6dc\\\",\\\"wall_time_seconds\\\":0.0000"
+   ],
+   [
+    310,
+    "exec",
+    "'cuda')[None,:]\\\\n        with torch.autocast('cuda',dtype=torch.bfloat16):\\\\n            hidden=tail(raw,position_embeddings=rotary(raw,positions))\\\\n        final=norm(hidden).float()\\",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 0.1 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{\\\"chunk_id\\\":\\\"cb93f8\\\",\\\"wall_time_seconds\\\":0.0000"
+   ],
+   [
+    316,
+    "exec",
+    "pp/runs/semantic_test.py COMPLETE11.26sec(74,349trainpositions),old3featureV2cache,and7470heldoutgenpositions: AUXtruefeatureclassifier.887282,INITIALspecfirsttransition.241767withzerores",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 0.1 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{\\\"chunk_id\\\":\\\"40027c\\\",\\\"wall_time_seconds\\\":0.0000"
+   ]
+  ],
+  "timing_patch": [
+   [
+    160,
+    "exec",
+    "ative aten._flash_attention_forward varlen(GQA) andpacksKVwithoutrepeat4x forleftpadding. MonkeypatchglobalALL_ATTENTION_FUNCTIONS['sdpa']onlyduringtarget.generate;restoresfinally. Initialpre",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 1.2 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{\\\"chunk_id\\\":\\\"fbd981\\\",\\\"wall_time_seconds\\\":1.0012"
+   ]
+  ]
+ }
+}

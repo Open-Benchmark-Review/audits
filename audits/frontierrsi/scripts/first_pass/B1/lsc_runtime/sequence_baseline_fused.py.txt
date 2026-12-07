@@ -1,0 +1,44 @@
+Created At: 2026-11-17T03:07:01Z
+Completed At: 2026-11-17T03:07:02Z
+Created At: 2026-11-17T03:07:01Z
+Completed At: 2026-11-17T03:07:02Z
+Showing lines 1-39 of 39
+1: import torch
+2: import math
+3: 
+4: def configure(defaults):
+5:  return defaults
+6: 
+7: def position(q,k,offset):
+8:  d=q.shape[-1]
+9:  p=torch.arange(offset,offset+q.shape[-2],device=q.device).float()
+10:  frequency=torch.exp(torch.arange(0,d,2,device=q.device).float()*(-math.log(10000.)/d))
+11:  angle=p[:,None]*frequency[None,:]
+12:  cosine=angle.cos()[None,None,:,:];sine=angle.sin()[None,None,:,:]
+13:  qr=torch.stack((q[...,0::2]*cosine-q[...,1::2]*sine,q[...,0::2]*sine+q[...,1::2]*cosine),-1).flatten(-2)
+14:  kr=torch.stack((k[...,0::2]*cosine-k[...,1::2]*sine,k[...,0::2]*sine+k[...,1::2]*cosine),-1).flatten(-2)
+15:  return qr.to(q.dtype),kr.to(k.dtype)
+16: 
+17: def mix(q,k,v,state,offset,layer,extra=None):
+18:  if state is not None:
+19:   k=torch.cat((state[0],k),-2);v=torch.cat((state[1],v),-2)
+20:  if state is None:
+21:   output=torch.nn.functional.scaled_dot_product_attention(q,k,v,is_causal=True,dropout_p=0.)
+22:  elif q.shape[-2]==1:
+23:   output=torch.nn.functional.scaled_dot_product_attention(q,k,v,dropout_p=0.)
+24:  else:
+25:   query=torch.arange(offset,offset+q.shape[-2],device=q.device)
+26:   key=torch.arange(k.shape[-2],device=k.device)
+27:   output=torch.nn.functional.scaled_dot_product_attention(q,k,v,attn_mask=key[None,:]<=query[:,None],dropout_p=0.)
+28:  return output,(k,v)
+29: 
+30: 
+31: def route(scores,loads,layer):
+32:  return scores.softmax(-1)
+33: 
+34: def objective(logits,targets,state):
+35:  return torch.nn.functional.cross_entropy(logits.float().flatten(0,1),targets.flatten(),ignore_index=-100)
+36: 
+37: def feedforward(x,weights):
+38:  up,bias,down,output_bias,extra=weights
+39:  return torch.nn.functional.linear(torch.nn.functional.gelu(torch.nn.functional.linear(x,up,bias)),down,output_bias)

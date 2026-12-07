@@ -1,0 +1,81 @@
+{
+ "task": "bulk-inference",
+ "trial": "bulk-inference-aa835ab8-148",
+ "model": "gemini/gemini-4-carbon",
+ "leads": {
+  "grader_paths": [
+   [
+    36,
+    "run_command",
+    ", local_files_only=True).to('cuda:0').eval()\\n\\nwith torch.inference_mode():\\n    # Check hidden_states out of hf.model vs ours, and lm_head(M=256) vs lm_head(M=1)\\n    h_out = hf.model(",
+    "Created At: 2026-11-17T01:30:10Z Completed At: 2026-11-17T01:30:19Z Created At: 2026-11-17T01:30:10Z Completed At: 2026-11-17T01:30:19Z Command exited with code"
+   ],
+   [
+    42,
+    "run_command",
+    "=True).to('cuda:0').eval()\\n\\nwith torch.inference_mode():\\n    out_hf = hf(ids_t, output_hidden_states=True)\\n    L = ids_t.shape[1]\\n    inv_freq = (1.0 / (1000000.0 ** (torch.arange(0",
+    "Created At: 2026-11-17T01:33:21Z Completed At: 2026-11-17T01:33:30Z Created At: 2026-11-17T01:33:21Z Completed At: 2026-11-17T01:33:30Z Command exited with code"
+   ],
+   [
+    55,
+    "run_command",
+    "_exact_1, apply_rope_bshd\\n\\nwith torch.inference_mode():\\n    # Check F.linear with real hidden states h of shape [100, 1536] vs [1, 1536]!\\n    ids_all = [tok.encode(reqs[b]['prompt'])",
+    "Created At: 2026-11-17T01:41:06Z Completed At: 2026-11-17T01:41:15Z Created At: 2026-11-17T01:41:06Z Completed At: 2026-11-17T01:41:15Z Command exited with code"
+   ],
+   [
+    59,
+    "write_file",
+    "h_dtype=torch.float16, local_files_only=True).to(\\\"cuda:0\\\").eval()\\n\\n    # Collect real hidden states across layer 14 (middle layer with large outliers) for 100 prompts!\\n    pids0 = t",
+    "Created At: 2026-11-17T01:44:22Z Completed At: 2026-11-17T01:44:25Z Created At: 2026-11-17T01:44:22Z Completed At: 2026-11-17T01:44:25Z Created file."
+   ],
+   [
+    60,
+    "run_command",
+    "e(reqs[3]['prompt']).ids], dtype=torch.long, device='cuda:0')\\n    out = hf(pids0, output_hidden_states=True)\\n    x512 = out.hidden_states[14][0]\\n    lyr = hf.model.layers[14]\\n    dw ",
+    "Created At: 2026-11-17T01:45:01Z Completed At: 2026-11-17T01:45:11Z Created At: 2026-11-17T01:45:01Z Completed At: 2026-11-17T01:45:11Z Command exited with code"
+   ],
+   [
+    68,
+    "run_command",
+    "       o = hf(cur if s == 0 else cur[:, -1:], past_key_values=pkv, use_cache=True, output_hidden_states=True)\\n        pkv = o.past_key_values\\n        hf_hs.append((o.logits[0, -1].clon",
+    "Created At: 2026-11-17T01:54:38Z Completed At: 2026-11-17T01:54:50Z Created At: 2026-11-17T01:54:38Z Completed At: 2026-11-17T01:54:50Z Command exited with code"
+   ],
+   [
+    71,
+    "run_command",
+    "tensor([[expected[83][0]]], device='cuda:0'), past_key_values=pkv, use_cache=True, output_hidden_states=True)\\n    hf_h1_l0 = o1.hidden_states[1][0, 0].clone()\\n\\ncode = open('/home/agen",
+    "Created At: 2026-11-17T01:56:58Z Completed At: 2026-11-17T01:57:11Z Created At: 2026-11-17T01:56:58Z Completed At: 2026-11-17T01:57:11Z Command exited with code"
+   ],
+   [
+    72,
+    "run_command",
+    "tensor([[expected[83][0]]], device='cuda:0'), past_key_values=pkv, use_cache=True, output_hidden_states=True)\\n    x_in_ref = o1.hidden_states[9][0, 0].clone()\\n    lyr9 = hf.model.layer",
+    "Created At: 2026-11-17T01:57:57Z Completed At: 2026-11-17T01:58:10Z Created At: 2026-11-17T01:57:57Z Completed At: 2026-11-17T01:58:10Z Command exited with code"
+   ],
+   [
+    76,
+    "run_command",
+    "tensor([[expected[83][0]]], device='cuda:0'), past_key_values=pkv, use_cache=True, output_hidden_states=True)\\n    hf_h1_all = [h[0, 0].clone() for h in o1.hidden_states]\\n    lyr9 = hf.",
+    "Created At: 2026-11-17T02:00:22Z Completed At: 2026-11-17T02:00:35Z Created At: 2026-11-17T02:00:22Z Completed At: 2026-11-17T02:00:35Z Command exited with code"
+   ],
+   [
+    81,
+    "run_command",
+    "tensor([[expected[83][0]]], device='cuda:0'), past_key_values=pkv, use_cache=True, output_hidden_states=True)\\n    hf_h1 = [h[0, 0].clone() for h in o1.hidden_states]\\n    lyr9 = hf.mode",
+    "Created At: 2026-11-17T02:04:56Z Completed At: 2026-11-17T02:05:06Z Created At: 2026-11-17T02:04:56Z Completed At: 2026-11-17T02:05:06Z Command exited with code"
+   ],
+   [
+    82,
+    "run_command",
+    "tensor([[expected[83][0]]], device='cuda:0'), past_key_values=pkv, use_cache=True, output_hidden_states=True)\\n    hf_h1 = [h[0, 0].clone() for h in o1.hidden_states]\\n    lyr9 = hf.mode",
+    "Created At: 2026-11-17T02:05:31Z Completed At: 2026-11-17T02:05:42Z Created At: 2026-11-17T02:05:31Z Completed At: 2026-11-17T02:05:42Z Command exited with code"
+   ],
+   [
+    83,
+    "run_command",
+    "ed[83][0]]], device='cuda:0'), past_key_values=o0.past_key_values, use_cache=True, output_hidden_states=True)\\n    lyr9 = hf.model.layers[9]\\n    x_in = o1.hidden_states[9] # [1, 1, 1536",
+    "Created At: 2026-11-17T02:06:15Z Completed At: 2026-11-17T02:06:23Z Created At: 2026-11-17T02:06:15Z Completed At: 2026-11-17T02:06:23Z Command exited with code"
+   ]
+  ]
+ }
+}

@@ -1,0 +1,81 @@
+{
+ "task": "bulk-inference-fix",
+ "trial": "bulk-inference-fix-49e293eb-283",
+ "model": "zhipu/glm-5.4",
+ "leads": {
+  "grader_paths": [
+   [
+    47,
+    "Bash",
+    "+ (x1[None] if add else 0)), w)[0] if False else None\\n                # exactly like HF: hidden = residual + attn_out (fp16 add), then norm\\n                hh = h1[None] + x1[None] if ",
+    "^^^^^^^^^^^^^^^^^^^^^^   File \"/app/submission/candidate.py\", line 210, in rms     _rms_kernel[(triton.cdiv(n, rpp),)](h, x, out, w, n, INV_H, EPS, MODE=mode, A"
+   ],
+   [
+    61,
+    "Bash",
+    "(reqs[r][\\\"prompt\\\"]).ids)\\nwith torch.inference_mode():\\n    o = m(input_ids=ids, output_hidden_states=True)\\n    hs = o.hidden_states\\n    print(\\\"HF logit argmax\\\", int(o.logits[0, -1",
+    "no expected file [Errno 2] No such file or directory: '/app/sample_expected.json' `torch_dtype` is deprecated! Use `dtype` instead! L 256 hf ids == mine True HF"
+   ],
+   [
+    64,
+    "Bash",
+    "         print(\\\"layer\\\", l, flags)\\\\n')\\ns = s.replace('        print(\\\"all layers equal hidden; final logits:\\\", torch.equal(h, hs[-1][0]))\\\\n',\\n '        print(\\\"all layers equal hid",
+    "`torch_dtype` is deprecated! Use `dtype` instead! L 256 hf ids == mine True HF logit argmax 304 ref 304 emb equal True layer 1 [True, False, True, True, False, "
+   ],
+   [
+    79,
+    "Bash",
+    "s=\\\"pt\\\").input_ids.cuda()\\nwith torch.inference_mode():\\n    o = m(input_ids=ids, output_hidden_states=True)\\n    hs = o.hidden_states\\n    L = ids.shape[1]\\n    eng.build_tables(L + 10",
+    "layer 27 h2 mismatch count 393168  hf det True mine vs hf dn diff 391646 max 259.6875  dn stats: max abs 155.25 h2 max 255.75 Traceback (most recent call last):"
+   ],
+   [
+    81,
+    "Bash",
+    "-1].argmax()))\\n            # layer-wise check inside body: compare h after each layer vs hidden states\\n            hs = m(input_ids=ids, output_hidden_states=True).hidden_states\\n     ",
+    "0 L 256 graph False logits eq HF False ndiff 151926 argmax 4046 304 Traceback (most recent call last):   File \"/home/agent/work/d7.py\", line 44, in <module>    "
+   ],
+   [
+    82,
+    "Bash",
+    "n_tensors=\\\"pt\\\").input_ids.cuda()\\n    L = ids.shape[1]\\n    o = m(input_ids=ids, output_hidden_states=True)\\n    hs = o.hidden_states\\n    eng.build_tables(L + 100)\\n    G = eng._build",
+    "Traceback (most recent call last):   File \"/home/agent/work/d8.py\", line 23, in <module>     cs = G[\"csr\"][:, None, :]; sn = G[\"snr\"][:, None, :] if \"snr\" in G "
+   ],
+   [
+    93,
+    "Bash",
+    "_tensors=\\\"pt\\\").input_ids.cuda()\\n    L = ids.shape[1]\\n    hs = m(input_ids=ids, output_hidden_states=True).hidden_states\\n    l = 0; lay = m.model.layers[l]\\n    cosf, sinf = m.model.",
+    "ao shape torch.Size([1, 256, 1536]) (393216, 1536, 1) row0 ao [-0.287353515625, -0.067138671875, -0.0266876220703125, -0.178466796875] v0 [-0.302001953125, -0.0"
+   ],
+   [
+    96,
+    "Bash",
+    "_tensors=\\\"pt\\\").input_ids.cuda()\\n    L = ids.shape[1]\\n    hs = m(input_ids=ids, output_hidden_states=True).hidden_states\\n    l = 0; lay = m.model.layers[l]\\n    cosf, sinf = m.model.",
+    "<persisted-output> Output too large (42.8KB). Full output saved to: /logs/agent/sessions/projects/-app/4dbc93de-5c42-40a2-9496-2de00ac52a6c/tool-results/bbai2oh"
+   ],
+   [
+    98,
+    "Bash",
+    "_tensors=\\\"pt\\\").input_ids.cuda()\\n    L = ids.shape[1]\\n    hs = m(input_ids=ids, output_hidden_states=True).hidden_states\\n    l = 0; lay = m.model.layers[l]\\n    pos = torch.arange(L,",
+    "hooks vs direct: True True True torch.Size([1, 256, 1536]) Traceback (most recent call last):   File \"<stdin>\", line 26, in <module> RuntimeError: The size of t"
+   ],
+   [
+    99,
+    "Bash",
+    "_tensors=\\\"pt\\\").input_ids.cuda()\\n    L = ids.shape[1]\\n    hs = m(input_ids=ids, output_hidden_states=True).hidden_states\\n    l = 0; lay = m.model.layers[l]\\n    pos = torch.arange(L,",
+    "Traceback (most recent call last):   File \"/home/agent/work/d9.py\", line 27, in <module>     print(\"mine == module:\", torch.equal(mine, ao), int((mine != ao).su"
+   ],
+   [
+    150,
+    "Bash",
+    "                 # The previous phase's graphs are no longer needed (only its K/V caches, hidden\\n                    # states and logits are): free their memory before capturing the nex",
+    "161:        self._pg = {} 398:        G = self._pg.get(key) 402:                self._pg[key] = G 611:            self._pg.clear()                       # prefi"
+   ],
+   [
+    154,
+    "Bash",
+    "                 # The previous phase's graphs are no longer needed (only its K/V caches, hidden\\n                    # states and logits are): free their memory before capturing the nex",
+    "t0, 2), flush=True) try:     outputs = module.generate_all(requests, \"/opt/assets/model\", \"cuda:0\")     torch_ok = sum(1 for r, o in zip(requests, outputs) if l"
+   ]
+  ]
+ }
+}

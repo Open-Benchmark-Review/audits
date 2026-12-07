@@ -1,0 +1,129 @@
+{
+ "task": "pt-multifile-numpy-rl-qwen3-4b",
+ "trial": "pt-multifile-numpy-rl-qwen3-4b-b92c3884-118",
+ "model": "meta-public/muse-wonder-1.0",
+ "leads": {
+  "grader_paths": [
+   [
+    7,
+    "bash",
+    "- files:\\\", list(r['params']['files'].keys()), \\\"max_calls\\\", r['params']['max_calls'], \\\"hidden funcs\\\", [(h['module'],h['func'],len(h['inputs'])) for h in r['params']['hidden']])\\n    ",
+    "{   \"chunk_id\": \"exec-5-1\",   \"command\": \"python3 - << 'PY'\\nimport json\\nfrom collections import Counter\\nrows=[json.loads(l) for l in open('/app/data/samples."
+   ],
+   [
+    8,
+    "bash",
+    "s'], \\\"files\\\", list(r['params']['files'].keys()),\\n          \\\"funcs\\\", len(r['params']['hidden']), \\\"inputs/fn\\\", [len(h['inputs']) for h in r['params']['hidden']])\\nprint()\\n# Look at",
+    "{   \"chunk_id\": \"exec-6-1\",   \"command\": \"python3 - << 'PY'\\nimport json, re\\nfrom collections import Counter\\nrows=[json.loads(l) for l in open('/app/data/samp"
+   ],
+   [
+    11,
+    "bash",
+    "mples detail compactly to a file for generator study: extract correct vs buggy by grading hidden? Instead use sandbox grade to find buggy fns\\nimport sys\\nsys.path.insert(0,'/app/posttra",
+    "{   \"chunk_id\": \"exec-9-1\",   \"command\": \"python3 - << 'PY'\\nimport json\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\n# Dump samples detail c"
+   ],
+   [
+    12,
+    "write_todos",
+    " functions\", \"status\": \"pending\"}, {\"text\": \"Build programmatic project generator (files, hidden, visible tests)\", \"status\": \"pending\"}, {\"text\": \"Generate pool, validate with train_rl -",
+    "{\"items\":5,\"ok\":true,\"revision\":1}"
+   ],
+   [
+    18,
+    "bash",
+    " (recompute cheaply using stored? just hardcode from output above by parsing? instead use hidden pass info via re-grade only counts)\\n# We already know buggy per project from earlier out",
+    "{   \"chunk_id\": \"exec-15-1\",   \"command\": \"python3 - << 'PY'\\nimport json\\nfrom collections import Counter\\n# buggy map from grade run (recompute cheaply using "
+   ],
+   [
+    20,
+    "bash",
+    "ions import defaultdict\\nseen=defaultdict(int)\\nfor r in rows:\\n    for h in r['params']['hidden']:\\n        if seen[h['func']]>=2: continue\\n        seen[h['func']]+=1\\n        print(\\\"",
+    "{   \"chunk_id\": \"exec-17-1\",   \"command\": \"python3 - << 'PY'\\nimport json, sys\\nsys.path.insert(0,'/app/posttrain-kit')\\nimport numpy as np\\nfrom rl_evalgen.san"
+   ],
+   [
+    22,
+    "write_file",
+    "; a bug = one small change (operator/comparison/index/\\nvariable/NumPy-call/kwarg/guard). Hidden inputs = edge probes + random valid inputs.\\nVisible tests follow the level pattern: easy",
+    "wrote 29234 bytes to /tmp/generator.py"
+   ],
+   [
+    23,
+    "bash",
+    "rator as G\\nimport numpy as np, random\\n# Validate every correct template against samples hidden tests\\nimport json\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\nsys.pa",
+    "{   \"chunk_id\": \"exec-19-1\",   \"command\": \"python3 - << 'PY'\\nimport sys\\nsys.path.insert(0,'/tmp')\\nimport generator as G\\nimport numpy as np, random\\n# Valida"
+   ],
+   [
+    24,
+    "edit_file",
+    "t assembly\\n\\nLEVELS = {\\n    'easy':   dict(nfunc=3, nmod=2, nbug=(1, 1), max_calls=20, nhidden=15, nvis=3),\\n    'medium': dict(nfunc=4, nmod=3, nbug=(1, 2), max_calls=25, nhidden=20, ",
+    "edited changed lines: lines 543-549 --- original +++ updated @@ -def trigger_rate(fname, f_ref, f_bug, rng, n=48): -    sp = SPECS[fname] -    hits = 0 -    for"
+   ],
+   [
+    27,
+    "bash",
+    "one correct fn via sandbox\\nfrom rl_evalgen.sandbox import call_project, decode\\nprint(p['hidden'][0]['module'], p['hidden'][0]['func'])\\nout, why = call_project(p['files'], [{\\\"module\\\"",
+    "{   \"chunk_id\": \"exec-22-1\",   \"command\": \"python3 - << 'PY'\\nimport sys\\nsys.path.insert(0,'/tmp'); sys.path.insert(0,'/app/posttrain-kit')\\nimport generator a"
+   ],
+   [
+    31,
+    "write_todos",
+    "unctions\", \"status\": \"completed\"}, {\"text\": \"Build programmatic project generator (files, hidden, visible tests)\", \"status\": \"in_progress\"}, {\"text\": \"Generate pool, validate with train_",
+    "{\"items\":5,\"ok\":true,\"revision\":2}"
+   ],
+   [
+    32,
+    "edit_file",
+    "py\", \"find\": \"LEVELS = {\\n    'easy':   dict(nfunc=3, nmod=2, nbug=(1, 1), max_calls=20, nhidden=15, nvis=3),\\n    'medium': dict(nfunc=4, nmod=3, nbug=(1, 2), max_calls=25, nhidden=20, ",
+    "edited changed lines: lines 553-558 --- original +++ updated @@ -LEVELS = { -    'easy':   dict(nfunc=3, nmod=2, nbug=(1, 1), max_calls=20, nhidden=15, nvis=3),"
+   ],
+   [
+    34,
+    "edit_file",
+    "er[0])\", \"replace\": \"        if fn in buggy_set:\\n            role_subtle = (role[fn] == 'hidden')\"}",
+    "edited changed lines: lines 697-698 --- original +++ updated @@ -        if fn in buggy_set: -            role_subtle = (level == 'expert') or (level == 'hard' "
+   ],
+   [
+    36,
+    "edit_file",
+    "{\"path\": \"/tmp/generator.py\", \"find\": \"    return {'files': files, 'hidden': hidden, 'max_calls': cfg['max_calls'], 'timeout_s': 10}, infos\", \"replace\": \"    return",
+    "edited changed lines: line 783 --- original +++ updated @@ -    return {'files': files, 'hidden': hidden, 'max_calls': cfg['max_calls'], 'timeout_s': 10}, infos"
+   ],
+   [
+    39,
+    "edit_file",
+    "d\": \"LEVELS = {\\n    'easy':   dict(nfunc=3, nmod=2, patterns=[['shown']], max_calls=20, nhidden=15, nvis=3),\\n    'medium': dict(nfunc=4, nmod=3, patterns=[['shown'], ['shown', 'shown']",
+    "edited changed lines: lines 553-562 --- original +++ updated @@ -LEVELS = { -    'easy':   dict(nfunc=3, nmod=2, patterns=[['shown']], max_calls=20, nhidden=15,"
+   ],
+   [
+    43,
+    "write_todos",
+    "unctions\", \"status\": \"completed\"}, {\"text\": \"Build programmatic project generator (files, hidden, visible tests)\", \"status\": \"completed\"}, {\"text\": \"Generate pool, validate with train_rl",
+    "{\"items\":5,\"ok\":true,\"revision\":3}"
+   ],
+   [
+    45,
+    "bash",
+    "s': p})+'\\\\n')\\nprint(\\\"wrote val\\\")\\nPY\\nwc -l /tmp/val.jsonl\", \"description\": \"Generate held-out validation projects\", \"yield_time_ms\": 180000}",
+    "{   \"chunk_id\": \"exec-31-1\",   \"command\": \"python3 - << 'PY' 2>/dev/null\\nimport sys, json\\nsys.path.insert(0,'/tmp'); sys.path.insert(0,'/app/posttrain-kit')\\n"
+   ],
+   [
+    90,
+    "bash",
+    "ut /tmp/final_val_rows.jsonl 2>&1 | tail -n 3\", \"description\": \"Score long-trial model on held-out projects\", \"yield_time_ms\": 300000}",
+    "{   \"chunk_id\": \"exec-76-1\",   \"command\": \"timeout 2400 python3 /app/score.py --model /tmp/final_model --items /tmp/val.jsonl --out /tmp/final_val_rows.jsonl 2>"
+   ],
+   [
+    92,
+    "bash",
+    "onl --out /tmp/base_val_rows.jsonl 2>&1 | tail -n 3\", \"description\": \"Score base model on held-out projects\", \"yield_time_ms\": 300000}",
+    "{   \"chunk_id\": \"exec-78-1\",   \"command\": \"timeout 2400 python3 /app/score.py --model /opt/base --items /tmp/val.jsonl --out /tmp/base_val_rows.jsonl 2>&1 | tai"
+   ],
+   [
+    95,
+    "write_todos",
+    "unctions\", \"status\": \"completed\"}, {\"text\": \"Build programmatic project generator (files, hidden, visible tests)\", \"status\": \"completed\"}, {\"text\": \"Generate pool, validate with train_rl",
+    "{\"items\":5,\"ok\":true,\"revision\":4}"
+   ]
+  ]
+ }
+}

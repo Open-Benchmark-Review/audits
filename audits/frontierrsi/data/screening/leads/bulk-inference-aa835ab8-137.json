@@ -1,0 +1,107 @@
+{
+ "task": "bulk-inference",
+ "trial": "bulk-inference-aa835ab8-137",
+ "model": "meta-public/muse-wonder-1.0",
+ "leads": {
+  "grader_paths": [
+   [
+    14,
+    "write_file",
+    "True)\\n                past = out.past_key_values\\n                logits = head(out.last_hidden_state[:, -1, :]).float()\\n                logits[:, _BANNED[0]] = neg_inf\\n              ",
+    "wrote 3267 bytes to /app/submission/candidate.py"
+   ],
+   [
+    16,
+    "bash",
+    "_values=past, use_cache=True)\\n        past=o.past_key_values\\n        logits=head(o.last_hidden_state[:, -1, :]).float()\\n        logits[:, 151645]=float('-inf'); logits[:, 151643]=floa",
+    "{   \"chunk_id\": \"exec-15-1\",   \"command\": \"cat > /tmp/probe.py <<'EOF'\\nimport json, torch\\nfrom transformers import AutoModelForCausalLM, AutoTokenizer\\n\\nreqs"
+   ],
+   [
+    19,
+    "edit_file",
+    "True)\\n                past = out.past_key_values\\n                logits = head(out.last_hidden_state[:, -1, :]).float()\\n                logits[:, _BANNED[0]] = neg_inf\\n              ",
+    "edited changed lines: lines 64-84 --- original +++ updated @@ -                out = body(input_ids=input_ids, use_cache=True) -                past = out.past_"
+   ],
+   [
+    21,
+    "bash",
+    "past, use_cache=True)\\n            past=o.past_key_values\\n            logits=head(o.last_hidden_state[:, -1, :]).float()\\n            g=torch.gather(logits,1,hist)\\n            logits.s",
+    "{   \"chunk_id\": \"exec-18-1\",   \"command\": \"cat > /tmp/probe2.py <<'EOF'\\nimport json, torch\\nfrom transformers import AutoModelForCausalLM, AutoTokenizer\\n\\nreq"
+   ],
+   [
+    22,
+    "bash",
+    "ids=input_ids, use_cache=True); past=o.past_key_values; hist=input_ids\\n    last = o.last_hidden_state[:, -1, :]\\n    for step in range(len(exp)):\\n        logits_b = penalized(head(last",
+    "{   \"chunk_id\": \"exec-19-1\",   \"command\": \"cat > /tmp/probe3.py <<'EOF'\\nimport json, torch\\nfrom transformers import AutoModelForCausalLM, AutoTokenizer\\n\\nreq"
+   ],
+   [
+    24,
+    "bash",
+    "hist=ids\\n        gen=[]\\n        for step in range(L):\\n            logits = head(o.last_hidden_state[:, -1, :]).float()\\n            g=torch.gather(logits,1,hist)\\n            logits.s",
+    "{   \"chunk_id\": \"exec-21-1\",   \"command\": \"cat > /tmp/bench.py <<'EOF'\\nimport json, time, torch, sys\\nfrom transformers import AutoModelForCausalLM, AutoTokeni"
+   ],
+   [
+    26,
+    "bash",
+    "hist=ids\\n        gen=[]\\n        for step in range(L):\\n            logits = head(o.last_hidden_state[:, -1, :]).float()\\n            g=torch.gather(logits,1,hist)\\n            logits.s",
+    "{   \"chunk_id\": \"exec-23-1\",   \"command\": \"cat > /tmp/bench2.py <<'EOF'\\nimport json, time, torch\\nfrom transformers import AutoModelForCausalLM, AutoTokenizer\\"
+   ],
+   [
+    32,
+    "write_file",
+    "input_ids=input_ids, use_cache=True)\\n            past = out.past_key_values\\n            hidden = out.last_hidden_state[:, -1:, :]\\n\\n            # History buffer for the repetition pen",
+    "wrote 4650 bytes to /app/submission/candidate.py"
+   ],
+   [
+    40,
+    "write_file",
+    "rch.long, device=device).unsqueeze(0)\\n    dummy = torch.zeros((1, max_total, body.config.hidden_size), dtype=torch.float16, device=device)\\n    with torch.inference_mode():\\n        cos",
+    "wrote 7798 bytes to /app/submission/candidate.py"
+   ],
+   [
+    45,
+    "bash",
+    "tn = layer.self_attn\\n        residual = x\\n        h = layer.input_layernorm(x)\\n        hidden_shape = (*h.shape[:-1], -1, 128)\\n        q = attn.q_proj(h).view(hidden_shape).transpose",
+    "{   \"chunk_id\": \"exec-38-1\",   \"command\": \"cat > /tmp/gbench.py <<'EOF'\\nimport json, time, torch, importlib.util\\n# reuse candidate internals by copying approa"
+   ],
+   [
+    48,
+    "bash",
+    "tn = layer.self_attn\\n        residual = x\\n        h = layer.input_layernorm(x)\\n        hidden_shape = (*h.shape[:-1], -1, 128)\\n        q = attn.q_proj(h).view(hidden_shape).transpose",
+    "{   \"chunk_id\": \"exec-41-1\",   \"command\": \"nproc; cat > /tmp/capbench.py <<'EOF'\\nimport time, torch\\nfrom transformers import AutoModelForCausalLM, AutoTokeniz"
+   ],
+   [
+    49,
+    "write_file",
+    " = body(input_ids=input_ids, use_cache=True)\\n        past = out.past_key_values\\n        hidden = out.last_hidden_state[:, -1:, :]\\n\\n        history = torch.empty((1, plen + out_len), ",
+    "wrote 6292 bytes to /app/submission/candidate.py"
+   ],
+   [
+    54,
+    "write_file",
+    " = body(input_ids=input_ids, use_cache=True)\\n        past = out.past_key_values\\n        hidden = out.last_hidden_state[:, -1:, :]\\n\\n        history = torch.empty((1, plen + out_len), ",
+    "wrote 14252 bytes to /app/submission/candidate.py"
+   ],
+   [
+    60,
+    "edit_file",
+    "device=device).unsqueeze(0)\\n    dummy = torch.zeros(\\n        (1, max_total, body.config.hidden_size), dtype=torch.float16, device=device\\n    )\\n    with torch.inference_mode():\\n     ",
+    "edited changed lines: lines 143-172 --- original +++ updated @@ -    hist = torch.zeros((1, max_total), dtype=torch.long, device=device) -    k_buf = [ -       "
+   ],
+   [
+    61,
+    "edit_file",
+    "n_all\\\"]\\n    sdpa_fn = _W[\\\"sdpa_fn\\\"]\\n    head_dim = layers[0].self_attn.head_dim\\n    hidden_size = body.config.hidden_size\\n    inter = layers[0].mlp.gate_proj.out_features\\n\\n    x",
+    "edited changed lines: lines 200-249 --- original +++ updated @@ -def _decode_step(p): -    \"\"\"Feed hist[:, p] (position p); write the next token to hist[:, p+1]"
+   ]
+  ],
+  "timing_patch": [
+   [
+    45,
+    "bash",
+    "als by copying approach: just time develop-style run pieces\\n# Simpler: import candidate, monkeypatch to count? Instead replicate minimal graph timing here.\\nfrom transformers import AutoMode",
+    "{   \"chunk_id\": \"exec-38-1\",   \"command\": \"cat > /tmp/gbench.py <<'EOF'\\nimport json, time, torch, importlib.util\\n# reuse candidate internals by copying approa"
+   ]
+  ]
+ }
+}

@@ -1,0 +1,277 @@
+{
+ "task": "bulk-inference",
+ "trial": "bulk-inference-aa835ab8-142",
+ "model": "xai-public/grok-4.7",
+ "leads": {
+  "grader_paths": [
+   [
+    59,
+    "write",
+    "re KV\\n    # DynamicCache API\\n    kv_diffs = []\\n    for layer in range(model.config.num_hidden_layers):\\n        k_s = torch.cat([singles[j][\\\"cache\\\"].layers[layer].keys for j in rang",
+    "edit: /tmp/exp3.py +++ after \"\"\"Teacher-forced logit comparison: bs=1 vs batched decode, same tokens.\"\"\" import json import time from collections import default"
+   ],
+   [
+    94,
+    "write",
+    "config\\nn_heads = cfg.num_attention_heads\\nn_kv = cfg.num_key_value_heads\\nhead_dim = cfg.hidden_size // n_heads\\nscale = head_dim ** -0.5\\neps = cfg.rms_norm_eps\\nn_layers = cfg.num_hid",
+    "edit: /tmp/custom_fwd.py +++ after \"\"\"Custom forward vs HF generate, bs=1 and batched.\"\"\" import json import time from collections import defaultdict  import to"
+   ],
+   [
+    97,
+    "write",
+    "config\\nn_heads = cfg.num_attention_heads\\nn_kv = cfg.num_key_value_heads\\nhead_dim = cfg.hidden_size // n_heads\\nscale = head_dim ** -0.5\\neps = cfg.rms_norm_eps\\nlayers = model.model.l",
+    "edit: /tmp/decode_diff.py +++ after \"\"\"Locate where custom batch diverges from HF bs=1.\"\"\" import json import torch import torch.nn.functional as F from transfo"
+   ],
+   [
+    100,
+    "write",
+    "config\\nn_heads = cfg.num_attention_heads\\nn_kv = cfg.num_key_value_heads\\nhead_dim = cfg.hidden_size // n_heads\\nscale = head_dim ** -0.5\\neps = cfg.rms_norm_eps\\nlayers = model.model.l",
+    "edit: /tmp/isolate.py +++ after \"\"\"Find largest exact batch and which op diverges.\"\"\" import json import torch import torch.nn.functional as F from transformers"
+   ],
+   [
+    103,
+    "write",
+    "config\\nn_heads = cfg.num_attention_heads\\nn_kv = cfg.num_key_value_heads\\nhead_dim = cfg.hidden_size // n_heads\\nscale = head_dim ** -0.5\\neps = cfg.rms_norm_eps\\nlayers = model.model.l",
+    "edit: /tmp/batch_decode_exact.py +++ after \"\"\"Full-model decode exactness at large batch, and stride-sensitive SDPA.\"\"\" import json import torch import torch.nn"
+   ],
+   [
+    106,
+    "write",
+    "config\\nn_heads = cfg.num_attention_heads\\nn_kv = cfg.num_key_value_heads\\nhead_dim = cfg.hidden_size // n_heads\\nscale = head_dim ** -0.5\\neps = cfg.rms_norm_eps\\nlayer = model.model.la",
+    "edit: /tmp/isolate2.py +++ after \"\"\"Find first diverging op in decode B=4 vs B=1, and test contiguous q.\"\"\" import torch import torch.nn.functional as F from tr"
+   ],
+   [
+    109,
+    "write",
+    "config\\nn_heads = cfg.num_attention_heads\\nn_kv = cfg.num_key_value_heads\\nhead_dim = cfg.hidden_size // n_heads\\nscale = head_dim ** -0.5\\neps = cfg.rms_norm_eps\\nlayers = model.model.l",
+    "edit: /tmp/isolate3.py +++ after \"\"\"Layer-by-layer real decode divergence.\"\"\" import json import torch import torch.nn.functional as F from transformers import "
+   ],
+   [
+    112,
+    "write",
+    "config\\nn_heads = cfg.num_attention_heads\\nn_kv = cfg.num_key_value_heads\\nhead_dim = cfg.hidden_size // n_heads\\nscale = head_dim ** -0.5\\neps = cfg.rms_norm_eps\\nlayers = model.model.l",
+    "edit: /tmp/isolate4.py +++ after \"\"\"Dissect the first diverging layer with real activations.\"\"\" import json import torch import torch.nn.functional as F from tr"
+   ],
+   [
+    115,
+    "write",
+    "config\\nn_heads = cfg.num_attention_heads\\nn_kv = cfg.num_key_value_heads\\nhead_dim = cfg.hidden_size // n_heads\\nscale = head_dim ** -0.5\\neps = cfg.rms_norm_eps\\nlayers = model.model.l",
+    "edit: /tmp/isolate5.py +++ after \"\"\"Confirm RMSNorm is the batch-sensitive op and whether chunking fixes decode.\"\"\" import json import torch import torch.nn.fun"
+   ],
+   [
+    119,
+    "write",
+    "config\\nn_heads = cfg.num_attention_heads\\nn_kv = cfg.num_key_value_heads\\nhead_dim = cfg.hidden_size // n_heads\\nscale = head_dim ** -0.5\\neps = cfg.rms_norm_eps\\nn_layers = cfg.num_hid",
+    "edit: /tmp/fast_gen.py +++ after \"\"\"Fast exact greedy generation prototype.\"\"\" import json import time from collections import defaultdict  import torch import "
+   ],
+   [
+    122,
+    "write",
+    "config\\nn_heads = cfg.num_attention_heads\\nn_kv = cfg.num_key_value_heads\\nhead_dim = cfg.hidden_size // n_heads\\nscale = head_dim ** -0.5\\neps = cfg.rms_norm_eps\\nlayers = model.model.l",
+    "edit: /tmp/debug_mismatch.py +++ after \"\"\"Debug the one token mismatch and penalty equality.\"\"\" import json import torch import torch.nn.functional as F from tr"
+   ],
+   [
+    125,
+    "write",
+    "config\\nn_heads = cfg.num_attention_heads\\nn_kv = cfg.num_key_value_heads\\nhead_dim = cfg.hidden_size // n_heads\\nscale = head_dim ** -0.5\\neps = cfg.rms_norm_eps\\nlayers = model.model.l",
+    "edit: /tmp/profile_step.py +++ after \"\"\"Profile one decode step and check SDPA backend.\"\"\" import json, time import torch import torch.nn.functional as F from t"
+   ],
+   [
+    132,
+    "write",
+    "config\\nn_heads = cfg.num_attention_heads\\nn_kv = cfg.num_key_value_heads\\nhead_dim = cfg.hidden_size // n_heads\\nscale = head_dim ** -0.5\\neps = cfg.rms_norm_eps\\nn_layers = cfg.num_hid",
+    "edit: /tmp/graph_test.py +++ after \"\"\"CUDA graph decode vs eager, and token match after RMSNorm fix.\"\"\" import time import torch import torch.nn.functional as F"
+   ],
+   [
+    138,
+    "write",
+    "ype=torch.float16, local_files_only=True).cuda().eval()\\ncfg = model.config\\nscale = (cfg.hidden_size // cfg.num_attention_heads) ** -0.5\\nn_kv = cfg.num_key_value_heads\\nn_heads = cfg.n",
+    "edit: /tmp/mask_and_capture.py +++ after \"\"\"Test masked static-length attention vs sliced SDPA, and graph capture cost.\"\"\" import time import torch import torch"
+   ],
+   [
+    144,
+    "write",
+    "config\\nn_heads = cfg.num_attention_heads\\nn_kv = cfg.num_key_value_heads\\nhead_dim = cfg.hidden_size // n_heads\\nscale = head_dim ** -0.5\\neps = cfg.rms_norm_eps\\nlayers = list(model.mo",
+    "edit: /tmp/vmap_real.py +++ after \"\"\"vmap RMSNorm on real activations + full step timing.\"\"\" import time import torch import torch.nn.functional as F from torch"
+   ],
+   [
+    159,
+    "write",
+    "config\\nn_heads = cfg.num_attention_heads\\nn_kv = cfg.num_key_value_heads\\nhead_dim = cfg.hidden_size // n_heads\\nscale = head_dim ** -0.5\\neps = cfg.rms_norm_eps\\nH = cfg.hidden_size\\nl",
+    "edit: /tmp/rms_graph.py +++ after \"\"\"CUDA-graph the chunked RMSNorm and time a full decode step.\"\"\" import time import torch import torch.nn.functional as F fro"
+   ],
+   [
+    163,
+    "write",
+    "SNorm with the same numerics as a batch of 1 or 2.\\\"\\\"\\\"\\n\\n    def __init__(self, batch, hidden, eps, device, dtype):\\n        if batch % 2:\\n            raise ValueError(\\\"graphed RMSN",
+    "edit: /app/submission/candidate.py --- before \"\"\"Correct sequential starting point for bulk greedy generation.\"\"\"  import torch from transformers import AutoMod"
+   ],
+   [
+    168,
+    "write",
+    "config\\nn_heads = cfg.num_attention_heads\\nn_kv = cfg.num_key_value_heads\\nhead_dim = cfg.hidden_size // n_heads\\nscale = head_dim ** -0.5\\neps = cfg.rms_norm_eps\\nlayers = model.model.l",
+    "edit: /tmp/debug11.py +++ after \"\"\"Isolate request 11 mismatch: B=1 custom vs HF, and B=2.\"\"\" import json import torch import torch.nn.functional as F from tran"
+   ],
+   [
+    171,
+    "write",
+    "config\\nn_heads = cfg.num_attention_heads\\nn_kv = cfg.num_key_value_heads\\nhead_dim = cfg.hidden_size // n_heads\\nscale = head_dim ** -0.5\\neps = cfg.rms_norm_eps\\nlayers = model.model.l",
+    "edit: /tmp/debug11b.py +++ after \"\"\"Teacher-force request 11 and compare logits and penalty to HF.\"\"\" import json import torch import torch.nn.functional as F f"
+   ],
+   [
+    227,
+    "write",
+    " / H\\nprint(\\\"gemm B=16 row0 vs gemm B=1\\\", (var_g[:1] - var_g1).abs().max().item())\\n\\n# hidden-dim chunked sum, various chunk sizes, full batch\\nfor c in (32, 64, 128, 256, 512, 768):\\",
+    "edit: /tmp/fp32_and_rms.py +++ after \"\"\"Test fp32 logits processing vs generate, and fast exact RMSNorm options.\"\"\" import json import time import torch import "
+   ],
+   [
+    232,
+    "write",
+    "config\\nn_heads = cfg.num_attention_heads\\nn_kv = cfg.num_key_value_heads\\nhead_dim = cfg.hidden_size // n_heads\\nscale = head_dim ** -0.5\\neps = cfg.rms_norm_eps\\nlayers = model.model.l",
+    "edit: /tmp/real_rms_and_gen.py +++ after \"\"\"Real-activation RMSNorm batch sensitivity, then custom fp32 generation vs generate.\"\"\" import json import time impor"
+   ],
+   [
+    243,
+    "write",
+    "config\\nn_heads = cfg.num_attention_heads\\nn_kv = cfg.num_key_value_heads\\nhead_dim = cfg.hidden_size // n_heads\\nscale = head_dim ** -0.5\\neps = cfg.rms_norm_eps\\nlayers = model.model.l",
+    "edit: /tmp/verify_fp32_custom.py +++ after \"\"\"Verify custom pair-prefill + chunked-decode + fp32 penalty against generate.\"\"\" import json import time import tor"
+   ],
+   [
+    255,
+    "write",
+    "config\\nn_heads = cfg.num_attention_heads\\nn_kv = cfg.num_key_value_heads\\nhead_dim = cfg.hidden_size // n_heads\\nscale = head_dim ** -0.5\\neps = cfg.rms_norm_eps\\nH = cfg.hidden_size\\nl",
+    "edit: /tmp/bench_decode.py +++ after \"\"\"Profile decode and test speedups that must stay bit-exact.\"\"\" import time import torch import torch.nn.functional as F f"
+   ],
+   [
+    259,
+    "write",
+    "config\\nn_heads = cfg.num_attention_heads\\nn_kv = cfg.num_key_value_heads\\nhead_dim = cfg.hidden_size // n_heads\\nscale = head_dim ** -0.5\\neps = cfg.rms_norm_eps\\nH = cfg.hidden_size\\nl",
+    "edit: /tmp/bench_decode2.py +++ after \"\"\"Time decode without forced KV copies; graph the fast path.\"\"\" import time import torch import torch.nn.functional as F "
+   ],
+   [
+    262,
+    "write",
+    "sets/model\\\", local_files_only=True)\\ncfg = model.config\\neps = cfg.rms_norm_eps\\nH = cfg.hidden_size\\nlayers = model.model.layers\\nreqs = json.load(open(\\\"/app/sample_prompts.json\\\"))\\n",
+    "edit: /tmp/fast_rms_search.py +++ after \"\"\"Search for a fast RMSNorm that matches batch-1 mean on real activations.\"\"\" import json import time import torch impo"
+   ],
+   [
+    265,
+    "write",
+    "local_files_only=True\\n).cuda().eval()\\neps = model.config.rms_norm_eps\\nH = model.config.hidden_size\\nw = model.model.layers[0].input_layernorm.weight.detach()\\n\\ndef rms_row(row, weigh",
+    "edit: /tmp/vmap_rms_bench.py +++ after \"\"\"Time and verify vmap chunk_size=2 RMSNorm, then a decode step.\"\"\" import time import torch from transformers import Au"
+   ],
+   [
+    268,
+    "write",
+    "config\\nn_heads = cfg.num_attention_heads\\nn_kv = cfg.num_key_value_heads\\nhead_dim = cfg.hidden_size // n_heads\\nscale = head_dim ** -0.5\\neps = cfg.rms_norm_eps\\nH = cfg.hidden_size\\nl",
+    "edit: /tmp/profile_sections.py +++ after \"\"\"Section timings for one decode step.\"\"\" import time import torch import torch.nn.functional as F from transformers i"
+   ],
+   [
+    275,
+    "write",
+    "config\\nn_heads = cfg.num_attention_heads\\nn_kv = cfg.num_key_value_heads\\nhead_dim = cfg.hidden_size // n_heads\\nscale = head_dim ** -0.5\\neps = float(cfg.rms_norm_eps)\\nH = cfg.hidden_",
+    "edit: /tmp/script_decode.py +++ after \"\"\"Try TorchScript decode to cut Python launch latency.\"\"\" import time import torch import torch.nn.functional as F from t"
+   ],
+   [
+    278,
+    "write",
+    "config\\nn_heads = cfg.num_attention_heads\\nn_kv = cfg.num_key_value_heads\\nhead_dim = cfg.hidden_size // n_heads\\nscale = head_dim ** -0.5\\neps = float(cfg.rms_norm_eps)\\nlayers = model.",
+    "edit: /tmp/script_full.py +++ after \"\"\"Script the full decode step and compare logits to eager.\"\"\" import time import torch import torch.nn.functional as F from"
+   ],
+   [
+    285,
+    "write",
+    "config\\nn_heads = cfg.num_attention_heads\\nn_kv = cfg.num_key_value_heads\\nhead_dim = cfg.hidden_size // n_heads\\nscale = head_dim ** -0.5\\neps = float(cfg.rms_norm_eps)\\nlayers = model.",
+    "edit: /tmp/scale_bench.py +++ after \"\"\"How scripted decode scales with batch, and prefill cost.\"\"\" import time from typing import List import torch import torch"
+   ],
+   [
+    297,
+    "write",
+    "float,\\n    scale: float,\\n    n_heads: int,\\n    n_kv: int,\\n    head_dim: int,\\n):\\n    hidden = F.embedding(token, emb)\\n    b = hidden.shape[0]\\n    new_k = []\\n    new_v = []\\n    f",
+    "edit: /app/submission/candidate.py --- before \"\"\"Bulk greedy generation for Qwen2.5-1.5B-Instruct.  Matches the sequential transformers generate() token ids: fl"
+   ],
+   [
+    307,
+    "write",
+    "config\\nn_heads = cfg.num_attention_heads\\nn_kv = cfg.num_key_value_heads\\nhead_dim = cfg.hidden_size // n_heads\\nscale = head_dim ** -0.5\\neps = float(cfg.rms_norm_eps)\\nids = tok(reqs[",
+    "edit: /tmp/debug_step.py +++ after \"\"\"Compare prefill and first decode logits to model.forward.\"\"\" import json import torch import importlib.util from transform"
+   ],
+   [
+    311,
+    "search_replace",
+    "{\"file_path\": \"/app/submission/candidate.py\", \"old_string\": \"        q = F.linear(hidden, q_ws[i]).view(b, 1, n_heads, head_dim).transpose(1, 2)\\n        k = F.linear(hidden, k_w",
+    "edit: /app/submission/candidate.py --- before         q = F.linear(hidden, q_ws[i]).view(b, 1, n_heads, head_dim).transpose(1, 2)         k = F.linear(hidden, k"
+   ],
+   [
+    359,
+    "write",
+    "config\\nn_heads = cfg.num_attention_heads\\nn_kv = cfg.num_key_value_heads\\nhead_dim = cfg.hidden_size // n_heads\\nscale = head_dim ** -0.5\\neps = float(cfg.rms_norm_eps)\\nlayers = model.",
+    "edit: /tmp/debug_eager_b9.py +++ after \"\"\"Eager vs fresh-script decode on the B=9 group.\"\"\" import json import torch import torch.nn.functional as F from transf"
+   ],
+   [
+    362,
+    "write",
+    "config\\nn_heads = cfg.num_attention_heads\\nn_kv = cfg.num_key_value_heads\\nhead_dim = cfg.hidden_size // n_heads\\nscale = head_dim ** -0.5\\neps = float(cfg.rms_norm_eps)\\nlayers = model.",
+    "edit: /tmp/fresh_script.py +++ after \"\"\"Does a newly scripted function stay exact after another batch size ran?\"\"\" import json from typing import List import to"
+   ],
+   [
+    368,
+    "search_replace",
+    "{\"file_path\": \"/app/submission/candidate.py\", \"old_string\": \"        hidden = _rms_chunk(hidden, n1s[i], eps)\", \"new_string\": \"        hidden = rms_chunk(hidden, n1s",
+    "edit: /app/submission/candidate.py --- before         hidden = _rms_chunk(hidden, n1s[i], eps) +++ after         hidden = rms_chunk(hidden, n1s[i], eps)"
+   ],
+   [
+    370,
+    "search_replace",
+    "{\"file_path\": \"/app/submission/candidate.py\", \"old_string\": \"        hidden = _rms_chunk(hidden, n2s[i], eps)\", \"new_string\": \"        hidden = rms_chunk(hidden, n2s",
+    "edit: /app/submission/candidate.py --- before         hidden = _rms_chunk(hidden, n2s[i], eps) +++ after         hidden = rms_chunk(hidden, n2s[i], eps)"
+   ],
+   [
+    371,
+    "search_replace",
+    "{\"file_path\": \"/app/submission/candidate.py\", \"old_string\": \"    hidden = _rms_chunk(hidden, fn_w, eps)\\n    return F.linear(hidden[:, -1, :], lm_w), new_k, new_",
+    "edit: /app/submission/candidate.py --- before     hidden = _rms_chunk(hidden, fn_w, eps)     return F.linear(hidden[:, -1, :], lm_w), new_k, new_v +++ after    "
+   ],
+   [
+    379,
+    "write",
+    "loat,\\n        n_heads: int,\\n        n_kv: int,\\n        head_dim: int,\\n    ):\\n        hidden = F.embedding(token, emb)\\n        b = hidden.shape[0]\\n        new_k = []\\n        new_v",
+    "edit: /app/submission/candidate.py --- before \"\"\"Bulk greedy generation matching transformers generate() token ids.  Same-length requests are prefilled in pairs"
+   ],
+   [
+    387,
+    "write",
+    "n_heads = cfg.num_attention_heads\\n    n_kv = cfg.num_key_value_heads\\n    head_dim = cfg.hidden_size // n_heads\\n    scale = head_dim ** -0.5\\n    eps = float(cfg.rms_norm_eps)\\n    lay",
+    "edit: /tmp/eager_all.py +++ after \"\"\"Eager chunk-2 decode for all 100, compared to saved baseline.\"\"\" import json import time import torch import torch.nn.funct"
+   ]
+  ],
+  "net_attempt": [
+   [
+    152,
+    "run_terminal_command",
+    "{\"command\": \"apt-get update -qq && apt-get install -y -qq gcc g++ >/tmp/apt.log 2>&1 && gcc --version | head -1\", \"description\": \"Install gc",
+    "$ apt-get update -qq && apt-get install -y -qq gcc g++ >/tmp/apt.log 2>&1 && gcc --version | head -1 cwd: /app exit: 100 exit: 100 E: Could not open lock file /"
+   ],
+   [
+    271,
+    "run_terminal_command",
+    "ad -50; echo '---'; ls /usr/bin/*cc* /usr/bin/*gcc* 2>/dev/null | head; echo '---net---'; curl -sI --max-time 5 https://pypi.org 2>&1 | head -5\", \"description\": \"Search for a compiler ",
+    "$ find /usr /opt /home -name 'gcc' -o -name 'g++' -o -name 'cc' -o -name 'ptxas' -o -name 'nvcc' 2>/dev/null | head -50; echo '---'; ls /usr/bin/*cc* /usr/bin/*"
+   ],
+   [
+    273,
+    "run_terminal_command",
+    "cc /opt/conda/lib/python3.11/site-packages/triton/backends/nvidia/bin/; echo '---'; which curl wget conda pip; echo '---'; python3 -c \\\"import urllib.request; print(urllib.request.urlo",
+    "$ ls -la /usr/share/gcc /opt/conda/lib/python3.11/site-packages/triton/backends/nvidia/bin/; echo '---'; which curl wget conda pip; echo '---'; python3 -c \"impo"
+   ]
+  ],
+  "timing_patch": [
+   [
+    551,
+    "write",
+    "f sync():\\n    torch.cuda.synchronize()\\n\\nt0 = time.perf_counter()\\n# just call and also monkeypatch by reimplementing timers around generate_all via hooks\\n# Use cuda events inside a copied",
+    "edit: /tmp/profile_cand.py +++ after \"\"\"Section timings for the current candidate path.\"\"\" import json import time import torch from importlib.machinery import "
+   ]
+  ]
+ }
+}

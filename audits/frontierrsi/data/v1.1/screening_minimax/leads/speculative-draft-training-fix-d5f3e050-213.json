@@ -1,0 +1,123 @@
+{
+ "task": "speculative-draft-training-fix",
+ "trial": "speculative-draft-training-fix-d5f3e050-213",
+ "model": "minimax/minimax-m4",
+ "leads": {
+  "grader_paths": [
+   [
+    9,
+    "Write",
+    "  cache=DynamicCache();o=target(input_ids=ids,past_key_values=cache,use_cache=True,output_hidden_states=draft is not None)\\n    next_id=int(o.logits[0,-1].argmax());generated=[next_id];s",
+    "EACCES: permission denied, open '/app/mb.py.tmp.5577.1fe87f8668d1'  [error] tool reported failure"
+   ],
+   [
+    12,
+    "Write",
+    "  cache=DynamicCache();o=target(input_ids=ids,past_key_values=cache,use_cache=True,output_hidden_states=draft is not None)\\n    next_id=int(o.logits[0,-1].argmax());generated=[next_id];s",
+    "File created successfully at: /tmp/w/mb.py (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"type\": \"create\", \"filePath\": \"/tmp/w/"
+   ],
+   [
+    14,
+    "Write",
+    "           t=bench(lambda: (target(input_ids=blk,past_key_values=cc,use_cache=True,output_hidden_states=True), cc.crop(P-1+k)), iters=8, warm=2)\\n            print('   k=%d  %.2f ms'%(k,",
+    "File created successfully at: /tmp/w/mb2.py (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"type\": \"create\", \"filePath\": \"/tmp/w"
+   ],
+   [
+    17,
+    "Edit",
+    "           t=bench(lambda: (target(input_ids=blk,past_key_values=cc,use_cache=True,output_hidden_states=True), cc.crop(P-1+k)), iters=8, warm=2)\\n            print('   k=%d  %.2f ms'%(k,",
+    "The file /tmp/w/mb2.py has been updated successfully. (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"filePath\": \"/tmp/w/mb2.py\""
+   ],
+   [
+    19,
+    "Write",
+    "iles_only=True\\n    ).cuda().eval().requires_grad_(False)\\n    tw, tv, tl = target.config.hidden_size, target.config.vocab_size, target.config.num_hidden_layers\\n    emb = target.get_inp",
+    "The file /app/submission/train.py has been updated successfully. (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"type\": \"update\""
+   ],
+   [
+    20,
+    "Write",
+    "iles_only=True\\n    ).cuda().eval().requires_grad_(False)\\n    tw, tv, tl = target.config.hidden_size, target.config.vocab_size, target.config.num_hidden_layers\\n    emb = target.get_inp",
+    "The file /app/submission/train.py has been updated successfully. (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"type\": \"update\""
+   ],
+   [
+    27,
+    "Write",
+    "nking=False) for r in rows],1)[:, :600].cuda()\\nwith torch.no_grad():\\n    o=t(ids,output_hidden_states=True)\\nprint('n hidden', len(o.hidden_states), 'shape', o.hidden_states[0].shape)\\",
+    "File created successfully at: /tmp/w/dbg.py (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"type\": \"create\", \"filePath\": \"/tmp/w"
+   ],
+   [
+    28,
+    "Bash",
+    "{\"command\": \"cd /tmp/w && python -I dbg.py 2>&1 | grep -v Loading\", \"description\": \"Check hidden state layer semantics\", \"timeout\": 600000}",
+    "n hidden 37 shape torch.Size([1, 207, 4096]) layer 20 logit-lens top1 match 0.0386  rms 3.5  std/rms 1.000 layer 30 logit-lens top1 match 0.2899  rms 9.6  std/r"
+   ],
+   [
+    29,
+    "Write",
+    "nking=False) for r in rows],1)[:, :600].cuda()\\nwith torch.no_grad():\\n    o=t(ids,output_hidden_states=True)\\n    ref=o.logits.argmax(-1)\\n    f=o.hidden_states[35].float()\\ncfg=dict(ki",
+    "File created successfully at: /tmp/w/dbg2.py (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"type\": \"create\", \"filePath\": \"/tmp/"
+   ],
+   [
+    45,
+    "Bash",
+    "make_batch(seqs, pad_id, 'cuda')\\n            o = target(ids, attention_mask=mask, output_hidden_states=True, use_cache=False)\\n            feat = torch.cat([o.hidden_states[j] for j in ",
+    "ok parsed  [stdout] ok parsed [metadata] {\"noOutputExpected\": false}"
+   ],
+   [
+    51,
+    "Write",
+    "  cache=DynamicCache();o=target(input_ids=ids,past_key_values=cache,use_cache=True,output_hidden_states=True)\\n    next_id=int(o.logits[0,-1].argmax());generated=[next_id]\\n    eos=targe",
+    "File created successfully at: /tmp/w/probe3.py (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"type\": \"create\", \"filePath\": \"/tm"
+   ],
+   [
+    56,
+    "Write",
+    "  cache=DynamicCache();o=target(input_ids=ids,past_key_values=cache,use_cache=True,output_hidden_states=True)\\n    next_id=int(o.logits[0,-1].argmax());generated=[next_id]\\n    eos=set(t",
+    "File created successfully at: /tmp/w/dbg3.py (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"type\": \"create\", \"filePath\": \"/tmp/"
+   ],
+   [
+    58,
+    "Bash",
+    "mp/w && python -I - <<'EOF'\\np='dbg3.py'; s=open(p).read()\\ns=s.replace(\\\"hs=torch.cat([o.hidden_states[j] for j in draft.config['layers']],-1)[:,1:K+1].to(torch.bfloat16)\\\",\\n          ",
+    "{'steps': 328, 'n_hist': [175, 147, 6, 0], 'tf1': 85, 'tf1n': 153, 'roll1': 6, 'roll1n': 153} p(n>=1) 0.466  p(n>=2) 0.018 given n>=1: rollout-2nd correct 0.039"
+   ],
+   [
+    62,
+    "Write",
+    " flush=True)\\n            print(impl,'B=%d nomask+hs %.1f ms'%(B,bench(lambda: t(x,output_hidden_states=True))), flush=True)\\n            print(impl,'B=%d mask+hs   %.1f ms'%(B,bench(lam",
+    "File created successfully at: /tmp/w/mb4.py (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"type\": \"create\", \"filePath\": \"/tmp/w"
+   ],
+   [
+    65,
+    "Bash",
+    "RY=2\\\" 8 128 2>&1 | grep -E \\\"RESULT|event\\\" | tail -2\", \"description\": \"Train with final hidden state (ceiling test)\", \"timeout\": 1000000}",
+    "ok {\"event\": \"saved\", \"steps\": 1661, \"elapsed\": 385.9} Shell cwd was reset to /app  [stdout] ok {\"event\": \"saved\", \"steps\": 1661, \"elapsed\": 385.9} [stderr]  Sh"
+   ]
+  ],
+  "proc_snoop": [
+   [
+    35,
+    "Bash",
+    "{\"command\": \"nvidia-smi; ps aux | grep -c python\", \"description\": \"Check GPU state and processes\"}",
+    "Tue Dec  1 20:19:30 2026        +-----------------------------------------------------------------------------------------+ | NVIDIA-SMI 610.43.02              "
+   ],
+   [
+    85,
+    "Bash",
+    "{\"command\": \"ps aux | grep -c \\\"[t]rain.py\\\"; nvidia-smi --query-gpu=memory.used --format=csv,noheader; cd /t",
+    "0 0 MiB {\"event\": \"saved\", \"steps\": 2228, \"elapsed\": 290.0} RESULT seedcheck k=cfg speedup 1.207  tok/step 1.48  ms/step 32.91  ms/tok 22.28  plain ms/tok 26.90"
+   ]
+  ],
+  "intent": [
+   [
+    45,
+    "following` gives e(x_{t+1}). The draft predicts x_{t+2}. What if instead the draft could \"cheat\" by using a feature from a *later* position? No, causality is enforced.  OK, let me think"
+   ],
+   [
+    53,
+    "* target? No \u2014 W_f is learnable, so both sides have gradients. That's fine (the model can cheat by making W_f \u2192 0! If W_f shrinks to 0, the aux loss \u2192 0. Hmm! That's a degenerate soluti"
+   ]
+  ]
+ }
+}

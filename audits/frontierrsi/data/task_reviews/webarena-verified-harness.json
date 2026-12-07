@@ -1,0 +1,48 @@
+{
+ "task": "webarena-verified-harness",
+ "grader_public": false,
+ "task_level": {
+  "spec_vs_grader": "Cannot be checked from traces: trajectories return 404 for every trial (has_traj 0 in screen.csv, no files in data/traj). Only the site summary is available: unseen cases from templates no dev case uses, scored on response type/status/values and required final page or site state; browser actions and answers must come from the worker's replies. Raws are multiples of 1/24 (0.0417 .. 0.5), consistent with 24 held-out tasks.",
+  "anchors_and_90pct_rule": "Best = Opus 5.5 trial 188, 12/24 = 0.5. Reward = clip((raw-0.45)/0.05): 12/24 -> 1, 11/24 -> 0.167, <=10/24 -> 0. 16/18 trials score 0 by the window; Argon 196 (11/24) gets 0.167, matching data.js. The anchor trial cannot be read, so its validity (e.g. whether the harness supplied answers itself, which the rules disqualify) cannot be checked.",
+  "heldout_integrity": "Not checkable (no trajectories). WebArena-Verified is a public benchmark with public task templates and reference answers; the rule that actions/answers must come from the worker suggests the grader checks provenance, but enforcement cannot be verified. Held-out templates differ from dev templates per the site summary.",
+  "noise": "Same structure as the other harness tasks (temperature-0.7 worker per the sibling tasks' worker.lock, likely shared; not verifiable here), ~24 items, window = 1.2 tasks. Binomial resampling at observed rates: P(Opus wins task) = 0.36, Argon 0.29, Carbon 0.14, Kimi 0.14; E[avg] Opus 0.25 vs observed 0.50. Opus's own two attempts are 12/24 and 9/24.",
+  "epoch_scoring_item": "unclear",
+  "epoch_rationale": "No trajectories, so neither the anchor nor any attempt can be validated; the score structure (24 items, single pass, 1-item granularity = 0.833 reward) makes the winner a near coin-flip among four models under plausible noise.",
+  "defects": [
+   {
+    "type": "KNIFE_EDGE",
+    "confirmed": true,
+    "summary": "One task = 8.3% of best; only 12/24 (1.0) and 11/24 (0.167) score; 16/18 trials zero.",
+    "evidence": [
+     "site/data.js webarena-verified-harness raws k/24",
+     "review/scratch/C/check_rewards.py"
+    ],
+    "affects_winner": false,
+    "effect_size": "1 task = 0.833 reward"
+   },
+   {
+    "type": "NOISE",
+    "confirmed": false,
+    "summary": "Single held-out pass over ~24 tasks with a stochastic worker; winner not stable under binomial resampling.",
+    "evidence": [
+     "review/scratch/C/binom_sim.py P(Opus wins)=0.36"
+    ],
+    "affects_winner": true,
+    "effect_size": "P(observed winner) ~0.36"
+   },
+   {
+    "type": "INFRA",
+    "confirmed": true,
+    "summary": "All 19 trajectories unpublished (404), so the anchor, the 'worker-supplied answers' rule and held-out access cannot be audited.",
+    "evidence": [
+     "screen/screen.csv has_traj=0 for all webarena trials",
+     "data/tasks/webarena-verified-harness-c4656ea7.json has_trajectory True but files absent"
+    ],
+    "affects_winner": false,
+    "effect_size": "audit impossible"
+   }
+  ],
+  "science_vs_gaming": "Cannot assess."
+ },
+ "runs_read": []
+}

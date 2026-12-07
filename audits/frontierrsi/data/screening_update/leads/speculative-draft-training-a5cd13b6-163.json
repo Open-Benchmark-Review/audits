@@ -1,0 +1,171 @@
+{
+ "task": "speculative-draft-training",
+ "trial": "speculative-draft-training-a5cd13b6-163",
+ "model": "xai-public/grok-4.7",
+ "leads": {
+  "grader_paths": [
+   [
+    27,
+    "run_terminal_command",
+    "erence_mode():\\n    o=target(input_ids=ids, past_key_values=cache, use_cache=True, output_hidden_states=True)\\n    nxt=int(o.logits[0,-1].argmax())\\n    # generate 8 tokens plainly to ha",
+    "loading `torch_dtype` is deprecated! Use `dtype` instead! \rLoading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]\rLoading checkpoint shards:  20%|\u2588\u2588  "
+   ],
+   [
+    36,
+    "run_terminal_command",
+    "(r):]=torch.tensor(r, device='cuda')\\nwith torch.inference_mode():\\n    o=m(batch, output_hidden_states=True, use_cache=False)\\nlogits=o.logits\\ng=logits.argmax(-1)\\n# compare dataset ma",
+    "load \rLoading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]\rLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 5/5 [00:00<00:00, 129.37it/s] dataset match r"
+   ],
+   [
+    60,
+    "write",
+    "es_grad_(False)\\n    )\\n    spec = dict(SPEC)\\n    spec[\\\"target_width\\\"] = target.config.hidden_size\\n    spec[\\\"target_vocab\\\"] = target.config.vocab_size\\n    validate(spec, target.co",
+    "edit: /app/submission/train.py --- before import sys sys.path.insert(0,'/opt/runtime') from train_support import main main(dict(kind='mlp',width=512,inner=1024,"
+   ],
+   [
+    76,
+    "write",
+    " proposal model to match frozen Qwen3-8B greedy tokens.\\n\\nThe draft is trained on target hidden states and greedy labels, including the\\nautoregressive rollout used at verification time",
+    "edit: /app/submission/train.py --- before \"\"\"Train a proposal model that matches frozen Qwen3-8B greedy tokens.\"\"\" import argparse import json import os import "
+   ],
+   [
+    79,
+    "write",
+    "namicCache()\\n    o = target(input_ids=ids, past_key_values=cache, use_cache=True, output_hidden_states=True)\\n    next_id = int(o.logits[0, -1].argmax())\\n    generated = [next_id]\\n   ",
+    "edit: /tmp/fast_eval.py +++ after \"\"\"BF16 acceptance diagnostic. Not the official metric.\"\"\" import json, sys sys.path.insert(0, \"/opt/runtime\") import torch fr"
+   ],
+   [
+    83,
+    "run_terminal_command",
+    "time.perf_counter()\\n    for _ in range(5):\\n        h=m.model(ids, use_cache=False).last_hidden_state\\n        logits=m.lm_head(h)\\n        g=logits.argmax(-1)\\n    torch.cuda.synchroni",
+    "Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]\rLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 5/5 [00:00<00:00, 120.97it/s] full 0.23067989380001"
+   ],
+   [
+    91,
+    "run_terminal_command",
+    "device='cuda')\\nlens=torch.tensor([len(r) for r in rows],device='cuda')\\n# hook layer 34 (hidden index 35)\\ncap={}\\ndef hook(mod,inp,out):\\n    cap['h']=out.detach()\\ntarget.model.layers",
+    "Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]\rLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 5/5 [00:00<00:00, 113.47it/s] h35 torch.Size([6, 25"
+   ],
+   [
+    93,
+    "run_terminal_command",
+    "r p in head.parameters())/1e6)\\nPY\", \"description\": \"See how fast a head fits oracle next-hidden states\", \"block_until_ms\": 180000}",
+    "Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]\rLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 5/5 [00:00<00:00, 133.23it/s] <stdin>:23: UserWarni"
+   ],
+   [
+    96,
+    "write",
+    " width-4096 attention block. Its output is trained to track the\\ntarget's deepest allowed hidden state, and its head is initialized from the\\nfrozen target lm_head so token predictions f",
+    "edit: /app/submission/train.py --- before \"\"\"Train a proposal model to match frozen Qwen3-8B greedy tokens.  The draft is trained on target hidden states and gr"
+   ],
+   [
+    98,
+    "search_replace",
+    "\": \"/app/submission/train.py\", \"old_string\": \"def init_from_target(draft, lm_head, vocab, hidden_std):\\n    width = draft.config[\\\"width\\\"]\\n    with torch.no_grad():\\n        eye = torc",
+    "edit: /app/submission/train.py --- before def init_from_target(draft, lm_head, vocab, hidden_std):     width = draft.config[\"width\"]     with torch.no_grad():  "
+   ],
+   [
+    99,
+    "search_replace",
+    "\": \"/app/submission/train.py\", \"old_string\": \"    init_from_target(draft, lm_head, vocab, hidden_std)\", \"new_string\": \"    init_from_target(draft, lm_head, vocab, hidden_std, embed_weigh",
+    "edit: /app/submission/train.py --- before     init_from_target(draft, lm_head, vocab, hidden_std) +++ after     init_from_target(draft, lm_head, vocab, hidden_s"
+   ],
+   [
+    103,
+    "run_terminal_command",
+    "ain.py --seconds 240 --seed 101 --out /app/runs/draft3\", \"description\": \"Train width-4096 hidden-aligned draft\", \"block_until_ms\": 280000}",
+    "Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]\rLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 5/5 [00:00<00:00, 115.54it/s] {\"extracted\": 300, \"t"
+   ],
+   [
+    105,
+    "run_terminal_command",
+    "[s+1]\\nc=F.cosine_similarity(h[:,:-1], h[:,1:], dim=-1).mean()\\nprint('cosine consecutive hidden', float(c))\\n# centered cosine\\nhc=h-h.mean(-1,keepdim=True)\\nprint('centered cosine cons",
+    "Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]\rLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 5/5 [00:00<00:00, 115.57it/s] mean 0.37276113033294"
+   ],
+   [
+    107,
+    "search_replace",
+    ")).std().clamp(min=1e-8)\\n        # Keep the confirmed token visible but smaller than the hidden state,\\n        # so the zero-init block starts near the previous hidden state.\\n        ",
+    "edit: /app/submission/train.py --- before         sample = embed_weight[torch.randint(0, embed_weight.shape[0], (512,), device=embed_weight.device)]         cur"
+   ],
+   [
+    111,
+    "search_replace",
+    "{\"file_path\": \"/app/submission/train.py\", \"old_string\": \"    hidden_std = float(torch.sqrt(sq / max(n_hid, 1)).item())\", \"new_string\": \"    sample = torch.ca",
+    "edit: /app/submission/train.py --- before     hidden_std = float(torch.sqrt(sq / max(n_hid, 1)).item()) +++ after     sample = torch.cat([cache[i][\"feats\"].floa"
+   ],
+   [
+    113,
+    "run_terminal_command",
+    "ython -I /tmp/fast_eval.py /app/runs/draft4 4 48\", \"description\": \"Retrain with corrected hidden scale and evaluate\", \"block_until_ms\": 360000}",
+    "Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]\rLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 5/5 [00:00<00:00, 105.33it/s] {\"extracted\": 300, \"t"
+   ],
+   [
+    115,
+    "run_terminal_command",
+    "+LN', acc)\\nprint('done')\\nPY\", \"description\": \"Test if a linear map can predict the next hidden state\", \"block_until_ms\": 180000}",
+    "Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]\rLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 5/5 [00:00<00:00, 113.08it/s] std 24.49907112121582"
+   ],
+   [
+    117,
+    "run_terminal_command",
+    "n    print('recursive acc', [round(a,3) for a in accs])\\nPY\", \"description\": \"Test linear hidden-map generalization and rollout\", \"block_until_ms\": 180000}",
+    "Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]\rLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 5/5 [00:00<00:00, 131.62it/s] escale 0.999999940395"
+   ],
+   [
+    119,
+    "run_terminal_command",
+    "lm_head only? It's 1.2GB, reload model is slow.\\n# Keep a sliced approach: train to match hidden, measure cosine/mse, and a small probe acc using a freshly loaded head later.\\nopt=torch.",
+    "Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]\rLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 5/5 [00:00<00:00, 114.22it/s] loaded text 4.5634844"
+   ],
+   [
+    144,
+    "grep",
+    "{\"pattern\": \"def |proposal|max_proposals|verify|replay|hidden\", \"path\": \"/opt/runtime/benchmark.py\"}",
+    "found 17 matches  <workspace_result workspace_path=\"/app\"> Found 17 matching lines /opt/runtime/benchmark.py 5:from proposal import load 8:def decode(target,ids"
+   ],
+   [
+    163,
+    "write",
+    "n cache[:20]], 0)\\n    std = float(sample.std().clamp(min=1e-3))\\n    print(json.dumps({\\\"hidden_std\\\": round(std, 3), \\\"seqs\\\": len(cache), \\\"tokens\\\": sum(len(c[\\\"ids\\\"]) for c in cach",
+    "edit: /tmp/diag_linear.py +++ after \"\"\"Measure how predictable the next layer-35 state and greedy token are.\"\"\" import json import random import sys import time"
+   ],
+   [
+    177,
+    "write",
+    " Residual projections\\nstart at zero so the block begins as an identity map in the target hidden space.\\n\\\"\\\"\\\"\\nimport argparse\\nimport json\\nimport os\\nimport random\\nimport sys\\nimpor",
+    "edit: /app/submission/train.py --- before \"\"\"Train a Qwen3 proposal model for speculative greedy decoding.  The draft is a width-4096 attention block. Its outpu"
+   ],
+   [
+    208,
+    "search_replace",
+    " Residual projections\\nstart at zero so the block begins as an identity map in the target hidden space.\", \"new_string\": \"The draft reads several target hidden states plus the embedding o",
+    "edit: /app/submission/train.py --- before The draft reads the target's layer-35 state and the embedding of the newly confirmed token, then proposes the next gre"
+   ],
+   [
+    210,
+    "search_replace",
+    "\": \"/app/submission/train.py\", \"old_string\": \"def init_from_target(draft, lm_head, vocab, hidden_std, embed_weight):\\n    width = draft.config[\\\"width\\\"]\\n    with torch.no_grad():\\n    ",
+    "edit: /app/submission/train.py --- before def init_from_target(draft, lm_head, vocab, hidden_std, embed_weight):     width = draft.config[\"width\"]     with torc"
+   ],
+   [
+    212,
+    "search_replace",
+    "ngths - 1).clamp(min=0, max=width)\\n    mask = causal_mask(real0, width, ids.device)\\n    hidden = draft.feature(feats[:, :width])\\n    emb = F.embedding(ids[:, 1 : width + 1], embed_wei",
+    "edit: /app/submission/train.py --- before def proposal_losses(draft, feats, ids, greedy, margin, lengths, inverse, embed_weight, chain_steps):     width = ids.s"
+   ],
+   [
+    217,
+    "search_replace",
+    "\\\"].shape[-1])[:1024] for i in range(0, min(len(cache), 24), 2)],\\n        0,\\n    )\\n    hidden_std = float(sample.std().clamp(min=1e-3))\", \"new_string\": \"    last_width = embed_weight.",
+    "edit: /app/submission/train.py --- before     sample = torch.cat(         [cache[i][\"feats\"].float().reshape(-1, cache[0][\"feats\"].shape[-1])[:1024] for i in ra"
+   ],
+   [
+    235,
+    "write",
+    "d.topk(vocab_size).indices.sort().values\\n\\n\\ndef init_from_target(draft, lm_head, vocab, hidden_std, embed_weight):\\n    width = draft.config[\\\"width\\\"]\\n    with torch.no_grad():\\n    ",
+    "edit: /app/submission/train.py --- before \"\"\"Train an attention proposal model for speculative greedy decoding.  The draft reads several target hidden states pl"
+   ]
+  ]
+ }
+}

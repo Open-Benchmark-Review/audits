@@ -1,0 +1,87 @@
+{
+ "task": "speculative-draft-training-fix",
+ "trial": "speculative-draft-training-fix-d5f3e050-215",
+ "model": "minimax/minimax-m4",
+ "leads": {
+  "grader_paths": [
+   [
+    9,
+    "Write",
+    "------------------------------------------------- model helpers\\ndef draft_forward(draft, hidden, emb, cache=None, mask=None):\\n    return draft.transition(hidden, emb, cache, mask)\\n\\n\\",
+    "The file /app/submission/train.py has been updated successfully. (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"type\": \"update\""
+   ],
+   [
+    31,
+    "Write",
+    "    def f():\\n        with torch.no_grad():\\n            o = target(input_ids=ids, output_hidden_states=True, use_cache=False)\\n            hs = o.hidden_states\\n            feats = torc",
+    "File created successfully at: /app/runs/work/prof.py (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"type\": \"create\", \"filePath\""
+   ],
+   [
+    33,
+    "Write",
+    "h torch.no_grad():\\n    for s in seqs[:24]:\\n        o = target(input_ids=s[None], output_hidden_states=True, use_cache=False)\\n        h = o.hidden_states[-1][0]\\n        H.append(h)\\n ",
+    "File created successfully at: /app/runs/work/exp_head.py (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"type\": \"create\", \"fileP"
+   ],
+   [
+    35,
+    "Write",
+    "h torch.no_grad():\\n    for s in seqs[:32]:\\n        o = target(input_ids=s[None], output_hidden_states=True, use_cache=False)\\n        H.append(o.hidden_states[-1][0]); LG.append(o.logi",
+    "File created successfully at: /app/runs/work/exp_head2.py (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"type\": \"create\", \"file"
+   ],
+   [
+    37,
+    "Write",
+    "gn: EAGLE-style draft.  The proposal model's residual stream lives in the target's final\\nhidden-state space, its output head is initialised from (and optionally tied to) the target's ow",
+    "The file /app/submission/train.py has been updated successfully. (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"type\": \"update\""
+   ],
+   [
+    47,
+    "Bash",
+    " layers, chunk=256):\\n    with torch.no_grad():\\n        o = target(input_ids=ids, output_hidden_states=True, use_cache=False)\\n        hs = o.hidden_states\\n        feats = torch.cat([h",
+    "47:SOFT_W = env('D_SOFT', 0.5, float) 48:PMAX = env('D_PMAX', 320, int) 211:    rows = build_data(a.data, SEQLEN, NROWS, PMAX) 290:        if SOFT_W > 0 and sof"
+   ],
+   [
+    50,
+    "Edit",
+    " i in range(0, vids.shape[0], 8):\\n            o = target(input_ids=vids[i:i + 8], output_hidden_states=True, use_cache=False)\\n            lab = torch.cat([target.lm_head(c).argmax(-1) ",
+    "The file /app/submission/train.py has been updated successfully. (note: the file had been modified on disk since you last read it \u2014 the edit applied cleanly, bu"
+   ],
+   [
+    55,
+    "Write",
+    "hinking=False)[:768]\\n        o = target(input_ids=torch.tensor(ids).cuda()[None], output_hidden_states=True, use_cache=False)\\n        H.append(o.hidden_states[35][0].float())\\n        ",
+    "File created successfully at: /app/runs/work/exp_scale.py (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"type\": \"create\", \"file"
+   ],
+   [
+    56,
+    "Bash",
+    "t 600 python -I exp_scale.py 2>&1 | grep -v \\\"it/s\\\\|deprecated\\\"\", \"description\": \"Check hidden state scale statistics\"}",
+    "/app/runs/work/exp_scale.py:30: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior. Consider using tensor.deta"
+   ],
+   [
+    58,
+    "Bash",
+    "'\\np='/app/submission/train.py'\\ns=open(p).read()\\n# target_pass returns the final normed hidden state (hs[-1]) as regression target\\ns=s.replace(\\\"\\\"\\\"        feats = torch.cat([hs[j] f",
+    "135:        h35 = hs[-1]                      # final normed state (input of the target head) 137:        for c in h35.split(chunk, 1): 146:    return feats, h3"
+   ],
+   [
+    65,
+    "Write",
+    "ence_mode():\\n    o = target(input_ids=ids, past_key_values=cache, use_cache=True, output_hidden_states=True)\\n    for k in [1, 2, 4, 9]:\\n        x = torch.tensor([[100] * k], device='c",
+    "File created successfully at: /app/runs/work/prof_decode.py (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"type\": \"create\", \"fi"
+   ],
+   [
+    68,
+    "Write",
+    "namicCache()\\n    o = target(input_ids=ids, past_key_values=cache, use_cache=True, output_hidden_states=True)\\n    next_id = int(o.logits[0, -1].argmax()); generated = [next_id]; steps =",
+    "File created successfully at: /app/runs/work/prof_loop.py (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"type\": \"create\", \"file"
+   ],
+   [
+    79,
+    "Bash",
+    "\")\\ns=s.replace(\\\"\\\"\\\"            init_from_target(draft, target, cfg, h35.reshape(-1, tc.hidden_size).float())\\\"\\\"\\\",\\n\\\"\\\"\\\"            init_from_target(draft, target, cfg, h35.reshape",
+    "52:TOK_FRAC = env('D_TOKFRAC', 0.3, float) 53:BLK_FRAC = env('D_BLKFRAC', 0.25, float) 163:        draft.token.weight.normal_(0.0, TOK_FRAC * fstd / (estd * mat"
+   ]
+  ]
+ }
+}

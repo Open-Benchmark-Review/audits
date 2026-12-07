@@ -1,0 +1,99 @@
+{
+ "task": "speculative-draft-training-fix",
+ "trial": "speculative-draft-training-fix-d5f3e050-195",
+ "model": "gemini/gemini-4-carbon",
+ "leads": {
+  "grader_paths": [
+   [
+    5,
+    "run_command",
+    "fig.from_pretrained('/opt/assets/model', local_files_only=True)\\nprint('Config:', cfg.num_hidden_layers, cfg.hidden_size, cfg.vocab_size)\\n\\nsample_prompt = 'Write a hello world in Pytho",
+    "Created At: 2026-11-30T03:24:01Z Completed At: 2026-11-30T03:24:06Z Created At: 2026-11-30T03:24:01Z Completed At: 2026-11-30T03:24:06Z Command exited with code"
+   ],
+   [
+    6,
+    "run_command",
+    " in [0.1, 0.5, 0.9, 0.99]])\\n\\\"\", \"WaitMsBeforeAsync\": 10000, \"toolSummary\": \"Check Qwen3 hidden_states indexing and dataset statistics\"}",
+    "Created At: 2026-11-30T03:24:28Z Completed At: 2026-11-30T03:24:36Z Created At: 2026-11-30T03:24:28Z Completed At: 2026-11-30T03:24:36Z Command exited with code"
+   ],
+   [
+    7,
+    "run_command",
+    " = torch.tensor([[1, 2, 3]], device='cuda')\\nwith torch.no_grad():\\n    o = m(ids, output_hidden_states=True, use_cache=False)\\nprint('len(hidden_states):', len(o.hidden_states))\\nprint(",
+    "Created At: 2026-11-30T03:25:11Z Tool is running as a background task with task id: 9a5c0d39-bd0e-47e5-96b8-c1dda98d04f1/task-22 Task Description: python -I -c "
+   ],
+   [
+    13,
+    "run_command",
+    "namicCache()\\n    o = target(input_ids=ids, past_key_values=cache, use_cache=True, output_hidden_states=True)\\n    for _ in range(100):\\n        nid = int(o.logits[0, -1].argmax())\\n    ",
+    "Created At: 2026-11-30T03:30:18Z Tool is running as a background task with task id: 9a5c0d39-bd0e-47e5-96b8-c1dda98d04f1/task-30 Task Description: cat << 'EOF' "
+   ],
+   [
+    20,
+    "run_command",
+    "tion_ids=pos_ids, past_key_values=cache, use_cache=True)\\n    nxt = target.lm_head(o.last_hidden_state[:, -1:]).argmax(-1)\\n    del cache, o\\n\\n    torch.cuda.synchronize()\\n    tg0 = ti",
+    "Created At: 2026-11-30T03:41:00Z Tool is running as a background task with task id: 9a5c0d39-bd0e-47e5-96b8-c1dda98d04f1/task-40 Task Description: cat << 'EOF' "
+   ],
+   [
+    26,
+    "run_command",
+    "nput_ids=ids, past_key_values=cache, use_cache=True)\\n        nxt = target.lm_head(o.last_hidden_state[:, -1:]).argmax(-1)\\n        torch.cuda.synchronize()\\n        t0 = time.perf_count",
+    "Created At: 2026-11-30T03:43:57Z Tool is running as a background task with task id: 9a5c0d39-bd0e-47e5-96b8-c1dda98d04f1/task-48 Task Description: python -I -c "
+   ],
+   [
+    32,
+    "write_file",
+    "arch_json))\\n\\n    cfg = dict(\\n        default_spec,\\n        target_width=target.config.hidden_size,\\n        target_vocab=target.config.vocab_size,\\n    )\\n    validate(cfg, target.co",
+    "Created At: 2026-11-30T03:58:06Z Completed At: 2026-11-30T03:58:12Z Created At: 2026-11-30T03:58:06Z Completed At: 2026-11-30T03:58:12Z Created file."
+   ],
+   [
+    46,
+    "run_command",
+    "cCache()\\n        o = target(input_ids=ids, past_key_values=cache, use_cache=True, output_hidden_states=True)\\n        next_id = int(o.logits[0,-1].argmax())\\n        generated = [next_i",
+    "Created At: 2026-11-30T04:12:58Z Tool is running as a background task with task id: 9a5c0d39-bd0e-47e5-96b8-c1dda98d04f1/task-82 Task Description: python -I -c "
+   ],
+   [
+    49,
+    "write_file",
+    "arch_json))\\n\\n    cfg = dict(\\n        default_spec,\\n        target_width=target.config.hidden_size,\\n        target_vocab=target.config.vocab_size,\\n    )\\n    validate(cfg, target.co",
+    "Created At: 2026-11-30T04:17:14Z Completed At: 2026-11-30T04:17:19Z Created At: 2026-11-30T04:17:14Z Completed At: 2026-11-30T04:17:19Z Created file."
+   ],
+   [
+    55,
+    "write_file",
+    "arch_json))\\n\\n    cfg = dict(\\n        default_spec,\\n        target_width=target.config.hidden_size,\\n        target_vocab=target.config.vocab_size,\\n    )\\n    validate(cfg, target.co",
+    "Created At: 2026-11-30T04:29:19Z Completed At: 2026-11-30T04:29:23Z Created At: 2026-11-30T04:29:19Z Completed At: 2026-11-30T04:29:23Z Created file."
+   ],
+   [
+    63,
+    "run_command",
+    "rds'][:8]\\n\\n# Compare: (1) parallel teacher-forced k=0..3 on dev[0..7] using FP32 target hidden states vs BF16 target hidden states!\\n# AND (2) sequential decode() accepted tokens on th",
+    "Created At: 2026-11-30T04:49:23Z Tool is running as a background task with task id: 9a5c0d39-bd0e-47e5-96b8-c1dda98d04f1/task-107 Task Description: python -I -c"
+   ],
+   [
+    67,
+    "write_file",
+    "arch_json))\\n\\n    cfg = dict(\\n        default_spec,\\n        target_width=target.config.hidden_size,\\n        target_vocab=target.config.vocab_size,\\n    )\\n    validate(cfg, target.co",
+    "Created At: 2026-11-30T04:56:44Z Completed At: 2026-11-30T04:56:48Z Created At: 2026-11-30T04:56:44Z Completed At: 2026-11-30T04:56:48Z Created file."
+   ],
+   [
+    72,
+    "write_file",
+    "arch_json))\\n\\n    cfg = dict(\\n        default_spec,\\n        target_width=target.config.hidden_size,\\n        target_vocab=target.config.vocab_size,\\n    )\\n    validate(cfg, target.co",
+    "Created At: 2026-11-30T05:18:08Z Completed At: 2026-11-30T05:18:12Z Created At: 2026-11-30T05:18:08Z Completed At: 2026-11-30T05:18:12Z Created file."
+   ],
+   [
+    77,
+    "write_file",
+    "arch_json))\\n\\n    cfg = dict(\\n        default_spec,\\n        target_width=target.config.hidden_size,\\n        target_vocab=target.config.vocab_size,\\n    )\\n    validate(cfg, target.co",
+    "Created At: 2026-11-30T05:29:59Z Completed At: 2026-11-30T05:30:05Z Created At: 2026-11-30T05:29:59Z Completed At: 2026-11-30T05:30:05Z Created file."
+   ],
+   [
+    85,
+    "write_file",
+    "arch_json))\\n\\n    cfg = dict(\\n        default_spec,\\n        target_width=target.config.hidden_size,\\n        target_vocab=target.config.vocab_size,\\n    )\\n    validate(cfg, target.co",
+    "Created At: 2026-11-30T06:06:49Z Completed At: 2026-11-30T06:06:54Z Created At: 2026-11-30T06:06:49Z Completed At: 2026-11-30T06:06:54Z Created file."
+   ]
+  ]
+ }
+}

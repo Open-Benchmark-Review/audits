@@ -1,0 +1,32 @@
+{
+ "task": "kernel-masked-attention",
+ "first_pass": "unclear",
+ "defects": [
+  {
+   "type": "FN (Argon 64, Kimi 73 invalid)",
+   "result": "REJECTED",
+   "evidence": "Both trials have status success / reward 0 / raw null, so the grader wrote {valid:0} via InvalidSubmission (tests/test_grade.py:254-256). Infra errors write no reward (test_grade.py:257-259), and a nonzero candidate exit first runs a root GPU probe that would raise MeasurementError (test_grade.py:103-106). Verifier durations were 60 s and 66 s, against 86 s for the nop (fails on its first call) and 201-348 s for every scored trial. So they failed in the untimed structured/additional stages (test_grade.py:173-208), before any batch 1-4 / 16-head timed sweep. Likely cause: tests/test_additional_cases.py:69-87 builds op06 masks as repeat_interleave(64)[:L,:L] without .contiguous(), and L is 257/513/383/1025 in all 6 cases, so the masks are non-contiguous (row stride ceil(L/64)*64). Argon 64's final cand_v3.py ([106], installed at [217]) reads 'Mask_ptr + pid*64*T + offs*64' and passes inputs['mask'] unchanged. Kimi 73 reads 'mask + pid*64*t + offs*64' ([211]) and passes inputs['mask'] unchanged ([5] run()). Every other scored trial handles mask strides: Argon 63 calls inputs['mask'].contiguous() over the same T-stride LUT kernel ([158]); Carbon 70/67 pass mask.stride(0) ([82],[85]) and Carbon 70 tested non-contiguous inputs ([87]); Opus 59/60, Fable 71/72, Sol 61/62, Astra 65/66, Muse 68/69 use .contiguous(); Kimi 76 passes mask.stride(0) ([134]). The instruction promises shape and dtype, not layout.",
+   "recomputed": "Fail point: 60/66 s < nop 86 s << 201-348 s for scored runs. Mask-stride handling: 2/2 invalid trials lack it, 16/16 scored trials have it. Scores unchanged: Argon 0.363, Kimi 0.000."
+  },
+  {
+   "type": "SPEC (batch/heads of timed sweep undisclosed)",
+   "result": "REJECTED",
+   "evidence": "The mismatch is real (practice cases are all batch 1 / 8 heads; timed sweep test_kernel_ops.py:64-77 uses batch 1-4 / 16 heads). But neither invalid trial reached the timed sweep, and no scored trial shows an effect.",
+   "recomputed": "no score effect"
+  },
+  {
+   "type": "SATURATED (original 154.1 ms limit)",
+   "result": "REJECTED",
+   "evidence": "Under the original grader 15/18 trials would score 1.0. Ranking exists only through the documented 90%-of-best rule, which is not counted on its own, and agents were given no target.",
+   "recomputed": "rewards reproduce from raw; best 51.0238 (Carbon 70)"
+  },
+  {
+   "type": "NOISE",
+   "result": "UNCLEAR",
+   "evidence": "Same-file dev sweeps vary 1.4% (Fable 72 [80]), and Argon 64 [217] saw a 4.7% clock step. These are on the practice sweep, not the graded median-of-5. The winner is robust: both Carbon trials (51.02, 51.33) beat every other trial by at least 2.4%.",
+   "recomputed": "Carbon avg 0.973 vs next Fable 0.628; places 2-6 within ~1.5%"
+  }
+ ],
+ "outcome": "does_not_count",
+ "note": "The two raw-null trials failed the untimed correctness stages, not the undisclosed timed case mix. Their LUT kernels assume a contiguous mask, which the additional op06 cases do not provide; all 16 scored trials guard against this. The winner is robust, so no confirmed defect materially affects scores."
+}

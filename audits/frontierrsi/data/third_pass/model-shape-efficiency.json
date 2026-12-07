@@ -1,0 +1,18 @@
+{
+ "task": "model-shape-efficiency",
+ "verdict": "CONFIRMED",
+ "decisive_evidence": [
+  "Run lists: Sol -416 and Astra -419 have status 'failed' with no raw; benchmark-wide only 3 trials are 'failed', while all 10 grader-invalid trials (gate or candidate failures) across 8 tasks are status 'success' with raw null, including language-model-optimizer Grok (same research-grader family and runtime: /opt/runtime, candidate.py, restricted interface).",
+  "Public same-family grader: candidate crashes, timeouts and memory caps raise Invalid (language-model-optimizer/tests/grade.py:85,90,103), research gates raise ValueError mapped to Invalid (research_grade.py:16-18; grade.py:139), and an Invalid still writes reward.json {valid:0} (grade.py:298-304). Only Infrastructure or an uncaught exception leaves no reward, which makes run_verifier.sh:10 raise 'No completed grading reward; inspect infrastructure_error.json'. The sibling docstring (post-training grade.py:19-20, 178-180) calls this 'a verifier error (retryable), not a score of 0'; both trials show attempts 1/1, so they were scored 0 without a retry.",
+  "Timing: verifiers stopped at 3737 s and 3774 s, against 7468-7914 s for all 16 completed trials (about 3730-3960 s per seed). So at least one full 1,800-s candidate training finished inside its deadline (a deadline or crash there would have been an Invalid at about 1,800 s), and the stop came at about the end of the first seed.",
+  "Work meets the stated requirements on all trace evidence: 416 width 112/heads 2/channels 16/inner 16384, 9.33M params, 0.93 GiB, dev losses 5.21 vs baseline about 6.4 [604],[608]; 419 width 96/heads 2/channels 8/inner 2048, 5.23M params, 0.29 GiB, loss 5.459 vs 6.369 [536]; no errors, OOMs or non-finite outputs in either trace for the final configs."
+ ],
+ "refutation_attempts": [
+  "Could a candidate cause 'failed'? In the public family, OOM in the worker = nonzero exit = Invalid, worker OOM is a RuntimeError subclass = Invalid, timeout = Invalid, gate = ValueError = Invalid; all of these give 'success'. Only an uncaught non-mapped exception (e.g., KeyError, ZeroDivisionError) or an Infrastructure raise gives 'failed', and either is a grader or infra failure by the benchmark's own convention.",
+  "Both failures fall at the same phase (end of seed 1), which points to a deterministic trigger rather than random infra loss. It could be a candidate property that trips an unhandled path in the private grader. That would still be a grader failure, not a stated-requirement violation.",
+  "Fragility: none found. The configs are like passing ones (419 shares width 96/channels 8 with passing Astra -420; heads 2 with passing anchor -418; inner 16384 with Fable -424). Losses are 0.9 nats under the baseline against a +0.05 gate.",
+  "Concurrent trials (Sol -418, Opus -415, Opus -417) were grading at the same time as -416 and completed.",
+  "Effect size: at dev raw, Sol 0.500 -> 0.695 and Astra 0.294 -> 0.695 (a near tie for first). With a +4% container penalty on both, Sol 0.503 and Astra 0.511, so Astra moves by more than 0.2 either way."
+ ],
+ "note": "Lowest-confidence confirmation of the four. The grader is not public, so the exact failure cause is unknown. However, the benchmark's own outcome data separates candidate failures ('success', raw null) from verifier errors ('failed'), and the same-family public grader routes every candidate-caused failure to the former. The two trials were therefore not scored by the grader; they were coerced to 0 without the retry the authors' convention prescribes. The work passed every stated check that can be observed."
+}

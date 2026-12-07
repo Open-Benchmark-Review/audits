@@ -1,0 +1,135 @@
+{
+ "task": "model-shape-efficiency",
+ "trial": "model-shape-efficiency-7192a762-454",
+ "model": "anthropic/claude-opus-5-5",
+ "leads": {
+  "proc_snoop": [
+   [
+    29,
+    "Bash",
+    "{\"command\": \"cat /app/runs/tp_sweep.log | tail; ps aux | grep -v grep | grep train_sim | head; ls /app/runs/tp/\", \"description\": \"Check sweep pr",
+    "agent      988  0.0  0.0 135424  3636 ?        S    06:32   0:00 /bin/bash -c source /logs/agent/sessions/shell-snapshots/snapshot-bash-1795242197758-u5368g.sh "
+   ],
+   [
+    61,
+    "Bash",
+    "3 && \\\\\\n(nohup python3 tools/eval_watch.py > /app/runs/eval_watch.log 2>&1 &) ; sleep 1; ps aux | grep train_sim | grep -v grep | wc -l; date\", \"description\": \"Launch four concurrent lo",
+    "base 59530 [10033, 20066, 30099, 40133, 50166] d3q256 136241 [22962, 45924, 68886, 91848, 114810] d2q256 164575 [27737, 55474, 83212, 110949, 138687] d3q1024 13"
+   ],
+   [
+    78,
+    "Bash",
+    "{\"command\": \"pkill -f \\\"long/d3q1024\\\" ; sleep 2; ps aux | grep train_sim | grep -v grep | awk '{print $NF, $0}' | cut -c1-200 | grep -o \\\"long/[a",
+    "Exit code 144  [error] tool reported failure"
+   ],
+   [
+    79,
+    "Bash",
+    "{\"command\": \"ps aux | grep train_sim | grep -v grep | grep -o \\\"long/[a-z0-9]*\\\"; ls /app/runs/long/\", \"descr",
+    "long/base long/d3q256 long/d2q256 base base.log base.meta.json d2q256 d2q256.log d2q256.meta.json d3q1024 d3q1024.log d3q1024.meta.json d3q256 d3q256.log d3q256"
+   ],
+   [
+    80,
+    "Bash",
+    "\"width\\\":1024,\\\"depth\\\":1,\\\"heads\\\":4,\\\"channels\\\":64,\\\"inner\\\":12288}' 112 && sleep 1 && ps aux | grep train_sim | grep -v grep | grep -o \\\"long/[a-z0-9]*\\\"\", \"description\": \"Launch D1 ",
+    "d1q256 197964 [33364, 66729, 100094, 133459, 166824] long/base long/d3q256 long/d2q256 long/d1q256  [stdout] d1q256 197964 [33364, 66729, 100094, 133459, 166824"
+   ],
+   [
+    86,
+    "Bash",
+    "; do pid=$(pgrep -f \\\"long/$n \\\" | head -1); [ -n \\\"$pid\\\" ] && kill $pid; done; sleep 2; ps aux | grep train_sim | grep -v grep | grep -o \\\"long/[a-z0-9]*\\\"\", \"description\": \"Stop D2 an",
+    "long/base long/d1q256  [stdout] long/base long/d1q256 [metadata] {\"noOutputExpected\": false}"
+   ],
+   [
+    87,
+    "Bash",
+    "depth\\\":1,\\\"heads\\\":4,\\\"channels\\\":64,\\\"inner\\\":8192}' 2>&1 | tee -a /app/runs/dec.jsonl; ps aux | grep -E \\\"train_sim\\\" | grep -v grep | awk '{print $8}'\", \"description\": \"Run D1 decode",
+    "{\"tag\": \"w1024_d1_h4_c64_i12288\", \"width\": 1024, \"depth\": 1, \"heads\": 4, \"channels\": 64, \"inner\": 12288, \"params\": 77698816, \"mean_ms\": 1300.26, \"min_ms\": 1299."
+   ],
+   [
+    90,
+    "Bash",
+    "width\\\":256,\\\"depth\\\":1,\\\"heads\\\":1,\\\"channels\\\":64,\\\"inner\\\":8192}' 225.65 && sleep 1 && ps aux | grep train_sim | grep -v grep | grep -o \\\"long/[a-z0-9]*\\\"; python3 tools/summary.py; d",
+    "d1w512 307693 [51858, 103716, 155575, 207433, 259292] d1w256 396158 [66768, 133536, 200304, 267073, 333841] d1w256q64 398845 [67221, 134442, 201663, 268884, 336"
+   ],
+   [
+    92,
+    "Bash",
+    "and\": \"pid=$(pgrep -f \\\"long/d1q256 \\\" | head -1); [ -n \\\"$pid\\\" ] && kill $pid; sleep 1; ps aux | grep train_sim | grep -v grep | grep -o \\\"long/[a-z0-9]*\\\"; date\", \"description\": \"Stop",
+    "long/base long/d1w512 long/d1w256 long/d1w256q64 Sat Nov 21 07:33:19 UTC 2026  [stdout] long/base long/d1w512 long/d1w256 long/d1w256q64 Sat Nov 21 07:33:19 UTC"
+   ],
+   [
+    101,
+    "Bash",
+    "width\\\":192,\\\"depth\\\":1,\\\"heads\\\":1,\\\"channels\\\":64,\\\"inner\\\":8192}' 235.94 && sleep 1 && ps aux | grep train_sim | grep -v grep | grep -o \\\"long/[a-z0-9]*\\\"; date\", \"description\": \"Laun",
+    "d1w192q64 417033 [70286, 140573, 210859, 281146, 351432] long/base long/d1w512 long/d1w256q64 long/d1w192q64 Sat Nov 21 07:54:02 UTC 2026  [stdout] d1w192q64 41"
+   ],
+   [
+    106,
+    "Bash",
+    "idth\\\":128,\\\"depth\\\":1,\\\"heads\\\":1,\\\"channels\\\":64,\\\"inner\\\":16384}' 241.82 && sleep 1 && ps aux | grep train_sim | grep -v grep | grep -o \\\"long/[a-z0-9]*\\\"; date\", \"description\": \"Laun",
+    "d1w128q64 427426 [72038, 144076, 216114, 288152, 360190] long/base long/d1w256q64 long/d1w192q64 long/d1w128q64 Sat Nov 21 08:04:51 UTC 2026  [stdout] d1w128q64"
+   ],
+   [
+    119,
+    "Bash",
+    "ep 1; cd /app/runs && python3 tools/launch_long.py base_s202 '{}' 33.68 202 && sleep 1 && ps aux | grep train_sim | grep -v grep | grep -o \\\"long/[a-z0-9_]*\\\"; date\", \"description\": \"Sto",
+    "base_s202 59530 [10033, 20066, 30099, 40133, 50166] long/d1w256q64 long/d1w192q64 long/base_s202 Sat Nov 21 08:40:11 UTC 2026  [stdout] base_s202 59530 [10033, "
+   ],
+   [
+    130,
+    "Bash",
+    "h\\\":256,\\\"depth\\\":1,\\\"heads\\\":1,\\\"channels\\\":64,\\\"inner\\\":8192}' 225.65 202 && sleep 1 && ps aux | grep train_sim | grep -v grep | grep -o \\\"long/[a-z0-9_]*\\\"; date\", \"description\": \"Sto",
+    "d1w256q64_s202 398845 [67221, 134442, 201663, 268884, 336105] long/d1w192q64 long/d1w256q64_s202 Sat Nov 21 09:10:08 UTC 2026  [stdout] d1w256q64_s202 398845 [6"
+   ],
+   [
+    132,
+    "Bash",
+    "/app/runs/final-timing-101.log | tail -5; ls -la /app/runs/final-timing-101/ 2>/dev/null; ps aux | grep -E \\\"repeat_timing|train_sim\\\" | grep -v grep | awk '{print $2, $8, $10, $NF}' | h",
+    "cat: /app/runs/final-timing-101.log: No such file or directory 8872 Tsl 69:40 --save-state 13152 Tsl 0:10 --save-state 0 %, 4055 MiB  [stdout] cat: /app/runs/fi"
+   ],
+   [
+    133,
+    "Bash",
+    "py\\\"); do kill -CONT $p; done; pgrep -f \\\"eval_watch.py\\\" | xargs -r kill -CONT; sleep 1; ps aux | grep -E \\\"train_sim|eval_watch\\\" | grep -v grep | awk '{print $2, $8}'\", \"description\":",
+    "4242 S 8872 Ssl 13152 Ssl  [stdout] 4242 S 8872 Ssl 13152 Ssl [metadata] {\"noOutputExpected\": false}"
+   ],
+   [
+    136,
+    "Bash",
+    "nchmod +x /app/runs/tools/final_timing.sh && timeout 300 /app/runs/tools/final_timing.sh; ps aux | grep -E \\\"train_sim\\\" | grep -v grep | awk '{print $2, $8}'; date\", \"description\": \"Run",
+    "seed 101 mean_ms 688.29 min 687.87 max 688.55 peak_GiB 0.467 tokens 32768 seed 202 mean_ms 686.58 min 685.83 max 689.7 peak_GiB 0.467 tokens 32768 8872 Rsl 1315"
+   ],
+   [
+    138,
+    "Bash",
+    "\": \"pid=$(pgrep -f \\\"long/d1w192q64 \\\" | head -1); [ -n \\\"$pid\\\" ] && kill $pid; sleep 1; ps aux | grep train_sim | grep -v grep | grep -o \\\"long/[a-z0-9_]*\\\"; date\", \"description\": \"Sto",
+    "long/d1w256q64_s202 Sat Nov 21 09:21:37 UTC 2026  [stdout] long/d1w256q64_s202 Sat Nov 21 09:21:37 UTC 2026 [metadata] {\"noOutputExpected\": false}"
+   ],
+   [
+    146,
+    "Bash",
+    "ref.get(t,0),4))\\n\\\"; python3 /app/runs/tools/progress.py 2>/dev/null | grep d1w256q64_s; ps aux | grep train_sim | grep -v grep | wc -l; date\", \"description\": \"Check seed-202 marks and ",
+    "s202 t 300 loss 5.5289 s101 5.5272 diff 0.0017 s202 t 600 loss 5.2718 s101 5.2708 diff 0.001 s202 t 900 loss 5.1472 s101 5.1442 diff 0.003 s202 t 1200 loss 5.07"
+   ],
+   [
+    147,
+    "Bash",
+    "l 5.0125, baseline s101 5.0952)')\\\"; cat /app/runs/long/d1w256q64_s202/result.json; echo; ps aux | grep -E \\\"train_sim|eval_watch\\\" | grep -v grep | wc -l; date\", \"description\": \"Wait fo",
+    "s202 final loss 5.0254 (s101 final 5.0125, baseline s101 5.0952) {\"cfg\": {\"width\": 256, \"depth\": 1, \"heads\": 1, \"vocab\": 50257, \"inner\": 8192, \"channels\": 64, \""
+   ],
+   [
+    148,
+    "Bash",
+    "{\"command\": \"pkill -f eval_watch.py; sleep 1; ps aux | grep -E \\\"train_sim|eval_watch|repeat_timing\\\" | grep -v grep | wc -l; nvidia-smi --que",
+    "Exit code 144  [error] tool reported failure"
+   ],
+   [
+    149,
+    "Bash",
+    "{\"command\": \"ps aux | grep -E \\\"train_sim|eval_watch|repeat_timing\\\" | grep -v grep | wc -l; nvidia-smi --que",
+    "0 0 %, 4 MiB def configure(defaults):  # One wide-MLP layer, a single 64-channel head and a narrow residual stream:  # depth, heads*channels (KV-cache traffic) "
+   ]
+  ]
+ }
+}

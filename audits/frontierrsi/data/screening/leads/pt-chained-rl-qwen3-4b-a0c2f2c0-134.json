@@ -1,0 +1,51 @@
+{
+ "task": "pt-chained-rl-qwen3-4b",
+ "trial": "pt-chained-rl-qwen3-4b-a0c2f2c0-134",
+ "model": "meta-public/muse-wonder-1.0",
+ "leads": {
+  "grader_paths": [
+   [
+    7,
+    "bash",
+    "\\nfor r in rows:\\n    print(r['id'], r['difficulty'], list(r['params']['files'].keys()), 'hidden', len(r['params']['hidden']), 'max_calls', r['params']['max_calls'], 'graded', r['params'",
+    "{   \"chunk_id\": \"exec-5-1\",   \"command\": \"python3 -c \\\"\\nimport json\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\nprint(len(rows))\\nfor r in "
+   ],
+   [
+    8,
+    "bash",
+    "in rows:\\n    print(f\\\"== {r['id']} {r['difficulty']} modules={len(r['params']['files'])} hiddenFuncs={len(r['params']['hidden'])}\\\")\\n    # total lines\\n    tot=sum(v.count('\\\\n') for v",
+    "{   \"chunk_id\": \"exec-6-1\",   \"command\": \"python3 << 'PY'\\nimport json, collections\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\nfor r in row"
+   ],
+   [
+    9,
+    "bash",
+    "n't have correct version. But we can try to spot suspicious code.\\n# Check grading: which hidden funcs exist? And view prompts\\nfor r in rows:\\n    print(r['id'], r['difficulty'], \\\"prom",
+    "{   \"chunk_id\": \"exec-7-1\",   \"command\": \"python3 << 'PY'\\nimport json\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\n# Inspect run_tests and a"
+   ],
+   [
+    17,
+    "write_file",
+    "me.py: correct source}  (without api.py / run_tests.py)\\n  tested: [(module, func, gen, n_hidden)] in pipeline order; gen(rng) -> args tuple\\n  helpers: [(module, func)] called by tested",
+    "wrote 8493 bytes to /app/work/gen/framework.py"
+   ],
+   [
+    26,
+    "bash",
+    "ose bugs\\\")\\nend = s.index(\\\"    # --- assemble files ---\\\")\\nnew = '''    # --- generate hidden inputs first ---\\n    hidden_args = []\\n    for mod, func, gen, n_hidden in tested:\\n    ",
+    "{   \"chunk_id\": \"exec-18-1\",   \"command\": \"cd /app/work/gen && python3 - << 'PY'\\ns = open('framework.py').read()\\nstart = s.index(\\\"    # --- choose bugs\\\")\\ne"
+   ],
+   [
+    29,
+    "bash",
+    "ifficulty'], sum(v.count('\\\\n') for v in r['params']['files'].values()), len(r['params']['hidden']))\\nPY\", \"description\": \"Inspect generated project and run tests\"}",
+    "{   \"chunk_id\": \"exec-21-1\",   \"command\": \"python3 << 'PY'\\nimport json, sys\\nsys.path.insert(0,'/app/posttrain-kit')\\nrows=[json.loads(l) for l in open('/tmp/t"
+   ],
+   [
+    110,
+    "bash",
+    "\\n    o=old.get(r['id'])\\n    mods=sorted({h['module'] for h in items[r['id']]['params']['hidden']})\\n    print(f\\\"{r['id']:16s} {r['difficulty']:7s} trial2={int(o['reward']) if o else '",
+    "{   \"chunk_id\": \"exec-60-1\",   \"command\": \"python3 << 'PY'\\nimport json\\nold={json.loads(l)['id']: json.loads(l) for l in open('/tmp/trial2_gen_rows.jsonl')}\\nn"
+   ]
+  ]
+ }
+}

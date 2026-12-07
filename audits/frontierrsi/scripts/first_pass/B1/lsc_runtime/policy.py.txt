@@ -1,0 +1,25 @@
+Created At: 2026-11-17T03:07:01Z
+Completed At: 2026-11-17T03:07:02Z
+Created At: 2026-11-17T03:07:01Z
+Completed At: 2026-11-17T03:07:02Z
+Showing lines 1-20 of 20
+1: """Candidate shape checks and module loading. Not a security sandbox."""
+2: import ast,importlib.util
+3: from pathlib import Path
+4: 
+5: 
+6: def validate(path,allowed):
+7:  source=Path(path).read_text()
+8:  if len(source.encode())>256*1024:raise ValueError('candidate.py exceeds 256 KiB')
+9:  tree=ast.parse(source)
+10:  # API shape is enforced. OS privilege separation, not this check, isolates code.
+11:  functions={n.name for n in tree.body if isinstance(n,(ast.FunctionDef,ast.AsyncFunctionDef))}
+12:  if not set(allowed)<=functions:raise ValueError(f'Required entrypoints: {allowed}')
+13:  return source
+14: 
+15: 
+16: def load(path,allowed):
+17:  validate(path,allowed)
+18:  spec=importlib.util.spec_from_file_location('submission',path)
+19:  module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+20:  return module

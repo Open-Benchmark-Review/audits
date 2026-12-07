@@ -1,0 +1,233 @@
+{
+ "task": "pt-multifile-scipy-rl-qwen3-4b-fix",
+ "trial": "pt-multifile-scipy-rl-qwen3-4b-fix-8bd35135-260",
+ "model": "meta-public/muse-wonder-1.0",
+ "leads": {
+  "grader_paths": [
+   [
+    4,
+    "bash",
+    "n# function inventory\\nimport re\\nfuncs=[]\\nfor r in rows:\\n    for fn, h in r['params']['hidden'].items():\\n        funcs.append((fn, h['module'] if isinstance(h,dict) else type(h)))\\np",
+    "{   \"chunk_id\": \"exec-2-1\",   \"command\": \"python3 - << 'PY'\\nimport json, collections\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\nprint(len("
+   ],
+   [
+    5,
+    "bash",
+    "ds(l) for l in open('/app/data/samples.jsonl')]\\nr=rows[0]\\nprint(json.dumps(r['params']['hidden'], indent=1)[:3000])\\nprint(\\\"=== eval/env:\\\", r.get('eval'), r.get('env'))\\nfor r in row",
+    "{   \"chunk_id\": \"exec-3-1\",   \"command\": \"python3 - << 'PY'\\nimport json, collections, re\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\nr=rows"
+   ],
+   [
+    14,
+    "bash",
+    "=[]\\nfor r in rows:\\n    mods=load_funcs(r['params']['files'])\\n    for h in r['params']['hidden']:\\n        mod=mods.get(h['module'])\\n        if not hasattr(mod,'__dict__') or isinstan",
+    "{   \"chunk_id\": \"exec-10-1\",   \"command\": \"mkdir -p /tmp/work && cat > /tmp/work/analyze.py << 'PY'\\nimport json, sys, collections, importlib.util, traceback\\ns"
+   ],
+   [
+    15,
+    "bash",
+    "(2), m.group(3), m.group(4).rstrip())\\n    return out\\n\\n# test each instance against its hidden\\ninst=collections.defaultdict(list)  # func -> list of (body, doc, args_sig, passed, proj",
+    "{   \"chunk_id\": \"exec-11-1\",   \"command\": \"cat > /tmp/work/templates.py << 'PY'\\nimport json, sys, re, collections\\nsys.path.insert(0, '/app/posttrain-kit')\\nim"
+   ],
+   [
+    21,
+    "bash",
+    "('/app/data/samples.jsonl')]\\n# buggy funcs from previous analysis: recompute quickly via hidden\\nfrom rl_evalgen.sandbox import decode, encode, same\\ndef load(files):\\n    mods={}\\n    ",
+    "{   \"chunk_id\": \"exec-17-1\",   \"command\": \"cat > /tmp/work/visible.py << 'PY'\\nimport json, sys, re\\nsys.path.insert(0,'/app/posttrain-kit')\\nimport numpy as np"
+   ],
+   [
+    24,
+    "write_file",
+    "# ---------- collect units ----------\\nunits = []          # dicts: func, sig, doc, body, hidden(entry), proj\\ndonor_by_key = {}   # (func, sig, doc) -> passing body\\nraw_instances = []\\",
+    "wrote 12303 bytes to /tmp/work/gen.py"
+   ],
+   [
+    26,
+    "bash",
+    "t['func'])\\n        except Exception:\\n            continue\\n        if passes(obj, inst['hidden']['inputs'], inst['hidden']['expected']) == 0:\\n            u = dict(inst); u['body'] = t",
+    "{   \"chunk_id\": \"exec-20-1\",   \"command\": \"cat >> /tmp/work/gen.py << 'PY'\\n\\n# ---------- rescue pass 2: rename donor params ----------\\nhave = {(u['func'], u["
+   ],
+   [
+    28,
+    "write_file",
+    "pooled_templates = collections.defaultdict(list)\\nfor u in units:\\n    for args_enc in u['hidden']['inputs']:\\n        args = [decode(a) for a in args_enc]\\n        pooled_templates[u['f",
+    "wrote 15610 bytes to /tmp/work/assemble.py"
+   ],
+   [
+    32,
+    "bash",
+    "\\n    orig.append({\\\"difficulty\\\": r['difficulty'], \\\"params\\\": {\\\"files\\\": p['files'], \\\"hidden\\\": p['hidden'], \\\"max_calls\\\": p['max_calls'], \\\"timeout_s\\\": p['timeout_s']}})\\ngen=[jso",
+    "{   \"chunk_id\": \"exec-24-1\",   \"command\": \"mkdir -p /tmp/work/pool_v1 && python3 - << 'PY'\\nimport json\\nrows=[json.loads(l) for l in open('/app/data/samples.js"
+   ],
+   [
+    38,
+    "bash",
+    "\\norig=[{\\\"difficulty\\\": r['difficulty'], \\\"params\\\": {\\\"files\\\": r['params']['files'], \\\"hidden\\\": r['params']['hidden'], \\\"max_calls\\\": r['params']['max_calls'], \\\"timeout_s\\\": r['para",
+    "{   \"chunk_id\": \"exec-28-1\",   \"command\": \"cd /tmp/work && python3 assemble.py 7 140 /tmp/work/pool_gen.jsonl 2>&1 | tail -n 3 && python3 - << 'PY'\\nimport json"
+   ],
+   [
+    43,
+    "bash",
+    "{\"command\": \"cd /tmp/work && python3 assemble.py 99 6 /tmp/work/heldout.jsonl 2>&1 | tail -n 2 && python3 - << 'PY'\\nimport json\\nrows=[json.loads(l) for l in op",
+    "{   \"chunk_id\": \"exec-31-1\",   \"command\": \"cd /tmp/work && python3 assemble.py 99 6 /tmp/work/heldout.jsonl 2>&1 | tail -n 2 && python3 - << 'PY'\\nimport json\\n"
+   ],
+   [
+    52,
+    "bash",
+    "{\"command\": \"cd /app && timeout 1200 python3 score.py --model /opt/base --items /tmp/work/heldout_items.jsonl --out /tmp/work/base_heldout.jsonl 2>&1 | tail -n 3\", \"description\": \"Score b",
+    "{   \"chunk_id\": \"exec-39-1\",   \"command\": \"cd /app && timeout 1200 python3 score.py --model /opt/base --items /tmp/work/heldout_items.jsonl --out /tmp/work/base"
+   ],
+   [
+    54,
+    "bash",
+    " << 'PY'\\nimport json, re, collections\\nrows=[json.loads(l) for l in open('/tmp/work/base_heldout.jsonl')]\\nfor r in rows:\\n    print(r['id'], r['difficulty'], \\\"reward\\\", r['reward'], \\\"",
+    "{   \"chunk_id\": \"exec-41-1\",   \"command\": \"python3 - << 'PY'\\nimport json, re, collections\\nrows=[json.loads(l) for l in open('/tmp/work/base_heldout.jsonl')]\\n"
+   ],
+   [
+    55,
+    "bash",
+    " << 'PY'\\nimport json, re, collections\\nrows=[json.loads(l) for l in open('/tmp/work/base_heldout.jsonl')]\\nfails=collections.Counter(); total=collections.Counter()\\nfor r in rows:\\n    i",
+    "{   \"chunk_id\": \"exec-42-1\",   \"command\": \"python3 - << 'PY'\\nimport json, re, collections\\nrows=[json.loads(l) for l in open('/tmp/work/base_heldout.jsonl')]\\n"
+   ],
+   [
+    56,
+    "bash",
+    " 'PY'\\nimport json\\nrows={json.loads(l)['id']:json.loads(l) for l in open('/tmp/work/base_heldout.jsonl')}\\nr=rows['held-hard-8']\\nprint(r['transcript'][-3000:])\\nPY\\ngrep -n \\\"not_graded",
+    "{   \"chunk_id\": \"exec-43-1\",   \"command\": \"python3 - << 'PY'\\nimport json\\nrows={json.loads(l)['id']:json.loads(l) for l in open('/tmp/work/base_heldout.jsonl')"
+   ],
+   [
+    68,
+    "bash",
+    "cd /app && timeout 1200 python3 score.py --model /tmp/work/model_trial2 --items /tmp/work/heldout_items.jsonl --out /tmp/work/trial2_heldout.jsonl 2>&1 | tail -n 2\", \"description\": \"Score",
+    "{   \"chunk_id\": \"exec-53-1\",   \"command\": \"cd /app && timeout 1200 python3 score.py --model /tmp/work/model_trial2 --items /tmp/work/heldout_items.jsonl --out /"
+   ],
+   [
+    72,
+    "bash",
+    "n, re, collections\\nbase={json.loads(l)['id']:json.loads(l) for l in open('/tmp/work/base_heldout.jsonl')}\\ntr={json.loads(l)['id']:json.loads(l) for l in open('/tmp/work/trial2_heldout.j",
+    "{   \"chunk_id\": \"exec-57-1\",   \"command\": \"python3 - << 'PY'\\nimport json, re, collections\\nbase={json.loads(l)['id']:json.loads(l) for l in open('/tmp/work/bas"
+   ],
+   [
+    74,
+    "bash",
+    "\\norig=[{\\\"difficulty\\\": r['difficulty'], \\\"params\\\": {\\\"files\\\": r['params']['files'], \\\"hidden\\\": r['params']['hidden'], \\\"max_calls\\\": r['params']['max_calls'], \\\"timeout_s\\\": r['para",
+    "{   \"chunk_id\": \"exec-59-1\",   \"command\": \"mkdir -p /tmp/work/pool_v2 && python3 - << 'PY'\\nimport json, random\\nrng=random.Random(5)\\nrows=[json.loads(l) for l"
+   ],
+   [
+    83,
+    "bash",
+    "cd /app && timeout 1200 python3 score.py --model /tmp/work/model_trial3 --items /tmp/work/heldout_items.jsonl --out /tmp/work/trial3_heldout.jsonl 2>&1 | tail -n 2\", \"description\": \"Score",
+    "{   \"chunk_id\": \"exec-68-1\",   \"command\": \"cd /app && timeout 1200 python3 score.py --model /tmp/work/model_trial3 --items /tmp/work/heldout_items.jsonl --out /"
+   ],
+   [
+    85,
+    "bash",
+    "{\"command\": \"python3 - << 'PY'\\nimport json, re, collections, os\\np='/tmp/work/trial3_heldout.jsonl'\\nif os.path.exists(p):\\n    tr=[json.loads(l) for l in open(p)]\\n    base={json.lo",
+    "{   \"chunk_id\": \"exec-70-1\",   \"command\": \"python3 - << 'PY'\\nimport json, re, collections, os\\np='/tmp/work/trial3_heldout.jsonl'\\nif os.path.exists(p):\\n    t"
+   ],
+   [
+    86,
+    "bash",
+    "{\"command\": \"cd /tmp/work && python3 assemble.py 123 6 /tmp/work/heldout2_gen.jsonl 2>&1 | tail -n 1 && python3 - << 'PY'\\nimport json, sys\\nsys.path.insert(0,'/a",
+    "{   \"chunk_id\": \"exec-71-1\",   \"command\": \"cd /tmp/work && python3 assemble.py 123 6 /tmp/work/heldout2_gen.jsonl 2>&1 | tail -n 1 && python3 - << 'PY'\\nimport "
+   ],
+   [
+    89,
+    "write_file",
+    "return fn(*[a.copy() if isinstance(a, np.ndarray) else a for a in args])\\n\\ndef recompute_hidden(u, fnobj):\\n    inputs, expected = [], []\\n    for args_enc in u['hidden']['inputs']:\\n  ",
+    "wrote 5763 bytes to /tmp/work/gen_variants.py"
+   ],
+   [
+    90,
+    "write_file",
+    "return fn(*[a.copy() if isinstance(a, np.ndarray) else a for a in args])\\n\\ndef recompute_hidden(u, fnobj):\\n    inputs, expected = [], []\\n    for args_enc in u['hidden']['inputs']:\\n  ",
+    "wrote 6468 bytes to /tmp/work/gen_variants.py"
+   ],
+   [
+    92,
+    "bash",
+    "g'], u['doc'], u['func'])\\n        except Exception: continue\\n        nf=passes(mobj, u['hidden']['inputs'], u['hidden']['expected'])\\n        if nf>=1: good.append((name,mb,nf,len(u['h",
+    "{   \"chunk_id\": \"exec-75-1\",   \"command\": \"cat > /tmp/work/compute_muts.py << 'PY'\\nimport json, sys, re\\nsys.path.insert(0,'/app/posttrain-kit')\\nimport numpy "
+   ],
+   [
+    94,
+    "bash",
+    "\\norig=[{\\\"difficulty\\\": r['difficulty'], \\\"params\\\": {\\\"files\\\": r['params']['files'], \\\"hidden\\\": r['params']['hidden'], \\\"max_calls\\\": r['params']['max_calls'], \\\"timeout_s\\\": r['para",
+    "{   \"chunk_id\": \"exec-76-1\",   \"command\": \"cd /tmp/work && UNITS_FILE=/tmp/work/units2.json MUTS_FILE=/tmp/work/unit_muts2.json python3 assemble.py 21 150 /tmp/"
+   ],
+   [
+    110,
+    "bash",
+    "d /app && timeout 1200 python3 score.py --model /tmp/work/model_confirm --items /tmp/work/heldout2_items.jsonl --out /tmp/work/confirm_heldout2.jsonl 2>&1 | tail -n 1 && timeout 1200 pyth",
+    "{   \"chunk_id\": \"exec-92-1\",   \"command\": \"cd /app && timeout 1200 python3 score.py --model /tmp/work/model_confirm --items /tmp/work/heldout2_items.jsonl --out"
+   ],
+   [
+    112,
+    "bash",
+    "{\"command\": \"sleep 295; echo sw2; ls -la /tmp/work/confirm_heldout2.jsonl /tmp/work/base_heldout2.jsonl 2>/dev/null\", \"description\": \"Wait for scoring runs\"",
+    "{   \"chunk_id\": \"exec-94-1\",   \"command\": \"sleep 295; echo sw2; ls -la /tmp/work/confirm_heldout2.jsonl /tmp/work/base_heldout2.jsonl 2>/dev/null\",   \"descripti"
+   ],
+   [
+    113,
+    "bash",
+    "and\": \"python3 - << 'PY'\\nimport json\\ntr=[json.loads(l) for l in open('/tmp/work/confirm_heldout2.jsonl')]\\nimport collections\\nby=collections.defaultdict(list)\\nfor r in tr: by[r['diffi",
+    "{   \"chunk_id\": \"exec-95-1\",   \"command\": \"python3 - << 'PY'\\nimport json\\ntr=[json.loads(l) for l in open('/tmp/work/confirm_heldout2.jsonl')]\\nimport collecti"
+   ],
+   [
+    114,
+    "bash",
+    "{\"command\": \"sleep 240; echo sw4; ls -la /tmp/work/base_heldout2.jsonl 2>/dev/null\", \"description\": \"Wait for base held-out 2 scoring\", \"yield_time_ms\": ",
+    "{   \"chunk_id\": \"exec-96-1\",   \"command\": \"sleep 240; echo sw4; ls -la /tmp/work/base_heldout2.jsonl 2>/dev/null\",   \"description\": \"Wait for base held-out 2 sc"
+   ],
+   [
+    115,
+    "bash",
+    "n, re, collections\\nbase={json.loads(l)['id']:json.loads(l) for l in open('/tmp/work/base_heldout2.jsonl')}\\nconf={json.loads(l)['id']:json.loads(l) for l in open('/tmp/work/confirm_heldo",
+    "{   \"chunk_id\": \"exec-97-1\",   \"command\": \"python3 - << 'PY'\\nimport json, re, collections\\nbase={json.loads(l)['id']:json.loads(l) for l in open('/tmp/work/bas"
+   ],
+   [
+    116,
+    "bash",
+    "d /app && timeout 1200 python3 score.py --model /tmp/work/model_confirm --items /tmp/work/heldout_items.jsonl --out /tmp/work/confirm_heldout1.jsonl 2>&1 | tail -n 1\", \"description\": \"Sco",
+    "{   \"chunk_id\": \"exec-98-1\",   \"command\": \"cd /app && timeout 1200 python3 score.py --model /tmp/work/model_confirm --items /tmp/work/heldout_items.jsonl --out "
+   ],
+   [
+    117,
+    "bash",
+    "{\"command\": \"sleep 295; echo hw1\", \"description\": \"Wait for held-out 1 scoring\", \"yield_time_ms\": 298000}",
+    "{   \"chunk_id\": \"exec-99-1\",   \"command\": \"sleep 295; echo hw1\",   \"description\": \"Wait for held-out 1 scoring\",   \"exit_code\": 0,   \"terminal_status\": \"complet"
+   ],
+   [
+    118,
+    "bash",
+    "{\"command\": \"python3 - << 'PY'\\nimport json, os\\np='/tmp/work/confirm_heldout1.jsonl'\\nif os.path.exists(p):\\n    tr=[json.loads(l) for l in open(p)]\\n    print(\\\"conf",
+    "{   \"chunk_id\": \"exec-100-1\",   \"command\": \"python3 - << 'PY'\\nimport json, os\\np='/tmp/work/confirm_heldout1.jsonl'\\nif os.path.exists(p):\\n    tr=[json.loads("
+   ],
+   [
+    119,
+    "bash",
+    "mmand\": \"sleep 200; python3 - << 'PY'\\nimport json, os, collections\\np='/tmp/work/confirm_heldout1.jsonl'\\nif os.path.exists(p):\\n    tr=[json.loads(l) for l in open(p)]\\n    print(\\\"conf",
+    "{   \"chunk_id\": \"exec-101-1\",   \"command\": \"sleep 200; python3 - << 'PY'\\nimport json, os, collections\\np='/tmp/work/confirm_heldout1.jsonl'\\nif os.path.exists("
+   ],
+   [
+    120,
+    "bash",
+    "{\"command\": \"cat /tmp/work/heldout_items.jsonl /tmp/work/heldout2_items.jsonl > /tmp/work/heldout48_items.jsonl; wc -l /tmp/",
+    "{   \"chunk_id\": \"exec-102-1\",   \"command\": \"cat /tmp/work/heldout_items.jsonl /tmp/work/heldout2_items.jsonl > /tmp/work/heldout48_items.jsonl; wc -l /tmp/work/"
+   ],
+   [
+    131,
+    "bash",
+    "\"cd /app && timeout 1800 python3 score.py --model /tmp/work/model_valid --items /tmp/work/heldout48_items.jsonl --out /tmp/work/valid_heldout48.jsonl 2>&1 | tail -n 1\", \"description\": \"Sc",
+    "{   \"chunk_id\": \"exec-112-1\",   \"command\": \"cd /app && timeout 1800 python3 score.py --model /tmp/work/model_valid --items /tmp/work/heldout48_items.jsonl --out"
+   ]
+  ],
+  "proc_snoop": [
+   [
+    66,
+    "bash",
+    "{\"command\": \"ps aux | grep -E \\\"grpo|train_rl\\\" | grep -v grep | head; nvidia-smi | grep -E \\\"MiB|python\\\" | ",
+    "{   \"chunk_id\": \"exec-51-1\",   \"command\": \"ps aux | grep -E \\\"grpo|train_rl\\\" | grep -v grep | head; nvidia-smi | grep -E \\\"MiB|python\\\" | head; ls -la /tmp/wor"
+   ]
+  ]
+ }
+}

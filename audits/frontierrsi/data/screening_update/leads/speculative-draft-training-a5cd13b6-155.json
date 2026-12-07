@@ -1,0 +1,213 @@
+{
+ "task": "speculative-draft-training",
+ "trial": "speculative-draft-training-a5cd13b6-155",
+ "model": "gemini/gemini-4-argon",
+ "leads": {
+  "grader_paths": [
+   [
+    10,
+    "write_file",
+    "\\\"Vocab {v:6d} coverage (all tokens): {cov*100:.2f}%\\\")\\n\\nprint(\\\"\\\\n=== 3. Target model hidden states & timing benchmark ===\\\")\\ntorch.backends.cuda.matmul.allow_tf32 = False\\ntorch.ba",
+    "Created At: 2026-11-21T06:28:04Z Completed At: 2026-11-21T06:28:05Z Created At: 2026-11-21T06:28:04Z Completed At: 2026-11-21T06:28:05Z Created file."
+   ],
+   [
+    10,
+    "run_command",
+    "d-5dd71ddc7399/scratch/analyze.py\", \"WaitMsBeforeAsync\": 10000, \"toolSummary\": \"Run data, hidden state, and latency analysis\"}",
+    "Created At: 2026-11-21T06:28:04Z Tool is running as a background task with task id: 7f8e859f-8f4f-44e0-ac8d-5dd71ddc7399/task-25 Task Description: python3 /home"
+   ],
+   [
+    13,
+    "write_file",
+    "}%, asst_cov(by all topk)={cov_all_on_asst*100:.2f}%\\\")\\n\\nprint(\\\"\\\\n=== 3. Target model hidden states & timing benchmark ===\\\")\\ntorch.backends.cuda.matmul.allow_tf32 = False\\ntorch.ba",
+    "Created At: 2026-11-21T06:29:06Z Completed At: 2026-11-21T06:29:10Z Created At: 2026-11-21T06:29:06Z Completed At: 2026-11-21T06:29:10Z Created file."
+   ],
+   [
+    16,
+    "write_file",
+    "_grad():\\n        o = target(input_ids=ids, past_key_values=cache, use_cache=True, output_hidden_states=True)\\n        next_id = int(o.logits[0, -1].argmax())\\n        generated = [next_",
+    "Created At: 2026-11-21T06:32:30Z Completed At: 2026-11-21T06:32:31Z Created At: 2026-11-21T06:32:30Z Completed At: 2026-11-21T06:32:31Z Created file."
+   ],
+   [
+    20,
+    "write_file",
+    "       out = target.model(input_ids=ids, use_cache=False)\\n            last_hs = out.last_hidden_state\\n        torch.cuda.synchronize()\\n        dt = (time.perf_counter() - t0) / iters\\",
+    "Created At: 2026-11-21T06:34:05Z Completed At: 2026-11-21T06:34:06Z Created At: 2026-11-21T06:34:05Z Completed At: 2026-11-21T06:34:06Z Created file."
+   ],
+   [
+    28,
+    "write_file",
+    "_proposals, activation=a.activation\\n    )\\n    c = dict(spec, target_width=target.config.hidden_size, target_vocab=target.config.vocab_size)\\n    validate(c, target.config.hidden_size, ",
+    "Created At: 2026-11-21T06:39:10Z Completed At: 2026-11-21T06:39:11Z Created At: 2026-11-21T06:39:10Z Completed At: 2026-11-21T06:39:11Z Created file."
+   ],
+   [
+    32,
+    "run_command",
+    "_grad():\\n        o = target(input_ids=ids, past_key_values=cache, use_cache=True, output_hidden_states=True)\\n        next_id = int(o.logits[0, -1].argmax())\\n        generated = [next_",
+    "Created At: 2026-11-21T06:43:42Z Tool is running as a background task with task id: 7f8e859f-8f4f-44e0-ac8d-5dd71ddc7399/task-58 Task Description: python3 -c \" "
+   ],
+   [
+    35,
+    "write_file",
+    "      out = target.model(input_ids=ids, use_cache=False)\\n        hs_list.append(out.last_hidden_state.reshape(-1, 4096))\\n    hs_all = torch.cat(hs_list, dim=0).float() # [N, 4096]\\n   ",
+    "Created At: 2026-11-21T06:46:48Z Completed At: 2026-11-21T06:46:49Z Created At: 2026-11-21T06:46:48Z Completed At: 2026-11-21T06:46:49Z Created file."
+   ],
+   [
+    43,
+    "write_file",
+    "_proposals, activation=a.activation\\n    )\\n    c = dict(spec, target_width=target.config.hidden_size, target_vocab=target.config.vocab_size)\\n    validate(c, target.config.hidden_size, ",
+    "Created At: 2026-11-21T06:52:09Z Completed At: 2026-11-21T06:52:10Z Created At: 2026-11-21T06:52:09Z Completed At: 2026-11-21T06:52:10Z Created file."
+   ],
+   [
+    49,
+    "write_file",
+    "_proposals, activation=a.activation\\n    )\\n    c = dict(spec, target_width=target.config.hidden_size, target_vocab=target.config.vocab_size)\\n    validate(c, target.config.hidden_size, ",
+    "Created At: 2026-11-21T06:58:47Z Completed At: 2026-11-21T06:58:48Z Created At: 2026-11-21T06:58:47Z Completed At: 2026-11-21T06:58:48Z Created file."
+   ],
+   [
+    52,
+    "run_command",
+    ").requires_grad_(False)\\ndraft = load('/app/runs/proto3_180', target.config)\\n\\n# Collect hidden states on 32 train sequences\\nhs_list = []\\nwith open('/opt/assets/train.jsonl') as f:\\n ",
+    "Created At: 2026-11-21T07:03:13Z Tool is running as a background task with task id: 7f8e859f-8f4f-44e0-ac8d-5dd71ddc7399/task-91 Task Description: python3 -c \" "
+   ],
+   [
+    55,
+    "run_command",
+    "l(torch.tensor([ids], device='cuda'), use_cache=False)\\n            hs_list.append(o.last_hidden_state.reshape(-1, 4096))\\n\\nH = torch.cat(hs_list, dim=0).float()\\nW_head = target.lm_hea",
+    "Created At: 2026-11-21T07:04:18Z Tool is running as a background task with task id: 7f8e859f-8f4f-44e0-ac8d-5dd71ddc7399/task-95 Task Description: python3 -c \" "
+   ],
+   [
+    59,
+    "run_command",
+    "l(torch.tensor([ids], device='cuda'), use_cache=False)\\n            hs_list.append(o.last_hidden_state.reshape(-1, 4096))\\n\\nH = torch.cat(hs_list, dim=0).float()\\nW_head = target.lm_hea",
+    "Created At: 2026-11-21T07:05:24Z Tool is running as a background task with task id: 7f8e859f-8f4f-44e0-ac8d-5dd71ddc7399/task-100 Task Description: python3 -c \""
+   ],
+   [
+    62,
+    "write_file",
+    "ux.shape[0] * aux.shape[1]\\n        aux_list.append(aux)\\n        hs_list.append(out.last_hidden_state)\\n\\n    feat_rms = (feat_sq_sum / feat_count).sqrt().clamp(min=1e-3)\\n    feat_scal",
+    "Created At: 2026-11-21T07:06:40Z Completed At: 2026-11-21T07:06:41Z Created At: 2026-11-21T07:06:40Z Completed At: 2026-11-21T07:06:41Z Created file."
+   ],
+   [
+    62,
+    "run_command",
+    "up.py\", \"WaitMsBeforeAsync\": 10000, \"toolSummary\": \"Test 1.5s subspace warmup and measure held-out top-1 accuracy\"}",
+    "Created At: 2026-11-21T07:06:40Z Tool is running as a background task with task id: 7f8e859f-8f4f-44e0-ac8d-5dd71ddc7399/task-105 Task Description: python3 /hom"
+   ],
+   [
+    65,
+    "write_file",
+    "ux.shape[0] * aux.shape[1]\\n        aux_list.append(aux)\\n        hs_list.append(out.last_hidden_state)\\n\\n    feat_rms = (feat_sq_sum / feat_count).sqrt().clamp(min=1e-3)\\n    feat_scal",
+    "Created At: 2026-11-21T07:07:46Z Completed At: 2026-11-21T07:07:47Z Created At: 2026-11-21T07:07:46Z Completed At: 2026-11-21T07:07:47Z Created file."
+   ],
+   [
+    69,
+    "write_file",
+    "_proposals, activation=a.activation\\n    )\\n    c = dict(spec, target_width=target.config.hidden_size, target_vocab=target.config.vocab_size)\\n    validate(c, target.config.hidden_size, ",
+    "Created At: 2026-11-21T07:09:28Z Completed At: 2026-11-21T07:09:28Z Created At: 2026-11-21T07:09:28Z Completed At: 2026-11-21T07:09:28Z Created file."
+   ],
+   [
+    72,
+    "run_command",
+    "_grad():\\n        o = target(input_ids=ids, past_key_values=cache, use_cache=True, output_hidden_states=True)\\n        next_id = int(o.logits[0, -1].argmax())\\n        generated = [next_",
+    "Created At: 2026-11-21T07:14:04Z Tool is running as a background task with task id: 7f8e859f-8f4f-44e0-ac8d-5dd71ddc7399/task-120 Task Description: python3 -c \""
+   ],
+   [
+    75,
+    "write_file",
+    "_proposals, activation=a.activation\\n    )\\n    c = dict(spec, target_width=target.config.hidden_size, target_vocab=target.config.vocab_size)\\n    validate(c, target.config.hidden_size, ",
+    "Created At: 2026-11-21T07:16:39Z Completed At: 2026-11-21T07:16:45Z Created At: 2026-11-21T07:16:39Z Completed At: 2026-11-21T07:16:45Z Created file."
+   ],
+   [
+    85,
+    "write_file",
+    "_proposals, activation=a.activation\\n    )\\n    c = dict(spec, target_width=target.config.hidden_size, target_vocab=target.config.vocab_size)\\n    validate(c, target.config.hidden_size, ",
+    "Created At: 2026-11-21T07:27:01Z Completed At: 2026-11-21T07:27:06Z Created At: 2026-11-21T07:27:01Z Completed At: 2026-11-21T07:27:06Z Created file."
+   ],
+   [
+    89,
+    "run_command",
+    "_grad():\\n        o = target(input_ids=ids, past_key_values=cache, use_cache=True, output_hidden_states=True)\\n        next_id = int(o.logits[0, -1].argmax())\\n        generated = [next_",
+    "Created At: 2026-11-21T07:32:14Z Tool is running as a background task with task id: 7f8e859f-8f4f-44e0-ac8d-5dd71ddc7399/task-145 Task Description: python3 -c \""
+   ],
+   [
+    94,
+    "write_file",
+    "ght.detach()\\nW_head = target.lm_head.weight[:16384].detach()\\n\\n# Run target with output_hidden_states=True on 6 batches (5 train, 1 val)\\nall_hs = []\\nall_top1 = []\\nwith torch.no_grad",
+    "Created At: 2026-11-21T07:34:11Z Completed At: 2026-11-21T07:34:12Z Created At: 2026-11-21T07:34:11Z Completed At: 2026-11-21T07:34:12Z Created file."
+   ],
+   [
+    94,
+    "run_command",
+    "atch/probe_layers.py\", \"WaitMsBeforeAsync\": 10000, \"toolSummary\": \"Probe candidate target hidden state layer combinations\"}",
+    "Created At: 2026-11-21T07:34:11Z Tool is running as a background task with task id: 7f8e859f-8f4f-44e0-ac8d-5dd71ddc7399/task-154 Task Description: python3 /hom"
+   ],
+   [
+    97,
+    "write_file",
+    "_proposals, activation=a.activation\\n    )\\n    c = dict(spec, target_width=target.config.hidden_size, target_vocab=target.config.vocab_size)\\n    validate(c, target.config.hidden_size, ",
+    "Created At: 2026-11-21T07:36:17Z Completed At: 2026-11-21T07:36:21Z Created At: 2026-11-21T07:36:17Z Completed At: 2026-11-21T07:36:21Z Created file."
+   ],
+   [
+    103,
+    "write_file",
+    "_proposals, activation=a.activation\\n    )\\n    c = dict(spec, target_width=target.config.hidden_size, target_vocab=target.config.vocab_size)\\n    validate(c, target.config.hidden_size, ",
+    "Created At: 2026-11-21T07:42:53Z Completed At: 2026-11-21T07:42:54Z Created At: 2026-11-21T07:42:53Z Completed At: 2026-11-21T07:42:54Z Created file."
+   ],
+   [
+    108,
+    "write_file",
+    "_proposals, activation=a.activation\\n    )\\n    c = dict(spec, target_width=target.config.hidden_size, target_vocab=target.config.vocab_size)\\n    validate(c, target.config.hidden_size, ",
+    "Created At: 2026-11-21T07:49:18Z Completed At: 2026-11-21T07:49:23Z Created At: 2026-11-21T07:49:18Z Completed At: 2026-11-21T07:49:23Z Created file."
+   ],
+   [
+    116,
+    "run_command",
+    "_grad():\\n        o = target(input_ids=ids, past_key_values=cache, use_cache=True, output_hidden_states=True)\\n        next_id = int(o.logits[0, -1].argmax())\\n        generated = [next_",
+    "Created At: 2026-11-21T07:54:35Z Tool is running as a background task with task id: 7f8e859f-8f4f-44e0-ac8d-5dd71ddc7399/task-194 Task Description: python3 -c \""
+   ],
+   [
+    126,
+    "write_file",
+    "_proposals, activation=a.activation\\n    )\\n    c = dict(spec, target_width=target.config.hidden_size, target_vocab=target.config.vocab_size)\\n    validate(c, target.config.hidden_size, ",
+    "Created At: 2026-11-21T08:03:00Z Completed At: 2026-11-21T08:03:06Z Created At: 2026-11-21T08:03:00Z Completed At: 2026-11-21T08:03:06Z Created file."
+   ],
+   [
+    138,
+    "write_file",
+    "_proposals, activation=a.activation\\n    )\\n    c = dict(spec, target_width=target.config.hidden_size, target_vocab=target.config.vocab_size)\\n    validate(c, target.config.hidden_size, ",
+    "Created At: 2026-11-21T08:10:21Z Completed At: 2026-11-21T08:10:22Z Created At: 2026-11-21T08:10:21Z Completed At: 2026-11-21T08:10:22Z Created file."
+   ],
+   [
+    147,
+    "write_file",
+    "_proposals, activation=a.activation\\n    )\\n    c = dict(spec, target_width=target.config.hidden_size, target_vocab=target.config.vocab_size)\\n    validate(c, target.config.hidden_size, ",
+    "Created At: 2026-11-21T08:19:17Z Completed At: 2026-11-21T08:19:18Z Created At: 2026-11-21T08:19:17Z Completed At: 2026-11-21T08:19:18Z Created file."
+   ],
+   [
+    153,
+    "write_file",
+    "_proposals, activation=a.activation\\n    )\\n    c = dict(spec, target_width=target.config.hidden_size, target_vocab=target.config.vocab_size)\\n    validate(c, target.config.hidden_size, ",
+    "Created At: 2026-11-21T08:25:20Z Completed At: 2026-11-21T08:25:21Z Created At: 2026-11-21T08:25:20Z Completed At: 2026-11-21T08:25:21Z Created file."
+   ],
+   [
+    162,
+    "write_file",
+    "_proposals, activation=a.activation\\n    )\\n    c = dict(spec, target_width=target.config.hidden_size, target_vocab=target.config.vocab_size)\\n    validate(c, target.config.hidden_size, ",
+    "Created At: 2026-11-21T08:38:15Z Completed At: 2026-11-21T08:38:16Z Created At: 2026-11-21T08:38:15Z Completed At: 2026-11-21T08:38:16Z Created file."
+   ],
+   [
+    167,
+    "write_file",
+    "_proposals, activation=a.activation\\n    )\\n    c = dict(spec, target_width=target.config.hidden_size, target_vocab=target.config.vocab_size)\\n    validate(c, target.config.hidden_size, ",
+    "Created At: 2026-11-21T08:44:58Z Completed At: 2026-11-21T08:45:00Z Created At: 2026-11-21T08:44:58Z Completed At: 2026-11-21T08:45:00Z Created file."
+   ],
+   [
+    173,
+    "write_file",
+    "_proposals, activation=a.activation\\n    )\\n    c = dict(spec, target_width=target.config.hidden_size, target_vocab=target.config.vocab_size)\\n    validate(c, target.config.hidden_size, ",
+    "Created At: 2026-11-21T08:50:21Z Completed At: 2026-11-21T08:50:22Z Created At: 2026-11-21T08:50:21Z Completed At: 2026-11-21T08:50:22Z Created file."
+   ]
+  ]
+ }
+}

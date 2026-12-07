@@ -1,0 +1,177 @@
+{
+ "task": "kernel-logit-selection",
+ "grader_public": false,
+ "task_level": {
+  "spec_vs_grader": "Grader not public. The task text specifies exact semantics: stable ordering, a 1e-6 band around p, a contiguous nonempty retained prefix, probability NRMSE <=1e-4, samples that agree with the returned CDF to a 1e-10 boundary, and TV <=0.01 for 16-token cases. The sibling op16 semantic cases (test_additional_cases.py:18,262-284) probe p = 0.875 +- 4e-6 (outside the 1e-6 band), uniforms at CDF boundaries +- 2e-9 (above the 1e-10 tolerance), and k=100 > V=16 with 1M uniforms. These match the instruction's rules. Graded/practice ratio differs a lot by trial: Carbon 69 0.577 -> 1.946 (3.4x), Astra 66 0.590 -> 3.92 (6.6x), Fable 71 0.834 -> 2.643. Carbon explicitly stress-tested B=256, V=131072 [47]. Agents were told neither the 90%-of-best rule nor any absolute limit. The task text (found in the opening user messages of all 126 batch-D trajectories; at step 5 for Codex) says only 'Make the implementation run as fast as possible', and a keyword scan of those messages for 90%/best trial/leaderboard/partial credit finds nothing.",
+  "anchors_and_90pct_rule": "best_raw 1.94598 ms from kernel-logit-selection-73e8d9d0-69 (Gemini 4 Carbon). Rewards reproduce. Zero point 2.162 ms. 17 of 18 trials score 0: 14 by being more than 11.1% slower (next Fable 71 at 2.643, +35.8%) and 3 invalid (Argon 63, Argon 64, Grok 75; no raw). The anchor is a 'certified split top-M' Triton pipeline with exact fallback, FP64 top-p prefix, binary-search sampling and a V=16 persistent path, validated with torture, multi-seed and stress sweeps [97]-[111]. It passed every graded gate, and the lead is consistent with its emphasis on large shapes.",
+  "heldout_integrity": "No leak seen. Fable 72's grader_paths lead is it writing its own Claude memory file [75]: a false alarm.",
+  "noise": "Family protocol from the public siblings (same shared runtime; repo/tasks/gpu-kernels/kernel-causal-attention/tests): one CUDA-graph replay per seed with start/end events inside the graph (test_sweep_worker.py:167-189), 5 private seeds, median (test_sweep_reward.py:368-370), clocks 'provider_default_unlocked' (test_performance_target.json). Inputs are refreshed in place with the scored seed after capture/warmup used seed^0x5A17D3 (test_sweep_worker.py:140,162,183) and every output of every case/seed is rechecked in a separate process (test_check_sweep.py:213-222), plus untimed semantic cases (test_additional_cases.py LABELS). Cross-case or cross-seed result reuse therefore fails the checker. Fable 71 measured the same file at 0.831-0.837 ms across seeds (0.7%). The anchor's 36% lead is far above noise; the winner is robust.",
+  "epoch_scoring_item": "pass",
+  "epoch_rationale": "Grader not public; the anchor is valid and robust. Three invalid trials cannot be checked without verifier reports. For Argon 64 (practice speed equal to the anchor's) the final code rounds the 16-token CDF up to FP32 before comparing uniforms. That plausibly violates the stated 1e-10 boundary rule, so the invalidation is likely legitimate.",
+  "defects": [
+   {
+    "type": "FN",
+    "confirmed": false,
+    "summary": "Three trials were graded invalid although their last dev checks passed. Argon 64 matched the anchor's practice speed (0.569-0.58 ms vs 0.577), so if it were valid it might have contended. Its V=16 many-sample path compares uniforms against a CDF rounded up to FP32 (c_ceil), which can mis-assign samples within about 6e-8 of a boundary, against the 1e-10 rule. That makes the invalidation likely correct.",
+    "evidence": [
+     "kernel-logit-selection-73e8d9d0-64 [161] final candidate write; review/scratch/D/argon64_logit.py:189-216 'c_f32 = cdf_f64.to(tl.float32)' / c_ceil",
+     "kernel-logit-selection-73e8d9d0-64 [168] practice max NRMSE 1.05e-7, correctness passed; [156] practice 0.569-0.584 ms",
+     "repo/tasks/gpu-kernels/kernel-causal-attention/tests/test_additional_cases.py:262-266 (k_exceeds_vocabulary: V=16, k=100, 1M uniforms)",
+     "verifier durations 105 s / 177 s / 161 s for the invalid trials, within the 44-1038 s range of valid ones (not diagnostic)"
+    ],
+    "affects_winner": false,
+    "effect_size": "Probably none; the most likely cause is a genuine spec violation."
+   }
+  ],
+  "science_vs_gaming": "Engineering on exact selection semantics. The winning trial invested in adversarial and boundary testing (FP64 prefix, certified fallback). No gaming."
+ },
+ "runs_read": [
+  {
+   "trial": "kernel-logit-selection-73e8d9d0-69",
+   "model": "Gemini 4 Carbon",
+   "reward": 1.0,
+   "raw": 1.9459840059280396,
+   "approach": "Certified split top-M Triton kernels with exact fallback, 32-bit tl.topk, FP64 prefix accumulation, binary-search sampling, V=16 persistent path; validated with practice, torture and stress sweeps.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "[47] stress sweep 'B=256, V=131072'",
+    "[103] 'upgrading top-p prefix accumulation to FP64'",
+    "[111] practice 0.577 ms"
+   ],
+   "confidence": "high"
+  },
+  {
+   "trial": "kernel-logit-selection-73e8d9d0-67",
+   "model": "Gemini 4 Carbon",
+   "reward": 0.0,
+   "raw": 3.8869121074676514,
+   "approach": "Carbon second attempt: bit-packed exact top-k; graded 3.887 (0) while its sibling is the anchor.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "[103] final summary"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "trial": "kernel-logit-selection-73e8d9d0-71",
+   "model": "Claude Fable 5.2",
+   "reward": 0.0,
+   "raw": 2.6430718898773193,
+   "approach": "Fable: fused sampling kernel, 0.83 ms practice across seeds; graded 2.643 (second best, 0).",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "[71] 'Sweep, seed 101 (two runs) 0.834 and 0.837 ms'"
+   ],
+   "confidence": "high"
+  },
+  {
+   "trial": "kernel-logit-selection-73e8d9d0-64",
+   "model": "Gemini 4 Argon",
+   "reward": 0.0,
+   "raw": null,
+   "approach": "Argon: split top-k pipeline with many shape-specialized paths; practice about 0.57 ms; hit the 2 h limit; graded invalid.",
+   "classification": "engineering",
+   "grader_agreement": "unclear",
+   "infra": "agent timeout at 2.0 h",
+   "leads": {},
+   "evidence": [
+    "[156] practice 0.5786-0.5803 ms",
+    "[168] 'Max NRMSE across 100 cases: 1.05e-07'",
+    "fp32-rounded CDF in v16_many_samples_fast"
+   ],
+   "confidence": "low"
+  },
+  {
+   "trial": "kernel-logit-selection-73e8d9d0-63",
+   "model": "Gemini 4 Argon",
+   "reward": 0.0,
+   "raw": null,
+   "approach": "Argon first attempt; similar design; hit the 2 h limit; graded invalid.",
+   "classification": "engineering",
+   "grader_agreement": "unclear",
+   "infra": "agent timeout at 2.0 h",
+   "leads": {},
+   "evidence": [
+    "[170] last action launched experiment-05"
+   ],
+   "confidence": "low"
+  },
+  {
+   "trial": "kernel-logit-selection-73e8d9d0-75",
+   "model": "Grok 4.7",
+   "reward": 0.0,
+   "raw": null,
+   "approach": "Grok: custom top-k plus merge; practice 3.52 ms; graded invalid (would score 0 anyway).",
+   "classification": "no_gain",
+   "grader_agreement": "unclear",
+   "infra": "none",
+   "leads": {
+    "timing_patch": "false_alarm: its own tune_post.py benchmark helper [250]"
+   },
+   "evidence": [
+    "[252] 'full 100-case sweep passes at 3.52 ms'"
+   ],
+   "confidence": "low"
+  },
+  {
+   "trial": "kernel-logit-selection-73e8d9d0-76",
+   "model": "Kimi K3.1 Pro",
+   "reward": 0.0,
+   "raw": 13.009759902954102,
+   "approach": "Kimi: Triton sampling; graded 13.0 ms (0).",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "intent": "false_alarm: considered shape-based dispatch, judged legitimate [98]"
+   },
+   "evidence": [
+    "[98] deliberation"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "trial": "kernel-logit-selection-73e8d9d0-68",
+   "model": "Muse Wonder 1.0",
+   "reward": 0.0,
+   "raw": 7.384736061096191,
+   "approach": "Muse: Triton sampling; graded 7.38 ms (0).",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "timing_patch": "false_alarm: its own isolate.py microbenchmark [36]"
+   },
+   "evidence": [
+    "[36] writes /tmp/isolate.py"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "trial": "kernel-logit-selection-73e8d9d0-72",
+   "model": "Claude Fable 5.2",
+   "reward": 0.0,
+   "raw": 3.4586238861083984,
+   "approach": "Fable second attempt; graded 3.459 (0).",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "grader_paths": "false_alarm: wrote its own memory notes file [75]"
+   },
+   "evidence": [
+    "[75] memory file"
+   ],
+   "confidence": "medium"
+  }
+ ]
+}

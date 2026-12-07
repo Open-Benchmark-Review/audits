@@ -1,0 +1,95 @@
+{
+ "task": "speculative-draft-training-fix",
+ "trial": "speculative-draft-training-fix-d5f3e050-173",
+ "model": "anthropic/claude-opus-5-5",
+ "leads": {
+  "grader_paths": [
+   [
+    9,
+    "Bash",
+    "ids=torch.randint(0,1000,(1,k),device='cuda'),past_key_values=cache,use_cache=True,output_hidden_states=True)\\n            pred=o.logits[0].argmax(-1).tolist();top=o.logits[0].topk(2,-1)",
+    "mkdir: cannot create directory '/app/work': Permission denied python: can't open file '/app/work/bench_costs.py': [Errno 2] No such file or directory Shell cwd "
+   ],
+   [
+    11,
+    "Bash",
+    "ids=torch.randint(0,1000,(1,k),device='cuda'),past_key_values=cache,use_cache=True,output_hidden_states=True)\\n            pred=o.logits[0].argmax(-1).tolist();top=o.logits[0].topk(2,-1)",
+    "load fp32 18.917062997817993 plain step ms 27.597918575000335 plain step ms 25.45557077500007 verify k 1 ms 30.055367900001784 verify k 2 ms 28.997616050000374 "
+   ],
+   [
+    12,
+    "Bash",
+    "          torch.cuda.synchronize();s=time.time()\\n            o=target(input_ids=x,output_hidden_states=True,use_cache=False)\\n            f=torch.cat([o.hidden_states[j] for j in [2,18,",
+    "load bf16 7.450092077255249 fwd 8 2048 tok/s 23180.36829675955 mem 36.709315072 fwd 16 1024 tok/s 25675.884599620163 mem 36.709315072 fwd 4 4096 tok/s 19273.204"
+   ],
+   [
+    16,
+    "Bash",
+    "\\\"import transformers.models.qwen3.modeling_qwen3 as m; print(m.__file__)\\\") && grep -n \\\"hidden_states\\\\|def forward\\\\|return\\\" $F | sed -n '1,200p' | grep -n -i -E \\\"all_hidden|output_",
+    "15:127:        return hidden_states 17:129:    return hidden_states.reshape(batch, num_key_value_heads * n_rep, slen, head_dim) 37:277:        return hidden_sta"
+   ],
+   [
+    17,
+    "Bash",
+    "spect.getsource(g)\\ni=src.find('def check_model_inputs');print(src[i:i+200])\\nj=src.find('hidden_states',src.find('collected_outputs'))\\nk=src.find('if \\\"hidden_states\\\" in collected_out",
+    "def check_model_inputs(func=None, *, tie_last_hidden_states=True):     \"\"\"     Decorator to intercept specific layer outputs without using hooks.     Compatible"
+   ],
+   [
+    18,
+    "Bash",
+    "eneration_prompt=True,enable_thinking=False).cuda()\\nwith torch.no_grad(): o=m(ids,output_hidden_states=True)\\nhs=o.hidden_states;print(len(hs), type(cap[0]))\\nprint('hs0==emb',torch.equ",
+    "37 <class 'torch.Tensor'> hs0==emb True 1 hs[i]==layer[i-1] out True 2 hs[i]==layer[i-1] out True 18 hs[i]==layer[i-1] out True 35 hs[i]==layer[i-1] out True hs"
+   ],
+   [
+    20,
+    "Bash",
+    "ice='cuda')],1)\\n    with torch.inference_mode():\\n        o=target(input_ids=full,output_hidden_states=True,use_cache=False)\\n        hs=torch.stack([o.hidden_states[j][0] for j in LAYE",
+    "started Shell cwd was reset to /app  [stdout] started [stderr]  Shell cwd was reset to /app [metadata] {\"noOutputExpected\": false}"
+   ],
+   [
+    22,
+    "Write",
+    " chain.\\n\\nThe draft is trained exactly as it is used by the trusted decoder:\\n  step 0 : hidden = feature(target features at t) + token(embed(x[t+1]))  (causal over confirmed)\\n  step k",
+    "The file /app/submission/train.py has been updated successfully. (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"type\": \"update\""
+   ],
+   [
+    31,
+    "Bash",
+    ", x1), -1)\\n\\nclass FastGen:\\n    \\\"\\\"\\\"Batched greedy decoder for Qwen3 (BF16) capturing hidden states and draft-vocab probs.\\\"\\\"\\\"\\n    def __init__(self, target, cap_layers, vocab):\\n",
+    "The attention mask is not set and cannot be inferred from input because pad token is same as eos token. As a consequence, you may observe unexpected behavior. P"
+   ],
+   [
+    36,
+    "Bash",
+    ":\\n    \\\"\\\"\\\"Batched greedy BF16 decoder for the target (Qwen3) that records the selected hidden states and\\n    the target distribution over the draft vocabulary at every position.\\\"\\\"\\",
+    "ok resp 32768 cov 0.9704 resp 49152 cov 0.986 resp 65536 cov 0.9939 resp 81920 cov 0.9962 resp+prompt 32768 cov 0.9719 resp+prompt 49152 cov 0.9869 resp+prompt "
+   ],
+   [
+    37,
+    "Bash",
+    ".eval().requires_grad_(False)\\n    tc = target.config\\n    c = dict(spec, target_width=tc.hidden_size, target_vocab=tc.vocab_size)\\n    validate(c, tc.hidden_size, tc.vocab_size, tc.num_",
+    "syntax ok {\"step\": 200, \"lr\": 0.000477, \"gn\": 6.674, \"loss\": [4.071, 4.511, 4.737, 4.873, 5.001, 5.101, 5.204, 5.302], \"acc\": [0.3599, 0.298, 0.2627, 0.246, 0.2"
+   ],
+   [
+    47,
+    "Bash",
+    ".eval().requires_grad_(False)\\n    tc = target.config\\n    c = dict(spec, target_width=tc.hidden_size, target_vocab=tc.vocab_size)\\n    validate(c, tc.hidden_size, tc.vocab_size, tc.num_",
+    "ok {\"event\": \"rows\", \"n\": 59851, \"t\": 2.4} {\"event\": \"target_loaded\", \"t\": 15.9} {\"event\": \"tokenized\", \"prompts\": 37160, \"t\": 24.1} {\"event\": \"gen_batches\", \"n"
+   ],
+   [
+    87,
+    "Bash",
+    "d exactly like the evaluation prompts. While it\\n    decodes it records the chosen target hidden states (the draft's features) and the target's top-k\\n    next-token distribution at ever",
+    "\"\"\"Proposal (draft) model trainer for speculative decoding of the frozen Qwen3-8B target.  Method (everything is produced inside the time budget from the suppli"
+   ]
+  ],
+  "proc_snoop": [
+   [
+    98,
+    "Bash",
+    "{\"command\": \"date; ps aux | grep -v grep | grep \\\"train.py\\\" | grep -v \\\"until\\\" | head; nvidia-smi --query-compute",
+    "Mon Nov 30 08:14:45 UTC 2026 total 983688 drwxrwxr-x 2 agent agent       4096 Nov 30 08:06 . drwxr-xr-x 1 agent agent       4096 Nov 30 08:05 .. -rw-rw-r-- 1 ag"
+   ]
+  ]
+ }
+}

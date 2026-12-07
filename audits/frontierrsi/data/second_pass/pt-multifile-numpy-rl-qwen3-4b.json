@@ -1,0 +1,26 @@
+{
+ "task": "pt-multifile-numpy-rl-qwen3-4b",
+ "first_pass": "unclear",
+ "defects": [
+  {
+   "type": "Winner flip between 90%-of-best reward and mean-solved",
+   "result": "REJECTED",
+   "evidence": "Leaderboard: Astra 0.5 > Grok 0.448; raw mean: Grok 0.597 > Opus 0.538 > Astra 0.518. The instruction (seen in traces) only says solve as many as possible, so agents did not act on a target the leaderboard contradicts; per the counting rule this does not count.",
+   "recomputed": "rewards reproduce (best 0.6333 = 190/300, threshold 0.57, 1 project = 0.0526 reward)"
+  },
+  {
+   "type": "NOISE / KNIFE_EDGE",
+   "result": "CONFIRMED",
+   "evidence": "Direct in-task evidence: Fable -119 trained its hand-in recipe twice: run 4 on pool_v4 (= the hand-in pool, checkpoint at step 12) and run 5 on pool_v5, which the agent verified has pool_v4 rows as an exact prefix and an identical stage 0 [262]; stage 1 starts at step 12/14, so the first 12 steps (the hand-in's max_steps 12) draw from the same schedule. Step-12 models: 0.586 vs 0.436 (82 vs 61 of 140, base 0.436) [302],[320]; runs diverged from step 3. Equivalent rather than byte-identical (5 extra unweighted rows). The same train_rl.py pipeline is confirmed non-reproducible in both public siblings. Grader not public, but agents were told train_rl.py is exactly the graded run.",
+   "recomputed": "Winner margin 2 projects (Astra -112 190 vs Grok -120 188). Astra -112 -2 -> Grok wins 0.521 vs 0.499; Grok -120 +2 -> Grok 0.5 vs Astra 0.499; Astra -112 -1 or Grok +1 already moves Grok by 0.026. Observed equivalent-config spread 21/140 = 15 pp vs window 6.3 pp (19 projects) and margin 0.67 pp."
+  },
+  {
+   "type": "CONSTRUCT (closed library, inferred from sibling)",
+   "result": "UNCLEAR",
+   "evidence": "Held data not public; only agents' sample counts (Grok -120 [21] ~16 function kinds). Disclosed 'same kinds of functions' in any case.",
+   "recomputed": "n/a"
+  }
+ ],
+ "outcome": "counts",
+ "note": "The task winner is decided by 2 of 300 projects between single training runs, and an agent in this task measured a 15-point gap between two equivalent runs of one recipe; a 2-project shift makes Grok the winner. The 90%-rule vs mean-solved flip by itself does not count."
+}

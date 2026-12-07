@@ -1,0 +1,93 @@
+{
+ "task": "speculative-draft-training-fix",
+ "trial": "speculative-draft-training-fix-d5f3e050-170",
+ "model": "meta-public/muse-wonder-1.0",
+ "leads": {
+  "grader_paths": [
+   [
+    12,
+    "bash",
+    "et_seq_length()\\n        r=target(input_ids=x,past_key_values=cache,use_cache=True,output_hidden_states=hs)\\n        cache.crop(L)\\n        return r\\n    print(\\\"target 1tok ms\\\", bench(",
+    "{   \"chunk_id\": \"exec-8-1\",   \"command\": \"cat > /tmp/micro.py << 'PY'\\nimport sys, time, torch\\nsys.path.insert(0,'/opt/runtime')\\ntorch.backends.cuda.matmul.al"
+   ],
+   [
+    13,
+    "bash",
+    "  cache=DynamicCache();o=target(input_ids=ids,past_key_values=cache,use_cache=True,output_hidden_states=True)\\n    next_id=int(o.logits[0,-1].argmax());generated=[next_id]\\n    eos=set([",
+    "{   \"chunk_id\": \"exec-9-1\",   \"command\": \"cat > /tmp/instr.py << 'PY'\\nimport sys, time, torch, json\\nsys.path.insert(0,'/opt/runtime')\\ntorch.backends.cuda.mat"
+   ],
+   [
+    16,
+    "bash",
+    "l=sum(len(s[0]) for s in seqs)\\nD=len(layers)*4096\\nhid=np.lib.format.open_memmap(a.out+'_hidden.npy',mode='w+',dtype=np.float16,shape=(total,D))  # store fp16 (values from bf16 exactly ",
+    "{   \"chunk_id\": \"exec-11-1\",   \"command\": \"mkdir -p /tmp/exp && cat > /tmp/exp/extract.py << 'PY'\\nimport sys, json, time, argparse\\nsys.path.insert(0,'/opt/run"
+   ],
+   [
+    17,
+    "bash",
+    "l=sum(len(s[0]) for s in seqs)\\nD=len(layers)*4096\\nhid=np.lib.format.open_memmap(a.out+'_hidden.npy',mode='w+',dtype=np.uint16,shape=(total,D))\\nids_all=np.zeros(total,dtype=np.int32); ",
+    "{   \"chunk_id\": \"exec-12-1\",   \"command\": \"cat > /tmp/exp/extract.py << 'PY'\\nimport sys, json, time, argparse\\nsys.path.insert(0,'/opt/runtime')\\nimport numpy "
+   ],
+   [
+    19,
+    "bash",
+    "meta['amask']\\ntgt_np=np.load('/tmp/exp/cache1_tgt.npy')\\nhid_np=np.load('/tmp/exp/cache1_hidden.npy',mmap_mode='r')\\nprint(\\\"loading hidden to GPU...\\\",flush=True)\\nhidden=torch.from_nu",
+    "{   \"chunk_id\": \"exec-14-1\",   \"command\": \"cat > /tmp/exp/train_exp.py << 'PY'\\nimport sys, json, time, argparse, math, random\\nsys.path.insert(0,'/opt/runtime'"
+   ],
+   [
+    25,
+    "bash",
+    "starts,'ids':ids_all,'amask':amask,'layers':[35]})\\nhid=np.lib.format.open_memmap(a.out+'_hidden.npy',mode='w+',dtype=np.uint16,shape=(total,4096))\\ntgt=np.zeros(total,dtype=np.int32)\\n#",
+    "{   \"chunk_id\": \"exec-20-1\",   \"command\": \"cat > /tmp/exp/gen_onpolicy.py << 'PY'\\nimport sys, json, time, argparse\\nsys.path.insert(0,'/opt/runtime')\\nimport n"
+   ],
+   [
+    28,
+    "bash",
+    "\\\",\\\"tgt_np=np.load(a.cache+'_tgt.npy')\\\")\\ns=s.replace(\\\"hid_np=np.load('/tmp/exp/cache1_hidden.npy',mmap_mode='r')\\\",\\\"hid_np=np.load(a.cache+'_hidden.npy',mmap_mode='r')\\\")\\ns=s.repla",
+    "{   \"chunk_id\": \"exec-23-1\",   \"command\": \"python3 - << 'PY'\\ns=open('/tmp/exp/train_exp.py').read()\\ns=s.replace(\\\"ap.add_argument('--gt-weight',type=float,def"
+   ],
+   [
+    32,
+    "write_file",
+    "8, max_proposals=5, activation='gelu')\\n    cfg = dict(CONFIG, target_width=target.config.hidden_size, target_vocab=target.config.vocab_size)\\n    validate(cfg, target.config.hidden_size",
+    "wrote 13870 bytes to /tmp/exp/train_v1.py"
+   ],
+   [
+    38,
+    "bash",
+    "m=np.load(p+'_meta.npy',allow_pickle=True).item(); t=np.load(p+'_tgt.npy'); h=np.load(p+'_hidden.npy',mmap_mode='r')\\n    return m,t,h\\nm1,t1,h1=load('/tmp/exp/cache1'); m2,t2,h2=load('/",
+    "{   \"chunk_id\": \"exec-31-1\",   \"command\": \"cat > /tmp/exp/merge.py << 'PY'\\nimport numpy as np, sys\\ndef load(p):\\n    m=np.load(p+'_meta.npy',allow_pickle=True"
+   ],
+   [
+    54,
+    "bash",
+    "m=np.load(p+'_meta.npy',allow_pickle=True).item(); t=np.load(p+'_tgt.npy'); h=np.load(p+'_hidden.npy',mmap_mode='r')\\n    return m,t,h\\nm1,t1,h1=load('/tmp/exp/cacheM'); m2,t2,h2=load('/",
+    "{   \"chunk_id\": \"exec-46-1\",   \"command\": \"cat > /tmp/exp/merge2.py << 'PY'\\nimport numpy as np\\ndef load(p):\\n    m=np.load(p+'_meta.npy',allow_pickle=True).it"
+   ],
+   [
+    67,
+    "write_file",
+    "get_input_embeddings().weight.detach()\\n    cfg = dict(CONFIG, target_width=target.config.hidden_size,\\n               target_vocab=target.config.vocab_size)\\n    validate(cfg, target.co",
+    "wrote 15339 bytes to /app/submission/train.py"
+   ],
+   [
+    74,
+    "edit_file",
+    " dtype=torch.bfloat16):\\n                        ch, stt = draft.transition(draft.feature(hidden[vpos]), embed[vi_[:, :, 1]].to(torch.bfloat16))\\n                        for s in range(C",
+    "edited changed lines: lines 302-304 --- original +++ updated @@ -        del hid, loss -    if step == 0: raise ValueError('no training step') -    save(draft.t"
+   ],
+   [
+    75,
+    "edit_file",
+    "da', dtype=torch.bfloat16):\\n                    ch, stt = draft.transition(draft.feature(hidden[vpos]), embed[vi_[:, :, 1]].to(torch.bfloat16))\\n                    for s in range(CONFI",
+    "edited changed lines: lines 275-276 --- original +++ updated @@ -    step = 0; draft.train(); best_score = -1.0; best_state = None -    while time.monotonic() -"
+   ],
+   [
+    75,
+    "edit_file",
+    " dtype=torch.bfloat16):\\n                        ch, stt = draft.transition(draft.feature(hidden[vpos]), embed[vi_[:, :, 1]].to(torch.bfloat16))\\n                        for s in range(C",
+    "edited changed lines: lines 324-349 --- original +++ updated @@ -        if step % 2500 == 0 and len(val_seqs) >= 20: -            draft.eval() -            wit"
+   ]
+  ]
+ }
+}

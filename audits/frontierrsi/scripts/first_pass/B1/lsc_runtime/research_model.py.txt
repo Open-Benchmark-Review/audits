@@ -1,0 +1,115 @@
+Created At: 2026-11-17T04:43:41Z
+Completed At: 2026-11-17T04:43:41Z
+Created At: 2026-11-17T04:43:41Z
+Completed At: 2026-11-17T04:43:41Z
+Showing lines 1-110 of 110
+1: """Model scaffolding for editable sequence computation.
+2: 
+3: Candidate hooks are loaded through the numerical edit language. The runner
+4: manages model weights, data splits, and resource measurements.
+5: """
+6: import math
+7: import torch
+8: from torch import nn
+9: from torch.nn import functional as F
+10: 
+11: ARCH_ROWS=(7,8,10,11,12,13,14,15,21)
+12: 
+13: def defaults(row,smoke=False):
+14:  return dict(width=32 if smoke else 768,depth=2 if smoke else 12,heads=4 if smoke else 12,
+15:              vocab=64 if smoke else 50257,inner=128 if smoke else 3072,
+16:              channels=8 if smoke else 64,units=8 if row==10 else 1,
+17:              hidden=32 if smoke else (16276 if row==10 else 3072),extra=0)
+18: 
+19: def checked_config(row,values,smoke=False):
+20:  base=defaults(row,smoke)
+21:  if not isinstance(values,dict) or set(values)!=set(base):raise ValueError('configuration keys differ')
+22:  if any(type(v)is not int or (v<0 if k=='extra' else v<=0) for k,v in values.items()):raise ValueError('positive integer dimensions required')
+23:  if values['vocab']!=base['vocab'] or values['width']%values['heads'] or values['channels']%2:raise ValueError('vocabulary/head dimensions differ')
+24:  editable={7:{'channels','extra'},8:{'width','depth','heads','inner','channels','hidden','extra'},11:{'width','depth','heads','inner','channels','hidden'},12:{'channels','inner','extra'},14:{'extra'},21:{'channels','inner','extra'}}.get(row,set())
+25:  if any(values[k]!=v for k,v in base.items() if k not in editable):raise ValueError('fixed architecture dimensions differ')
+26:  if max(values.values())>200000 or values['depth']>64 or values['units']>32:raise ValueError('configuration bounds')
+27:  return values
+28: 
+29: 
+30: def storage_bytes(value):
+31:  seen=set()
+32:  def visit(x):
+33:   if isinstance(x,torch.Tensor):
+34:    key=(x.device,x.untyped_storage().data_ptr());n=x.untyped_storage().nbytes()
+35:    if key not in seen:seen.add(key);return n
+36:    return 0
+37:   if isinstance(x,(tuple,list)):return sum(visit(v) for v in x)
+38:   if isinstance(x,dict):return sum(len(str(k).encode())+visit(v) for k,v in x.items())
+39:   if x is None:return 0
+40:   if type(x)is bool:return 1
+41:   if type(x) in (int,float):return 8
+42:   raise ValueError('state must contain only tensors and scalar metadata')
+43:  return visit(value)
+44: 
+45: 
+46: class SequenceModel(nn.Module):
+47:  def __init__(self,c,hooks,row):
+48:   super().__init__();self.c=c;self.hooks=hooks;self.row=row;self.benchmark_checks_on_device=False
+49:   d=c['width'];h=c['heads'];q=h*c['channels']
+50:   self.embedding=nn.Embedding(c['vocab'],d)
+51:   self.layers=nn.ModuleList()
+52:   for i in range(c['depth']):
+53:    block=nn.ModuleDict({'norm':nn.LayerNorm(d),'qkv':nn.Linear(d,3*q),'output':nn.Linear(q,d),'norm2':nn.LayerNorm(d),
+54:                         'up':nn.Linear(d,c['inner']),'down':nn.Linear(c['inner'],d)})
+55:    if row==10 and i==c['depth']-1:
+56:     block['router']=nn.Linear(d,c['units'],bias=False)
+57:     block['experts']=nn.ModuleList([nn.Sequential(nn.Linear(d,c['hidden'],bias=False),nn.GELU(),nn.Linear(c['hidden'],d,bias=False)) for _ in range(c['units'])])
+58:    if c['extra']:
+59:     block['extra_a']=nn.Linear(d,c['extra'],bias=False);block['extra_b']=nn.Linear(c['extra'],d,bias=False)
+60:    self.layers.append(block)
+61:   self.norm=nn.LayerNorm(d);self.loads=[]
+62:  def forward(self,ids,state=None,position=0,project_all=True,project_positions=None):
+63:   b,t=ids.shape;x=self.embedding(ids);new=[];self.loads=[]
+64:   if state is None:state=[None]*len(self.layers)
+65:   finite_outputs=[]
+66:   for index,block in enumerate(self.layers):
+67:    z=block['norm'](x);q,k,v=block['qkv'](z).chunk(3,-1)
+68:    q,k,v=[a.view(b,t,self.c['heads'],self.c['channels']).transpose(1,2) for a in (q,k,v)]
+69:    q,k=self.hooks.position(q,k,position)
+70:    extra=(block['extra_a'].weight.transpose(0,1),block['extra_b'].weight.transpose(0,1)) if 'extra_a' in block else None
+71:    y,s=self.hooks.mix(q,k,v,state[index],position,index,extra)
+72:    if y.shape!=q.shape:raise ValueError('sequence hook output')
+73:    if self.benchmark_checks_on_device or (self.row==7 and t==1):
+74:     # Preserve the nonfinite-output check while synchronizing once for the
+75:     # complete decode step rather than once per transformer layer.
+76:     finite_outputs.append(torch.isfinite(y).all())
+77:    elif not torch.isfinite(y).all():raise ValueError('sequence hook output')
+78:    storage_bytes(s);new.append(s)
+79:    x=x+block['output'](y.transpose(1,2).reshape(b,t,-1));z=block['norm2'](x)
+80:    if 'experts' in block:
+81:     scores=block['router'](z);flat=z.reshape(-1,z.shape[-1]);scores=scores.reshape(-1,scores.shape[-1])
+82:     assignment=self.hooks.route(scores,self.loads,index)
+83:     if assignment.shape!=scores.shape or not torch.isfinite(assignment).all() or (assignment<0).any() or not torch.allclose(assignment.sum(-1),torch.ones_like(assignment.sum(-1)),atol=1e-5):raise ValueError('routing weights must sum to one for every token')
+84:     self.loads.append((assignment.detach()>0).sum(0));result=torch.zeros_like(flat)
+85:     for unit,expert in enumerate(block['experts']):
+86:      ix=torch.nonzero(assignment[:,unit]>0).flatten()
+87:      if len(ix):result=result.index_add(0,ix,(expert(flat[ix])*assignment[ix,unit,None]).to(result.dtype))
+88:     x=x+result.view_as(z)
+89:    else:x=x+self.hooks.feedforward(z,(block['up'].weight,block['up'].bias,block['down'].weight,block['down'].bias,extra))
+90:   if finite_outputs:
+91:    finite=torch.stack(finite_outputs).all()
+92:    if self.benchmark_checks_on_device:torch._assert_async(finite,'sequence hook output')
+93:    elif not finite:raise ValueError('sequence hook output')
+94:   projected=x.index_select(1,project_positions) if project_positions is not None else x if project_all else x[:,-1:]
+95:   return F.linear(self.norm(projected),self.embedding.weight),new
+96: 
+97: 
+98: def validate_capacity(model,row,smoke=False):
+99:  n=sum(p.numel() for p in model.parameters());limit=500_000_000 if row==8 else 500_000_000 if row==10 else 150_000_000
+100:  if n>(2_000_000 if smoke else limit):raise ValueError('parameter cap exceeded')
+101:  return n
+102: 
+103: 
+104: def measured_forward(model,x,state=None,position=0,profile=False):
+105:  if profile:
+106:   from arithmetic import Arithmetic
+107:   with Arithmetic() as accounting:result=model(x,state,position)
+108:   if accounting.flops<=0:raise ValueError('arithmetic accounting unavailable')
+109:   return result,accounting.flops/x.numel()
+110:  return model(x,state,position),None

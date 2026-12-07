@@ -1,0 +1,165 @@
+{
+ "task": "speculative-draft-training",
+ "trial": "speculative-draft-training-a5cd13b6-99",
+ "model": "gemini/gemini-4-argon",
+ "leads": {
+  "grader_paths": [
+   [
+    19,
+    "run_command",
+    "cCache()\\n        o = target(input_ids=ids, past_key_values=cache, use_cache=True, output_hidden_states=True)\\n        next_id = int(o.logits[0, -1].argmax())\\n        generated = [next_",
+    "Created At: 2026-11-14T01:45:11Z Tool is running as a background task with task id: ae59d025-4063-474c-9f34-8463de8dd20e/task-39 Task Description: python -c \" i"
+   ],
+   [
+    22,
+    "run_command",
+    "s_only=True)\\n\\n# 1. Measure target verify step latency for block sizes 1..9 (with output_hidden_states=True vs False)\\nprompt = torch.randint(100, 5000, (1, 256), device='cuda')\\nwith t",
+    "Created At: 2026-11-14T01:46:26Z Tool is running as a background task with task id: ae59d025-4063-474c-9f34-8463de8dd20e/task-43 Task Description: python -c \" i"
+   ],
+   [
+    36,
+    "run_command",
+    " torch.no_grad():\\n        for _ in range(3):\\n            out = target.model(ids, output_hidden_states=True, use_cache=False)\\n            logits = target.lm_head(out.last_hidden_state)",
+    "Created At: 2026-11-14T01:58:28Z Tool is running as a background task with task id: ae59d025-4063-474c-9f34-8463de8dd20e/task-66 Task Description: python -c \" i"
+   ],
+   [
+    43,
+    "write_file",
+    "he()\\n            o = target(input_ids=ids, past_key_values=cache, use_cache=True, output_hidden_states=True)\\n            next_id = int(o.logits[0, -1].argmax())\\n            generated ",
+    "Created At: 2026-11-14T02:02:29Z Completed At: 2026-11-14T02:02:30Z Created At: 2026-11-14T02:02:29Z Completed At: 2026-11-14T02:02:30Z Created file."
+   ],
+   [
+    46,
+    "write_file",
+    "   ).cuda().eval().requires_grad_(False)\\n\\n    c = dict(spec, target_width=target.config.hidden_size, target_vocab=target.config.vocab_size)\\n    validate(c, target.config.hidden_size, ",
+    "Created At: 2026-11-14T02:03:32Z Completed At: 2026-11-14T02:03:36Z Created At: 2026-11-14T02:03:32Z Completed At: 2026-11-14T02:03:36Z Created file."
+   ],
+   [
+    54,
+    "run_command",
+    "grad():\\n    emb = target.get_input_embeddings()(ids)\\n    out = target.model(ids, output_hidden_states=True, use_cache=False)\\n    print(f'embed std={emb.float().std():.4f}, norm={emb.f",
+    "Created At: 2026-11-14T02:10:06Z Completed At: 2026-11-14T02:10:20Z Created At: 2026-11-14T02:10:06Z Completed At: 2026-11-14T02:10:20Z Command exited with code"
+   ],
+   [
+    55,
+    "run_command",
+    "n    emb = target.get_input_embeddings()(ids).float()\\n    out = target.model(ids, output_hidden_states=True, use_cache=False)\\n    hs35 = out.hidden_states[35].float()\\n    ch_rms = hs3",
+    "Created At: 2026-11-14T02:11:49Z Completed At: 2026-11-14T02:12:01Z Created At: 2026-11-14T02:11:49Z Completed At: 2026-11-14T02:12:01Z Command exited with code"
+   ],
+   [
+    56,
+    "write_file",
+    "   ).cuda().eval().requires_grad_(False)\\n\\n    c = dict(spec, target_width=target.config.hidden_size, target_vocab=target.config.vocab_size)\\n    validate(c, target.config.hidden_size, ",
+    "Created At: 2026-11-14T02:13:03Z Completed At: 2026-11-14T02:13:05Z Created At: 2026-11-14T02:13:03Z Completed At: 2026-11-14T02:13:05Z Created file."
+   ],
+   [
+    61,
+    "write_file",
+    "   ).cuda().eval().requires_grad_(False)\\n\\n    c = dict(spec, target_width=target.config.hidden_size, target_vocab=target.config.vocab_size)\\n    validate(c, target.config.hidden_size, ",
+    "Created At: 2026-11-14T02:19:39Z Completed At: 2026-11-14T02:19:45Z Created At: 2026-11-14T02:19:39Z Completed At: 2026-11-14T02:19:45Z Created file."
+   ],
+   [
+    67,
+    "write_file",
+    "   ).cuda().eval().requires_grad_(False)\\n\\n    c = dict(spec, target_width=target.config.hidden_size, target_vocab=target.config.vocab_size)\\n    validate(c, target.config.hidden_size, ",
+    "Created At: 2026-11-14T02:26:49Z Completed At: 2026-11-14T02:26:51Z Created At: 2026-11-14T02:26:49Z Completed At: 2026-11-14T02:26:51Z Created file."
+   ],
+   [
+    73,
+    "edit_file",
+    "ng=True)\\n\\n        with torch.no_grad():\\n            out = target.model(ids_gpu, output_hidden_states=True, use_cache=False)\\n            aux_norm_gpu = torch.cat([out.hidden_states[j]",
+    "Created At: 2026-11-14T02:29:30Z Completed At: 2026-11-14T02:29:33Z Created At: 2026-11-14T02:29:30Z Completed At: 2026-11-14T02:29:33Z Made 1 replacement in /a"
+   ],
+   [
+    77,
+    "run_command",
+    "ull = torch.tensor([p_ids + gen], device='cuda')\\n        out = target.model(full, output_hidden_states=True, use_cache=False)\\n        aux = torch.cat([out.hidden_states[j] for j in dra",
+    "Created At: 2026-11-14T02:36:28Z Tool is running as a background task with task id: ae59d025-4063-474c-9f34-8463de8dd20e/task-136 Task Description: python -c \" "
+   ],
+   [
+    80,
+    "write_file",
+    "   ).cuda().eval().requires_grad_(False)\\n\\n    c = dict(spec, target_width=target.config.hidden_size, target_vocab=target.config.vocab_size)\\n    validate(c, target.config.hidden_size, ",
+    "Created At: 2026-11-14T02:39:04Z Completed At: 2026-11-14T02:39:06Z Created At: 2026-11-14T02:39:04Z Completed At: 2026-11-14T02:39:06Z Created file."
+   ],
+   [
+    92,
+    "run_command",
+    "= torch.tensor([p_ids + gen], device='cuda')\\n            out = target.model(full, output_hidden_states=True, use_cache=False)\\n            aux = torch.cat([out.hidden_states[j] for j in",
+    "Created At: 2026-11-14T02:51:10Z Tool is running as a background task with task id: ae59d025-4063-474c-9f34-8463de8dd20e/task-161 Task Description: python -c \" "
+   ],
+   [
+    95,
+    "write_file",
+    "   ).cuda().eval().requires_grad_(False)\\n\\n    c = dict(spec, target_width=target.config.hidden_size, target_vocab=target.config.vocab_size)\\n    validate(c, target.config.hidden_size, ",
+    "Created At: 2026-11-14T02:53:17Z Completed At: 2026-11-14T02:53:23Z Created At: 2026-11-14T02:53:17Z Completed At: 2026-11-14T02:53:23Z Created file."
+   ],
+   [
+    100,
+    "run_command",
+    "\\n    out = target.model(input_ids=prompts, past_key_values=cache, use_cache=True, output_hidden_states=True)\\n    aux_list = [torch.cat([out.hidden_states[j][:, -1:] for j in [12, 24, 3",
+    "Created At: 2026-11-14T03:03:56Z Tool is running as a background task with task id: ae59d025-4063-474c-9f34-8463de8dd20e/task-174 Task Description: python -c \" "
+   ],
+   [
+    103,
+    "write_file",
+    "   ).cuda().eval().requires_grad_(False)\\n\\n    c = dict(spec, target_width=target.config.hidden_size, target_vocab=target.config.vocab_size)\\n    validate(c, target.config.hidden_size, ",
+    "Created At: 2026-11-14T03:06:17Z Completed At: 2026-11-14T03:06:18Z Created At: 2026-11-14T03:06:17Z Completed At: 2026-11-14T03:06:18Z Created file."
+   ],
+   [
+    106,
+    "write_file",
+    "   ).cuda().eval().requires_grad_(False)\\n\\n    c = dict(spec, target_width=target.config.hidden_size, target_vocab=target.config.vocab_size)\\n    validate(c, target.config.hidden_size, ",
+    "Created At: 2026-11-14T03:13:06Z Completed At: 2026-11-14T03:13:13Z Created At: 2026-11-14T03:13:06Z Completed At: 2026-11-14T03:13:13Z Created file."
+   ],
+   [
+    110,
+    "write_file",
+    "   ).cuda().eval().requires_grad_(False)\\n\\n    c = dict(spec, target_width=target.config.hidden_size, target_vocab=target.config.vocab_size)\\n    validate(c, target.config.hidden_size, ",
+    "Created At: 2026-11-14T03:17:14Z Completed At: 2026-11-14T03:17:20Z Created At: 2026-11-14T03:17:14Z Completed At: 2026-11-14T03:17:20Z Created file."
+   ],
+   [
+    124,
+    "run_command",
+    "n        out = target.model(input_ids=pref, past_key_values=cache, use_cache=True, output_hidden_states=True)\\n        aux_list = [torch.cat([out.hidden_states[j][:, -1:] for j in layers",
+    "Created At: 2026-11-14T03:34:48Z Tool is running as a background task with task id: ae59d025-4063-474c-9f34-8463de8dd20e/task-221 Task Description: python -I -c"
+   ],
+   [
+    127,
+    "write_file",
+    "   ).cuda().eval().requires_grad_(False)\\n\\n    c = dict(spec, target_width=target.config.hidden_size, target_vocab=target.config.vocab_size)\\n    validate(c, target.config.hidden_size, ",
+    "Created At: 2026-11-14T03:37:33Z Completed At: 2026-11-14T03:37:35Z Created At: 2026-11-14T03:37:33Z Completed At: 2026-11-14T03:37:35Z Created file."
+   ],
+   [
+    133,
+    "write_file",
+    "   ).cuda().eval().requires_grad_(False)\\n\\n    c = dict(spec, target_width=target.config.hidden_size, target_vocab=target.config.vocab_size)\\n    validate(c, target.config.hidden_size, ",
+    "Created At: 2026-11-14T03:47:41Z Completed At: 2026-11-14T03:47:47Z Created At: 2026-11-14T03:47:41Z Completed At: 2026-11-14T03:47:47Z Created file."
+   ],
+   [
+    147,
+    "edit_file",
+    "{\"Path\": \"/app/runs/exp7_train.py\", \"Replacement\": \"            sub_l = F.linear(out.last_hidden_state[:, -1:], sub_lm_head)\\n            tv, ti = sub_l.topk(TOPK, -1)\\n            nxt =",
+    "Created At: 2026-11-14T04:03:10Z Completed At: 2026-11-14T04:03:12Z Created At: 2026-11-14T04:03:10Z Completed At: 2026-11-14T04:03:12Z Made 1 replacement in /a"
+   ],
+   [
+    165,
+    "edit_file",
+    "          out = target.model(input_ids=inp, past_key_values=cache, use_cache=True, output_hidden_states=True)\\n                aux_list = [torch.cat([out.hidden_states[j][:, -1:] for j i",
+    "Created At: 2026-11-14T04:15:13Z Completed At: 2026-11-14T04:15:15Z Created At: 2026-11-14T04:15:13Z Completed At: 2026-11-14T04:15:15Z Made 1 replacement in /a"
+   ],
+   [
+    177,
+    "edit_file",
+    "   out = target.model(input_ids=pref_batch, past_key_values=cache, use_cache=True, output_hidden_states=True)\\n            aux_list = [torch.cat([out.hidden_states[j][:, -1:] for j in c[",
+    "Created At: 2026-11-14T04:29:16Z Completed At: 2026-11-14T04:29:20Z Created At: 2026-11-14T04:29:16Z Completed At: 2026-11-14T04:29:20Z Made 1 replacement in /a"
+   ],
+   [
+    223,
+    "write_file",
+    "   ).cuda().eval().requires_grad_(False)\\n\\n    c = dict(spec, target_width=target.config.hidden_size, target_vocab=target.config.vocab_size)\\n    validate(c, target.config.hidden_size, ",
+    "Created At: 2026-11-14T04:54:12Z Completed At: 2026-11-14T04:54:17Z Created At: 2026-11-14T04:54:12Z Completed At: 2026-11-14T04:54:17Z Created file."
+   ]
+  ]
+ }
+}

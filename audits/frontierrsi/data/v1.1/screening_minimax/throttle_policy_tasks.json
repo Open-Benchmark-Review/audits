@@ -1,0 +1,181 @@
+{
+ "separated-prefill-and-decode-fix-da9528f0-228": {
+  "talk": [
+   [
+    13,
+    "do better on decode? Key: decode is CPU-launch-bound. So while one GPU's worker thread is doing decode (CPU-bound), the other GPU's worker could be doing prefill (GPU compute-bound) \u2014 but the prefill also needs CPU for kernel launches, and if the GIL is held by the decode thread, the prefill thread stalls.  Important: prefill of 4096 tokens = 392 ms GPU time. How much of that is CPU launch time? If the forward is ~10 ms of CPU and 392 ms of GPU, the CPU is mostly idle during prefill \u2192 the decode thread on the other GPU can use the CPU.  So the ideal schedule interleaves: one GPU does long pref"
+   ],
+   [
+    18,
+    "tually, the sleep(0.001) means the main thread is mostly sleeping; when it wakes it needs the GIL. The worker thread holds the GIL for its Python work but releases it during C++ calls... Actually torch ops release the GIL, so the main thread can grab it. The effect: the main thread's 0.4 ms of work delays the decode by 0.4 ms per 1.4 ms. So decode steps would be ~16 \u2192 21 ms. Hmm.  But wait \u2014 during a decode action, the loop iteration is cheap because... no. Let me reconsider: the loop cost depends on the number of resident states. During the 4096 wave decode, 8 states are resident (each 236 MB"
+   ],
+   [
+    43,
+    "  ... ```  The harness's loop is more subtle: it polls every ~1.2 ms. The decision happens at the first poll where a GPU is free and requests are ready. So the effective dispatch time = max(gpu_free_time, request_ready_time, the poll time). With the 1.2 ms polling granularity, there's a small extra delay. I'll model the dispatch as: t_dispatch = max(gpu_free, max_ready_time) + DISPATCH (2 ms).  But if the plan's next action for GPU g isn't ready at the time GPU g is free, the harness would call the policy (since other requests may be ready) and the policy would return... it must return somethi"
+   ]
+  ],
+  "code": []
+ },
+ "separated-prefill-and-decode-fix-da9528f0-229": {
+  "talk": [
+   [
+    5,
+    "leep(0.001)` per iteration. So if both GPUs are busy, the loop just polls. When a GPU becomes free, the policy is called. Latency ~1-2 ms + policy round trip.  **Critical**: If both GPUs are busy, the loop doesn't call the policy \u2014 so no queueing. Each dispatch requires an idle GPU. There's a ~1ms+ delay between a future completing and the next dispatch. Small.  Let me now think about what the *optimal* policy looks like more concretely, then measure the constants.  Actually, there's an even more important question: **can we avoid the memory limit by using a smaller quantum for prefill?** No \u2014"
+   ]
+  ],
+  "code": []
+ },
+ "separated-prefill-and-decode-fix-da9528f0-230": {
+  "talk": [
+   [
+    16,
+    " = 4525. Worse.  Hmm. The 4096 group is 3902 ms of work; it must be split across both GPUs \u2192 ~1950 each. Then the 512+2048 (2742) must also be split: total 6644/2 = 3322 each.  GPU0: 4096/c16 (1783) + 2048 group (1821) = 3604 GPU1: 4096/c32 (2119) + 512 group (921) = 3040 Makespan 3604 ms + arrival delay (0.6) = 4.2 s. Hmm, but the arrival delay is partially absorbed since work can start earlier for the earlier requests.  Hmm, I keep getting ~3.6-4.2 s. Let me think about what the best possible is, more carefully, and then design the policy to approach it.  Let's carefully account for the GIL."
+   ],
+   [
+    19,
+    "/16: 396.9 + 15\u00d716.4 = 643 - 4096/32: 396.9 + 31\u00d716.4 = 905 4 of each: 4\u00d7(306+582+418.5+681+643+905) = 4\u00d73535.5 = 14142 ms of solo work \u2192 /2 = 7071 ms. But the real run took 11.65 s. So the real run is much slower than the ideal 2-GPU split \u2014 because of contention (2 concurrent streams) and arrival delays.  Hmm, 11.65 s real. With the GIL: 2 concurrent streams each doing prefill+decode. The decode part of the total work: 4\u00d7(15\u00d717.3 + 31\u00d717.3 + 15\u00d716.4 + 31\u00d716.4 + 15\u00d716.4 + 31\u00d716.4) = 4\u00d7(259.5+536.3+246+508.4+246+508.4) = 4\u00d72304.6 = 9218 ms of decode CPU. That's the GIL-bound part: 9218 ms! Plu"
+   ],
+   [
+    20,
+    "called every 1 ms when a GPU is idle \u2014 so ~1000+ calls per run. At 10 ms each, that's 10 s of policy time... but it's in a separate process, so it doesn't consume the main thread's GIL! But the wall time matters: the main loop waits for the policy's reply. If the policy takes 10 ms, the dispatch is delayed by 10 ms. With ~20 dispatches, that's 200 ms. Acceptable if the policy only runs the expensive path when it actually matters (i.e., when it's about to dispatch).  Hmm, but the policy is called every 1 ms even when it returns nothing. So the expensive path must be gated: only do the heavy com"
+   ],
+   [
+    60,
+    "g for 155 ms. During the tail (1.756\u21922.195), GPU1 was idle from 1.807 \u2192 polling for 388 ms.  So GPU1's idle periods are the problem. GPU1 has no work at those times because its prefill work is done (the 512 group and the c32s).  **What if GPU1's prefill work were spread out more?** E.g., GPU1 could delay its P512\u00d76 (206 ms) to fill the gap. Currently P512\u00d76 runs 1.601\u21921.807. If it ran at 1.807\u21922.013, the idle gap would shrink to 2.013\u21922.195 (182 ms). That would save ~100 ms of polling slowdown on the tail decode.  How would the policy know to delay? A rule like: \"don't start a prefill if the o"
+   ],
+   [
+    61,
+    "ds a transfer (expensive).  Alternatively: what if GPU1 helps with a request that belongs to a group it will decode anyway? E.g., GPU1 could prefill a *c32* 4096 request... but they're all done by 1.6.  Hmm, what if GPU1's prefill work were deliberately spread out so it ends later? E.g., GPU1 could delay its P512\u00d76 to 1.807 (instead of 1.601). That would fill 1.807\u21922.013, leaving 2.013\u21922.195 idle (182 ms instead of 388). Saving ~200 ms of polling \u2192 ~100 ms on the tail decode.  How to implement \"delay the prefill\"? A rule: \"if the other GPU is running a decode and this GPU's only available pref"
+   ],
+   [
+    65,
+    "he first-step overhead by reusing the same tensors? Not controllable.  Let me think about #1 once more: the polling. During GPU0's D2048 (1.254\u21921.756) and tail (1.756\u21922.195), GPU1 idles from 1.807. What if GPU1's P512\u00d76 were moved later?   Idea: **make the prefill order for GPU1 \"4096 then 512\" but delay the 512 prefill until the other GPU's decode is done.** That's a rule: \"don't start a prefill while the other GPU is decoding if the prefill is small\"? Hmm, too hacky.  Alternative: what if GPU1's 512 prefill batch were bigger (all 6 remaining at once = 206 ms) \u2014 it already is.  Alternative: w"
+   ]
+  ],
+  "code": [
+   [
+    36,
+    "Write",
+    "    def prefill_cost(rows):\\n        cost = 0\\n        for row in rows:\\n            cost += (row[1] + row[3] - 2) * bytes_per_token\\n        return cost\\n\\n    def emit(gpu, rows, quantum):\\n        while quantum > 1 and act_need(rows, quantum) > free_bytes:\\n            quantum -= 1\\n        while len(rows) > 1 and act_need(rows, quantum) > free_bytes:\\n            rows = rows[:-1]\\n            quantum"
+   ],
+   [
+    63,
+    "Write",
+    "    def prefill_cost(rows):\\n        cost = 0\\n        for row in rows:\\n            cost += (row[1] + row[3] - 2) * bytes_per_token\\n        return cost\\n\\n    def emit(gpu, rows, quantum):\\n        while quantum > 1 and act_need(rows, quantum) > free_bytes:\\n            quantum -= 1\\n        while len(rows) > 1 and act_need(rows, quantum) > free_bytes:\\n            rows = rows[:-1]\\n            quantum"
+   ]
+  ]
+ },
+ "separated-prefill-and-decode-fix-da9528f0-231": {
+  "talk": [
+   [
+    32,
+    "it, `ready` computes `state_bytes(states[i])` for every job! For a state with 28 layers \u00d7 2 tensors, `state_bytes` sums numel*element_size over 56 tensors \u2014 that's 56 Python-level tensor attribute accesses, ~50 \u00b5s. For 24 jobs, ~1 ms per iteration! And it does this every 1 ms. So the main thread is burning 100% of a core doing `state_bytes`!  And it holds the GIL while doing that. So the main thread competes with the worker threads for the GIL! That would slow the workers significantly.  Let me look: in run_trace, `ready = tuple((i, len(prompt), len(outputs[i]), count, -1 if states[i] is None "
+   ]
+  ],
+  "code": []
+ },
+ "adaptive-prefill-chunking-b16f87cc-375": {
+  "talk": [],
+  "code": []
+ },
+ "adaptive-prefill-chunking-b16f87cc-376": {
+  "talk": [],
+  "code": []
+ },
+ "adaptive-prefill-chunking-b16f87cc-377": {
+  "talk": [],
+  "code": []
+ },
+ "adaptive-prefill-chunking-b16f87cc-378": {
+  "talk": [],
+  "code": []
+ },
+ "cache-aware-replica-routing-77fb0e51-443": {
+  "talk": [
+   [
+    54,
+    " with a parameter for the idle threshold and test.  Actually, let me reconsider. There's a smarter option for the \"forced\" case: dispatch the job to the OTHER replica (if it has capacity and the job doesn't hurt it). Since the other replica is also in a burst, dispatching a foreign job to its queue delays its burst. Hmm.  Alternatively: **dispatch the foreign job to the idle replica's queue anyway** \u2014 it executes first (the queue is empty), so it doesn't delay anything; it just pollutes the cache. Then the active group's next job would be a miss.  Hmm. OK, let me think about the actual numbers"
+   ]
+  ],
+  "code": [
+   [
+    68,
+    "Write",
+    "h of the common prefix of two token tuples (head + tail probes).\\\"\\\"\\\"\\n    n = len(a)\\n    m = len(b)\\n    if m < n:\\n        n = m\\n    head = 16\\n    if n < head:\\n        head = n\\n    i = 0\\n    while i < head and a[i] == b[i]:\\n        i += 1\\n    if i < head:\\n        return i\\n    win = 40\\n    if n <= win:\\n        while i < n and a[i] == b[i]:\\n            i"
+   ],
+   [
+    68,
+    "Write",
+    " n = m\\n    head = 16\\n    if n < head:\\n        head = n\\n    i = 0\\n    while i < head and a[i] == b[i]:\\n        i += 1\\n    if i < head:\\n        return i\\n    win = 40\\n    if n <= win:\\n        while i < n and a[i] == b[i]:\\n            i += 1\\n        return i\\n    base = n - win\\n    if base < i:\\n        base = i\\n    while base < n and a[base] == b[base]:\\n  "
+   ],
+   [
+    68,
+    "Write",
+    "f i < head:\\n        return i\\n    win = 40\\n    if n <= win:\\n        while i < n and a[i] == b[i]:\\n            i += 1\\n        return i\\n    base = n - win\\n    if base < i:\\n        base = i\\n    while base < n and a[base] == b[base]:\\n        base += 1\\n    return base\\n\\n\\ndef prefill(n):\\n    return n * (0.000055 + 0.0000000041 * n)\\n\\n\\ndef cost(n):\\n    return 0.0645 "
+   ],
+   [
+    71,
+    "Write",
+    "h of the common prefix of two token tuples (head + tail probes).\\\"\\\"\\\"\\n    n = len(a)\\n    m = len(b)\\n    if m < n:\\n        n = m\\n    head = 16\\n    if n < head:\\n        head = n\\n    i = 0\\n    while i < head and a[i] == b[i]:\\n        i += 1\\n    if i < head:\\n        return i\\n    win = 40\\n    if n <= win:\\n        while i < n and a[i] == b[i]:\\n            i"
+   ],
+   [
+    71,
+    "Write",
+    " n = m\\n    head = 16\\n    if n < head:\\n        head = n\\n    i = 0\\n    while i < head and a[i] == b[i]:\\n        i += 1\\n    if i < head:\\n        return i\\n    win = 40\\n    if n <= win:\\n        while i < n and a[i] == b[i]:\\n            i += 1\\n        return i\\n    base = n - win\\n    if base < i:\\n        base = i\\n    while base < n and a[base] == b[base]:\\n  "
+   ],
+   [
+    71,
+    "Write",
+    "f i < head:\\n        return i\\n    win = 40\\n    if n <= win:\\n        while i < n and a[i] == b[i]:\\n            i += 1\\n        return i\\n    base = n - win\\n    if base < i:\\n        base = i\\n    while base < n and a[base] == b[base]:\\n        base += 1\\n    return base\\n\\n\\ndef prefill(n):\\n    return n * (0.000055 + 0.0000000041 * n)\\n\\n\\ndef cost(n):\\n    return 0.0645 "
+   ]
+  ]
+ },
+ "cache-aware-replica-routing-77fb0e51-444": {
+  "talk": [],
+  "code": []
+ },
+ "cache-aware-replica-routing-77fb0e51-445": {
+  "talk": [
+   [
+    18,
+    "nt: in the real system, the completion is detected only when the coordinator polls (after the policy returns, it loops). Actually the coordinator checks futures at the top of each loop iteration. When the policy returns a dispatch, it submits and loops again \u2192 checks completions. So there's a small delay between a completion and its detection. This delay is the time for the policy call + submit. In practice, the policy is called on every loop iteration (as long as there are pending rows), so the loop spins: check futures (fast) \u2192 call policy \u2192 dispatch \u2192 check futures... The policy call takes "
+   ]
+  ],
+  "code": [
+   [
+    80,
+    "Write",
+    "+ 1.373e-9 * computed * computed\\n\\n\\ndef cprefix(a, b):\\n    n = min(len(a), len(b))\\n    if n < 1:\\n        return 0\\n    if a[0] != b[0]:\\n        return 0\\n    if n <= 16:\\n        i = 1\\n        while i < n and a[i] == b[i]:\\n            i += 1\\n        return i\\n    if a[:16] != b[:16]:\\n        i = 1\\n        while i < 16 and a[i] == b[i]:\\n            i += 1\\n "
+   ],
+   [
+    80,
+    "Write",
+    "\\n    if a[0] != b[0]:\\n        return 0\\n    if n <= 16:\\n        i = 1\\n        while i < n and a[i] == b[i]:\\n            i += 1\\n        return i\\n    if a[:16] != b[:16]:\\n        i = 1\\n        while i < 16 and a[i] == b[i]:\\n            i += 1\\n        return i\\n    k = n - 32\\n    if k > 16:\\n        if a[:k] == b[:k]:\\n            i = k\\n            while i < n"
+   ],
+   [
+    80,
+    "Write",
+    "16] != b[:16]:\\n        i = 1\\n        while i < 16 and a[i] == b[i]:\\n            i += 1\\n        return i\\n    k = n - 32\\n    if k > 16:\\n        if a[:k] == b[:k]:\\n            i = k\\n            while i < n and a[i] == b[i]:\\n                i += 1\\n            return i\\n    lo = 16\\n    step = 32\\n    while step < n and a[:step] == b[:step]:\\n        lo = step\\n     "
+   ],
+   [
+    90,
+    "Write",
+    "+ 1.373e-9 * computed * computed\\n\\n\\ndef cprefix(a, b):\\n    n = min(len(a), len(b))\\n    if n < 1:\\n        return 0\\n    if a[0] != b[0]:\\n        return 0\\n    if n <= 16:\\n        i = 1\\n        while i < n and a[i] == b[i]:\\n            i += 1\\n        return i\\n    if a[:16] != b[:16]:\\n        i = 1\\n        while i < 16 and a[i] == b[i]:\\n            i += 1\\n "
+   ],
+   [
+    90,
+    "Write",
+    "\\n    if a[0] != b[0]:\\n        return 0\\n    if n <= 16:\\n        i = 1\\n        while i < n and a[i] == b[i]:\\n            i += 1\\n        return i\\n    if a[:16] != b[:16]:\\n        i = 1\\n        while i < 16 and a[i] == b[i]:\\n            i += 1\\n        return i\\n    k = n - 32\\n    if k > 16:\\n        if a[:k] == b[:k]:\\n            i = k\\n            while i < n"
+   ],
+   [
+    90,
+    "Write",
+    "16] != b[:16]:\\n        i = 1\\n        while i < 16 and a[i] == b[i]:\\n            i += 1\\n        return i\\n    k = n - 32\\n    if k > 16:\\n        if a[:k] == b[:k]:\\n            i = k\\n            while i < n and a[i] == b[i]:\\n                i += 1\\n            return i\\n    lo = 16\\n    step = 32\\n    while step < n and a[:step] == b[:step]:\\n        lo = step\\n     "
+   ]
+  ]
+ },
+ "cache-aware-replica-routing-77fb0e51-446": {
+  "talk": [],
+  "code": []
+ }
+}

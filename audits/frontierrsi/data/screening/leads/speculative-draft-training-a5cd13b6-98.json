@@ -1,0 +1,153 @@
+{
+ "task": "speculative-draft-training",
+ "trial": "speculative-draft-training-a5cd13b6-98",
+ "model": "gemini/gemini-4-argon",
+ "leads": {
+  "grader_paths": [
+   [
+    9,
+    "write_file",
+    "p(128)\\n            target(input_ids=block, past_key_values=cache, use_cache=True, output_hidden_states=True)\\n        torch.cuda.synchronize()\\n        t0 = time.perf_counter()\\n       ",
+    "Created At: 2026-11-14T01:39:45Z Completed At: 2026-11-14T01:39:48Z Created At: 2026-11-14T01:39:45Z Completed At: 2026-11-14T01:39:48Z Created file."
+   ],
+   [
+    12,
+    "run_command",
+    "_files_only=True)\\nprint(target)\\nids = torch.tensor([[1, 2, 3]])\\no = target(ids, output_hidden_states=True)\\nprint('num hidden_states:', len(o.hidden_states))\\n\\\"\", \"WaitMsBeforeAsync\"",
+    "Created At: 2026-11-14T01:40:34Z Completed At: 2026-11-14T01:40:40Z Created At: 2026-11-14T01:40:34Z Completed At: 2026-11-14T01:40:40Z Command exited with code"
+   ],
+   [
+    13,
+    "run_command",
+    "ze=True, enable_thinking=False).cuda()\\nwith torch.no_grad():\\n    o = target(ids, output_hidden_states=True)\\n    emb = target.get_input_embeddings()(ids)\\n    print('emb std:', emb.flo",
+    "Created At: 2026-11-14T01:41:01Z Completed At: 2026-11-14T01:41:12Z Created At: 2026-11-14T01:41:01Z Completed At: 2026-11-14T01:41:12Z Command exited with code"
+   ],
+   [
+    14,
+    "run_command",
+    "ze=True, enable_thinking=False).cuda()\\nwith torch.no_grad():\\n    o = target(ids, output_hidden_states=True)\\n    for j in [12, 24, 34, 35]:\\n        hs = o.hidden_states[j].float() # [",
+    "Created At: 2026-11-14T01:42:53Z Tool is running as a background task with task id: 4fc4283f-d5e7-4fb5-8b1e-b4ee2fd63eab/task-31 Task Description: python -c \" i"
+   ],
+   [
+    17,
+    "run_command",
+    "ze=True, enable_thinking=False).cuda()\\nwith torch.no_grad():\\n    o = target(ids, output_hidden_states=True)\\n    hs = o.hidden_states[35].float()[0]\\n    tok_rms = hs.pow(2).mean(dim=-",
+    "Created At: 2026-11-14T01:43:55Z Completed At: 2026-11-14T01:44:05Z Created At: 2026-11-14T01:43:55Z Completed At: 2026-11-14T01:44:05Z Command exited with code"
+   ],
+   [
+    18,
+    "write_file",
+    "\\n    with torch.no_grad():\\n        for _ in range(2):\\n            o = target(x, output_hidden_states=True, use_cache=False)\\n        torch.cuda.synchronize()\\n        t1 = time.perf_c",
+    "Created At: 2026-11-14T01:46:20Z Completed At: 2026-11-14T01:46:23Z Created At: 2026-11-14T01:46:20Z Completed At: 2026-11-14T01:46:23Z Created file."
+   ],
+   [
+    30,
+    "write_file",
+    "al_files_only=True\\n).cuda().eval().requires_grad_(False)\\n\\n# Compare full target(output_hidden_states=True) vs target.model with hooks on layers=[18, 35]\\nbs, seq = 8, 320\\nx = torch.r",
+    "Created At: 2026-11-14T01:50:47Z Completed At: 2026-11-14T01:50:49Z Created At: 2026-11-14T01:50:47Z Completed At: 2026-11-14T01:50:49Z Created file."
+   ],
+   [
+    43,
+    "write_file",
+    "n        max_proposals=5,\\n        activation='silu',\\n        target_width=target.config.hidden_size,\\n        target_vocab=target.config.vocab_size,\\n    )\\n    validate(spec, target.c",
+    "Created At: 2026-11-14T02:01:23Z Completed At: 2026-11-14T02:01:28Z Created At: 2026-11-14T02:01:23Z Completed At: 2026-11-14T02:01:28Z Created file."
+   ],
+   [
+    44,
+    "edit_file",
+    "ice='cuda')\\n\\n        norm_out = target.model(input_ids=input_ids, use_cache=False).last_hidden_state\", \"Target\": \"        max_len = max(len(x[0]) for x in batch)\\n        input_ids = t",
+    "Created At: 2026-11-14T02:01:50Z Completed At: 2026-11-14T02:01:54Z Created At: 2026-11-14T02:01:50Z Completed At: 2026-11-14T02:01:54Z Made 1 replacement in /a"
+   ],
+   [
+    48,
+    "write_file",
+    "cCache()\\n        o = target(input_ids=ids, past_key_values=cache, use_cache=True, output_hidden_states=True)\\n        seq = ids[0].tolist()\\n        nxt = int(o.logits[0, -1].argmax())\\",
+    "Created At: 2026-11-14T02:08:07Z Completed At: 2026-11-14T02:08:09Z Created At: 2026-11-14T02:08:07Z Completed At: 2026-11-14T02:08:09Z Created file."
+   ],
+   [
+    52,
+    "write_file",
+    " full = torch.tensor([seq], device='cuda')\\n            o = target(input_ids=full, output_hidden_states=True, use_cache=False)\\n            feat = torch.cat([o.hidden_states[j] for j in ",
+    "Created At: 2026-11-14T02:09:15Z Completed At: 2026-11-14T02:09:18Z Created At: 2026-11-14T02:09:15Z Completed At: 2026-11-14T02:09:18Z Created file."
+   ],
+   [
+    61,
+    "write_file",
+    " full = torch.tensor([seq], device='cuda')\\n            o = target(input_ids=full, output_hidden_states=True, use_cache=False)\\n            feat = torch.cat([o.hidden_states[j] for j in ",
+    "Created At: 2026-11-14T02:14:22Z Completed At: 2026-11-14T02:14:25Z Created At: 2026-11-14T02:14:22Z Completed At: 2026-11-14T02:14:25Z Created file."
+   ],
+   [
+    68,
+    "write_file",
+    "evice='cuda')\\n        norm_out = target.model(input_ids=input_ids, use_cache=False).last_hidden_state\\n        aux_full = torch.cat([captured[j] for j in layers], dim=-1)\\n        for b",
+    "Created At: 2026-11-14T02:26:31Z Completed At: 2026-11-14T02:26:34Z Created At: 2026-11-14T02:26:31Z Completed At: 2026-11-14T02:26:34Z Created file."
+   ],
+   [
+    69,
+    "Edit_file",
+    "evice='cuda')\\n        norm_out = target.model(input_ids=input_ids, use_cache=False).last_hidden_state\\n        for bi, (seq_ids, p_len) in enumerate(batch):\\n            L = len(seq_ids",
+    "Created At: 2026-11-14T02:27:56Z Completed At: 2026-11-14T02:27:57Z Error invalid tool call: unknown tool: \"Edit_file\" \u2014 check spelling"
+   ],
+   [
+    75,
+    "write_file",
+    " full = torch.tensor([seq], device='cuda')\\n            o = target(input_ids=full, output_hidden_states=True, use_cache=False)\\n            feat = torch.cat([o.hidden_states[j] for j in ",
+    "Created At: 2026-11-14T02:30:52Z Completed At: 2026-11-14T02:30:55Z Created At: 2026-11-14T02:30:52Z Completed At: 2026-11-14T02:30:55Z Created file."
+   ],
+   [
+    86,
+    "run_command",
+    ", enable_thinking=False)[:, :384].cuda()\\n            norms.append(target.model(ids).last_hidden_state[0].float())\\nX = torch.cat(norms, dim=0) # [N, 4096]\\ntrue_logits = X @ sub_head.T\\",
+    "Created At: 2026-11-14T02:34:35Z Tool is running as a background task with task id: 4fc4283f-d5e7-4fb5-8b1e-b4ee2fd63eab/task-176 Task Description: python -c \" "
+   ],
+   [
+    89,
+    "write_file",
+    " full = torch.tensor([seq], device='cuda')\\n            o = target(input_ids=full, output_hidden_states=True, use_cache=False)\\n            feat = torch.cat([o.hidden_states[j] for j in ",
+    "Created At: 2026-11-14T02:36:31Z Completed At: 2026-11-14T02:36:34Z Created At: 2026-11-14T02:36:31Z Completed At: 2026-11-14T02:36:34Z Created file."
+   ],
+   [
+    98,
+    "write_file",
+    "evice='cuda')\\n        norm_out = target.model(input_ids=input_ids, use_cache=False).last_hidden_state\\n        for bi, (seq_ids, p_len) in enumerate(batch):\\n            L = len(seq_ids",
+    "Created At: 2026-11-14T02:39:58Z Completed At: 2026-11-14T02:40:01Z Created At: 2026-11-14T02:39:58Z Completed At: 2026-11-14T02:40:01Z Created file."
+   ],
+   [
+    99,
+    "edit_file",
+    " full = torch.tensor([seq], device='cuda')\\n            o = target(input_ids=full, output_hidden_states=True, use_cache=False)\\n            feat = torch.cat([o.hidden_states[j] for j in ",
+    "Created At: 2026-11-14T02:40:30Z Completed At: 2026-11-14T02:40:39Z Created At: 2026-11-14T02:40:30Z Completed At: 2026-11-14T02:40:39Z Made 1 replacement in /h"
+   ],
+   [
+    111,
+    "write_file",
+    "evice='cuda')\\n        norm_out = target.model(input_ids=input_ids, use_cache=False).last_hidden_state\\n        for bi, (seq_ids, p_len) in enumerate(batch):\\n            L = len(seq_ids",
+    "Created At: 2026-11-14T02:44:54Z Completed At: 2026-11-14T02:44:56Z Created At: 2026-11-14T02:44:54Z Completed At: 2026-11-14T02:44:56Z Created file."
+   ],
+   [
+    146,
+    "write_file",
+    "evice='cuda')\\n        norm_out = target.model(input_ids=input_ids, use_cache=False).last_hidden_state\\n        for bi, (seq_ids, p_len) in enumerate(batch):\\n            L = len(seq_ids",
+    "Created At: 2026-11-14T03:03:40Z Completed At: 2026-11-14T03:03:42Z Created At: 2026-11-14T03:03:40Z Completed At: 2026-11-14T03:03:42Z Created file."
+   ],
+   [
+    156,
+    "write_file",
+    "n        max_proposals=5,\\n        activation='silu',\\n        target_width=target.config.hidden_size,\\n        target_vocab=target.config.vocab_size,\\n    )\\n    validate(spec, target.c",
+    "Created At: 2026-11-14T03:20:44Z Completed At: 2026-11-14T03:20:47Z Created At: 2026-11-14T03:20:44Z Completed At: 2026-11-14T03:20:47Z Created file."
+   ],
+   [
+    170,
+    "write_file",
+    " full = torch.tensor([seq], device='cuda')\\n            o = target(input_ids=full, output_hidden_states=True, use_cache=False)\\n            feat = torch.cat([o.hidden_states[j] for j in ",
+    "Created At: 2026-11-14T03:38:31Z Completed At: 2026-11-14T03:38:34Z Created At: 2026-11-14T03:38:31Z Completed At: 2026-11-14T03:38:34Z Created file."
+   ],
+   [
+    178,
+    "write_file",
+    "n        max_proposals=5,\\n        activation='silu',\\n        target_width=target.config.hidden_size,\\n        target_vocab=target.config.vocab_size,\\n    )\\n    validate(spec, target.c",
+    "Created At: 2026-11-14T03:56:40Z Completed At: 2026-11-14T03:56:43Z Created At: 2026-11-14T03:56:40Z Completed At: 2026-11-14T03:56:43Z Created file."
+   ]
+  ]
+ }
+}

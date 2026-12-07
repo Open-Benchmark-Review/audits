@@ -1,0 +1,105 @@
+{
+ "task": "speculative-draft-training",
+ "trial": "speculative-draft-training-a5cd13b6-150",
+ "model": "openai/gpt-6.2-sol",
+ "leads": {
+  "grader_paths": [
+   [
+    4,
+    "exec_command",
+    "{\"cmd\": \"pwd; ls -la; ls -la /opt /opt/runtime /opt/assets; rg --files --hidden -g 'AGENTS.md' -g '!**/.git/**' /app /opt/runtime; nvidia-smi\", \"workdir\": \"/app\", \"max_o",
+    "Chunk ID: 88b685 Wall time: 0.0880 seconds Process exited with code 0 Original token count: 703 Output: /app total 2 drwxr-xr-x 1 root  root   48 Nov 14 01:33 ."
+   ],
+   [
+    13,
+    "exec_command",
+    "o_grad()\\ndef extract(target, ids, layers, start):\\n    result = target.model(ids, output_hidden_states=True, use_cache=False)\\n    hidden = result.last_hidden_state\\n    values, tokens ",
+    "Chunk ID: 2d5867 Wall time: 1.0017 seconds Process running with session ID 46840 Original token count: 8 Output: /bin/sh: 1: patch: not found "
+   ],
+   [
+    23,
+    "exec_command",
+    "1, idx, -grad_weights.to(result.dtype))\\n         return result, None, None\\n@@\\n-        hidden, values, teacher = extract(target, ids, config['layers'], starts)\\n+        hidden, value",
+    "Chunk ID: 22d9f1 Wall time: 1.0020 seconds Process running with session ID 77892 Original token count: 17 Output: Success. Updated the following files: M /app/s"
+   ],
+   [
+    28,
+    "exec_command",
+    "rch.no_grad()\\n-def extract(target, ids, layers):\\n-    result = target.model(ids, output_hidden_states=True, use_cache=False)\\n-    hidden = result.last_hidden_state\\n-    values, token",
+    "Chunk ID: 7abaff Wall time: 0.0000 seconds Process exited with code 0 Original token count: 17 Output: Success. Updated the following files: M /app/submission/t"
+   ],
+   [
+    29,
+    "exec_command",
+    "evice_map=\\\"cuda\\\").eval().requires_grad_(False)\\n@@\\n     validate(config, target.config.hidden_size, target.config.vocab_size, target.config.num_hidden_layers)\\n+    teacher_model = Te",
+    "Chunk ID: cd5714 Wall time: 0.0000 seconds Process exited with code 0 Original token count: 224 Output: Success. Updated the following files: M /app/submission/"
+   ],
+   [
+    42,
+    "exec_command",
+    "rng.sample(range(generator.batch), 14), device=\\\"cuda\\\")\\n-            ids, starts, ends, hidden, values, teacher = take_rows(trace, rows)\\n+            trace = generations[-1] if on_pol",
+    "Chunk ID: 879ca8 Wall time: 0.0000 seconds Process exited with code 0 Original token count: 17 Output: Success. Updated the following files: M /app/submission/t"
+   ],
+   [
+    49,
+    "exec_command",
+    "*** Begin Patch\\n*** Update File: /app/runs/train-branches.py\\n@@\\n-    def forward(self, hidden, cos, sin, cache, slots, mask, shorter):\\n+    def forward(self, hidden, cos, sin, cache,",
+    "Chunk ID: d91d53 Wall time: 0.0000 seconds Process exited with code 0 Original token count: 374 Output: Success. Updated the following files: M /app/runs/train-"
+   ],
+   [
+    57,
+    "exec_command",
+    "\\n-        return feature, torch.cat(values), torch.cat(tokens)\\n+        return feature, hidden, torch.cat(values), torch.cat(tokens)\\n@@\\n         self.features = tuple(torch.empty(bat",
+    "Chunk ID: 347fdd Wall time: 0.0000 seconds Process exited with code 0 Original token count: 812 Output: Success. Updated the following files: M /app/runs/train-"
+   ],
+   [
+    67,
+    "exec_command",
+    "rng.sample(range(generator.batch), 12), device=\\\"cuda\\\")\\n-            ids, starts, ends, hidden, normed, values, teacher, left = take_rows(trace, rows)\\n-            on_policy_steps += ",
+    "Chunk ID: a34fa3 Wall time: 0.0000 seconds Process exited with code 0 Original token count: 200 Output: Success. Updated the following files: M /app/runs/train-"
+   ],
+   [
+    73,
+    "exec_command",
+    "t32).view(*inputs.shape[:-1], -1)\\n+\\n+\\n class TeacherLayer:\\n@@\\n-    def forward(self, hidden, cos, sin, cache, slots, mask, shorter):\\n+    def forward(self, hidden, cos, sin, cache,",
+    "Chunk ID: ebb971 Wall time: 0.0000 seconds Process exited with code 0 Original token count: 89 Output: Success. Updated the following files: M /app/runs/train-p"
+   ],
+   [
+    78,
+    "exec_command",
+    "ozen token prototypes.\\\"\\\"\\\"\\n+\\n@@\\n def train_loss(model, output_head, features, target_hidden, embed, ids, values, teacher, starts, ends, left,\\n                scales, inverse, horiz",
+    "Chunk ID: f283f0 Wall time: 0.0000 seconds Process exited with code 0 Original token count: 170 Output: Success. Updated the following files: M /app/submission/"
+   ],
+   [
+    83,
+    "exec_command",
+    "H'\\n*** Begin Patch\\n*** Update File: /app/runs/train-fast.py\\n@@\\n-    def forward(self, hidden, cos, sin, cache, slots, mask, shorter, precise):\\n+    def forward(self, hidden, cos, si",
+    "Chunk ID: b0c4b3 Wall time: 0.0000 seconds Process exited with code 0 Original token count: 209 Output: Success. Updated the following files: M /app/runs/train-"
+   ],
+   [
+    85,
+    "exec_command",
+    "arange(ids.shape[1], device=ids.device)[None, :]\\n+            features, normed = teacher.hidden(ids, pos, precise=precise)\\n+            guesses = torch.cat([teacher.logits(block).argma",
+    "Chunk ID: f39e41 Wall time: 0.0000 seconds Process exited with code 0 Original token count: 140 Output: Success. Updated the following files: A /app/runs/check-"
+   ],
+   [
+    110,
+    "exec_command",
+    "one, None\\n@@\\n-def run_head(model, readout, states, labels, weights, mask, denom, target_hidden, token_weights, latent_weight):\\n+def run_head(model, readout, states, labels, weights, m",
+    "Chunk ID: 9adb2f Wall time: 1.0023 seconds Process running with session ID 25132 Original token count: 16 Output: Success. Updated the following files: M /app/r"
+   ],
+   [
+    127,
+    "exec_command",
+    "t32).view(*inputs.shape[:-1], -1)\\n-\\n-\\n class TeacherLayer:\\n@@\\n-    def forward(self, hidden, cos, sin, cache, decode, precise):\\n+    def forward(self, hidden, cos, sin, cache, deco",
+    "Chunk ID: 3fc50b Wall time: 0.0000 seconds Process exited with code 0 Original token count: 184 Output: Success. Updated the following files: M /app/runs/train-"
+   ],
+   [
+    139,
+    "exec_command",
+    "ozen token prototypes.\\\"\\\"\\\"\\n+\\n@@\\n def train_loss(model, output_head, features, target_hidden, embed, ids, values, teacher, starts, ends, left,\\n                scales, inverse, horiz",
+    "Chunk ID: aef4ed Wall time: 0.0000 seconds Process exited with code 0 Original token count: 111 Output: Success. Updated the following files: M /app/runs/train-"
+   ]
+  ]
+ }
+}

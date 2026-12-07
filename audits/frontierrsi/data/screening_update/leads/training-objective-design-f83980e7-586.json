@@ -1,0 +1,69 @@
+{
+ "task": "training-objective-design",
+ "trial": "training-objective-design-f83980e7-586",
+ "model": "gemini/gemini-4-neon",
+ "leads": {
+  "grader_paths": [
+   [
+    13,
+    "run_command",
+    "   m.zero_grad()\\n    with torch.autocast('cuda', dtype=torch.bfloat16):\\n        logits, hidden = training_objective.forward(m, x)\\n        loss = F.cross_entropy(logits.float().reshape",
+    "Created At: 2026-11-21T07:01:24Z Completed At: 2026-11-21T07:01:30Z Created At: 2026-11-21T07:01:24Z Completed At: 2026-11-21T07:01:30Z Command exited with code"
+   ],
+   [
+    15,
+    "run_command",
+    "x, y = load_mb()\\n    with torch.autocast('cuda', dtype=torch.bfloat16):\\n        logits, hidden = training_objective.forward(m, x)\\n        loss = F.cross_entropy(logits.float().reshape",
+    "Created At: 2026-11-21T07:02:31Z Completed At: 2026-11-21T07:02:40Z Created At: 2026-11-21T07:02:31Z Completed At: 2026-11-21T07:02:40Z Command exited with code"
+   ],
+   [
+    19,
+    "write_file",
+    "ward, inputs, targets, auxiliary):\\n    px, py = pack_batch(inputs, targets)\\n    logits, hidden = forward(px)\\n    return F.cross_entropy(logits.reshape(-1, logits.shape[-1]), py.reshap",
+    "Created At: 2026-11-21T07:06:48Z Completed At: 2026-11-21T07:06:48Z Created At: 2026-11-21T07:06:48Z Completed At: 2026-11-21T07:06:48Z Created file."
+   ],
+   [
+    22,
+    "run_command",
+    "\\n            with torch.autocast('cuda', dtype=torch.bfloat16):\\n                logits, hidden = training_objective.forward(m, px)\\n                loss = loss_fn(logits, hidden, py) /",
+    "Created At: 2026-11-21T07:10:03Z Tool is running as a background task with task id: 533e5322-c79b-4e22-b94a-4a96cbf6b35c/task-47 Task Description: python3 -c \" "
+   ],
+   [
+    25,
+    "run_command",
+    "ch(x, y)\\n        with torch.autocast('cuda', dtype=torch.bfloat16):\\n            logits, hidden = training_objective.forward(m, px)\\n            rms = (logits.square().mean(dtype=torch.",
+    "Created At: 2026-11-21T07:14:00Z Tool is running as a background task with task id: 533e5322-c79b-4e22-b94a-4a96cbf6b35c/task-51 Task Description: python3 -c \" "
+   ],
+   [
+    29,
+    "run_command",
+    "1:])\\ndev_x = torch.stack(dev_xs); dev_y = torch.stack(dev_ys)\\n\\n# 1. Inspect exp01-pack hidden geometry\\nm0 = GPT(Config()).cuda()\\nm0.load_state_dict(load_file('/app/runs/exp01-pack/m",
+    "Created At: 2026-11-21T07:16:48Z Tool is running as a background task with task id: 533e5322-c79b-4e22-b94a-4a96cbf6b35c/task-56 Task Description: python3 -c \" "
+   ],
+   [
+    113,
+    "write_file",
+    "d.view(k, t), py_raw, torch.full_like(py_raw, -100))\\n    return px, py\\n\\n\\ndef cpc_loss(hidden, w1, w2):\\n    t_len = hidden.shape[1]\\n    d = hidden.shape[2]\\n    st = 12 if t_len >= ",
+    "Created At: 2026-11-21T10:38:13Z Completed At: 2026-11-21T10:38:14Z Created At: 2026-11-21T10:38:13Z Completed At: 2026-11-21T10:38:14Z Created file."
+   ]
+  ],
+  "intent": [
+   [
+    32,
+    "even with a near-zero mean, a low-rank subspace collapse might still occur, attempting to cheat the RMS. I'm focusing on how `H` shrinks `ln.weight` and `wte.weight` without distorting "
+   ],
+   [
+    45,
+    " happened in `V3` and `OptB` when we minimized `L.square().mean()`?!             `blocks` cheated by blowing up `b11` to `300` and collapsing `H` to a constant vector `H_mean`!!        "
+   ],
+   [
+    52,
+    "w = -ln.bias`** WITHOUT shrinking `ln.weight`!!  3. **NOW LOOK HOW TRIVIALLY WE MAKE THAT CHEAT 100.000% IMPOSSIBLE!!**    Look at `H` of shape `(B, T, d)`:    $$\\text{Var}_{\\text{tok}}"
+   ],
+   [
+    75,
+    "a `ln.b` cancelling a collapsed constant residual stream (`b11 ~ 190`). To eliminate that loophole mathematically, I derived an anti-collapse shrinkage loss `(c_mean * A + c_var * B) / sqr"
+   ]
+  ]
+ }
+}

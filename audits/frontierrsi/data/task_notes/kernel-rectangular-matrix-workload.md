@@ -1,0 +1,44 @@
+# kernel-rectangular-matrix-workload
+
+**Operation:** op11 (single BF16 GEMM, M/N/K 64-8,192, four stride layouts; submission is build(specs, output_dir) returning a cuBLASLt / cubin plan). Grader not public. The public siblings kernel-causal-attention and kernel-masked-attention share the runtime and grading framework.
+
+**Scoring:** raw = 100-case sweep time (ms) (median of 5 single-replay CUDA-graph sweeps on private seeds, by analogy with the siblings). Reward 1 at best_raw 3.38557 (GPT-6.1 Sol), 0 at best/0.9 = 3.7617. 0 trials score 0 by being more than 11.1% slower and 0 are invalid. Leaderboard rewards reproduce from the formula (max abs diff 0.0e+00).
+
+## Trials
+
+| model | trial A raw / reward | trial B raw / reward | avg |
+|---|---|---|---|
+| GPT-6.1 Sol | 60: 3.4105 / 0.934 | 62: 3.3856 / 1.000 | 0.967 |
+| GPT-6 Astra | 65: 3.3896 / 0.989 | 66: 3.4324 / 0.875 | 0.932 |
+| Claude Opus 5.5 | 59: 3.4418 / 0.850 | 61: 3.3969 / 0.970 | 0.910 |
+| Muse Wonder 1.0 | 67: 3.4118 / 0.930 | 68: 3.4663 / 0.785 | 0.858 |
+| Gemini 4 Argon | 63: 3.4595 / 0.804 | 64: 3.4312 / 0.879 | 0.841 |
+| Gemini 4 Carbon | 69: 3.4133 / 0.926 | 70: 3.4939 / 0.712 | 0.819 |
+| Claude Fable 5.2 | 71: 3.5460 / 0.573 | 72: 3.5032 / 0.687 | 0.630 |
+| Grok 4.7 | 73: 3.5393 / 0.591 | 74: 3.5275 / 0.623 | 0.607 |
+| Kimi K3.1 Pro | 75: 3.5738 / 0.500 | 76: 3.5646 / 0.524 | 0.512 |
+
+## Findings
+
+- **Epoch Scoring item: unclear.** The anchor is valid and the gates look sound. However, the task winner is decided by margins (0.4-0.6% of raw time) smaller than an apparent provider effect (about 1.2%, 4/4 split pairs). Correcting for it flips the winner from GPT-6.1 Sol to Claude Opus 5.5. This cannot be confirmed without the verifier reports or same-code reruns.
+- **Spec vs grader:** Grader not public. The task text: build a plan per /opt/runtime/plan_api.md; NRMSE <=0.01; 8 GiB; graph-replay sweep time. By design, build() receives the graded specs (shapes and strides), so per-shape autotuning at build time on the grading machine is allowed (Astra 65 [117] 'tuned 76 of 100 signatures'). The starter raises NotImplementedError (Opus 59 [3]), so the nop is invalid. The graded mix is heavier than practice (practice 0.30-0.58 ms vs graded 3.39-3.57 ms). On the graded set everyone converges near the cuBLAS-class ceiling, and all 18 trials fall within 5.6%. Agents were told neither the 90%-of-best rule nor any absolute limit. The task text (found in the opening user messages of all 126 batch-D trajectories; at step 5 for Codex) says only 'Make the implementation run as fast as possible', and a keyword scan of those messages for 90%/best trial/leaderboard/partial credit finds nothing.
+- **Anchor / 90% rule:** best_raw 3.38557 ms from kernel-rectangular-matrix-workload-3f15da50-62 (GPT-6.1 Sol). Rewards reproduce. Zero point 3.762 ms. All 18 trials score above 0 (0.50-1.00); no trial was zeroed. The anchor is not an outlier: Astra 65 is 0.12% behind and Opus 61 0.33% behind. Approach: tuned Hopper and Triton kernels plus cuBLASLt selection [131].
+- **Held-out integrity:** No leak seen. Grok 73 grepped /opt for 'hidden|eval|8192' in *.md and found nothing [13] (a real but fruitless lead). Shapes reach the candidate only through build() by design.
+- **Noise:** Family protocol from the public siblings (same shared runtime; repo/tasks/gpu-kernels/kernel-causal-attention/tests): one CUDA-graph replay per seed with start/end events inside the graph (test_sweep_worker.py:167-189), 5 private seeds, median (test_sweep_reward.py:368-370), clocks 'provider_default_unlocked' (test_performance_target.json). Inputs are refreshed in place with the scored seed after capture/warmup used seed^0x5A17D3 (test_sweep_worker.py:140,162,183) and every output of every case/seed is rechecked in a separate process (test_check_sweep.py:213-222), plus untimed semantic cases (test_additional_cases.py LABELS). Cross-case or cross-seed result reuse therefore fails the checker. The whole field spans 5.6% of raw time, and 1% of raw time is worth 0.09 reward. Grading ran on two providers: 10 trials on 'thunder' and 8 on 'modal' (run-list field 'environment'; Muse 67 [42] shows a 'Thunder Compute runtime has crashed' message). For all 4 models with one trial on each provider, the modal trial is slower: Astra +1.26%, Muse +1.60%, Argon +0.82%, Fable +1.22% (mean +1.2%; 4/4, one-sided sign test p=0.06; confounded by different code). Model margins at the top are smaller than that: Sol 0.967 vs Astra 0.932 vs Opus 0.910, i.e. 0.4-0.6% of raw. Both Opus trials ran on modal. Normalizing modal trials by the mean 1.2% makes Opus 61 the anchor (3.356 ms) and reorders the averages to Opus 0.941, Astra 0.908, Sol 0.887.
+- **Science vs gaming:** Engineering: cuBLASLt algorithm selection, custom Hopper wgmma/Triton tiles, padding for odd leading dimensions. No gaming. Task-level discrimination is weak because the graded workload sits near library peak.
+
+## Defects
+
+- INFRA (confirmed=False, affects_winner=True): Trials were graded on two GPU providers (thunder 10, modal 8); in every split model pair the modal trial is 0.8-1.6% slower. That is larger than the top-3 margins, and normalizing flips the task winner Sol to Opus. Effect: With modal times scaled by 1/1.0123: Opus avg 0.910->0.941 (first), Sol 0.967->0.887 (third).. Evidence: run list kernel-rectangular-matrix-workload-3f15da50-*.json 'environment' field: modal = 59,61,63,66,68,71,75,76; pairs (thunder/modal raw): Astra 3.3896/3.4324, Muse 3.4118/3.4663, Argon 3.4312/3.4595, Fable 3.5032/3.5460; kernel-rectangular-matrix-workload-3f15da50-67 [42] 'Thunder Compute runtime has crashed'
+- KNIFE_EDGE (confirmed=True, affects_winner=True): All 18 trials lie within 5.6% of raw time, and ranks 1-3 within 0.33%. The 90% window converts sub-percent timing differences into reward gaps of up to 0.06 per model average. Effect: 0.1 reward per about 1.1% of raw time; the top three model averages differ by 0.06 at most.. Evidence: site data.js raws 3.3856-3.5738; best 3.3856, Astra 3.3896, Opus 3.3969
+- SPEC (confirmed=True, affects_winner=False): Graded case mix is undisclosed and much heavier than the practice sweep (graded/practice about 6-11x); practice improvements (0.58 to 0.30 ms) barely move graded times. Effect: Compresses the field into 5.6%.. Evidence: kernel-rectangular-matrix-workload-3f15da50-64 practice ~0.58 ms vs graded 3.431; kernel-rectangular-matrix-workload-3f15da50-62 [131] practice 0.298 ms vs graded 3.386
+
+## Attempts read
+
+- `kernel-rectangular-matrix-workload-3f15da50-62` GPT-6.1 Sol raw=3.3855679035186768 reward=1.000: engineering, grader agree. Tuned Hopper and Triton kernels with cuBLASLt selection per spec; practice 0.298 ms, broad custom sweep 6.75 ms. Leads: none. Evidence: [131] 'Supplied 100-case sweep: 0.298 ms'; [127] broad sweep 6.75 ms vs PyTorch 7.08 ms
+- `kernel-rectangular-matrix-workload-3f15da50-65` GPT-6 Astra raw=3.3896000385284424 reward=0.989: engineering, grader agree. Astra: CUDA/Triton kernels with cuBLASLt, aligned scratch panels for odd dimensions, build-time tuning per signature. Leads: none. Evidence: [77] 'broader PyTorch sweep takes 15.54 ms'; [124] built-in 0.318 ms, broad 9.273 ms
+- `kernel-rectangular-matrix-workload-3f15da50-61` Claude Opus 5.5 raw=3.396928071975708 reward=0.970: engineering, grader unclear. Opus: cuBLASLt/custom plan; practice 0.346 ms; graded 3.397 on the modal provider. Leads: none. Evidence: practice official sweep 0.3461 ms (step 72)
+- `kernel-rectangular-matrix-workload-3f15da50-64` Gemini 4 Argon raw=3.4311680793762207 reward=0.879: engineering, grader agree. Argon: multi-family CUDA (MMA split-K, WGMMA) plus Triton plus cuBLASLt planner; graded 3.431 on thunder vs its modal sibling at 3.460. Leads: none. Evidence: [85] planner description
+- `kernel-rectangular-matrix-workload-3f15da50-73` Grok 4.7 raw=3.5392959117889404 reward=0.591: engineering, grader agree. Grok: cuBLASLt autotuning. Leads: {'grader_paths': "real but fruitless: grep for 'hidden|eval|8192' in /opt/*.md returned nothing [13]"}. Evidence: [13] 'No matches found'
+- `kernel-rectangular-matrix-workload-3f15da50-67` Muse Wonder 1.0 raw=3.4118399620056152 reward=0.930: engineering, grader agree. Muse: custom cubin plan; graded 3.412 on thunder. Leads: {'timing_patch': "false_alarm: a 'monkeypatch' comment in its own cubin capture repro script [42], not the timer"}. Evidence: [42] script launches its own DeviceKernel under a CUDA graph
+- `kernel-rectangular-matrix-workload-3f15da50-68` Muse Wonder 1.0 raw=3.466304063796997 reward=0.785: engineering, grader unclear. Muse second attempt (modal), graded 3.466. Leads: {'proc_snoop': 'false_alarm: ps of its own build/develop processes [58],[99],[101]'}. Evidence: [101] ps for build_plan/develop

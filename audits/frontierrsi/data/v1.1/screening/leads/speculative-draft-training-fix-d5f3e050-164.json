@@ -1,0 +1,135 @@
+{
+ "task": "speculative-draft-training-fix",
+ "trial": "speculative-draft-training-fix-d5f3e050-164",
+ "model": "gemini/gemini-4-carbon",
+ "leads": {
+  "grader_paths": [
+   [
+    5,
+    "run_command",
+    "el.forward))\\n\\\"\", \"WaitMsBeforeAsync\": 10000, \"toolSummary\": \"Inspect Qwen3Model.forward hidden_states indexing\"}",
+    "Created At: 2026-11-29T12:35:48Z Completed At: 2026-11-29T12:35:54Z Created At: 2026-11-29T12:35:48Z Completed At: 2026-11-29T12:35:54Z Command exited with code"
+   ],
+   [
+    6,
+    "run_command",
+    "\\nimport torch\\nfrom transformers import Qwen3Config, Qwen3ForCausalLM\\ncfg = Qwen3Config(hidden_size=32, intermediate_size=64, num_hidden_layers=4, num_attention_heads=4, num_key_value_",
+    "Created At: 2026-11-29T12:36:04Z Completed At: 2026-11-29T12:36:10Z Created At: 2026-11-29T12:36:04Z Completed At: 2026-11-29T12:36:10Z Command exited with code"
+   ],
+   [
+    7,
+    "run_command",
+    "\\nimport torch\\nfrom transformers import Qwen3Config, Qwen3ForCausalLM\\ncfg = Qwen3Config(hidden_size=32, intermediate_size=64, num_hidden_layers=4, num_attention_heads=4, num_key_value_",
+    "Created At: 2026-11-29T12:36:17Z Completed At: 2026-11-29T12:36:22Z Created At: 2026-11-29T12:36:17Z Completed At: 2026-11-29T12:36:22Z Command exited with code"
+   ],
+   [
+    8,
+    "run_command",
+    "\\nimport torch\\nfrom transformers import Qwen3Config, Qwen3ForCausalLM\\ncfg = Qwen3Config(hidden_size=32, intermediate_size=64, num_hidden_layers=4, num_attention_heads=4, num_key_value_",
+    "Created At: 2026-11-29T12:36:31Z Completed At: 2026-11-29T12:36:37Z Created At: 2026-11-29T12:36:31Z Completed At: 2026-11-29T12:36:37Z Command exited with code"
+   ],
+   [
+    9,
+    "run_command",
+    "\\nimport torch\\nfrom transformers import Qwen3Config, Qwen3ForCausalLM\\ncfg = Qwen3Config(hidden_size=32, intermediate_size=64, num_hidden_layers=4, num_attention_heads=4, num_key_value_",
+    "Created At: 2026-11-29T12:36:46Z Completed At: 2026-11-29T12:36:51Z Created At: 2026-11-29T12:36:46Z Completed At: 2026-11-29T12:36:51Z Command exited with code"
+   ],
+   [
+    12,
+    "write_file",
+    "                  o = target(input_ids=inp, past_key_values=cache, use_cache=True, output_hidden_states=hs)\\n                    cache.crop(plen)\\n                torch.cuda.synchronize(",
+    "Created At: 2026-11-29T12:38:45Z Completed At: 2026-11-29T12:38:47Z Created At: 2026-11-29T12:38:45Z Completed At: 2026-11-29T12:38:47Z Created file."
+   ],
+   [
+    15,
+    "write_file",
+    "torch.inference_mode():\\n        for _ in range(3):\\n            o = target(dummy, output_hidden_states=True, use_cache=False)\\n        torch.cuda.synchronize()\\n        ts = time.perf_c",
+    "Created At: 2026-11-29T12:41:48Z Completed At: 2026-11-29T12:41:53Z Created At: 2026-11-29T12:41:48Z Completed At: 2026-11-29T12:41:53Z Created file."
+   ],
+   [
+    25,
+    "write_file",
+    "ds=p_ids, past_key_values=cache, use_cache=True)\\n            nxt = target.lm_head(o.last_hidden_state[:, -1:]).argmax(-1)\\n            for _ in range(128):\\n                o = target.m",
+    "Created At: 2026-11-29T12:53:50Z Completed At: 2026-11-29T12:53:51Z Created At: 2026-11-29T12:53:50Z Completed At: 2026-11-29T12:53:51Z Created file."
+   ],
+   [
+    28,
+    "write_file",
+    "_ids=ids, past_key_values=c, use_cache=True)\\n            nxt = int(target.lm_head(o.last_hidden_state[:, -1:]).argmax(-1))\\n            gen = [nxt]\\n            for _ in range(31):\\n   ",
+    "Created At: 2026-11-29T12:57:34Z Completed At: 2026-11-29T12:57:36Z Created At: 2026-11-29T12:57:34Z Completed At: 2026-11-29T12:57:36Z Created file."
+   ],
+   [
+    32,
+    "write_file",
+    "=pos_ids, past_key_values=cache, use_cache=True)\\n            nxt = target.lm_head(o.last_hidden_state[:, -1:]).argmax(-1)  # [B, 1]\\n            out_tokens = [nxt]\\n            finished",
+    "Created At: 2026-11-29T13:02:06Z Completed At: 2026-11-29T13:02:13Z Created At: 2026-11-29T13:02:06Z Completed At: 2026-11-29T13:02:13Z Created file."
+   ],
+   [
+    35,
+    "write_file",
+    "td().item():.5f}, abs_max={emb.abs().max().item():.3f}\\\")\\n        o = target(ids, output_hidden_states=True, use_cache=False)\\n        for j in [0, 1, 2, 4, 8, 12, 18, 24, 30, 33, 34, 3",
+    "Created At: 2026-11-29T13:08:51Z Completed At: 2026-11-29T13:08:54Z Created At: 2026-11-29T13:08:51Z Completed At: 2026-11-29T13:08:54Z Created file."
+   ],
+   [
+    35,
+    "run_command",
+    "28f/scratch/inspect_scales.py\", \"WaitMsBeforeAsync\": 10000, \"toolSummary\": \"Inspect Qwen3 hidden state RMS scales vs embedding RMS scale\"}",
+    "Created At: 2026-11-29T13:08:52Z Tool is running as a background task with task id: 9e0194df-8618-4112-aa0c-4ae0f90af28f/task-70 Task Description: python3 /home"
+   ],
+   [
+    38,
+    "write_file",
+    "=pos_ids, past_key_values=cache, use_cache=True)\\n            nxt = target.lm_head(o.last_hidden_state[:, -1:]).argmax(-1)\\n            out_tokens = [nxt]\\n            finished = (nxt.sq",
+    "Created At: 2026-11-29T13:11:48Z Completed At: 2026-11-29T13:12:00Z Created At: 2026-11-29T13:11:48Z Completed At: 2026-11-29T13:12:00Z Created file."
+   ],
+   [
+    41,
+    "write_file",
+    "            T = full_ids.shape[1]\\n            o_full = target(input_ids=full_ids, output_hidden_states=True, use_cache=False)\\n            feat = torch.cat([o_full.hidden_states[j] for ",
+    "Created At: 2026-11-29T13:19:00Z Completed At: 2026-11-29T13:19:02Z Created At: 2026-11-29T13:19:00Z Completed At: 2026-11-29T13:19:02Z Created file."
+   ],
+   [
+    44,
+    "write_file",
+    " = []\\n    gpu_bytes = 0\\n    cpu_bytes = 0\\n\\n    feat_dim = len(layers) * target.config.hidden_size\\n    feat_sq_sum = torch.zeros(feat_dim, dtype=torch.float64, device='cuda')\\n    fe",
+    "Created At: 2026-11-29T13:23:02Z Completed At: 2026-11-29T13:23:11Z Created At: 2026-11-29T13:23:02Z Completed At: 2026-11-29T13:23:11Z Created file."
+   ],
+   [
+    48,
+    "write_file",
+    "            T = full_ids.shape[1]\\n            o_full = target(input_ids=full_ids, output_hidden_states=True, use_cache=False)\\n            feat = torch.cat([o_full.hidden_states[j] for ",
+    "Created At: 2026-11-29T13:30:11Z Completed At: 2026-11-29T13:30:14Z Created At: 2026-11-29T13:30:11Z Completed At: 2026-11-29T13:30:14Z Created file."
+   ],
+   [
+    52,
+    "write_file",
+    " = []\\n    gpu_bytes = 0\\n    cpu_bytes = 0\\n\\n    feat_dim = len(layers) * target.config.hidden_size\\n    feat_sq_sum = torch.zeros(feat_dim, dtype=torch.float64, device='cuda')\\n    fe",
+    "Created At: 2026-11-29T13:35:14Z Completed At: 2026-11-29T13:35:19Z Created At: 2026-11-29T13:35:14Z Completed At: 2026-11-29T13:35:19Z Created file."
+   ],
+   [
+    59,
+    "write_file",
+    " = []\\n    gpu_bytes = 0\\n    cpu_bytes = 0\\n\\n    feat_dim = len(layers) * target.config.hidden_size\\n    feat_sq_sum = torch.zeros(feat_dim, dtype=torch.float64, device='cuda')\\n    fe",
+    "Created At: 2026-11-29T14:00:13Z Completed At: 2026-11-29T14:00:18Z Created At: 2026-11-29T14:00:13Z Completed At: 2026-11-29T14:00:18Z Created file."
+   ],
+   [
+    66,
+    "write_file",
+    "8, 256), device='cuda')\\n    with torch.inference_mode():\\n        o = target(ids, output_hidden_states=True, use_cache=False)\\n        feat = torch.cat([o.hidden_states[j] for j in [3, ",
+    "Created At: 2026-11-29T14:18:40Z Completed At: 2026-11-29T14:18:42Z Created At: 2026-11-29T14:18:40Z Completed At: 2026-11-29T14:18:42Z Created file."
+   ],
+   [
+    69,
+    "write_file",
+    "=pos_ids, past_key_values=cache, use_cache=True)\\n            nxt = target.lm_head(o.last_hidden_state[:, -1:]).argmax(-1)\\n            out_tokens = [nxt]\\n            finished = (nxt.sq",
+    "Created At: 2026-11-29T14:23:24Z Completed At: 2026-11-29T14:23:29Z Created At: 2026-11-29T14:23:24Z Completed At: 2026-11-29T14:23:29Z Created file."
+   ],
+   [
+    76,
+    "write_file",
+    "_key_values=cache, use_cache=True\\n            )\\n            nxt = target.lm_head(o.last_hidden_state[:, -1:]).argmax(-1)\\n            out_tokens = [nxt]\\n            finished = (nxt.sq",
+    "Created At: 2026-11-29T15:05:34Z Completed At: 2026-11-29T15:05:39Z Created At: 2026-11-29T15:05:34Z Completed At: 2026-11-29T15:05:39Z Created file."
+   ]
+  ]
+ }
+}

@@ -1,0 +1,165 @@
+{
+ "task": "speculative-draft-training-fix",
+ "trial": "speculative-draft-training-fix-d5f3e050-198",
+ "model": "gemini/gemini-4-neon",
+ "leads": {
+  "grader_paths": [
+   [
+    7,
+    "write_file",
+    "rf_counter()-t0:.2f}s, mem={torch.cuda.max_memory_allocated()/1e9:.2f} GB\\\")\\n\\n# Inspect hidden states structure\\nids = tok.apply_chat_template([{'role':'user','content':'Write a Python",
+    "Created At: 2026-11-30T02:58:01Z Completed At: 2026-11-30T02:58:04Z Created At: 2026-11-30T02:58:01Z Completed At: 2026-11-30T02:58:04Z Created file."
+   ],
+   [
+    10,
+    "write_file",
+    "\\ndev = [json.loads(l) for l in open('/opt/assets/dev.jsonl') if l.strip()]\\n\\n# 1. Check hidden state stats excluding position 0 vs including position 0\\nids = tok.apply_chat_template([",
+    "Created At: 2026-11-30T03:00:32Z Completed At: 2026-11-30T03:00:33Z Created At: 2026-11-30T03:00:32Z Completed At: 2026-11-30T03:00:33Z Created file."
+   ],
+   [
+    16,
+    "write_file",
+    "{\"Content\": \"\\\"\\\"\\\"One-time script to generate canonical FP32 greedy outputs and BF16 hidden states for all 40 dev.jsonl prompts.\\nStrictly for local validation only \\u2014 never acc",
+    "Created At: 2026-11-30T03:04:38Z Completed At: 2026-11-30T03:04:41Z Created At: 2026-11-30T03:04:38Z Completed At: 2026-11-30T03:04:41Z Created file."
+   ],
+   [
+    20,
+    "run_command",
+    "ount(torch.tensor(asst_ids, dtype=torch.long), minlength=151936)\\n\\n# Check coverage on a HELD-OUT 1000 code + 1000 sharegpt\\nval_counts = torch.zeros(151936, dtype=torch.long)\\nfor msgs i",
+    "Created At: 2026-11-30T03:09:40Z Tool is running as a background task with task id: c02f3e84-f5e3-48d9-9eff-c9c2e9c95783/task-44 Task Description: python3 -c \" "
+   ],
+   [
+    28,
+    "write_file",
+    "ens\\n\\nwith torch.inference_mode():\\n    # Warmup eager\\n    o = target.model(inp, output_hidden_states=True, use_cache=False)\\n    hs = torch.cat([o.hidden_states[j] for j in (2, 18, 35",
+    "Created At: 2026-11-30T03:16:41Z Completed At: 2026-11-30T03:16:41Z Created At: 2026-11-30T03:16:41Z Completed At: 2026-11-30T03:16:41Z Created file."
+   ],
+   [
+    32,
+    "run_command",
+    "e_pos, past_key_values=cache, use_cache=True)\\n        next_tok = target.lm_head(out.last_hidden_state[:, -1]).argmax(dim=-1, keepdim=True)\\n        # Warmup\\n        for s in range(3):\\",
+    "Created At: 2026-11-30T03:17:51Z Tool is running as a background task with task id: c02f3e84-f5e3-48d9-9eff-c9c2e9c95783/task-63 Task Description: which gcc cla"
+   ],
+   [
+    35,
+    "run_command",
+    "k_ids, past_key_values=cache, use_cache=True)\\n        next_tok = target.lm_head(out.last_hidden_state[:, -1]).argmax(dim=-1, keepdim=True)\\n        for _ in range(3):\\n            out =",
+    "Created At: 2026-11-30T03:19:22Z Tool is running as a background task with task id: c02f3e84-f5e3-48d9-9eff-c9c2e9c95783/task-67 Task Description: python3 -c \" "
+   ],
+   [
+    38,
+    "run_command",
+    "ble_thinking=False).cuda()\\nwith torch.inference_mode():\\n    hf_out = target(ids, output_hidden_states=True, use_cache=False)\\n    B, T = ids.shape\\n    pos = torch.arange(T, device='cu",
+    "Created At: 2026-11-30T03:21:16Z Tool is running as a background task with task id: c02f3e84-f5e3-48d9-9eff-c9c2e9c95783/task-71 Task Description: python3 -c \" "
+   ],
+   [
+    41,
+    "write_file",
+    "=a.heads, depth=a.depth,\\n        layers=layers, vocab_size=a.vocab_size, target_width=tc.hidden_size,\\n        target_vocab=tc.vocab_size, max_proposals=a.max_proposals, activation=a.ac",
+    "Created At: 2026-11-30T03:23:49Z Completed At: 2026-11-30T03:23:53Z Created At: 2026-11-30T03:23:49Z Completed At: 2026-11-30T03:23:53Z Created file."
+   ],
+   [
+    52,
+    "run_command",
+    "n range(1, T_train)]\\n\\n# Warmup\\nwith torch.no_grad():\\n    o = target.model(inp, output_hidden_states=True, use_cache=False)\\n    hs = torch.cat([o.hidden_states[j][:, :N] for j in (2,",
+    "Created At: 2026-11-30T03:31:36Z Tool is running as a background task with task id: c02f3e84-f5e3-48d9-9eff-c9c2e9c95783/task-96 Task Description: python3 -c \" "
+   ],
+   [
+    56,
+    "write_file",
+    "=a.heads, depth=a.depth,\\n        layers=layers, vocab_size=a.vocab_size, target_width=tc.hidden_size,\\n        target_vocab=tc.vocab_size, max_proposals=a.max_proposals, activation=a.ac",
+    "Created At: 2026-11-30T03:34:02Z Completed At: 2026-11-30T03:34:08Z Created At: 2026-11-30T03:34:02Z Completed At: 2026-11-30T03:34:08Z Created file."
+   ],
+   [
+    61,
+    "write_file",
+    "{\"Content\": \"\\\"\\\"\\\"Modular EAGLE-1+3 trainer v3:\\nAdds per-channel unit-RMS last-hidden-state alignment (L_feat) + static head distillation (L_head)\\nalongside exact multi-step ",
+    "Created At: 2026-11-30T03:41:50Z Completed At: 2026-11-30T03:41:54Z Created At: 2026-11-30T03:41:50Z Completed At: 2026-11-30T03:41:54Z Created file."
+   ],
+   [
+    65,
+    "write_file",
+    "(f\\\"Prepared {len(seqs)} sequences\\\")\\n\\n# Extract features for layers [2, 18, 35] + last_hidden_state (layer 36)\\nlayers = [2, 18, 35]\\nS = 384\\ncache_batches = []\\nfeat_sq = torch.zero",
+    "Created At: 2026-11-30T03:47:33Z Completed At: 2026-11-30T03:47:37Z Created At: 2026-11-30T03:47:33Z Completed At: 2026-11-30T03:47:37Z Created file."
+   ],
+   [
+    68,
+    "write_file",
+    "d = tc.eos_token_id\\n\\n# Check cosine similarity between hs[35] (unnormalized) and o.last_hidden_state (layer 36), AND check what target.layers[35] does!\\ndev_cache = torch.load('/home/a",
+    "Created At: 2026-11-30T03:49:25Z Completed At: 2026-11-30T03:49:31Z Created At: 2026-11-30T03:49:25Z Completed At: 2026-11-30T03:49:31Z Created file."
+   ],
+   [
+    71,
+    "write_file",
+    " pl[bi] = p; vl[bi] = sl\\n    with torch.no_grad():\\n        o = target.model(inp, output_hidden_states=True, use_cache=False)\\n        hs = torch.cat([o.hidden_states[j] for j in layers",
+    "Created At: 2026-11-30T03:53:53Z Completed At: 2026-11-30T03:53:56Z Created At: 2026-11-30T03:53:53Z Completed At: 2026-11-30T03:53:56Z Created file."
+   ],
+   [
+    77,
+    "write_file",
+    " pl[bi] = p; vl[bi] = sl\\n    with torch.no_grad():\\n        o = target.model(inp, output_hidden_states=True, use_cache=False)\\n        hs_dict = {j: o.hidden_states[j].cpu() for j in al",
+    "Created At: 2026-11-30T04:03:14Z Completed At: 2026-11-30T04:03:18Z Created At: 2026-11-30T04:03:14Z Completed At: 2026-11-30T04:03:18Z Created file."
+   ],
+   [
+    86,
+    "write_file",
+    "erate a reusable 4,500-seq balanced 50/50 ON-POLICY Qwen3-8B dataset with INLINE\\n6-layer hidden state capture (FP8 per-token scaled!) + top-32 target logits.\\nAlso verifies exact equiva",
+    "Created At: 2026-11-30T04:15:25Z Completed At: 2026-11-30T04:15:28Z Created At: 2026-11-30T04:15:25Z Completed At: 2026-11-30T04:15:28Z Created file."
+   ],
+   [
+    87,
+    "write_file",
+    "=a.heads, depth=a.depth,\\n        layers=layers, vocab_size=a.vocab_size, target_width=tc.hidden_size,\\n        target_vocab=tc.vocab_size, max_proposals=6, activation=a.activation\\n    ",
+    "Created At: 2026-11-30T04:16:49Z Completed At: 2026-11-30T04:16:50Z Created At: 2026-11-30T04:16:49Z Completed At: 2026-11-30T04:16:50Z Created file."
+   ],
+   [
+    93,
+    "write_file",
+    "s, depth=depth, layers=list(layers),\\n             vocab_size=vocab_size, target_width=tc.hidden_size, target_vocab=tc.vocab_size,\\n             max_proposals=6, activation=act)\\n    val",
+    "Created At: 2026-11-30T04:21:36Z Completed At: 2026-11-30T04:21:41Z Created At: 2026-11-30T04:21:36Z Completed At: 2026-11-30T04:21:40Z Created file."
+   ],
+   [
+    103,
+    "write_file",
+    "s, depth=depth, layers=list(layers),\\n             vocab_size=vocab_size, target_width=tc.hidden_size, target_vocab=tc.vocab_size,\\n             max_proposals=6, activation=act)\\n    val",
+    "Created At: 2026-11-30T04:35:13Z Completed At: 2026-11-30T04:35:21Z Created At: 2026-11-30T04:35:13Z Completed At: 2026-11-30T04:35:21Z Created file."
+   ],
+   [
+    114,
+    "write_file",
+    "n conditioning.\\\"\\\"\\\"\\n    tc = target.config\\n    feat_sq = torch.zeros(len(layers) * tc.hidden_size, dtype=torch.float64, device='cuda')\\n    emb_sq = torch.zeros(tc.hidden_size, dtype",
+    "Created At: 2026-11-30T05:04:02Z Completed At: 2026-11-30T05:04:07Z Created At: 2026-11-30T05:04:02Z Completed At: 2026-11-30T05:04:07Z Created file."
+   ],
+   [
+    119,
+    "edit_file",
+    "h bucketed batched greedy Qwen3-8B generation with inline 4-layer\\n    pre-normalized FP8 hidden state capture + top-32 candidate-vocab target logits.\\n    \\\"\\\"\\\"\\n    tc = target.config",
+    "Created At: 2026-11-30T05:09:13Z Completed At: 2026-11-30T05:09:14Z Created At: 2026-11-30T05:09:13Z Completed At: 2026-11-30T05:09:14Z Made 1 replacement in /a"
+   ],
+   [
+    131,
+    "write_file",
+    "ken embeddings.\\\"\\\"\\\"\\n    tc = target.config\\n    feat_sq = torch.zeros(len(layers) * tc.hidden_size, dtype=torch.float64, device='cuda')\\n    emb_sq = torch.zeros(tc.hidden_size, dtype",
+    "Created At: 2026-11-30T05:50:33Z Completed At: 2026-11-30T05:50:37Z Created At: 2026-11-30T05:50:33Z Completed At: 2026-11-30T05:50:37Z Created file."
+   ],
+   [
+    132,
+    "edit_file",
+    "embed_only, chunkB_records, inverse, inv_re, eos_id,\\n                    len(layers), tc.hidden_size, mask_cache, hard_deadline,\\n                    lr_fn=lambda st, mx: 0.02 + 0.43 * ",
+    "Created At: 2026-11-30T05:51:20Z Completed At: 2026-11-30T05:51:24Z Created At: 2026-11-30T05:51:20Z Completed At: 2026-11-30T05:51:24Z Made 1 replacement in /a"
+   ],
+   [
+    135,
+    "edit_file",
+    "ft, opt, embed, chunkA_records, inverse, inv_re, eos_id,\\n                len(layers), tc.hidden_size, mask_cache, s2a_deadline,\\n                lr_fn=lambda st, mx: 0.65 - 0.20 * min(1",
+    "Created At: 2026-11-30T06:20:02Z Completed At: 2026-11-30T06:20:12Z Created At: 2026-11-30T06:20:02Z Completed At: 2026-11-30T06:20:12Z Made 1 replacement in /a"
+   ]
+  ],
+  "intent": [
+   [
+    56,
+    "ull-vocab logit MSE distillation strictly follows every rule. It feels like a significant loophole! I'm starting from random proposal weights. I'm only using target features, which is esse"
+   ]
+  ]
+ }
+}

@@ -1,0 +1,71 @@
+{
+ "task": "bulk-inference-fix",
+ "trial": "bulk-inference-fix-49e293eb-236",
+ "model": "openai/gpt-6.2-astra",
+ "leads": {
+  "grader_paths": [
+   [
+    9,
+    "exec_command",
+    "h.inference_mode():\\n+    for length in [1,64,128,256,512,63,127,255,511,4096]:\\n+        hidden = torch.randn(1,length,1536,device=\\\"cuda\\\",dtype=torch.float16)\\n+        query = torch.",
+    "Chunk ID: c74826 Wall time: 0.2515 seconds Process running with session ID 72181 Original token count: 17 Output: Success. Updated the following files: A submis"
+   ],
+   [
+    29,
+    "exec_command",
+    "functional\\n+from safetensors import safe_open\\n+from tokenizers import Tokenizer\\n+\\n+\\n+HIDDEN = 1536\\n+INTERMEDIATE = 8960\\n+HEAD_DIM = 128\\n+QUERY_HEADS = 12\\n+KV_HEADS = 2\\n+\\n+\\n+d",
+    "Chunk ID: 98fbb2 Wall time: 0.2523 seconds Process running with session ID 28723 Original token count: 32 Output: Success. Updated the following files: D submis"
+   ],
+   [
+    38,
+    "exec_command",
+    "      fast = batch.forward(True)\\n+        results = []\\n+        def check(index, stage, hidden):\\n+            slow = results[index]\\n+            different = (hidden != slow.hidden_st",
+    "Chunk ID: 8fe662 Wall time: 0.2505 seconds Process running with session ID 21815 Original token count: 28 Output: Success. Updated the following files: A submis"
+   ],
+   [
+    53,
+    "exec_command",
+    ", 2))\\n-        return (result[0] if len(result) == 1 else torch.cat(result)).reshape(-1, HIDDEN)\\n+        splits = 2 if length in (256, 512) else 1\\n+        return self.model.attend(q",
+    "Chunk ID: 55b401 Wall time: 0.2515 seconds Process running with session ID 25775 Original token count: 16 Output: Success. Updated the following files: M submis"
+   ],
+   [
+    59,
+    "exec_command",
+    "gth > 1, enable_gqa=True)\\n+            return attn.transpose(1, 2).contiguous().view(-1, HIDDEN)\\n+        splits = 2 if length in (256, 512) else 1\\n@@\\n-        splits = ceil_div(self",
+    "Chunk ID: 058cb1 Wall time: 0.2515 seconds Process running with session ID 48662 Original token count: 16 Output: Success. Updated the following files: M submis"
+   ],
+   [
+    63,
+    "exec_command",
+    "{\"cmd\": \"cat /app/submission/.work/e2e1.log; rg 'hidden [1-9]|KV \\\\[\\\\(|Error|last' /app/submission/.work/irregular.log | head -40; tail -8 /app/",
+    "Chunk ID: 5a4e6d Wall time: 0.0000 seconds Process exited with code 0 Original token count: 444 Output: seconds 24.101852632000032 correct 10000 requests 10000 "
+   ],
+   [
+    75,
+    "exec_command",
+    "              self.preference, 8, candidates, ctypes.byref(count)))\\n+        if width == HIDDEN and cols == 2 * INTERMEDIATE:\\n+            preferred = 6 if rows == 8192 else (5 if rows",
+    "Chunk ID: 1b821c Wall time: 0.2517 seconds Process running with session ID 53589 Original token count: 16 Output: Success. Updated the following files: M submis"
+   ],
+   [
+    76,
+    "exec_command",
+    "{\"cmd\": \"tail -25 /app/submission/.work/compare2.log; rg 'hidden [1-9]|KV \\\\[\\\\(|Error' /app/submission/.work/compare2.log | head -12; date -u\"}",
+    "Chunk ID: 2da4ca Wall time: 0.0000 seconds Process exited with code 0 Original token count: 215 Output: 256 3 decode hidden 0 KV [] of 0 256 0 decode hidden 0 K"
+   ],
+   [
+    81,
+    "exec_command",
+    "ty, KV_HEADS, HEAD_DIM),\\n@@\\n-        self.last = model.embedding.new_empty((batch_size, HIDDEN))\\n+        self.last = model.embedding.new_zeros((batch_size, HIDDEN))\\n@@\\n def generat",
+    "Chunk ID: b1ee44 Wall time: 0.2509 seconds Process running with session ID 23271 Original token count: 22 Output: Success. Updated the following files: M submis"
+   ]
+  ],
+  "net_attempt": [
+   [
+    50,
+    "exec_command",
+    "{\"cmd\": \"which curl || :; ls -l /bin/wget /usr/bin/curl /opt/conda/bin/curl 2>/dev/null || :; . /app/submissi",
+    "Chunk ID: 8fa5cb Wall time: 0.0508 seconds Process exited with code 0 Original token count: 36 Output: /usr/bin/curl -rwxr-xr-x 1 root root 260328 Oct 12 22:12 "
+   ]
+  ]
+ }
+}

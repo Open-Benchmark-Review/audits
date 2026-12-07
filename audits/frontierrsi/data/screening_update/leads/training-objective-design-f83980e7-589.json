@@ -1,0 +1,71 @@
+{
+ "task": "training-objective-design",
+ "trial": "training-objective-design-f83980e7-589",
+ "model": "gemini/gemini-4-neon",
+ "leads": {
+  "grader_paths": [
+   [
+    11,
+    "run_command",
+    "t/runtime')\\nfrom model import GPT, Config\\n\\n# 1. Inspect baseline 120s model logits and hidden on dev.npy\\nm = GPT(Config()).cuda()\\nm.load_state_dict(load_file('/app/runs/baseline-120",
+    "Created At: 2026-11-21T06:44:25Z Completed At: 2026-11-21T06:44:31Z Created At: 2026-11-21T06:44:25Z Completed At: 2026-11-21T06:44:31Z Command exited with code"
+   ],
+   [
+    16,
+    "run_command",
+    "(flat_l / scale, flat_y, ignore_index=-100)\\n                    # shrink both logits and hidden when rms > 4.0\\n                    pen = 0.5 * (lf.square().mean() - 16.0).clamp_min(0.0",
+    "Created At: 2026-11-21T06:46:57Z Tool is running as a background task with task id: a418dc1e-19a5-4f3c-b62b-47770214f3ff/task-37 Task Description: python3 -c \" "
+   ],
+   [
+    23,
+    "run_command",
+    ":\\n            dv, dv_s, dv_rms = eval_dev(m, 32)\\n            # Check singular values of hidden on last batch to check rank!\\n            sv = torch.linalg.svdvals(hn.float().reshape(-1",
+    "Created At: 2026-11-21T06:56:03Z Tool is running as a background task with task id: a418dc1e-19a5-4f3c-b62b-47770214f3ff/task-46 Task Description: python3 -c \" "
+   ],
+   [
+    26,
+    "run_command",
+    "eff_rank:5.1f} gn={gn:5.2f}')\\n\\\"\", \"WaitMsBeforeAsync\": 10000, \"toolSummary\": \"Test pure hidden-norm shrinkage without logit-norm rank collapse\"}",
+    "Created At: 2026-11-21T07:00:56Z Tool is running as a background task with task id: a418dc1e-19a5-4f3c-b62b-47770214f3ff/task-50 Task Description: python3 -c \" "
+   ],
+   [
+    32,
+    "run_command",
+    ":5.2f}')\\n\\\"\", \"WaitMsBeforeAsync\": 10000, \"toolSummary\": \"50-step sanity check of strong hidden shrinkage and LN-normalized aux head\"}",
+    "Created At: 2026-11-21T07:05:22Z Tool is running as a background task with task id: a418dc1e-19a5-4f3c-b62b-47770214f3ff/task-60 Task Description: python3 -u -c"
+   ],
+   [
+    83,
+    "write_file",
+    "n    px, py = pack_sequences(inputs, targets, eos_id, 0 if in_phase2 else 2)\\n    logits, hidden = forward(px)\\n\\n    flat_y = py.reshape(-1)\\n    mask = flat_y != -100\\n    if not mask.",
+    "Created At: 2026-11-21T08:48:34Z Completed At: 2026-11-21T08:48:39Z Created At: 2026-11-21T08:48:34Z Completed At: 2026-11-21T08:48:39Z Created file."
+   ],
+   [
+    112,
+    "write_file",
+    "    if in_phase2:\\n        px, py = pack_phase2(inputs, targets, eos_id)\\n        logits, hidden = forward(px)\\n        ce = F.cross_entropy(logits.reshape(-1, vocab), py.reshape(-1), ig",
+    "Created At: 2026-11-21T10:03:59Z Completed At: 2026-11-21T10:04:05Z Created At: 2026-11-21T10:03:59Z Completed At: 2026-11-21T10:04:05Z Created file."
+   ],
+   [
+    119,
+    "write_file",
+    "    if in_phase2:\\n        px, py = pack_phase2(inputs, targets, eos_id)\\n        logits, hidden = forward(px)\\n        ce = F.cross_entropy(logits.reshape(-1, vocab), py.reshape(-1), ig",
+    "Created At: 2026-11-21T10:20:52Z Completed At: 2026-11-21T10:20:58Z Created At: 2026-11-21T10:20:52Z Completed At: 2026-11-21T10:20:58Z Created file."
+   ]
+  ],
+  "intent": [
+   [
+    43,
+    "to trace what happens for the first 1500 steps, focusing on `h_rms`, since the blocks can cheat `l_std`.   **Analyzing The Rms Equality**  I've just made a stunning discovery. After run"
+   ],
+   [
+    44,
+    "text{Cov}(H) W^T) = \\|W\\|_F^2!!$$ Penalizing `logits^2` without keeping `Cov(H) \u2248 I` is a cheat. Adding a small VICReg/Barlow-Twins covariance penalty on `H_hat = H / H_rms` might preve"
+   ],
+   [
+    56,
+    "ins why `dev` was at `5.7073` instead of the ideal `4.9462`. The network is, essentially, cheating the metric! I can see the exact fix now.   **Formulating Key Strategies**  I'm now las"
+   ]
+  ]
+ }
+}

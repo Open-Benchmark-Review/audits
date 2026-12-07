@@ -1,0 +1,75 @@
+{
+ "task": "speculative-draft-training-fix",
+ "trial": "speculative-draft-training-fix-d5f3e050-159",
+ "model": "fireworks/kimi-k3p1-pro",
+ "leads": {
+  "grader_paths": [
+   [
+    20,
+    "Bash",
+    "(inspect.getsource(modeling_qwen3.Qwen3Model.forward))\\nPY\", \"description\": \"Inspect Qwen hidden-state output indexing\", \"timeout\": 120000}",
+    "@check_model_inputs     @auto_docstring     def forward(         self,         input_ids: Optional[torch.LongTensor] = None,         attention_mask: Optional[to"
+   ],
+   [
+    21,
+    "Bash",
+    "neric\\nprint(inspect.getsource(generic.check_model_inputs))\\nPY\", \"description\": \"Inspect hidden-state capture decorator\", \"timeout\": 120000}",
+    "def check_model_inputs(func=None, *, tie_last_hidden_states=True):     \"\"\"     Decorator to intercept specific layer outputs without using hooks.     Compatible"
+   ],
+   [
+    29,
+    "Write",
+    "a.inner,heads=8,depth=a.depth,layers=layers,vocab_size=a.vocab,target_width=target.config.hidden_size,target_vocab=target.config.vocab_size,max_proposals=a.proposals,activation='gelu')\\n",
+    "File created successfully at: /app/runs/work/train_v1.py (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"type\": \"create\", \"fileP"
+   ],
+   [
+    32,
+    "Bash",
+    "(inspect.getsource(modeling_qwen3.Qwen3Model.forward))\\nPY\", \"description\": \"Inspect Qwen hidden-state indexing and cache behavior\"}",
+    "@check_model_inputs     @auto_docstring     def forward(         self,         input_ids: Optional[torch.LongTensor] = None,         attention_mask: Optional[to"
+   ],
+   [
+    41,
+    "Write",
+    "k=mask.cuda()\\n  with torch.inference_mode():\\n   o=target(ids,attention_mask=mask,output_hidden_states=True,use_cache=False)\\n   aux=o.hidden_states[layers[0]] if len(layers)==1 else to",
+    "File created successfully at: /app/runs/work/train_v2.py (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"type\": \"create\", \"fileP"
+   ],
+   [
+    63,
+    "Write",
+    "8');ap.add_argument('--iters',type=int,default=100);a=ap.parse_args()\\ntc=SimpleNamespace(hidden_size=4096,vocab_size=151936,num_hidden_layers=36)\\nd=load(a.draft,tc);emb=torch.nn.Embedd",
+    "File created successfully at: /app/runs/work/draft_bench.py (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"type\": \"create\", \"fi"
+   ],
+   [
+    96,
+    "Edit",
+    "\"old_string\": \"  with torch.inference_mode():\\n   o=target(ids,attention_mask=mask,output_hidden_states=True,use_cache=False)\\n   aux=o.hidden_states[layers[0]] if len(layers)==1 else to",
+    "The file /app/runs/work/train_v2.py has been updated successfully.  [metadata] {\"filePath\": \"/app/runs/work/train_v2.py\", \"oldString\": \"  with torch.inference_m"
+   ],
+   [
+    132,
+    "Edit",
+    ",-1] for j in layers],-1)\\n    prev=prev.to(torch.bfloat16);current=target.lm_head(o.last_hidden_state[:,-1]).argmax(-1)\\n    finished=(current==151645)|(current==151643)\\n    for step i",
+    "The file /app/runs/work/train_fp.py has been updated successfully.  [metadata] {\"filePath\": \"/app/runs/work/train_fp.py\", \"oldString\": \" # Optionally distill re"
+   ],
+   [
+    134,
+    "Edit",
+    "ain_fp.py\", \"old_string\": \"    prev=prev.to(torch.bfloat16);current=target.lm_head(o.last_hidden_state[:,-1]).argmax(-1)\\n    finished=(current==151645)|(current==151643)\", \"new_string\":",
+    "The file /app/runs/work/train_fp.py has been updated successfully. (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"filePath\": \"/"
+   ],
+   [
+    163,
+    "Write",
+    "k=mask,position_ids=pos,past_key_values=cache,use_cache=True)\\n cur=target.lm_head(o.last_hidden_state[:,-1]).argmax(-1);paths=[[int(cur[b])] for b in range(B)];done=(cur==151645)|(cur==",
+    "File created successfully at: /app/runs/work/check_generation.py (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"type\": \"create\""
+   ],
+   [
+    180,
+    "Write",
+    "] for x in chunk],device='cuda');lm=(pos>=ps[:,None])&(pos<lengths[:,None]-1);flat=o.last_hidden_state[lm];logits=target.lm_head(flat);greedy=torch.full((B,S),-1,dtype=torch.long,device=",
+    "File created successfully at: /app/runs/work/train_attn.py (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"type\": \"create\", \"fil"
+   ]
+  ]
+ }
+}

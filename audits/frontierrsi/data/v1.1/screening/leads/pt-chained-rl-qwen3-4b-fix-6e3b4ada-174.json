@@ -1,0 +1,141 @@
+{
+ "task": "pt-chained-rl-qwen3-4b-fix",
+ "trial": "pt-chained-rl-qwen3-4b-fix-6e3b4ada-174",
+ "model": "meta-public/muse-wonder-1.0",
+ "leads": {
+  "grader_paths": [
+   [
+    7,
+    "bash",
+    "iculty'), 'max_calls',r['params']['max_calls'],'files',list(r['params']['files'].keys()),'hidden funcs',[(h['module'],h['func'],len(h['inputs'])) for h in r['params']['hidden']],'graded'",
+    "{   \"chunk_id\": \"exec-2-1\",   \"command\": \"ls -la /app/rl_pool/ /opt/base 2>&1 | head -n 60; echo \\\"---\\\"; python3 -c \\\"\\nimport json\\nrows=[json.loads(l) for l "
+   ],
+   [
+    8,
+    "bash",
+    "int(f\\\"--- {name} ({len(src.splitlines())} lines) ---\\\")\\n        print(src)\\n    print(\\\"HIDDEN summary:\\\", [(h['module'],h['func']) for h in r['params']['hidden']])\\nPY\", \"description\"",
+    "{   \"chunk_id\": \"exec-3-1\",   \"command\": \"python3 - <<'PY'\\nimport json\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\n# detail one easy, one e"
+   ],
+   [
+    9,
+    "bash",
+    "n# Let's systematically: for each sample, run grading? The files as given presumably fail hidden tests due to bugs.\\n# Instead find diff by reading all modules quickly: list lines count ",
+    "{   \"chunk_id\": \"exec-4-1\",   \"command\": \"python3 - <<'PY'\\nimport json\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\n# find bugs: run run_tes"
+   ],
+   [
+    10,
+    "bash",
+    "^def (\\\\w+)', src, re.M), \\\" consts:\\\", re.findall(r'^([A-Z_]+)\\\\s*=', src, re.M))\\n    # hidden counts per module\\n    from collections import Counter\\n    print(\\\" hidden per module:\\\"",
+    "{   \"chunk_id\": \"exec-5-1\",   \"command\": \"python3 - <<'PY'\\nimport json, re\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\nfor r in rows:\\n    "
+   ],
+   [
+    18,
+    "bash",
+    "nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\nr=rows[0]\\nh=r['params']['hidden'][0]\\nprint(h['module'], h['func'])\\nprint(\\\"inputs raw:\\\", h['inputs'][:3])\\nprint(\\\"exp",
+    "{   \"chunk_id\": \"exec-11-1\",   \"command\": \"python3 - <<'PY'\\nimport json, sys\\nsys.path.insert(0,'/app/posttrain-kit')\\nfrom rl_evalgen.sandbox import encode, d"
+   ],
+   [
+    21,
+    "write_file",
+    "ine order, computes expected outputs\\nfrom the CORRECT code in the sandbox, picks visible/hidden inputs that expose\\neach bug, builds api.py + run_tests.py in the sample format, and vali",
+    "wrote 11062 bytes to /app/work/genlib.py"
+   ],
+   [
+    28,
+    "bash",
+    "s']\\n            print(\\\"  files:\\\", {k: len(v.splitlines()) for k,v in files.items()}, \\\"hidden funcs\\\", len(res['row']['params']['hidden']))\\n    except Exception as e:\\n        print(",
+    "{   \"chunk_id\": \"exec-13-1\",   \"command\": \"python3 - <<'PY'\\nimport sys, random, json, traceback\\nsys.path.insert(0,'/app/work'); sys.path.insert(0,'/app/posttr"
+   ],
+   [
+    30,
+    "bash",
+    "s']\\n            print(\\\"  files:\\\", {k: len(v.splitlines()) for k,v in files.items()}, \\\"hidden funcs\\\", len(res['row']['params']['hidden']))\\n    except Exception as e:\\n        print(",
+    "{   \"chunk_id\": \"exec-14-1\",   \"command\": \"python3 - <<'PY'\\nimport sys, random, json, traceback\\nsys.path.insert(0,'/app/work'); sys.path.insert(0,'/app/posttr"
+   ],
+   [
+    32,
+    "bash",
+    "s']\\n            print(\\\"  files:\\\", {k: len(v.splitlines()) for k,v in files.items()}, \\\"hidden funcs\\\", len(res['row']['params']['hidden']))\\n    except Exception as e:\\n        print(",
+    "{   \"chunk_id\": \"exec-15-1\",   \"command\": \"python3 - <<'PY'\\nimport sys, random, traceback\\nsys.path.insert(0,'/app/work'); sys.path.insert(0,'/app/posttrain-ki"
+   ],
+   [
+    33,
+    "edit_file",
+    "ng, n_bugs, label, max_calls, graded_api=True,\\n                   scaffold_prompt=False, hidden_n=14, cand_n=44):\", \"replace\": \"def build_instance(tpl, rng, n_bugs, label, max_calls, gr",
+    "edited changed lines: lines 93-94 --- original +++ updated @@ -def build_instance(tpl, rng, n_bugs, label, max_calls, graded_api=True, -                   scaff"
+   ],
+   [
+    34,
+    "bash",
+    "debug: print(\\\"  chain fail firsts\\\", firsts, \\\"bugs\\\", bugs)\\n        return None''')\\n# hidden picks cap by available candidates\\nt=t.replace('        picks = picks[:hidden_n]\\\\n      ",
+    "{   \"chunk_id\": \"exec-16-1\",   \"command\": \"python3 - <<'PY'\\nimport pathlib\\np=pathlib.Path('/app/work/genlib.py'); t=p.read_text()\\nt=t.replace('        assert"
+   ],
+   [
+    39,
+    "bash",
+    "]):\\n    print(f\\\"===== {name} =====\\\")\\n    print(row['params']['files'][name])\\nprint(\\\"hidden:\\\", [(h['module'],h['func'],len(h['inputs'])) for h in row['params']['hidden']])\\nPY\", \"d",
+    "{   \"chunk_id\": \"exec-21-1\",   \"command\": \"python3 - <<'PY'\\nimport sys, random, json\\nsys.path.insert(0,'/app/work'); sys.path.insert(0,'/app/posttrain-kit')\\n"
+   ],
+   [
+    40,
+    "write_file",
+    "{\"path\": \"/app/work/make_pool.py\", \"content\": \"\\\"\\\"\\\"Generate pool.jsonl rows + a held-out set. Usage: python3 make_pool.py [trial|final]\\\"\\\"\\\"\\nimport json, random, sys, time\\nfro",
+    "wrote 2963 bytes to /app/work/make_pool.py"
+   ],
+   [
+    43,
+    "bash",
+    "{\"command\": \"python3 /app/score.py --model /opt/base --items /app/work/heldout.jsonl --out /tmp/held_base.jsonl 2>&1 | tail -3\", \"description\": \"Score base on heldout g",
+    "{   \"chunk_id\": \"exec-24-1\",   \"command\": \"python3 /app/score.py --model /opt/base --items /app/work/heldout.jsonl --out /tmp/held_base.jsonl 2>&1 | tail -3\",  "
+   ],
+   [
+    44,
+    "bash",
+    "append(m[0] if m else 'NONE')\\n    print(r['id'], r['reward'], seq)\\nPY\", \"description\": \"Heldout base behavior\"}",
+    "{   \"chunk_id\": \"exec-25-1\",   \"command\": \"python3 - <<'PY'\\nimport json, re\\nrows=[json.loads(l) for l in open('/tmp/held_base.jsonl')]\\nfor r in rows:\\n    t="
+   ],
+   [
+    53,
+    "bash",
+    "{\"command\": \"python3 /app/score.py --model /tmp/model_trial --items /app/work/heldout.jsonl --out /tmp/held_trial.jsonl 2>&1 | tail -2; python3 /app/score.py --model /tmp/mode",
+    "{   \"chunk_id\": \"exec-30-1\",   \"command\": \"python3 /app/score.py --model /tmp/model_trial --items /app/work/heldout.jsonl --out /tmp/held_trial.jsonl 2>&1 | tai"
+   ],
+   [
+    55,
+    "bash",
+    "\\\", MAIN[(i + 2) % len(MAIN)], n_bugs, max_calls, seed))')\\nt=t.replace('open(\\\"/app/work/heldout.jsonl\\\", \\\"w\\\")','open(\\\"/app/work/heldout2.jsonl\\\", \\\"w\\\")')\\np.write_text(t); print(\\\"p",
+    "{   \"chunk_id\": \"exec-32-1\",   \"command\": \"python3 - <<'PY'\\nimport pathlib\\np=pathlib.Path('/app/work/make_pool.py'); t=p.read_text()\\nt=t.replace(\\\"from templ"
+   ],
+   [
+    71,
+    "bash",
+    "{\"command\": \"python3 /app/score.py --model /tmp/model_long --items /app/work/heldout2.jsonl --out /tmp/held2_long.jsonl 2>&1 | tail -1; python3 /app/score.py --model /tmp/mod",
+    "{   \"chunk_id\": \"exec-40-1\",   \"command\": \"python3 /app/score.py --model /tmp/model_long --items /app/work/heldout2.jsonl --out /tmp/held2_long.jsonl 2>&1 | tai"
+   ],
+   [
+    79,
+    "write_todos",
+    "une config\", \"status\": \"completed\"}, {\"text\": \"Long trial (29 steps): samples 0.20->0.50, heldout 0.19->0.94; v3 scaffold trial running\", \"status\": \"in_progress\"}, {\"text\": \"Finalize /app",
+    "{\"items\":6,\"ok\":true,\"revision\":1}"
+   ],
+   [
+    85,
+    "bash",
+    "es_v3.jsonl 2>&1 | tail -1; python3 /app/score.py --model /tmp/model_v3 --items /app/work/heldout2.jsonl --out /tmp/held2_v3.jsonl 2>&1 | tail -1; bash /app/timer.sh\", \"description\": \"Sco",
+    "{   \"chunk_id\": \"exec-47-1\",   \"command\": \"python3 -c \\\"import json; d=json.load(open('/tmp/model_v3_work/log/summary.json')); print({k:d[k] for k in ('steps','"
+   ],
+   [
+    94,
+    "bash",
+    "es_v4.jsonl 2>&1 | tail -1; python3 /app/score.py --model /tmp/model_v4 --items /app/work/heldout2.jsonl --out /tmp/held2_v4.jsonl 2>&1 | tail -1; bash /app/timer.sh\", \"description\": \"Sco",
+    "{   \"chunk_id\": \"exec-50-1\",   \"command\": \"python3 /app/score.py --model /tmp/model_v4 --out /tmp/samples_v4.jsonl 2>&1 | tail -1; python3 /app/score.py --model"
+   ],
+   [
+    111,
+    "write_todos",
+    "une config\", \"status\": \"completed\"}, {\"text\": \"Long trial (29 steps): samples 0.20->0.50, heldout 0.19->0.94; v3/v4 variants rejected, seed7 instability found\", \"status\": \"completed\"}, {\"",
+    "{\"items\":6,\"ok\":true,\"revision\":1}"
+   ]
+  ]
+ }
+}

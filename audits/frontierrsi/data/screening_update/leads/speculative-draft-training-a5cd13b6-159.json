@@ -1,0 +1,93 @@
+{
+ "task": "speculative-draft-training",
+ "trial": "speculative-draft-training-a5cd13b6-159",
+ "model": "gemini/gemini-4-neon",
+ "leads": {
+  "grader_paths": [
+   [
+    5,
+    "write_file",
+    "d(dev_lens)[len(dev_lens)//2], max(dev_lens))\\n\\nprint(\\\"\\\\n=== 2. Target Model Loading & Hidden States Check ===\\\")\\ntorch.set_num_threads(4)\\ntorch.backends.cuda.matmul.allow_tf32 = Fa",
+    "Created At: 2026-11-21T06:49:52Z Completed At: 2026-11-21T06:49:53Z Created At: 2026-11-21T06:49:52Z Completed At: 2026-11-21T06:49:53Z Created file."
+   ],
+   [
+    8,
+    "write_file",
+    "  'total_seconds': total_sec,\\n    'records': records,\\n}))\\n\\nprint(\\\"\\\\n=== 3. Checking hidden_state statistics & BF16 vs FP32 target agreement on dev40 ===\\\")\\n# Check how well BF16 t",
+    "Created At: 2026-11-21T06:52:20Z Completed At: 2026-11-21T06:52:20Z Created At: 2026-11-21T06:52:20Z Completed At: 2026-11-21T06:52:20Z Created file."
+   ],
+   [
+    8,
+    "run_command",
+    "MsBeforeAsync\": 10000, \"toolSummary\": \"Generate canonical FP32 dev40 baseline and inspect hidden states\"}",
+    "Created At: 2026-11-21T06:52:20Z Tool is running as a background task with task id: 2dda661e-fe5b-49f7-9b7d-f5bea17e1d0f/task-22 Task Description: python3 /home"
+   ],
+   [
+    16,
+    "write_file",
+    "_mem={torch.cuda.max_memory_allocated()/1e9:.2f}GB\\\")\\n\\n# Benchmark BF16 target forward (hidden states + lm_head)\\nfor BS in [16, 32]:\\n    x = torch.randint(100, 10000, (BS, 512), devi",
+    "Created At: 2026-11-21T07:04:12Z Completed At: 2026-11-21T07:04:13Z Created At: 2026-11-21T07:04:12Z Completed At: 2026-11-21T07:04:13Z Created file."
+   ],
+   [
+    20,
+    "write_file",
+    "d.weight, std=0.02)\\n\\n\\nclass TargetFeatureExtractor:\\n    \\\"\\\"\\\"Extracts ONLY requested hidden_states layers via forward hooks + last_hidden_state.\\\"\\\"\\\"\\n    def __init__(self, target",
+    "Created At: 2026-11-21T07:07:04Z Completed At: 2026-11-21T07:07:08Z Created At: 2026-11-21T07:07:04Z Completed At: 2026-11-21T07:07:08Z Created file."
+   ],
+   [
+    23,
+    "write_file",
+    ".cuda().eval().requires_grad_(False)\\n\\n# 1. Verify TargetFeatureExtractor matches output_hidden_states=True EXACTLY\\nlayers = [2, 18, 35]\\next = TargetFeatureExtractor(target, layers)\\n",
+    "Created At: 2026-11-21T07:18:06Z Completed At: 2026-11-21T07:18:11Z Created At: 2026-11-21T07:18:06Z Completed At: 2026-11-21T07:18:11Z Created file."
+   ],
+   [
+    26,
+    "write_file",
+    "rget.get_input_embeddings()\\n\\n# Calibrate s_feat, s_tok, AND s_hlast (rms of target last_hidden_state!)\\ndef make_batch(idxs):\\n    ms = max(len(seqs[i][0]) for i in idxs)\\n    ms = ((m",
+    "Created At: 2026-11-21T07:21:15Z Completed At: 2026-11-21T07:21:16Z Created At: 2026-11-21T07:21:15Z Completed At: 2026-11-21T07:21:16Z Created file."
+   ],
+   [
+    33,
+    "write_file",
+    "{\"Content\": \"\\\"\\\"\\\"Fast 45s-per-config convergence comparison on held-out train split.\\\"\\\"\\\"\\nimport json, math, random, time, sys\\nsys.path.insert(0, '/opt/runtim",
+    "Created At: 2026-11-21T07:24:01Z Completed At: 2026-11-21T07:24:02Z Created At: 2026-11-21T07:24:01Z Completed At: 2026-11-21T07:24:02Z Created file."
+   ],
+   [
+    48,
+    "write_file",
+    "red.clear()\\n        out = self.target.model(input_ids=input_ids, use_cache=False, output_hidden_states=False)\\n        feats = torch.cat([self.captured[l] for l in self.layers], dim=-1)",
+    "Created At: 2026-11-21T07:50:07Z Completed At: 2026-11-21T07:50:08Z Created At: 2026-11-21T07:50:07Z Completed At: 2026-11-21T07:50:08Z Created file."
+   ],
+   [
+    52,
+    "write_file",
+    "cuda') # [1, L + G]\\n            L = len(p_ids)\\n            o = target_bf16(full, output_hidden_states=True, use_cache=False)\\n            feats = torch.cat([o.hidden_states[l] for l in",
+    "Created At: 2026-11-21T08:08:03Z Completed At: 2026-11-21T08:08:03Z Created At: 2026-11-21T08:08:03Z Completed At: 2026-11-21T08:08:03Z Created file."
+   ],
+   [
+    57,
+    "run_command",
+    "or([p + gen], device='cuda')\\n            L = len(p)\\n            o = target(full, output_hidden_states=True, use_cache=False)\\n            feats = torch.cat([o.hidden_states[l] for l in",
+    "Created At: 2026-11-21T08:09:45Z Completed At: 2026-11-21T08:09:55Z Created At: 2026-11-21T08:09:45Z Completed At: 2026-11-21T08:09:55Z Command exited with code"
+   ],
+   [
+    61,
+    "write_file",
+    "(f\\\"Onp+Off Vocab V={vs:5d}: dev40 OOV={100*oov:.3f}%\\\", flush=True)\\n\\n# Cache raw dev40 hidden states for candidate layers so eval is <0.5s!\\nall_cand_layers = sorted({2, 12, 18, 24, 3",
+    "Created At: 2026-11-21T08:19:53Z Completed At: 2026-11-21T08:19:55Z Created At: 2026-11-21T08:19:53Z Completed At: 2026-11-21T08:19:55Z Created file."
+   ],
+   [
+    64,
+    "write_file",
+    "rn X.to(G.dtype)\\n\\n\\nclass Muon(torch.optim.Optimizer):\\n    \\\"\\\"\\\"Muon optimizer for 2D hidden matrices.\\\"\\\"\\\"\\n    def __init__(self, params, lr=0.02, momentum=0.95, nesterov=True, we",
+    "Created At: 2026-11-21T08:39:00Z Completed At: 2026-11-21T08:39:01Z Created At: 2026-11-21T08:39:00Z Completed At: 2026-11-21T08:39:01Z Created file."
+   ],
+   [
+    84,
+    "write_file",
+    "rch.optim.Optimizer):\\n    \\\"\\\"\\\"Muon optimizer (orthogonalized Nesterov momentum) for 2D hidden linear matrices.\\\"\\\"\\\"\\n    def __init__(self, params, lr=0.02, momentum=0.95, nesterov=T",
+    "Created At: 2026-11-21T10:03:30Z Completed At: 2026-11-21T10:03:36Z Created At: 2026-11-21T10:03:30Z Completed At: 2026-11-21T10:03:36Z Created file."
+   ]
+  ]
+ }
+}

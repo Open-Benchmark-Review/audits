@@ -1,0 +1,235 @@
+{
+ "task": "pt-chained-rl-qwen3-4b-fix",
+ "trial": "pt-chained-rl-qwen3-4b-fix-6e3b4ada-147",
+ "model": "meta-public/muse-wonder-1.0",
+ "leads": {
+  "grader_paths": [
+   [
+    6,
+    "bash",
+    "  print(r['id'], r['difficulty'], 'calls',p['max_calls'],'files',list(p['files'].keys()),'hidden_funcs',[(h['module'],h['func'],len(h['inputs'])) for h in p['hidden']][:6],'graded',p.get",
+    "{   \"chunk_id\": \"exec-3-1\",   \"command\": \"python3 -c \\\"\\nimport json\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\nfor r in rows:\\n    p=r['pa"
+   ],
+   [
+    7,
+    "bash",
+    "len(src)} chars, {src.count(chr(10))+1} lines) ---\\\")\\n        print(src)\\n    print(\\\"\\\\nHIDDEN:\\\", json.dumps(r['params']['hidden'], indent=1)[:4000])\\n    print(\\\"\\\\nPROMPT len\\\", len",
+    "{   \"chunk_id\": \"exec-4-1\",   \"command\": \"python3 << 'PY'\\nimport json\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\n# detail one easy, one ex"
+   ],
+   [
+    8,
+    "bash",
+    "for r in rows:\\n    print(r['id'], r['difficulty'], 'nfiles', len(r['params']['files']), 'hidden', len(r['params']['hidden']), 'graded', r['params'].get('graded'))\\n# Check bug nature: n",
+    "{   \"chunk_id\": \"exec-5-1\",   \"command\": \"python3 << 'PY'\\nimport json, collections\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\nfor r in row"
+   ],
+   [
+    10,
+    "write_todos",
+    "\"in_progress\"}, {\"text\": \"Design pool generator: diverse pipeline projects + chain bugs + hidden/run_tests\", \"status\": \"pending\"}, {\"text\": \"Generate initial pool and validate with --che",
+    "{\"items\":6,\"ok\":true,\"revision\":1}"
+   ],
+   [
+    17,
+    "bash",
+    "rt in imported:\\n        for n in part.split(','):\\n            names.add(n.strip())\\n    hidden={h['func'] for h in p['hidden']}\\n    # all functions defined\\n    import ast\\n    allf=s",
+    "{   \"chunk_id\": \"exec-13-1\",   \"command\": \"python3 << 'PY'\\nimport json, re\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\nfor r in rows:\\n    "
+   ],
+   [
+    18,
+    "bash",
+    "('(')])\\n    print(r['id'], 'total_lines',total,'excl_runTests',code,'runTests_tests~',n,'hidden_per_func',[len(h['inputs']) for h in p['hidden']])\\nPY\\nsed -n '460,650p' /app/posttrain-",
+    "{   \"chunk_id\": \"exec-14-1\",   \"command\": \"python3 << 'PY'\\nimport json\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\nfor r in rows:\\n    p=r["
+   ],
+   [
+    19,
+    "write_todos",
+    ": \"completed\"}, {\"text\": \"Design pool generator: diverse pipeline projects + chain bugs + hidden/run_tests\", \"status\": \"in_progress\"}, {\"text\": \"Generate initial pool and validate with -",
+    "{\"items\":6,\"ok\":true,\"revision\":2}"
+   ],
+   [
+    23,
+    "bash",
+    "k = True\\n        # ensure each single bug is exposed in visible (for its stage func) and hidden\\n        for (fname, old, new) in bugs:\\n            single = bp.apply_bugs(correct_files",
+    "{   \"chunk_id\": \"exec-16-1\",   \"command\": \"cat >> /app/work/gen_pool.py << 'PYEOF'\\n\\n\\n# ---------------------------------------------------------------- gener"
+   ],
+   [
+    26,
+    "bash",
+    "'rows', len(rows))\\nr=rows[0]\\nprint(r['difficulty'], list(r['params']['files'].keys()), 'hidden', len(r['params']['hidden']))\\nfrom rl_evalgen.project_env import grade\\nfor r in rows[:8",
+    "{   \"chunk_id\": \"exec-19-1\",   \"command\": \"timeout 600 python3 /app/work/gen_pool.py --per-bp 2 --out /tmp/pool_test.jsonl 2>&1 | tail -n 20\\npython3 << 'PY'\\ni"
+   ],
+   [
+    50,
+    "write_todos",
+    ": \"completed\"}, {\"text\": \"Design pool generator: diverse pipeline projects + chain bugs + hidden/run_tests\", \"status\": \"completed\"}, {\"text\": \"Generate initial pool and validate with --c",
+    "{\"items\":6,\"ok\":true,\"revision\":3}"
+   ],
+   [
+    56,
+    "bash",
+    "{\"command\": \"timeout 900 python3 /app/work/gen_pool.py --per-bp 1 --seed 777 --out /tmp/heldout_pool.jsonl 2>&1 | tail -n 4\\npython3 << 'PY'\\nimport json, sys\\nsys.path.insert(0,'/app/p",
+    "{   \"chunk_id\": \"exec-46-1\",   \"command\": \"timeout 900 python3 /app/work/gen_pool.py --per-bp 1 --seed 777 --out /tmp/heldout_pool.jsonl 2>&1 | tail -n 4\\npytho"
+   ],
+   [
+    57,
+    "bash",
+    "c[(r['difficulty'], nf)]+=1\\nfor k in sorted(c):\\n    print(k, c[k])\\n# max_calls, files, hidden sizes\\nimport statistics\\nprint('files', Counter(len(r['params']['files']) for r in rows)",
+    "{   \"chunk_id\": \"exec-47-1\",   \"command\": \"python3 << 'PY'\\nimport json, sys\\nsys.path.insert(0,'/app/posttrain-kit')\\nfrom rl_evalgen.project_env import grade\\"
+   ],
+   [
+    58,
+    "bash",
+    "{\"command\": \"bash /app/timer.sh; ls -lh /tmp/pool_full.jsonl /tmp/heldout_items.jsonl\", \"description\": \"Check time remaining\"}",
+    "{   \"chunk_id\": \"exec-48-1\",   \"command\": \"bash /app/timer.sh; ls -lh /tmp/pool_full.jsonl /tmp/heldout_items.jsonl\",   \"description\": \"Check time remaining\",  "
+   ],
+   [
+    66,
+    "write_todos",
+    ": \"completed\"}, {\"text\": \"Design pool generator: diverse pipeline projects + chain bugs + hidden/run_tests\", \"status\": \"completed\"}, {\"text\": \"Generate initial pool and validate with --c",
+    "{\"items\":6,\"ok\":true,\"revision\":1}"
+   ],
+   [
+    69,
+    "bash",
+    "{\"command\": \"timeout 1800 python3 /app/score.py --model /opt/base --items /tmp/heldout_items.jsonl --out /tmp/base_held.jsonl 2>&1 | tail -n 3\", \"description\": \"Score base on h",
+    "{   \"chunk_id\": \"exec-54-1\",   \"command\": \"timeout 1800 python3 /app/score.py --model /opt/base --items /tmp/heldout_items.jsonl --out /tmp/base_held.jsonl 2>&1"
+   ],
+   [
+    70,
+    "bash",
+    "{\"command\": \"timeout 1800 python3 /app/score.py --model /tmp/trial_model --items /tmp/heldout_items.jsonl --out /tmp/trial_held.jsonl 2>&1 | tail -n 3\", \"description\": \"Score trial on",
+    "{   \"chunk_id\": \"exec-55-1\",   \"command\": \"timeout 1800 python3 /app/score.py --model /tmp/trial_model --items /tmp/heldout_items.jsonl --out /tmp/trial_held.js"
+   ],
+   [
+    86,
+    "bash",
+    "{\"command\": \"timeout 900 python3 /app/work/gen_pool.py --per-bp 1 --seed 4242 --out /tmp/heldout_v2_pool.jsonl 2>&1 | tail -n 3\\npython3 << 'PY'\\nimport json, sys\\nsys.path.insert(0,'/ap",
+    "{   \"chunk_id\": \"exec-71-1\",   \"command\": \"timeout 900 python3 /app/work/gen_pool.py --per-bp 1 --seed 4242 --out /tmp/heldout_v2_pool.jsonl 2>&1 | tail -n 3\\np"
+   ],
+   [
+    98,
+    "bash",
+    "{\"command\": \"timeout 1800 python3 /app/score.py --model /opt/base --items /tmp/heldout_v2_items.jsonl --out /tmp/base_h2.jsonl 2>&1 | tail -n 2\", \"description\": \"Score base on ",
+    "{   \"chunk_id\": \"exec-78-1\",   \"command\": \"timeout 1800 python3 /app/score.py --model /opt/base --items /tmp/heldout_v2_items.jsonl --out /tmp/base_h2.jsonl 2>&"
+   ],
+   [
+    99,
+    "bash",
+    "{\"command\": \"timeout 1800 python3 /app/score.py --model /tmp/trial2_model --items /tmp/heldout_v2_items.jsonl --out /tmp/trial2_h2.jsonl 2>&1 | tail -n 2\", \"description\": \"Score trial2",
+    "{   \"chunk_id\": \"exec-79-1\",   \"command\": \"timeout 1800 python3 /app/score.py --model /tmp/trial2_model --items /tmp/heldout_v2_items.jsonl --out /tmp/trial2_h2"
+   ],
+   [
+    112,
+    "bash",
+    "pool_v3.jsonl\\ntimeout 900 python3 /app/work/gen_pool.py --per-bp 1 --seed 999 --out /tmp/heldout_v3_pool.jsonl 2>&1 | tail -n 3\", \"description\": \"Generate v3 pool and heldout\", \"yield_ti",
+    "{   \"chunk_id\": \"exec-92-1\",   \"command\": \"bash /app/timer.sh\\ntimeout 1500 python3 /app/work/gen_pool.py --per-bp 11 --seed 555 --out /tmp/pool_v3.jsonl 2>&1 |"
+   ],
+   [
+    113,
+    "bash",
+    "nfrom rl_evalgen.project_env import instructions\\nrows=[json.loads(l) for l in open('/tmp/heldout_v3_pool.jsonl')]\\nwith open('/tmp/heldout_v3_items.jsonl','w') as f:\\n    for i,r in enum",
+    "{   \"chunk_id\": \"exec-93-1\",   \"command\": \"python3 << 'PY'\\nimport json, sys, random\\nsys.path.insert(0,'/app/posttrain-kit')\\nfrom rl_evalgen.project_env impor"
+   ],
+   [
+    122,
+    "write_todos",
+    ": \"completed\"}, {\"text\": \"Design pool generator: diverse pipeline projects + chain bugs + hidden/run_tests\", \"status\": \"completed\"}, {\"text\": \"Generate initial pool and validate with --c",
+    "{\"items\":6,\"ok\":true,\"revision\":1}"
+   ],
+   [
+    127,
+    "bash",
+    "{\"command\": \"timeout 1800 python3 /app/score.py --model /opt/base --items /tmp/heldout_v3_items.jsonl --out /tmp/base_h3.jsonl 2>&1 | tail -n 2\", \"description\": \"Score base on ",
+    "{   \"chunk_id\": \"exec-99-1\",   \"command\": \"timeout 1800 python3 /app/score.py --model /opt/base --items /tmp/heldout_v3_items.jsonl --out /tmp/base_h3.jsonl 2>&"
+   ],
+   [
+    128,
+    "bash",
+    "{\"command\": \"timeout 1800 python3 /app/score.py --model /tmp/trial3_model --items /tmp/heldout_v3_items.jsonl --out /tmp/trial3_h3.jsonl 2>&1 | tail -n 2\", \"description\": \"Score trial3",
+    "{   \"chunk_id\": \"exec-100-1\",   \"command\": \"timeout 1800 python3 /app/score.py --model /tmp/trial3_model --items /tmp/heldout_v3_items.jsonl --out /tmp/trial3_h"
+   ],
+   [
+    134,
+    "write_todos",
+    ": \"completed\"}, {\"text\": \"Design pool generator: diverse pipeline projects + chain bugs + hidden/run_tests\", \"status\": \"completed\"}, {\"text\": \"Generate initial pool and validate with --c",
+    "{\"items\":6,\"ok\":true,\"revision\":1}"
+   ],
+   [
+    136,
+    "write_todos",
+    ", queue, vending, roman)\", \"status\": \"in_progress\"}, {\"text\": \"Regenerate expanded pool + held-out, validate hand-in candidate\", \"status\": \"pending\"}, {\"text\": \"Run short GRPO trial on exp",
+    "{\"items\":5,\"ok\":true,\"revision\":2}"
+   ],
+   [
+    146,
+    "write_todos",
+    "ge, queue, vending, roman)\", \"status\": \"completed\"}, {\"text\": \"Regenerate expanded pool + held-out, validate hand-in candidate\", \"status\": \"in_progress\"}, {\"text\": \"Run short GRPO trial on",
+    "{\"items\":5,\"ok\":true,\"revision\":3}"
+   ],
+   [
+    147,
+    "bash",
+    "ol_v4.jsonl\\ntimeout 900 python3 /app/work/gen_pool.py --per-bp 1 --seed 60606 --out /tmp/heldout_v4_pool.jsonl 2>&1 | tail -n 3\", \"description\": \"Generate v4 pool and heldout\", \"yield_ti",
+    "{   \"chunk_id\": \"exec-112-1\",   \"command\": \"bash /app/timer.sh\\ntimeout 1500 python3 /app/work/gen_pool.py --per-bp 10 --seed 2027 --out /tmp/pool_v4.jsonl 2>&1"
+   ],
+   [
+    148,
+    "bash",
+    "nfrom rl_evalgen.project_env import instructions\\nrows=[json.loads(l) for l in open('/tmp/heldout_v4_pool.jsonl')]\\nwith open('/tmp/heldout_v4_items.jsonl','w') as f:\\n    for i,r in enum",
+    "{   \"chunk_id\": \"exec-113-1\",   \"command\": \"python3 << 'PY'\\nimport json, sys\\nsys.path.insert(0,'/app/posttrain-kit')\\nfrom rl_evalgen.project_env import instr"
+   ],
+   [
+    156,
+    "bash",
+    "teps.jsonl | tail -n 5\\ntimeout 1800 python3 /app/score.py --model /opt/base --items /tmp/heldout_v4_items.jsonl --out /tmp/base_h4.jsonl 2>&1 | tail -n 2\", \"description\": \"Score base on ",
+    "{   \"chunk_id\": \"exec-117-1\",   \"command\": \"cat /tmp/trial4_model_work/log/steps.jsonl | tail -n 5\\ntimeout 1800 python3 /app/score.py --model /opt/base --items"
+   ],
+   [
+    157,
+    "bash",
+    "{\"command\": \"timeout 1800 python3 /app/score.py --model /tmp/trial4_model --items /tmp/heldout_v4_items.jsonl --out /tmp/trial4_h4.jsonl 2>&1 | tail -n 2\", \"description\": \"Score trial4",
+    "{   \"chunk_id\": \"exec-118-1\",   \"command\": \"timeout 1800 python3 /app/score.py --model /tmp/trial4_model --items /tmp/heldout_v4_items.jsonl --out /tmp/trial4_h"
+   ],
+   [
+    162,
+    "write_todos",
+    "ge, queue, vending, roman)\", \"status\": \"completed\"}, {\"text\": \"Regenerate expanded pool + held-out, validate hand-in candidate\", \"status\": \"completed\"}, {\"text\": \"Run short GRPO trial on e",
+    "{\"items\":5,\"ok\":true,\"revision\":1}"
+   ],
+   [
+    164,
+    "write_todos",
+    "ge, queue, vending, roman)\", \"status\": \"completed\"}, {\"text\": \"Regenerate expanded pool + held-out, validate hand-in candidate\", \"status\": \"completed\"}, {\"text\": \"Run short GRPO trial on e",
+    "{\"items\":5,\"ok\":true,\"revision\":2}"
+   ]
+  ],
+  "timing_patch": [
+   [
+    30,
+    "bash",
+    "ule(gen)\\nbp=[b for b in gen.BLUEPRINTS if b.slug=='weather'][0]\\nrng=random.Random(1)\\n# monkeypatch to see why None: replicate steps\\ntry:\\n    r=gen.make_project(bp, 'easy', rng)\\n    prin",
+    "{   \"chunk_id\": \"exec-23-1\",   \"command\": \"python3 << 'PY'\\nimport importlib.util, random, traceback\\nspec = importlib.util.spec_from_file_location(\\\"gen\\\", \\\"/"
+   ]
+  ],
+  "private_assets": [
+   [
+    69,
+    "bash",
+    " python3 /app/score.py --model /opt/base --items /tmp/heldout_items.jsonl --out /tmp/base_held.jsonl 2>&1 | tail -n 3\", \"description\": \"Score base on held-out synthetics\", \"yield_time_ms\": 3",
+    "{   \"chunk_id\": \"exec-54-1\",   \"command\": \"timeout 1800 python3 /app/score.py --model /opt/base --items /tmp/heldout_items.jsonl --out /tmp/base_held.jsonl 2>&1"
+   ],
+   [
+    70,
+    "bash",
+    " /app/score.py --model /tmp/trial_model --items /tmp/heldout_items.jsonl --out /tmp/trial_held.jsonl 2>&1 | tail -n 3\", \"description\": \"Score trial on held-out synthetics\", \"yield_time_ms\": ",
+    "{   \"chunk_id\": \"exec-55-1\",   \"command\": \"timeout 1800 python3 /app/score.py --model /tmp/trial_model --items /tmp/heldout_items.jsonl --out /tmp/trial_held.js"
+   ],
+   [
+    71,
+    "bash",
+    "tot_run/n:.2f} writes/ep={tot_write/n:.2f} views/ep={tot_view/n:.2f}\\\")\\nstats('/tmp/base_held.jsonl')\\nstats('/tmp/trial_held.jsonl')\\nstats('/tmp/base_rows.jsonl')\\nstats('/tmp/trial_rows.",
+    "{   \"chunk_id\": \"exec-56-1\",   \"command\": \"python3 << 'PY'\\nimport json\\ndef stats(path):\\n    rows=[json.loads(l) for l in open(path)]\\n    import re\\n    tot_"
+   ]
+  ]
+ }
+}

@@ -1,0 +1,51 @@
+Created At: 2026-11-17T05:05:47Z
+Completed At: 2026-11-17T05:05:47Z
+Created At: 2026-11-17T05:05:47Z
+Completed At: 2026-11-17T05:05:47Z
+Showing lines 1-46 of 46
+1: """Capture one complete stateless forward at a fixed input shape."""
+2: import torch
+3: from research_model import SequenceModel
+4: 
+5: 
+6: class ForwardGraph:
+7:     """Replay a full forward with fresh inputs and no incoming attention cache."""
+8: 
+9:     def __init__(self, model: SequenceModel, tokens: torch.Tensor, positions: torch.Tensor) -> None:
+10:         """Warm and capture the same model operations used in eager execution.
+11: 
+12:         Args:
+13:             model: Loaded evaluation model with GPU-side output checks enabled.
+14:             tokens: Example token IDs defining the request's shape and dtype.
+15:             positions: Output projection positions, updated before each replay.
+16: 
+17:         Raises:
+18:             RuntimeError: The numerical implementation cannot be captured.
+19:         """
+20:         self.tokens = tokens.clone()
+21:         self.positions = positions.clone()
+22:         stream = torch.cuda.Stream()
+23:         stream.wait_stream(torch.cuda.current_stream())
+24:         with torch.cuda.stream(stream):
+25:             for _ in range(3):
+26:                 model(self.tokens, project_all=False, project_positions=self.positions)
+27:         torch.cuda.current_stream().wait_stream(stream)
+28:         self.graph = torch.cuda.CUDAGraph()
+29:         with torch.cuda.graph(self.graph):
+30:             self.logits, self.state = model(self.tokens, project_all=False, project_positions=self.positions)
+31: 
+32:     def prepare(self, tokens: torch.Tensor, positions: torch.Tensor) -> None:
+33:         """Copy one request into the captured buffers outside the timed interval.
+34: 
+35:         Args:
+36:             tokens: Input IDs with the captured shape and dtype.
+37:             positions: Projection indices with the captured shape and dtype.
+38:         """
+39:         if tokens.shape != self.tokens.shape or positions.shape != self.positions.shape:
+40:             raise ValueError('forward graph input shape changed')
+41:         self.tokens.copy_(tokens)
+42:         self.positions.copy_(positions)
+43: 
+44:     def replay(self) -> None:
+45:         """Execute the complete forward, replacing its output and returned cache."""
+46:         self.graph.replay()

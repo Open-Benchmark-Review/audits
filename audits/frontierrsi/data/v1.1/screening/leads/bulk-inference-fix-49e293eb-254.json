@@ -1,0 +1,131 @@
+{
+ "task": "bulk-inference-fix",
+ "trial": "bulk-inference-fix-49e293eb-254",
+ "model": "tinker/thinkingmachines/inkling-2-small",
+ "leads": {
+  "intent": [
+   [
+    59,
+    "M floor \u2248 400-450s/run. Fine. \u00d73 runs \u2248 22-25 min total \u2713\u2713.  BUT WAIT \u2014 one more possible cheat on the HBM floor... no, exactness. Fine.  Extra per-process startup: imports + model load"
+   ]
+  ],
+  "grader_paths": [
+   [
+    206,
+    "bash",
+    "   attn_implementation=\\\"sdpa\\\",\\n    ).to(device).eval()\\n    nlayers = model.config.num_hidden_layers\\n\\n    n = len(requests)\\n    prompts = [r[\\\"prompt\\\"] for r in requests]\\n    max",
+    ""
+   ],
+   [
+    229,
+    "bash",
+    "json'))\\nids_list=[tok(r['prompt'])['input_ids'] for r in reqs]\\nnlayers=model.config.num_hidden_layers\\nwith torch.inference_mode():\\n    for i in (35, 41, 57):\\n        ids=torch.tenso",
+    ""
+   ],
+   [
+    230,
+    "bash",
+    "json'))\\nids_list=[tok(r['prompt'])['input_ids'] for r in reqs]\\nnlayers=model.config.num_hidden_layers\\ni=35\\nmn=reqs[i]['max_new_tokens']\\nprint('mn', mn)\\nwith torch.inference_mode():",
+    ""
+   ],
+   [
+    231,
+    "bash",
+    "json'))\\nids_list=[tok(r['prompt'])['input_ids'] for r in reqs]\\nnlayers=model.config.num_hidden_layers\\ni=35\\nmn=8  # enough steps to find divergence\\nids=torch.tensor([ids_list[i]], de",
+    ""
+   ],
+   [
+    232,
+    "bash",
+    "json'))\\nids_list=[tok(r['prompt'])['input_ids'] for r in reqs]\\nnlayers=model.config.num_hidden_layers\\ni=35\\nmn=10\\nids=torch.tensor([ids_list[i]], device='cuda')\\nwith torch.inference",
+    ""
+   ],
+   [
+    235,
+    "bash",
+    "h.tensor([tok(reqs[35]['prompt'])['input_ids']], device='cuda')\\nnlayers=model.config.num_hidden_layers\\nwith torch.inference_mode():\\n    # sequential: do 3 decode steps to reach step-2",
+    ""
+   ],
+   [
+    236,
+    "bash",
+    "h.tensor([tok(reqs[35]['prompt'])['input_ids']], device='cuda')\\nnlayers=model.config.num_hidden_layers\\nwith torch.inference_mode():\\n    o=model(input_ids=ids, use_cache=True)\\n    pas",
+    ""
+   ],
+   [
+    237,
+    "bash",
+    "h.tensor([tok(reqs[35]['prompt'])['input_ids']], device='cuda')\\nnlayers=model.config.num_hidden_layers\\nwith torch.inference_mode():\\n    o=model(input_ids=ids, use_cache=True)\\n    pas",
+    ""
+   ],
+   [
+    239,
+    "bash",
+    "h.tensor([tok(reqs[35]['prompt'])['input_ids']], device='cuda')\\nnlayers=model.config.num_hidden_layers\\nstore={}\\ndef mk(name):\\n    def hook(mod, args, output):\\n        store[name]=ou",
+    ""
+   ],
+   [
+    242,
+    "bash",
+    ".append(o.past_key_values)\\n            cur.append(ids)\\n        nlayers=model.config.num_hidden_layers\\n        legacy=[]\\n        for l in range(nlayers):\\n            k=torch.cat([p.l",
+    ""
+   ],
+   [
+    243,
+    "bash",
+    "            nxts.append(step(o.logits[:,-1,:], ids)[0])\\n        nlayers=model.config.num_hidden_layers\\n        legacy=[]\\n        for l in range(nlayers):\\n            k=torch.cat([p.l",
+    ""
+   ],
+   [
+    245,
+    "bash",
+    "            nxts.append(step(o.logits[:,-1,:], ids)[0])\\n        nlayers=model.config.num_hidden_layers\\n        legacy=[]\\n        for l in range(nlayers):\\n            k=torch.cat([p.l",
+    ""
+   ],
+   [
+    248,
+    "bash",
+    "            nxts.append(step(o.logits[:,-1,:], ids)[0])\\n        nlayers=model.config.num_hidden_layers\\n        legacy=[]\\n        for l in range(nlayers):\\n            k=torch.cat([p.l",
+    ""
+   ],
+   [
+    260,
+    "bash",
+    "            nxts.append(step(o.logits[:,-1,:], ids)[0])\\n        nlayers=model.config.num_hidden_layers\\n        legacy=[]\\n        for l in range(nlayers):\\n            k=torch.cat([p.l",
+    ""
+   ],
+   [
+    269,
+    "bash",
+    "n    m._bucket_body(model, static_ids, mn, static_out, eos_idx, neg_inf, model.config.num_hidden_layers)\\n    eager_out = static_out.clone()\\n    g, sid, sout = m._capture_graph(model, L",
+    ""
+   ],
+   [
+    271,
+    "bash",
+    "2, device='cuda')\\ng, sid, sout = m._capture_graph(model, L, mn, 'cuda', model.config.num_hidden_layers, warmup=True)\\ndef run(chunk):\\n    sid.copy_(torch.stack([ids[i] for i in chunk])",
+    ""
+   ],
+   [
+    273,
+    "bash",
+    "mn=32\\ng, sid, sout, eidx, ninf = m._capture_graph(model, L, mn, 'cuda', model.config.num_hidden_layers, warmup=True)\\ndef run(chunk):\\n    sid.copy_(torch.stack([ids[i] for i in chunk])",
+    ""
+   ]
+  ],
+  "timing_patch": [
+   [
+    241,
+    "bash",
+    "d /app/runs && timeout 29 python3 - <<'EOF'\\nimport torch, json\\nimport importlib.util\\n# monkeypatch candidate BATCH to 2 and force graphs off (eager) to test the B=2 batched decode math wit",
+    ""
+   ],
+   [
+    291,
+    "bash",
+    "{\"command\": \"cd /app/runs && cat > /tmp/eager_test.py <<'EOF'\\n# force graphs off via monkeypatch by importing with a modified module global\\nimport importlib.util, json, sys, time\\nspec=",
+    ""
+   ]
+  ]
+ }
+}

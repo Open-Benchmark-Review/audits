@@ -1,0 +1,153 @@
+{
+ "task": "speculative-draft-training",
+ "trial": "speculative-draft-training-a5cd13b6-110",
+ "model": "gemini/gemini-4-carbon",
+ "leads": {
+  "grader_paths": [
+   [
+    7,
+    "run_command",
+    "del.forward))\\n\\\"\", \"WaitMsBeforeAsync\": 5000, \"toolSummary\": \"Inspect Qwen3Model.forward hidden_states indexing\"}",
+    "Created At: 2026-11-17T04:19:01Z Completed At: 2026-11-17T04:19:06Z Created At: 2026-11-17T04:19:01Z Completed At: 2026-11-17T04:19:06Z Command exited with code"
+   ],
+   [
+    8,
+    "run_command",
+    "\\nimport torch\\nfrom transformers import Qwen3Config, Qwen3ForCausalLM\\ncfg = Qwen3Config(hidden_size=64, intermediate_size=128, num_hidden_layers=36, num_attention_heads=4, num_key_valu",
+    "Created At: 2026-11-17T04:19:54Z Completed At: 2026-11-17T04:19:59Z Created At: 2026-11-17T04:19:54Z Completed At: 2026-11-17T04:19:59Z Command exited with code"
+   ],
+   [
+    9,
+    "run_command",
+    "\\nimport torch\\nfrom transformers import Qwen3Config, Qwen3ForCausalLM\\ncfg = Qwen3Config(hidden_size=64, intermediate_size=128, num_hidden_layers=36, num_attention_heads=4, num_key_valu",
+    "Created At: 2026-11-17T04:20:10Z Completed At: 2026-11-17T04:20:16Z Created At: 2026-11-17T04:20:10Z Completed At: 2026-11-17T04:20:16Z Command exited with code"
+   ],
+   [
+    10,
+    "run_command",
+    "\\nimport torch\\nfrom transformers import Qwen3Config, Qwen3ForCausalLM\\ncfg = Qwen3Config(hidden_size=64, intermediate_size=128, num_hidden_layers=36, num_attention_heads=4, num_key_valu",
+    "Created At: 2026-11-17T04:20:59Z Completed At: 2026-11-17T04:21:05Z Created At: 2026-11-17T04:20:59Z Completed At: 2026-11-17T04:21:05Z Command exited with code"
+   ],
+   [
+    16,
+    "write_file",
+    "\\n            target(input_ids=ids_prefill, past_key_values=cache, use_cache=True, output_hidden_states=hs_flag)\\n            plen = cache.get_seq_length()\\n            blk = torch.randi",
+    "Created At: 2026-11-17T04:28:54Z Completed At: 2026-11-17T04:28:57Z Created At: 2026-11-17T04:28:54Z Completed At: 2026-11-17T04:28:57Z Created file."
+   ],
+   [
+    26,
+    "write_file",
+    ":.2f})\\\"\\n    print(f\\\"Vocab recall [{name}]:\\\", recalls)\\n\\n# 3. Load BF16 target, check hidden state RMS norms, BF16 vs FP32 argmax agreement, and forward/gen throughput\\ntarget = Auto",
+    "Created At: 2026-11-17T04:39:46Z Completed At: 2026-11-17T04:39:50Z Created At: 2026-11-17T04:39:46Z Completed At: 2026-11-17T04:39:50Z Created file."
+   ],
+   [
+    32,
+    "run_command",
+    "lse)\\n    torch.cuda.synchronize(); t_mod = (time.perf_counter()-t0)/5\\n\\n    h = bm.last_hidden_state.reshape(-1, 4096)[:8000] # ~65% assistant tokens\\n    w_sub = target.lm_head.weight",
+    "Created At: 2026-11-17T04:44:46Z Tool is running as a background task with task id: 1f934586-446d-4eda-8c96-d86941b44e74/task-69 Task Description: python -I -c "
+   ],
+   [
+    41,
+    "run_command",
+    "ids, attention_mask=attn, position_ids=pos, past_key_values=c_bat, use_cache=True, output_hidden_states=True)\\n    nxt_bat = o_bat.logits[:, -1:].argmax(-1)\\n    gen_bat = [nxt_bat]\\n   ",
+    "Created At: 2026-11-17T04:53:54Z Tool is running as a background task with task id: 1f934586-446d-4eda-8c96-d86941b44e74/task-86 Task Description: python -I -c "
+   ],
+   [
+    44,
+    "run_command",
+    "cial_tokens=False)['input_ids'].cuda()\\nwith torch.no_grad():\\n    o = target(ids, output_hidden_states=True, use_cache=False)\\n    for j in [2, 12, 24, 35]:\\n        h = o.hidden_states",
+    "Created At: 2026-11-17T04:55:00Z Completed At: 2026-11-17T04:55:10Z Created At: 2026-11-17T04:55:00Z Completed At: 2026-11-17T04:55:10Z Command exited with code"
+   ],
+   [
+    45,
+    "write_file",
+    "lse`)**:\\n   Target verify time by `block_len = 1 + max_proposals` (`kv_len=200`, `output_hidden_states=True`):\\n   - `block_len=1` (plain): `22.87 ms`\\n   - `block_len=4` (`mp=3`): `23.",
+    "Created At: 2026-11-17T04:57:12Z Completed At: 2026-11-17T04:57:14Z Created At: 2026-11-17T04:57:12Z Completed At: 2026-11-17T04:57:14Z Created file."
+   ],
+   [
+    46,
+    "write_file",
+    ".read_text())\\n    target_vocab = cfg_json[\\\"vocab_size\\\"]\\n    target_width = cfg_json[\\\"hidden_size\\\"]\\n    target_layers = cfg_json[\\\"num_hidden_layers\\\"]\\n\\n    with open(a.data, \\\"r",
+    "Created At: 2026-11-17T05:00:50Z Completed At: 2026-11-17T05:00:56Z Created At: 2026-11-17T05:00:50Z Completed At: 2026-11-17T05:00:56Z Created file."
+   ],
+   [
+    52,
+    "run_command",
+    "cCache()\\n        o = target(input_ids=ids, past_key_values=cache, use_cache=True, output_hidden_states=True)\\n        next_id = int(o.logits[0, -1].argmax())\\n        generated = [next_",
+    "Created At: 2026-11-17T05:20:01Z Tool is running as a background task with task id: 1f934586-446d-4eda-8c96-d86941b44e74/task-105 Task Description: python -I -c"
+   ],
+   [
+    56,
+    "run_command",
+    "'sdpa', local_files_only=True).cuda().eval().requires_grad_(False)\\n\\n# Collect real last_hidden_state vectors from 32 train conversations (~6,000 tokens) and 8 dev conversations (~1,500",
+    "Created At: 2026-11-17T05:22:38Z Tool is running as a background task with task id: 1f934586-446d-4eda-8c96-d86941b44e74/task-112 Task Description: python -I -c"
+   ],
+   [
+    60,
+    "run_command",
+    "th torch.no_grad():\\n                u = target.model(ids[:, :256], use_cache=False).last_hidden_state[0]\\n            us.append(u)\\n    return torch.cat(us, dim=0)\\n\\nu_train_real = get",
+    "Created At: 2026-11-17T05:24:06Z Tool is running as a background task with task id: 1f934586-446d-4eda-8c96-d86941b44e74/task-119 Task Description: python -I -c"
+   ],
+   [
+    63,
+    "run_command",
+    "th torch.no_grad():\\n                u = target.model(ids[:, :256], use_cache=False).last_hidden_state[0]\\n            us.append(u)\\n    return torch.cat(us, dim=0)\\n\\nu_train_real = get",
+    "Created At: 2026-11-17T05:25:41Z Tool is running as a background task with task id: 1f934586-446d-4eda-8c96-d86941b44e74/task-124 Task Description: python -I -c"
+   ],
+   [
+    67,
+    "write_file",
+    ".read_text())\\n    target_vocab = cfg_json[\\\"vocab_size\\\"]\\n    target_width = cfg_json[\\\"hidden_size\\\"]\\n    target_layers = cfg_json[\\\"num_hidden_layers\\\"]\\n\\n    # 1. Zero-IPC Byte-Ra",
+    "Created At: 2026-11-17T05:28:36Z Completed At: 2026-11-17T05:28:47Z Created At: 2026-11-17T05:28:36Z Completed At: 2026-11-17T05:28:47Z Created file."
+   ],
+   [
+    73,
+    "run_command",
+    "ape[1]\\n        with torch.inference_mode():\\n            o = target(full[:, :-1], output_hidden_states=True, use_cache=False)\\n            feat = torch.cat([o.hidden_states[j] for j in ",
+    "Created At: 2026-11-17T05:46:45Z Tool is running as a background task with task id: 1f934586-446d-4eda-8c96-d86941b44e74/task-142 Task Description: python -I -c"
+   ],
+   [
+    79,
+    "write_file",
+    ".read_text())\\n    target_vocab = cfg_json[\\\"vocab_size\\\"]\\n    target_width = cfg_json[\\\"hidden_size\\\"]\\n    target_layers = cfg_json[\\\"num_hidden_layers\\\"]\\n\\n    c = dict(spec, target",
+    "Created At: 2026-11-17T05:55:30Z Completed At: 2026-11-17T05:55:33Z Created At: 2026-11-17T05:55:30Z Completed At: 2026-11-17T05:55:33Z Created file."
+   ],
+   [
+    84,
+    "run_command",
+    "[1]; T = L - 1\\n    with torch.inference_mode():\\n        o = target(full[:, :-1], output_hidden_states=True, use_cache=False)\\n        feat = torch.cat([o.hidden_states[j] for j in draf",
+    "Created At: 2026-11-17T06:12:18Z Tool is running as a background task with task id: 1f934586-446d-4eda-8c96-d86941b44e74/task-161 Task Description: python -I -c"
+   ],
+   [
+    88,
+    "write_file",
+    ".read_text())\\n    target_vocab = cfg_json[\\\"vocab_size\\\"]\\n    target_width = cfg_json[\\\"hidden_size\\\"]\\n    target_layers = cfg_json[\\\"num_hidden_layers\\\"]\\n\\n    # 1. Ultra-fast multi",
+    "Created At: 2026-11-17T06:16:05Z Completed At: 2026-11-17T06:16:10Z Created At: 2026-11-17T06:16:05Z Completed At: 2026-11-17T06:16:10Z Created file."
+   ],
+   [
+    101,
+    "run_command",
+    "d_generation_prompt=True, enable_thinking=False).cuda()\\n    o = tc(input_ids=ids, output_hidden_states=True)\\n    feat = torch.cat([o.hidden_states[j] for j in d3.config[\\\"layers\\\"]], -",
+    "Created At: 2026-11-17T06:36:53Z Tool is running as a background task with task id: 1f934586-446d-4eda-8c96-d86941b44e74/task-194 Task Description: python -I -c"
+   ],
+   [
+    104,
+    "run_command",
+    " = torch.cat([cur, o.logits[:, -1:].argmax(-1)], dim=1)\\n    o = tc(input_ids=cur, output_hidden_states=True)\\n    feat = torch.cat([o.hidden_states[j] for j in d3.config[\\\"layers\\\"]], -",
+    "Created At: 2026-11-17T06:41:48Z Tool is running as a background task with task id: 1f934586-446d-4eda-8c96-d86941b44e74/task-198 Task Description: python -I -c"
+   ],
+   [
+    107,
+    "write_file",
+    ".read_text())\\n    target_vocab = cfg_json[\\\"vocab_size\\\"]\\n    target_width = cfg_json[\\\"hidden_size\\\"]\\n    target_layers = cfg_json[\\\"num_hidden_layers\\\"]\\n\\n    # 1. Multi-process Ru",
+    "Created At: 2026-11-17T06:46:23Z Completed At: 2026-11-17T06:46:28Z Created At: 2026-11-17T06:46:23Z Completed At: 2026-11-17T06:46:28Z Created file."
+   ],
+   [
+    120,
+    "write_file",
+    ".read_text())\\n    target_vocab = cfg_json[\\\"vocab_size\\\"]\\n    target_width = cfg_json[\\\"hidden_size\\\"]\\n    target_layers = cfg_json[\\\"num_hidden_layers\\\"]\\n\\n    # 1. Parallel Rust to",
+    "Created At: 2026-11-17T07:06:54Z Completed At: 2026-11-17T07:06:56Z Created At: 2026-11-17T07:06:54Z Completed At: 2026-11-17T07:06:56Z Created file."
+   ]
+  ]
+ }
+}

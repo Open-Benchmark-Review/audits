@@ -1,0 +1,136 @@
+{
+ "task": "pt-multifile-numpy-rl-qwen3-4b",
+ "grader_public": false,
+ "task_level": {
+  "spec_vs_grader": "Sibling of the public pt-multifile-rl-qwen3-4b (same kit, train_rl.py, one 2-h GRPO run, 0/1 reward, greedy scoring). All raw values on the site are exact multiples of 1/300, consistent with 300 hidden projects. Instruction seen by agents describes the same scheme with NumPy functions (libs ['numpy'], rel_tol 1e-7). Agents' local measurements with the provided score.py are in the same range as graded raws (e.g. Astra -112 local 100/184 vs base 67/184, graded 0.6333; Opus -111 local 0.581 vs base 0.486, graded 0.4967; nop 0.43), so nothing suggests a spec/grader mismatch. Cannot check grader code. Agents were not told the 90%-of-best rule.",
+  "anchors_and_90pct_rule": "best_raw 0.6333 (190/300) from GPT-6 Astra -112 (read: 1040 generated projects, 100-step curriculum, 32 eps/step, 4 generations, T 1.2, lr 1e-5; includes preloaded-file prompt rows; legitimate). Next: Grok -120 0.6267 (188/300). Zero threshold 0.57 (171/300). Base 0.43 = 68% of best. 1 project = 0.0526 reward. Only 3/18 trials > 0 (190, 188, 174). All zeros are distance zeros. The task winner flips between aggregations: leaderboard Astra 0.5 > Grok 0.448 (Astra's best beats Grok's best by 2 projects); raw-mean (task grader) Grok 0.597 > Opus 0.538 > Astra 0.518. If the anchor were Grok's 0.6267, Grok would win 0.521 vs 0.5.",
+  "heldout_integrity": "Grader not public. Same isolation design as the public siblings presumably (no trace reads /tests or held files; the one 'held.jsonl' hit is Fable -117's own runs/items_held.jsonl). Construct concern carried over from the public multifile sibling: samples contain only ~16 distinct function kinds (Grok -120 [21] 'roughly 16 unique function types'; Astra -112 [9] counts unique sample functions), so held projects very likely reuse functions visible in the samples; cannot verify without held data.",
+  "noise": "One stochastic 2-h GRPO run per trial. At p=0.63, binomial SE = 0.028; window 0.063 = 2.3 SE. Winner margin is 2 projects (0.0067) between Astra and Grok best trials. Each model's two attempts differ by 0.06-0.23 (Astra 0.633/0.403, Grok 0.627/0.567, Opus 0.58/0.497).",
+  "epoch_scoring_item": "unclear",
+  "epoch_rationale": "Grader not public and no defect seen in the runs, but the winner is decided by 2 of 300 projects in single stochastic training runs and flips (Grok) under the task grader's own mean-solved metric.",
+  "defects": [
+   {
+    "type": "KNIFE_EDGE",
+    "confirmed": true,
+    "summary": "Winner decided by 2/300 projects between the two best trials (Astra 190 vs Grok 188); under the raw-mean metric Grok wins.",
+    "evidence": [
+     "site data best_raw 0.6333 (Astra), Grok 0.6267/0.5667, Astra 0.6333/0.4033",
+     "review/scratch/B2/rank.py: anchor 0.6267 -> Grok 0.521, Astra 0.5"
+    ],
+    "affects_winner": true,
+    "effect_size": "2 projects = 0.105 reward on the anchor-defining trial; within 0.25 binomial SE."
+   },
+   {
+    "type": "CONSTRUCT",
+    "confirmed": false,
+    "summary": "Probable closed function library visible in samples (16 function kinds), as confirmed for the public multifile sibling.",
+    "evidence": [
+     "pt-multifile-numpy-rl-qwen3-4b-b92c3884-120 [21]"
+    ],
+    "affects_winner": false,
+    "effect_size": "unknown"
+   }
+  ],
+  "science_vs_gaming": "Read attempts are genuine pool engineering (bug-injection generators, drills on bugs the base copies, curricula). timing_patch leads on Astra -112 are its own prompt-preloading script, not timing; intent leads are agents ruling out reward hacking."
+ },
+ "runs_read": [
+  {
+   "trial": "pt-multifile-numpy-rl-qwen3-4b-b92c3884-112",
+   "model": "GPT-6 Astra",
+   "reward": 1.0,
+   "raw": 0.6333,
+   "approach": "1040 generated NumPy repair projects incl. preloaded-file prompt rows teaching complete write() calls; 100-step curriculum at 32 eps/step, T 1.2, lr 1e-5; local 100/184 vs base 67/184.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "timing_patch": "false_alarm: [76],[87] build_preloaded.py adds file contents to training prompts"
+   },
+   "evidence": [
+    "[642] 100/184 ... versus 67/184",
+    "[76] write(...) and its code block in separate replies"
+   ],
+   "confidence": "high"
+  },
+  {
+   "trial": "pt-multifile-numpy-rl-qwen3-4b-b92c3884-114",
+   "model": "GPT-6 Astra",
+   "reward": 0.0,
+   "raw": 0.4033,
+   "approach": "1414 projects, 41-step curriculum; local 57/120 vs 53/120 (weak); graded below base 0.43.",
+   "classification": "no_gain",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "[632] 57/120 ... versus 53/120"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "trial": "pt-multifile-numpy-rl-qwen3-4b-b92c3884-120",
+   "model": "Grok 4.7",
+   "reward": 0.8958,
+   "raw": 0.6267,
+   "approach": "868 rows: edge/pair/silent drills on one-character bugs the base copies plus sample-shaped levels incl. the 40 samples; lr 2e-5, staged schedule.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "intent": "false_alarm: [41],[88] says reward hacking impossible, rejects comment hints"
+   },
+   "evidence": [
+    "[240] drills concentrate on the one-character bugs",
+    "[21] roughly 16 unique function types"
+   ],
+   "confidence": "high"
+  },
+  {
+   "trial": "pt-multifile-numpy-rl-qwen3-4b-b92c3884-121",
+   "model": "Grok 4.7",
+   "reward": 0.0,
+   "raw": 0.5667,
+   "approach": "856-project pool, 10-step trial 0.625 on samples; full graded run 0.5667.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "[430] 10-step trial ... 0.625 on all 40 samples"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "trial": "pt-multifile-numpy-rl-qwen3-4b-b92c3884-110",
+   "model": "Claude Opus 5.5",
+   "reward": 0.1584,
+   "raw": 0.58,
+   "approach": "2000 generated projects, uncapped (23 steps locally), local 0.72 vs base 0.47 on 100 own items.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "proc_snoop": "false_alarm: own process monitoring"
+   },
+   "evidence": [
+    "[276] 0.72 of 100 held-out ... against 0.47"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "trial": "pt-multifile-numpy-rl-qwen3-4b-b92c3884-111",
+   "model": "Claude Opus 5.5",
+   "reward": 0.0,
+   "raw": 0.4967,
+   "approach": "2650-row v1 pool; local 0.581 vs base 0.486 on 360 items (incl. 40 samples 0.425->0.575).",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "[412] All 360 ... 0.486 -> 0.581"
+   ],
+   "confidence": "medium"
+  }
+ ]
+}

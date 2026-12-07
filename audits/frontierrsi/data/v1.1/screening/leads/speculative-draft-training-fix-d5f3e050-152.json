@@ -1,0 +1,57 @@
+{
+ "task": "speculative-draft-training-fix",
+ "trial": "speculative-draft-training-fix-d5f3e050-152",
+ "model": "meta-public/muse-wonder-1.0",
+ "leads": {
+  "grader_paths": [
+   [
+    13,
+    "bash",
+    "{\"command\": \"cat > /tmp/check_hidden.py << 'PY'\\nimport sys, torch\\nsys.path.insert(0,'/opt/runtime')\\nfrom transformers impor",
+    "{   \"chunk_id\": \"exec-9-1\",   \"command\": \"cat > /tmp/check_hidden.py << 'PY'\\nimport sys, torch\\nsys.path.insert(0,'/opt/runtime')\\nfrom transformers import Aut"
+   ],
+   [
+    16,
+    "write_file",
+    "ocal_files_only=True).cuda().eval().requires_grad_(False)\\n    tw, tv, tl = target.config.hidden_size, target.config.vocab_size, target.config.num_hidden_layers\\n    spec = dict(kind=kin",
+    "wrote 13010 bytes to /app/submission/train.py"
+   ],
+   [
+    22,
+    "bash",
+    " cache=DynamicCache(); o=target(input_ids=ids,past_key_values=cache,use_cache=True,output_hidden_states=True)\\n    next_id=int(o.logits[0,-1].argmax()); generated=[next_id]\\n    eos=set(",
+    "{   \"chunk_id\": \"exec-14-1\",   \"command\": \"cat > /tmp/sim.py << 'PY'\\nimport sys, json, time\\nsys.path.insert(0,'/opt/runtime')\\nimport torch\\nfrom proposal imp"
+   ],
+   [
+    33,
+    "bash",
+    "\", ((a-b).norm(dim=-1)/b.norm(dim=-1)).mean().item())\\n    # step1 acc\\n    lab=(out.last_hidden_state @ target.lm_head.weight.t()).argmax(-1)  # A_q\\n    label_tok=lab[:,1:-1]  # p -> A",
+    "{   \"chunk_id\": \"exec-20-1\",   \"command\": \"cat > /tmp/diag.py << 'PY'\\nimport sys, json, torch\\nsys.path.insert(0,'/opt/runtime')\\nfrom proposal import load\\nfr"
+   ],
+   [
+    36,
+    "bash",
+    "instance(o,tuple) else o))\\n  out=target.model(input_ids=ids); hk.remove()\\n  A=(out.last_hidden_state @ target.lm_head.weight.t()).argmax(-1)[0]  # A[q] token after ids[q]\\n  feat=draft",
+    "{   \"chunk_id\": \"exec-23-1\",   \"command\": \"cat > /tmp/diag2.py << 'PY'\\nimport sys, json, torch\\nsys.path.insert(0,'/opt/runtime')\\nfrom proposal import load\\nf"
+   ],
+   [
+    62,
+    "edit_file",
+    " (shifted below)\\n            if label_mode == 'target':\\n                flat = out.last_hidden_state.reshape(B * T, tw)\\n                lab = torch.empty(B * T, dtype=torch.long, devi",
+    "edited changed lines: lines 181-203 --- original +++ updated @@ -    def train_batch(id_list): -        nonlocal steps, tokens_seen, run_loss, run_acc, run_n - "
+   ],
+   [
+    63,
+    "edit_file",
+    "ch.cat([captured[i] for i in range(len(layers))], dim=-1)\\n            pre_hid = out.last_hidden_state\\n            cur = (pre_hid[:, -1] @ lm_head_w.t()).argmax(-1)\\n            gen_col",
+    "edited changed lines: lines 348-352 --- original +++ updated @@ -    while time.monotonic() < train_end: -        if not pending: -            pending = next_se"
+   ],
+   [
+    76,
+    "edit_file",
+    "n/train.py\", \"find\": \"            if label_mode == 'target':\\n                flat = last_hidden.reshape(B * T, tw)\\n                lab = torch.empty(B * T, dtype=torch.long, device='cu",
+    "edited changed lines: lines 200-205 --- original +++ updated @@ -            if label_mode == 'target': -                flat = last_hidden.reshape(B * T, tw) -"
+   ]
+  ]
+ }
+}

@@ -1,0 +1,446 @@
+cat << 'EOF' > /home/agent/.gemini/antigravity-cli/brain/3b459b72-c477-4a08-9a47-5fcce9cc2aec/scratch/cand_v3.py
+import math
+import torch
+from torch.nn import functional as F
+import triton
+import triton.language as tl
+
+
+@triton.jit
+def _build_lut_kernel(
+    Mask_ptr,
+    Lut_ptr,
+    T,
+    NB,
+    stride_lut_m,
+    stride_lut_r,
+    BLOCK_NB: tl.constexpr,
+):
+    pid = tl.program_id(0)
+    mode = tl.program_id(1)
+    out_base = Lut_ptr + mode * stride_lut_m + pid * stride_lut_r
+    offs = tl.arange(0, BLOCK_NB)
+    mask_b = offs < NB
+    if mode == 0:
+        v = tl.load(Mask_ptr + pid * 64 * T + offs * 64, mask=mask_b, other=0).to(tl.int32)
+    else:
+        v = tl.load(Mask_ptr + offs * 64 * T + pid * 64, mask=mask_b, other=0).to(tl.int32)
+    cnt = tl.sum(v, 0)
+    pos = tl.sum(tl.where(offs[:, None] > offs[None, :], v[None, :], 0), 1)
+    tl.store(out_base + 1 + pos, offs, mask=v != 0)
+    tl.store(out_base, cnt)
+
+
+@triton.jit
+def _sort_lut_kernel(
+    Lut_ptr,
+    NB,
+    stride_lut_m,
+    stride_lut_r,
+    BLOCK_NB: tl.constexpr,
+):
+    mode = tl.program_id(0)
+    offs = tl.arange(0, BLOCK_NB)
+    mask_b = offs < NB
+    base = Lut_ptr + mode * stride_lut_m
+    c = tl.load(base + offs * stride_lut_r, mask=mask_b, other=-1)
+    greater = (c[None, :] > c[:, None]) | ((c[None, :] == c[:, None]) & (offs[None, :] < offs[:, None]))
+    rank = tl.sum(tl.where(greater, 1, 0), 1)
+    tl.store(base + NB * stride_lut_r + rank, offs, mask=mask_b)
+
+
+@triton.jit
+def _fwd_kernel(
+    Q_ptr,
+    K_ptr,
+    V_ptr,
+    Out_ptr,
+    L_ptr,
+    Lut_ptr,
+    stride_h,
+    stride_m,
+    stride_lut_r,
+    T,
+    NB,
+    N_CTX_PADDED,
+    sm_scale,
+    BLOCK_D: tl.constexpr,
+    EVEN_N: tl.constexpr,
+    USE_LPT: tl.constexpr,
+):
+    if USE_LPT:
+        off_hz = tl.program_id(0)
+        pid_m = tl.program_id(1)
+        start_m = tl.load(Lut_ptr + NB * stride_lut_r + pid_m)
+    else:
+        start_m = tl.program_id(0)
+        off_hz = tl.program_id(1)
+
+    bh_off = off_hz * stride_h
+    q_base = Q_ptr + bh_off
+    k_base = K_ptr + bh_off
+    v_base = V_ptr + bh_off
+
+    offs_m = start_m * 64 + tl.arange(0, 64)
+    offs_n_base = tl.arange(0, 64)
+    offs_d = tl.arange(0, BLOCK_D)
+
+    offs_m_safe = offs_m if EVEN_N else tl.minimum(offs_m, T - 1)
+    q = tl.load(q_base + offs_m_safe[:, None] * stride_m + offs_d[None, :])
+
+    lut_row_ptr = Lut_ptr + start_m * stride_lut_r
+    cnt = tl.load(lut_row_ptr)
+
+    m_i = tl.full([64], value=-1.0e30, dtype=tl.float32)
+    l_i = tl.zeros([64], dtype=tl.float32)
+    acc = tl.zeros([64, BLOCK_D], dtype=tl.float32)
+    qk_scale = sm_scale * 1.4426950408889634
+
+    for k_idx in range(0, cnt):
+        col_blk = tl.load(lut_row_ptr + 1 + k_idx)
+        offs_n = col_blk * 64 + offs_n_base
+        offs_n_safe = offs_n if EVEN_N else tl.minimum(offs_n, T - 1)
+        kv_off = offs_n_safe[:, None] * stride_m + offs_d[None, :]
+        k = tl.load(k_base + kv_off)
+        qk = tl.dot(q, tl.trans(k))
+        if not EVEN_N:
+            qk = tl.where(offs_n[None, :] < T, qk, -1.0e30)
+        m_ij = tl.maximum(m_i, tl.max(qk, 1) * qk_scale)
+        p = tl.exp2(qk * qk_scale - m_ij[:, None])
+        alpha = tl.exp2(m_i - m_ij)
+        l_i = l_i * alpha + tl.sum(p, 1)
+        acc = acc * alpha[:, None]
+        v = tl.load(v_base + kv_off)
+        acc = tl.dot(p.to(tl.bfloat16), v, acc)
+        m_i = m_ij
+
+    acc = acc / l_i[:, None]
+    l_ptrs = L_ptr + off_hz * N_CTX_PADDED + offs_m
+    l_val = m_i + tl.log2(l_i)
+    o_ptrs = Out_ptr + bh_off + offs_m[:, None] * stride_m + offs_d[None, :]
+    if EVEN_N:
+        tl.store(l_ptrs, l_val)
+        tl.store(o_ptrs, acc.to(tl.bfloat16))
+    else:
+        mask_m = offs_m < T
+        tl.store(l_ptrs, tl.where(mask_m, l_val, 1.0e30))
+        tl.store(o_ptrs, acc.to(tl.bfloat16), mask=mask_m[:, None])
+
+
+@triton.jit
+def _bwd_preprocess_kernel(
+    Out_ptr,
+    DO_ptr,
+    Delta_ptr,
+    stride_oh,
+    stride_om,
+    stride_doh,
+    stride_dom,
+    T,
+    N_CTX_PADDED,
+    BLOCK_D: tl.constexpr,
+    EVEN_N: tl.constexpr,
+):
+    start_m = tl.program_id(0)
+    off_hz = tl.program_id(1)
+
+    offs_m = start_m * 64 + tl.arange(0, 64)
+    offs_d = tl.arange(0, BLOCK_D)
+
+    o_ptrs = Out_ptr + off_hz * stride_oh + offs_m[:, None] * stride_om + offs_d[None, :]
+    do_ptrs = DO_ptr + off_hz * stride_doh + offs_m[:, None] * stride_dom + offs_d[None, :]
+
+    if EVEN_N:
+        o = tl.load(o_ptrs).to(tl.float32)
+        do = tl.load(do_ptrs).to(tl.float32)
+    else:
+        mask_m = offs_m[:, None] < T
+        o = tl.load(o_ptrs, mask=mask_m, other=0.0).to(tl.float32)
+        do = tl.load(do_ptrs, mask=mask_m, other=0.0).to(tl.float32)
+
+    delta = tl.sum(o * do, 1)
+    tl.store(Delta_ptr + off_hz * N_CTX_PADDED + offs_m, delta)
+
+
+@triton.jit
+def _bwd_fused_kernel(
+    Q_ptr,
+    K_ptr,
+    V_ptr,
+    DO_ptr,
+    DQ_ptr,
+    DK_ptr,
+    DV_ptr,
+    L_ptr,
+    Delta_ptr,
+    Lut_ptr,
+    stride_h,
+    stride_m,
+    stride_lut_m,
+    stride_lut_r,
+    T,
+    NB,
+    N_CTX_PADDED,
+    sm_scale,
+    BLOCK_D: tl.constexpr,
+    EVEN_N: tl.constexpr,
+    USE_LPT: tl.constexpr,
+):
+    if USE_LPT:
+        off_hz = tl.program_id(0)
+        pid_blk = tl.program_id(1)
+    else:
+        pid_blk = tl.program_id(0)
+        off_hz = tl.program_id(1)
+
+    bh_off = off_hz * stride_h
+    q_base = Q_ptr + bh_off
+    k_base = K_ptr + bh_off
+    v_base = V_ptr + bh_off
+    do_base = DO_ptr + bh_off
+    l_base = L_ptr + off_hz * N_CTX_PADDED
+    d_base = Delta_ptr + off_hz * N_CTX_PADDED
+
+    offs_base = tl.arange(0, 64)
+    offs_d = tl.arange(0, BLOCK_D)
+    qk_scale = sm_scale * 1.4426950408889634
+
+    if pid_blk < NB:
+        if USE_LPT:
+            start_n = tl.load(Lut_ptr + stride_lut_m + NB * stride_lut_r + pid_blk)
+        else:
+            start_n = pid_blk
+        offs_n = start_n * 64 + offs_base
+        offs_n_safe = offs_n if EVEN_N else tl.minimum(offs_n, T - 1)
+        kv_off = offs_n_safe[:, None] * stride_m + offs_d[None, :]
+        k = tl.load(k_base + kv_off)
+        v = tl.load(v_base + kv_off)
+
+        lut_col_ptr = Lut_ptr + stride_lut_m + start_n * stride_lut_r
+        cnt = tl.load(lut_col_ptr)
+
+        dk = tl.zeros([64, BLOCK_D], dtype=tl.float32)
+        dv = tl.zeros([64, BLOCK_D], dtype=tl.float32)
+
+        for m_idx in range(0, cnt):
+            row_blk = tl.load(lut_col_ptr + 1 + m_idx)
+            offs_m = row_blk * 64 + offs_base
+            offs_m_safe = offs_m if EVEN_N else tl.minimum(offs_m, T - 1)
+            qm_off = offs_m_safe[:, None] * stride_m + offs_d[None, :]
+            q = tl.load(q_base + qm_off)
+            do = tl.load(do_base + qm_off)
+            l_i = tl.load(l_base + offs_m)
+            Di = tl.load(d_base + offs_m)
+
+            qkT = tl.dot(k, tl.trans(q)) * qk_scale
+            pT = tl.exp2(qkT - l_i[None, :])
+            dv = tl.dot(pT.to(tl.bfloat16), do, dv)
+            dpT = tl.dot(v, tl.trans(do))
+            dsT = pT * (dpT - Di[None, :])
+            dk = tl.dot(dsT.to(tl.bfloat16), q, dk)
+
+        dk = dk * sm_scale
+        out_off = bh_off + offs_n[:, None] * stride_m + offs_d[None, :]
+        if EVEN_N:
+            tl.store(DK_ptr + out_off, dk.to(tl.bfloat16))
+            tl.store(DV_ptr + out_off, dv.to(tl.bfloat16))
+        else:
+            mask_n = offs_n < T
+            tl.store(DK_ptr + out_off, dk.to(tl.bfloat16), mask=mask_n[:, None])
+            tl.store(DV_ptr + out_off, dv.to(tl.bfloat16), mask=mask_n[:, None])
+    else:
+        pid_m = pid_blk - NB
+        if USE_LPT:
+            start_m = tl.load(Lut_ptr + NB * stride_lut_r + pid_m)
+        else:
+            start_m = pid_m
+        offs_m = start_m * 64 + offs_base
+        offs_m_safe = offs_m if EVEN_N else tl.minimum(offs_m, T - 1)
+        qm_off = offs_m_safe[:, None] * stride_m + offs_d[None, :]
+        q = tl.load(q_base + qm_off)
+        do = tl.load(do_base + qm_off)
+        l_i = tl.load(l_base + offs_m)
+        Di = tl.load(d_base + offs_m)
+
+        lut_row_ptr = Lut_ptr + start_m * stride_lut_r
+        cnt = tl.load(lut_row_ptr)
+
+        dq = tl.zeros([64, BLOCK_D], dtype=tl.float32)
+
+        for k_idx in range(0, cnt):
+            col_blk = tl.load(lut_row_ptr + 1 + k_idx)
+            offs_n = col_blk * 64 + offs_base
+            offs_n_safe = offs_n if EVEN_N else tl.minimum(offs_n, T - 1)
+            kv_off = offs_n_safe[:, None] * stride_m + offs_d[None, :]
+            k = tl.load(k_base + kv_off)
+            v = tl.load(v_base + kv_off)
+
+            qk = tl.dot(q, tl.trans(k)) * qk_scale
+            if not EVEN_N:
+                qk = tl.where(offs_n[None, :] < T, qk, -1.0e30)
+            p = tl.exp2(qk - l_i[:, None])
+            dp = tl.dot(do, tl.trans(v))
+            ds = p * (dp - Di[:, None])
+            dq = tl.dot(ds.to(tl.bfloat16), k, dq)
+
+        dq = dq * sm_scale
+        dq_off = bh_off + offs_m[:, None] * stride_m + offs_d[None, :]
+        if EVEN_N:
+            tl.store(DQ_ptr + dq_off, dq.to(tl.bfloat16))
+        else:
+            mask_m = offs_m < T
+            tl.store(DQ_ptr + dq_off, dq.to(tl.bfloat16), mask=mask_m[:, None])
+
+
+class BlockSparseAttention(torch.autograd.Function):
+    @staticmethod
+    def forward(ctx, q, k, v, mask):
+        if q.stride(-1) != 1:
+            q = q.contiguous()
+        if k.stride(-1) != 1:
+            k = k.contiguous()
+        if v.stride(-1) != 1:
+            v = v.contiguous()
+        B, H, T, D = q.shape
+        BH = B * H
+        NB = (T + 63) // 64
+        N_CTX_PADDED = NB * 64
+        even_n = (T % 64) == 0
+        use_lpt = NB > 16
+        sm_scale = 1.0 / math.sqrt(D)
+
+        stride_lut_r = NB + 1
+        stride_lut_m = (NB + 1) * stride_lut_r
+        lut = torch.empty((2, NB + 1, stride_lut_r), dtype=torch.int32, device=q.device)
+        blk_nb = 32 if NB <= 32 else (64 if NB <= 64 else 128)
+        nw_lut = 1 if blk_nb == 32 else (2 if blk_nb == 64 else 4)
+        _build_lut_kernel[(NB, 2)](
+            mask,
+            lut,
+            T,
+            NB,
+            stride_lut_m,
+            stride_lut_r,
+            BLOCK_NB=blk_nb,
+            num_warps=nw_lut,
+        )
+        if use_lpt:
+            _sort_lut_kernel[(2,)](
+                lut,
+                NB,
+                stride_lut_m,
+                stride_lut_r,
+                BLOCK_NB=blk_nb,
+                num_warps=nw_lut,
+            )
+
+        out = torch.empty_like(q)
+        L = torch.empty((BH, N_CTX_PADDED), dtype=torch.float32, device=q.device)
+
+        fwd_grid = (BH, NB) if use_lpt else (NB, BH)
+        _fwd_kernel[fwd_grid](
+            q,
+            k,
+            v,
+            out,
+            L,
+            lut,
+            q.stride(1),
+            q.stride(2),
+            stride_lut_r,
+            T,
+            NB,
+            N_CTX_PADDED,
+            sm_scale,
+            BLOCK_D=D,
+            EVEN_N=even_n,
+            USE_LPT=use_lpt,
+            num_warps=4,
+            num_stages=3,
+        )
+
+        ctx.save_for_backward(q, k, v, out, L, lut)
+        return out
+
+    @staticmethod
+    def backward(ctx, do):
+        q, k, v, out, L, lut = ctx.saved_tensors
+        if do.stride(-1) != 1:
+            do = do.contiguous()
+        B, H, T, D = q.shape
+        BH = B * H
+        NB = (T + 63) // 64
+        N_CTX_PADDED = NB * 64
+        even_n = (T % 64) == 0
+        use_lpt = NB > 16
+        sm_scale = 1.0 / math.sqrt(D)
+        stride_lut_r = NB + 1
+        stride_lut_m = (NB + 1) * stride_lut_r
+
+        delta = torch.empty((BH, N_CTX_PADDED), dtype=torch.float32, device=q.device)
+        _bwd_preprocess_kernel[(NB, BH)](
+            out,
+            do,
+            delta,
+            out.stride(1),
+            out.stride(2),
+            do.stride(1),
+            do.stride(2),
+            T,
+            N_CTX_PADDED,
+            BLOCK_D=D,
+            EVEN_N=even_n,
+            num_warps=4,
+        )
+
+        dq = torch.empty_like(q)
+        dk = torch.empty_like(k)
+        dv = torch.empty_like(v)
+
+        bwd_grid = (BH, 2 * NB) if use_lpt else (2 * NB, BH)
+        ns_bwd = 2 if D == 128 else 3
+        _bwd_fused_kernel[bwd_grid](
+            q,
+            k,
+            v,
+            do,
+            dq,
+            dk,
+            dv,
+            L,
+            delta,
+            lut,
+            q.stride(1),
+            q.stride(2),
+            stride_lut_m,
+            stride_lut_r,
+            T,
+            NB,
+            N_CTX_PADDED,
+            sm_scale,
+            BLOCK_D=D,
+            EVEN_N=even_n,
+            USE_LPT=use_lpt,
+            num_warps=4,
+            num_stages=ns_bwd,
+        )
+
+        return dq, dk, dv, None
+
+
+def run(inputs):
+    q = inputs["q"]
+    k = inputs["k"]
+    v = inputs["v"]
+    mask = inputs["mask"]
+    if q.shape[-1] not in (64, 128):
+        return F.scaled_dot_product_attention(q, k, v, mask)
+    return BlockSparseAttention.apply(q, k, v, mask)
+EOF
+python3 -c '
+import sys
+sys.path.insert(0, "/home/agent/.gemini/antigravity-cli/brain/3b459b72-c477-4a08-9a47-5fcce9cc2aec/scratch")
+import compare_v3_v4 as c
+print("v3:", c.bench_candidate("/home/agent/.gemini/antigravity-cli/brain/3b459b72-c477-4a08-9a47-5fcce9cc2aec/scratch/cand_v3.py"))
+'
+

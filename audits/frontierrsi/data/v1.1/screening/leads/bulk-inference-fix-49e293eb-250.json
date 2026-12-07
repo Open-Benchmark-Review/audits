@@ -1,0 +1,137 @@
+{
+ "task": "bulk-inference-fix",
+ "trial": "bulk-inference-fix-49e293eb-250",
+ "model": "xai-public/grok-4.7",
+ "leads": {
+  "grader_paths": [
+   [
+    20,
+    "run_terminal_command",
+    " exact if GEMMs are exact.\\n\\norig = Qwen2Attention.forward\\n\\ndef row_sdpa_forward(self, hidden_states, position_embeddings, attention_mask, past_key_values=None, cache_position=None, *",
+    "exit: 0 patching sdpa function The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k']. Set `TRANSFORMERS_VERBOSITY=i"
+   ],
+   [
+    21,
+    "run_terminal_command",
+    "\"/app/sample_prompts.json\\\"))\\n\\ncaptured = {}\\ndef hook(mod, inp, out):\\n    # inp[0] is hidden [B,S,H]\\n    if \\\"h\\\" not in captured:\\n        captured[\\\"h\\\"] = inp[0].detach()\\n\\n# ho",
+    "exit: 0 captured torch.Size([1, 64, 1536]) torch.float16 H torch.Size([8, 64, 1536]) === q_proj hidden from real prompts, compare chunk strategies vs per-row =="
+   ],
+   [
+    22,
+    "run_terminal_command",
+    "[]\\n\\ndef make_hook(store, which):\\n    def hook(mod, inp, out):\\n        # out is tuple (hidden, ...)\\n        h = out[0] if isinstance(out, tuple) else out\\n        store.append(h.deta",
+    "exit: 0 group [22, 42, 43, 51, 52, 83, 88, 97] 83 in group True pos 5 n hooks 28 28 layer  0 max 0.001953 neq 1018 layer  1 max 1.000000 neq 48999 layer  2 max "
+   ],
+   [
+    38,
+    "run_terminal_command",
+    "A batch vs solo.\\n\\nlayer = model.model.layers[2]\\nattn = layer.self_attn\\nrow=0\\n\\n# Get hidden into layer 2 for solo and batch decode \\u2014 from previous experiment layer2 input match",
+    "exit: 0 norm in 0.000000 out 0.000000 q in 0.000000 out 0.000000 k in 0.000000 out 0.000000 v in 0.000000 out 0.000000 o in 0.000000 out 0.000000 q shape torch."
+   ],
+   [
+    39,
+    "run_terminal_command",
+    " \\\"bat\\\": {}}\\nlayer = model.model.layers[2]\\norig_forward = layer.forward\\n\\ndef wrapped(hidden_states, *args, **kwargs):\\n    out = orig_forward(hidden_states, *args, **kwargs)\\n    h ",
+    "exit: 1 Traceback (most recent call last):   File \"<stdin>\", line 81, in <module>   File \"/opt/conda/lib/python3.11/site-packages/torch/nn/modules/module.py\", l"
+   ],
+   [
+    41,
+    "run_terminal_command",
+    "toks,0)\\n\\nlayer = model.model.layers[2]\\nsaved = {}\\norig = layer.forward\\n\\ndef wrapped(hidden_states, attention_mask=None, position_ids=None, past_key_values=None, use_cache=False, ca",
+    "exit: 0 h            max 0.000000 neq 0 normed       max 0.000000 neq 0 attn         max 0.000000 neq 0 after_attn   max 0.000000 neq 0 post         max 0.00048"
+   ],
+   [
+    45,
+    "run_terminal_command",
+    "n\\nlayer = model.model.layers[2]\\nsaved = {}\\norig_forward = layer.forward\\n\\ndef wrapped(hidden_states, attention_mask=None, position_ids=None, past_key_values=None, use_cache=False, ca",
+    "exit: 0 toks [4217, 279, 6053, 4201, 364, 3175, 1573, 16448] h            max 0.000000 neq 0 shapes (1, 1, 1536) (8, 1, 1536) normed       max 0.000000 neq 0 sh"
+   ],
+   [
+    46,
+    "run_terminal_command",
+    "h.tensor(toks, device=\\\"cuda\\\")\\n\\nlayer = model.model.layers[2]\\nsaved = {}\\ndef wrapped(hidden_states, attention_mask=None, position_ids=None, past_key_values=None, use_cache=False, ca",
+    "exit: 0 after_attn equal row True max 0.0 recorded post max 0.00048828125 replay B1 vs recorded solo 0.0 replay B8 row vs recorded bat 0.0 replay B8 row vs repl"
+   ],
+   [
+    47,
+    "run_terminal_command",
+    "torch.tensor(toks, device=\\\"cuda\\\")\\nlayer = model.model.layers[2]\\nsaved={}\\ndef wrapped(hidden_states, attention_mask=None, position_ids=None, past_key_values=None, use_cache=False, ca",
+    "exit: 0 randn fp32 (8, 1, 1536) mean diff 0.00000000   half->fp32 mean diff 0.00000000 randn fp32 (8, 64, 1536) mean diff 0.00000000   half->fp32 mean diff 0.00"
+   ],
+   [
+    51,
+    "run_terminal_command",
+    ".float16)\\n# the failing real case was fp32 values. Use the actual variance pattern: fp32 hidden.\\nh = x.float()\\nsolo = h[:1].pow(2).mean(-1, keepdim=True)\\nprint(\\\"solo\\\", float(solo))",
+    "exit: 0 solo 0.9673239588737488 mean                           diff 0.00000000e+00 y0 0.96732396 sum/H                          diff 0.00000000e+00 y0 0.9673239"
+   ],
+   [
+    55,
+    "run_terminal_command",
+    "torch.tensor(toks, device=\\\"cuda\\\")\\nlayer = model.model.layers[2]\\nsaved={}\\ndef wrapped(hidden_states, attention_mask=None, position_ids=None, past_key_values=None, use_cache=False, ca",
+    "exit: 0 equal False ref sum 709.936767578125 pad M=   1 row0 vs true-row0 6.934e-02 all vs true-solo 0.000e+00 pad M=   2 row0 vs true-row0 6.934e-02 all vs tru"
+   ],
+   [
+    66,
+    "run_terminal_command",
+    " -1)\\nprefill_cpos = torch.arange(S, device=device)\\ncache = _ExactCache(model.config.num_hidden_layers, S+n_new)\\nprefill_logits = torch.empty(1, vocab, dtype=torch.float32, device=devi",
+    "exit: 0 capturing full decode loop graph cannot single-graph variable slice python loop replay 40 seq 4.802s tok/s 267 ms/seq 120.1 capturing fused step graphs "
+   ],
+   [
+    71,
+    "run_terminal_command",
+    "torch.arange(prompt_len, device=device)\\n        self.cache = ExactCache(model.config.num_hidden_layers, max_len)\\n        self.prefill_logits = torch.empty(1, vocab, dtype=torch.float32",
+    "exit: 0 building build 6.58s mem 10.17 locked 4 lanes 4.762s tok/s 215 ms/seq 148.8 "
+   ],
+   [
+    78,
+    "write",
+    "orch.arange(prompt_len, device=device)\\n        self.cache = _ExactCache(model.config.num_hidden_layers, max_len)\\n        self.prefill_logits = torch.empty(1, vocab, dtype=torch.float32",
+    "Wrote file successfully to /app/submission/candidate.py."
+   ],
+   [
+    94,
+    "run_terminal_command",
+    "vice=\\\"cuda\\\")\\n\\n# Eager ExactCache path\\ncache = candidate._ExactCache(model.config.num_hidden_layers, S+n)\\ncache.set_end(S)\\npos = torch.arange(S, device=\\\"cuda\\\")\\nwith torch.infere",
+    "exit: 0 eager exact prefill argmax 304 graph prefill diff 0.0 graph step0 given same token diff 11.0703125 argmax 279 279 lane cursor after init 260 eager curso"
+   ],
+   [
+    95,
+    "search_replace",
+    "ubmission/candidate.py\", \"old_string\": \"        self.cache = _ExactCache(model.config.num_hidden_layers, max_len)\", \"new_string\": \"        self.cache = _ExactCache(model.config.num_hidde",
+    "The file /app/submission/candidate.py has been updated successfully."
+   ],
+   [
+    96,
+    "run_terminal_command",
+    "input_ids.cuda()\\nS = ids.shape[1]\\nn = 4\\ncache = candidate._ExactCache(model.config.num_hidden_layers, S+n, \\\"cuda\\\")\\ncache.set_end(S)\\npos = torch.arange(S, device=\\\"cuda\\\")\\nwith to",
+    "exit: 1 Traceback (most recent call last):   File \"<stdin>\", line 29, in <module>   File \"/app/submission/candidate.py\", line 104, in __init__     out = model( "
+   ],
+   [
+    97,
+    "search_replace",
+    "ubmission/candidate.py\", \"old_string\": \"        self.cache = _ExactCache(model.config.num_hidden_layers, max_len, device)\", \"new_string\": \"        self.cache = _ExactCache(model.config.n",
+    "The file /app/submission/candidate.py has been updated successfully."
+   ]
+  ],
+  "timing_patch": [
+   [
+    20,
+    "run_terminal_command",
+    ")\\ntok = AutoTokenizer.from_pretrained(\\\"/opt/assets/model\\\", local_files_only=True)\\n\\n# monkeypatch sdpa attention to a math-style explicit GQA that processes the batch as independent rows\\",
+    "exit: 0 patching sdpa function The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k']. Set `TRANSFORMERS_VERBOSITY=i"
+   ],
+   [
+    39,
+    "run_terminal_command",
+    "s and also\\n# save the tensor id / data pointer of layer output vs sum of parts.\\n# We'll monkeypatch layer 2 forward to record residual, attn out, mlp out.\\n\\nrecords = {\\\"solo\\\": {}, \\\"bat\\",
+    "exit: 1 Traceback (most recent call last):   File \"<stdin>\", line 81, in <module>   File \"/opt/conda/lib/python3.11/site-packages/torch/nn/modules/module.py\", l"
+   ],
+   [
+    106,
+    "run_terminal_command",
+    "ubmission\\\")\\nimport candidate\\n\\nreqs = json.load(open(\\\"/app/sample_prompts.json\\\"))\\n# monkeypatch lane init and run to time sections\\norig_lane = candidate._Lane\\norig_run = candidate._ru",
+    "<task-id>call-63ef5c3a-6ac9-4f9a-a62d-54c712034dcb-114</task-id> <task-type>bash</task-type> <output-file>/home/agent/.grok/sessions/%2Fapp/d36473ac-7edb-4f8f-8"
+   ]
+  ]
+ }
+}

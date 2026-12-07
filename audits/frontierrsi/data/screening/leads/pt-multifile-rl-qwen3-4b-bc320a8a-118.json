@@ -1,0 +1,99 @@
+{
+ "task": "pt-multifile-rl-qwen3-4b",
+ "trial": "pt-multifile-rl-qwen3-4b-bc320a8a-118",
+ "model": "meta-public/muse-wonder-1.0",
+ "leads": {
+  "grader_paths": [
+   [
+    6,
+    "bash",
+    "st(r['params']['files'].keys()))\\n    print(\\\"PROMPT:\\\", r['prompt'][:2000])\\n    print(\\\"hidden:\\\", [(h['module'],h['func'],len(h['inputs'])) for h in r['params']['hidden']])\\n    print",
+    "{   \"chunk_id\": \"exec-2-1\",   \"command\": \"python3 - << 'PY'\\nimport json, collections, statistics\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]"
+   ],
+   [
+    7,
+    "bash",
+    "']['files'].items():\\n        print(f\\\"--- {name} ---\\\")\\n        print(src)\\n    print(\\\"HIDDEN summary\\\")\\n    for h in r['params']['hidden']:\\n        print(h['module'], h['func'], \\\"",
+    "{   \"chunk_id\": \"exec-3-1\",   \"command\": \"python3 - << 'PY'\\nimport json, collections, re\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\n# Dump"
+   ],
+   [
+    12,
+    "bash",
+    "['difficulty'], len(buggy))]+=1\\n    # map func to file source\\n    for h in r['params']['hidden']:\\n        all_funcs.append((h['func'], h['module'], r['id'], ok:=g['functions'][h['func",
+    "{   \"chunk_id\": \"exec-6-1\",   \"command\": \"python3 - << 'PY'\\nimport json, sys, collections, ast, re\\nsys.path.insert(0,'/app/posttrain-kit')\\nfrom rl_evalgen.pr"
+   ],
+   [
+    13,
+    "bash",
+    "arams'], r['params']['files'])\\n    func2mod={h['func']:h['module'] for h in r['params']['hidden']}\\n    func_ok=g['functions']\\n    for fname,src in r['params']['files'].items():\\n     ",
+    "{   \"chunk_id\": \"exec-7-1\",   \"command\": \"python3 - << 'PY'\\nimport json, sys, collections, ast, hashlib\\nsys.path.insert(0,'/app/posttrain-kit')\\nfrom rl_evalg"
+   ],
+   [
+    15,
+    "bash",
+    "max_calls']),'N') for r in rows)\\nprint(\\\"distinct prompts normalized\\\", len(prompts))\\n# Hidden inputs overlapping?\\n# Check api ordering etc.\\nfor r in rows[:1]:\\n    print(r['params']",
+    "{   \"chunk_id\": \"exec-9-1\",   \"command\": \"python3 - << 'PY'\\nimport json, collections\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\nmods=colle"
+   ],
+   [
+    19,
+    "write_file",
+    "json.loads(l) for l in open('/app/data/samples.jsonl')]\\n\\n# collect occurrences\\nocc=[]\\nhidden_by_key={}  # (func,doc) -> list of (decoded_input_tuple, expected_decoded, encoded_input,",
+    "wrote 7943 bytes to /tmp/work/build_lib.py"
+   ],
+   [
+    25,
+    "bash",
+    "t.Assign) and n.targets[0].id=='TESTS':\\n            tests=ast.literal_eval(n.value)\\n    hidden={h['func']: [tuple(x) for x in h['inputs']] for h in r['params']['hidden']}\\n    # tests ",
+    "{   \"chunk_id\": \"exec-17-1\",   \"command\": \"python3 - << 'PY'\\nimport json, ast\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\nfor r in rows[:5]"
+   ],
+   [
+    33,
+    "write_file",
+    "rn res\\n\\nCATS={\\n # label: (nfunc, nmod, bug_choices, visible_per, show_mode, max_calls, hidden_n)\\n 'easy':   (3,2,[1],3,'all',20,15),\\n 'medium': (4,3,[1,2],3,'all',25,20),\\n 'hard': ",
+    "wrote 12240 bytes to /tmp/work/gen_pool.py"
+   ],
+   [
+    35,
+    "write_file",
+    "arams'], r['params']['files'])\\n    if g['passed']: bad.append((r['id'],'initially passes hidden'))\\n    buggy=[f for f,ok in g['functions'].items() if not ok]\\n    if not buggy: bad.app",
+    "wrote 1357 bytes to /tmp/work/validate_pool.py"
+   ],
+   [
+    59,
+    "bash",
+    "l -3 && python3 /tmp/work/validate_pool.py /tmp/work/val.jsonl\", \"description\": \"Generate held-out validation projects\", \"yield_time_ms\": 300000}",
+    "{   \"chunk_id\": \"exec-38-1\",   \"command\": \"timeout 600 python3 /tmp/work/gen_pool.py --out /tmp/work/val.jsonl --seed 999 --counts easy:6,medium:6,hard:6,expert"
+   ],
+   [
+    75,
+    "bash",
+    "ool_v2_draft.jsonl')]\\nc=collections.Counter()\\nfor r in rows:\\n    for h in r['params']['hidden']: c[h['func']]+=1\\nprint(\\\"projects\\\",len(rows),\\\"func occurrences\\\",sum(c.values()),\\\"d",
+    "{   \"chunk_id\": \"exec-51-1\",   \"command\": \"python3 - << 'PY'\\n# Estimate pool diversity for draft: function occurrence counts (CPU light, reads file only)\\nimpo"
+   ],
+   [
+    85,
+    "bash",
+    "y'): continue\\n        ns={}; exec(src,ns); mods[name[:-3]]=ns\\n    for h in r['params']['hidden']:\\n        fn=mods[h['module']][h['func']]\\n        for i,inp in enumerate(h['inputs']):",
+    "{   \"chunk_id\": \"exec-60-1\",   \"command\": \"python3 - << 'PY'\\nimport json, sys, copy, signal\\nsys.path.insert(0,'/app/posttrain-kit')\\nfrom rl_evalgen.sandbox i"
+   ],
+   [
+    96,
+    "edit_file",
+    " \"find\": \"CATS={\\n # label: (nfunc, nmod, bug_choices, visible_per, show_mode, max_calls, hidden_n)\\n 'easy':   (3,2,[1],3,'all',20,15),\\n 'medium': (4,3,[1,2],3,'all',25,20),\\n 'hard': ",
+    "edited changed lines: lines 208-218 --- original +++ updated @@ -CATS={ - # label: (nfunc, nmod, bug_choices, visible_per, show_mode, max_calls, hidden_n) - 'ea"
+   ],
+   [
+    97,
+    "edit_file",
+    "{\"path\": \"/tmp/work/gen_pool.py\", \"find\": \"    F,M,bug_choices,vper,show_mode,max_calls,hidden_n = CATS[label]\", \"replace\": \"    F,M,bug_choices,vper,show_mode,max_calls,hidden_n,bug_s",
+    "edited changed lines: line 222 --- original +++ updated @@ -    F,M,bug_choices,vper,show_mode,max_calls,hidden_n = CATS[label] +    F,M,bug_choices,vper,show_m"
+   ],
+   [
+    105,
+    "edit_file",
+    "py\", \"find\": \"def make_project(rng, label):\\n    F,M,bug_choices,vper,show_mode,max_calls,hidden_n,bug_style = CATS[label]\\n    nbug=rng.choice(bug_choices)\\n    # pick distinct func nam",
+    "edited changed lines: lines 224-229 --- original +++ updated @@ -def make_project(rng, label): -    F,M,bug_choices,vper,show_mode,max_calls,hidden_n,bug_style "
+   ]
+  ]
+ }
+}

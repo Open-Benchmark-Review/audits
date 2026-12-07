@@ -1,0 +1,249 @@
+{
+ "task": "training-objective-design",
+ "trial": "training-objective-design-f83980e7-637",
+ "model": "zhipu/glm-5.4",
+ "leads": {
+  "grader_paths": [
+   [
+    12,
+    "Bash",
+    "t)/n\\ndef step(B):\\n    with torch.autocast('cuda',dtype=torch.bfloat16):\\n        logits,hidden=training_objective_forward(model,x[:,:1024][:B].repeat(B,1)[:B] if False else torch.randi",
+    "emb stream std 1.416340947151184 wte row norm 27.60481834411621 wpe row norm 27.012699127197266 block 0 resid std 1.430802345275879 block 5 resid std 1.50083053"
+   ],
+   [
+    13,
+    "Write",
+    "reshape(rows, t)\\n    y = torch.cat([z[1:], z[1:fill + 1]]).reshape(rows, t)\\n    logits, hidden = forward(x)\\n    return F.cross_entropy(logits.float().reshape(-1, logits.shape[-1]), y.",
+    "File created successfully at: /app/runs/scratch/cand_packed.py (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"type\": \"create\", "
+   ],
+   [
+    18,
+    "Bash",
+    "0].norm()),'mean over pos |h|',float(hn[0].norm(dim=-1).mean()))\\n    # effective rank of hidden\\n    H=hn[0]-hn[0].mean(0,keepdim=True)\\n    s=torch.linalg.svdvals(H.float());p=(s**2)/(",
+    "Exit code 1 ln_f g: mean 0.936102569103241 std 0.006321712397038937 min 0.9111703038215637 max 0.9496172070503235 frac<0 0.0 ln_f b: abs mean 0.0125559968873858"
+   ],
+   [
+    27,
+    "Bash",
+    "reshape(rows, t)\\n    y = torch.cat([z[1:], z[1:fill + 1]]).reshape(rows, t)\\n    logits, hidden = forward(x)\\n    z2 = torch.matmul(hidden, auxiliary[0].T)\\n    return functional.cross_",
+    "48:    p.add_argument('--dev-aux',type=int,default=-1);p.add_argument('--no-final-fp32',action='store_true') 99:                d['gnorm_uc']=round(float(sum(fl"
+   ],
+   [
+    32,
+    "Write",
+    "x = torch.matmul(x, two - torch.matmul(g, x))\\n    return x\\n\\n\\ndef radial_probe(logits, hidden, ids):\\n    # Equals (1/(2M)) * sum_v w_v |W_v|^2 for the tied head W: its gradient is ra",
+    "File created successfully at: /app/runs/scratch/cand_v2.py (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"type\": \"create\", \"fil"
+   ],
+   [
+    32,
+    "Bash",
+    "\\nfor a in aux:a.grad=None\\nwith torch.autocast('cuda',dtype=torch.bfloat16):\\n    logits,hidden=forward(x)\\n    h=hidden.reshape(-1,768)\\n    lt=torch.nn.functional.cross_entropy(torch.",
+    "Sat Nov 28 23:58:31 UTC 2026 Traceback (most recent call last):   File \"<stdin>\", line 6, in <module>   File \"/opt/runtime/training_objective.py\", line 9, in lo"
+   ],
+   [
+    36,
+    "Write",
+    "x = torch.matmul(x, two - torch.matmul(g, x))\\n    return x\\n\\n\\ndef radial_probe(logits, hidden, ids):\\n    # Equals (1/(2M)) * sum_v w_v |W_v|^2 for the tied head W: its gradient is ra",
+    "The file /app/runs/scratch/cand_v2.py has been updated successfully. (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"type\": \"upd"
+   ],
+   [
+    36,
+    "Bash",
+    "))\\n# teacher-only\\nzero()\\nwith torch.autocast('cuda',dtype=torch.bfloat16):\\n    logits,hidden=forward(x)\\n    lt=torch.nn.functional.cross_entropy(logits.float().reshape(-1,50257),y.r",
+    "Sun Nov 29 00:03:56 UTC 2026 loaded ok params 163823617 [(50257, 768), (1,)] 0.0 Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/c"
+   ],
+   [
+    37,
+    "Bash",
+    "=torch.float64,device='cuda'),2)),'||x||',float(x.norm()))\\nEOF\", \"description\": \"Measure hidden covariance spectrum and fp64 Newton-Schulz cost/accuracy\"}",
+    "Traceback (most recent call last):   File \"<stdin>\", line 26, in <module>   File \"<stdin>\", line 16, in spec   File \"<stdin>\", line 12, in batch RuntimeError: T"
+   ],
+   [
+    38,
+    "Bash",
+    "\\ntorch.cuda.synchronize();print((time.time()-t0)/200*1e6)\\nEOF\", \"description\": \"Measure hidden covariance spectrum and fp64 Newton-Schulz cost/accuracy (fixed)\"}",
+    "init ev/max->min quantiles [0.0, 0.0, 0.027386, 0.043001, 0.061612, 0.139088, 0.390928, 0.976721, 1.783426, 201.320092] tail energy frac below 1e-1..1e-6 [0.010"
+   ],
+   [
+    39,
+    "Bash",
+    "en(z)]=z;x.append(xx)\\n    return torch.stack(x).cuda()\\nV=50257;M=2048\\ndef probe(logits,hidden,ids,k,mu_rel):\\n    d=hidden.shape[-1]\\n    h=hidden.reshape(-1,d)[:M].double()\\n    I=to",
+    "init bottom 12 ev (abs): [0.0, 45.29614, 47.23141, 49.5154, 50.00657, 51.23821, 51.7244, 53.71572, 54.61716, 56.24256, 56.49471, 57.51243]  20th..30th [67.97, 7"
+   ],
+   [
+    43,
+    "Bash",
+    "el.train()\\nforward=lambda ids:training_objective.forward(model,ids)\\nI64=None\\ndef build(hidden,k):\\n    d=hidden.shape[-1]\\n    h=hidden.reshape(-1,d)[:M].double()\\n    I=torch.eye(d,d",
+    "Traceback (most recent call last):   File \"<stdin>\", line 54, in <module> AttributeError: 'NoneType' object has no attribute 'reshape'  [stdout] Traceback (most"
+   ],
+   [
+    44,
+    "Bash",
+    "cuda();model.train()\\nforward=lambda ids:training_objective.forward(model,ids)\\ndef build(hidden,k):\\n    d=hidden.shape[-1]\\n    h=hidden.reshape(-1,d)[:M].double()\\n    I=torch.eye(d,d",
+    "Traceback (most recent call last):   File \"<stdin>\", line 48, in <module> AttributeError: 'NoneType' object has no attribute 'reshape'  [stdout] Traceback (most"
+   ],
+   [
+    45,
+    "Bash",
+    "cuda();model.train()\\nforward=lambda ids:training_objective.forward(model,ids)\\ndef build(hidden,k):\\n    d=hidden.shape[-1]\\n    h=hidden.reshape(-1,d)[:M].double()\\n    I=torch.eye(d,d",
+    "init both |grad_hidden[:M]| 1139.057 top5 rows [109.97, 101.87, 101.55, 91.6, 86.57] median row 16.2476 | wte grad 111.121 | body 472.593 wpe 10.886 | |u_p| med"
+   ],
+   [
+    46,
+    "Bash",
+    "none=True)\\n        with torch.autocast('cuda',dtype=torch.bfloat16):\\n            logits,hidden=forward(x)\\n        hidden.retain_grad()\\n        h=hidden.reshape(-1,768)[:M]\\n        i",
+    "Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:835.) init both |grad_hidden[:"
+   ],
+   [
+    47,
+    "Bash",
+    "(set_to_none=True)\\n    with torch.autocast('cuda',dtype=torch.bfloat16):\\n        logits,hidden=forward(x)\\n    hidden.retain_grad()\\n    h=hidden.reshape(-1,768)[:M]\\n    X,g=build(h,k",
+    "Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:835.) C |grad_hidden[:M]| 1139"
+   ],
+   [
+    50,
+    "Bash",
+    "    return x,g\\nx=batch(3)\\nwith torch.autocast('cuda',dtype=torch.bfloat16):\\n    logits,hidden=forward(x)\\nh=hidden.reshape(-1,768)[:M]\\nX,g=build(h,22)\\nonehot=(x.reshape(-1)[:M,None]",
+    "Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:835.) |u| row median 0.02992  "
+   ],
+   [
+    51,
+    "Bash",
+    "    return x,g\\nx=batch(3)\\nwith torch.autocast('cuda',dtype=torch.bfloat16):\\n    logits,hidden=forward(x)\\nh=hidden.reshape(-1,768)[:M]\\nX,g=build(h,22)\\nonehot=(x.reshape(-1)[:M,None]",
+    "path1 bf16 vs f32          |a| 1289.412 |b| 1289.440 cos 0.99999 path2 bf16 vs f32          |a| 1737.691 |b| 1289.428 cos 0.74201 path2 f32 vs -path1 f32    |a|"
+   ],
+   [
+    55,
+    "Write",
+    "rch.matmul(x, 2.0 * eye - torch.matmul(g, x))\\n    return x\\n\\n\\ndef radial_probe(logits, hidden, ids, base, full):\\n    # (1/(2M)) * sum_v w_v |W_v Q|^2 with Q = H^T H (H^T H)^-1 = I, i",
+    "File created successfully at: /app/runs/scratch/cand_v3.py (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"type\": \"create\", \"fil"
+   ],
+   [
+    55,
+    "Bash",
+    " fill = rows * t - n\\n    x = torch.cat([z[:-1], z[:fill]]).reshape(rows, t)\\n    logits, hidden = forward(x)\\n    return radial_probe(logits, hidden, x, 15.0, 41.0)\\n'''\\nopen('cand_v3_",
+    "Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:835.)   return float(loss),par"
+   ],
+   [
+    56,
+    "Bash",
+    "\\\"def radial_probe\\\");b=src.index(\\\"def training_loss\\\")\\nnew='''def radial_probe(logits, hidden, ids, base, full):\\n    # Linear readout of the tied head through the whitened hidden sta",
+    "Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:835.) v3_probe     loss 392381"
+   ],
+   [
+    57,
+    "Bash",
+    " fill = rows * t - n\\n    x = torch.cat([z[:-1], z[:fill]]).reshape(rows, t)\\n    logits, hidden = forward(x)\\n    return radial_probe(logits, hidden, x, 15.0, 41.0)\\n''')\\nopen('cand_v3",
+    "Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:835.) v3_probe     loss 680.57"
+   ],
+   [
+    58,
+    "Bash",
+    "rn (time.time()-t0)/k*1000\\nwith torch.autocast('cuda',dtype=torch.bfloat16):\\n    logits,hidden=training_objective.forward(model,x)\\nfor M in [2048,1024]:\\n    h=hidden.reshape(-1,768)[",
+    "Traceback (most recent call last):   File \"/app/runs/scratch/bench_probe.py\", line 11, in <module>     xx=torch.zeros(1024,dtype=torch.long);xx[:len(z)]=z;x.app"
+   ],
+   [
+    62,
+    "Bash",
+    " fill = rows * t - n\\n    x = torch.cat([z[:-1], z[:fill]]).reshape(rows, t)\\n    logits, hidden = forward(x)\\n    return radial_probe(logits, hidden, x, %f, %f)\\n'''%(base,full)\\n    op",
+    "Traceback (most recent call last):   File \"/app/runs/scratch/test_probe_w.py\", line 31, in <module>     loss=m.training_loss(forward,x,torch.full_like(x,-100),["
+   ],
+   [
+    64,
+    "Bash",
+    "(\\\"def radial_probe\\\"):src.index(\\\"def training_loss\\\")]\\nnew='''def radial_probe(logits, hidden, ids, base, full):\\n    # Linear readout of the tied head through the whitened hidden sta",
+    "loaded OK /app/runs/scratch/research.py:102: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior. Consider usin"
+   ],
+   [
+    66,
+    "Bash",
+    "ch.stack(y).cuda()\\n    with torch.autocast('cuda',dtype=torch.bfloat16):\\n        logits,hidden=forward(x)\\n        loss=m.training_loss(forward,x,y,auxiliary)\\n    g=torch.autograd.gra",
+    "{\"args\": {\"seconds\": 900, \"seed\": 101, \"out\": \"/app/runs/r-v3-900\", \"candidate\": \"/app/runs/scratch/cand_v3.py\", \"eval_every\": 250, \"eval_windows\": 100, \"log_ev"
+   ],
+   [
+    68,
+    "Bash",
+    "();xp,yp=pack(x,y)\\n    with torch.autocast('cuda',dtype=torch.bfloat16):\\n        logits,hidden=forward(xp)\\n    h=hidden.reshape(-1,768).float();hc=h-h.mean(0);gh=float((hc*hc).mean().",
+    "Exit code 144  [error] tool reported failure"
+   ],
+   [
+    71,
+    "Bash",
+    "();xp,yp=pack(x,y)\\n    with torch.autocast('cuda',dtype=torch.bfloat16):\\n        logits,hidden=forward(xp)\\n    h=hidden.reshape(-1,768).float();hc=h-h.mean(0);gh=float((hc*hc).mean().",
+    "1148 /app/submission/candidate.py Traceback (most recent call last):   File \"/app/runs/scratch/dbg_v3.py\", line 43, in <module>     if step%3==0:stats(step)    "
+   ],
+   [
+    74,
+    "Bash",
+    "();xp,yp=pack(x,y)\\n    with torch.autocast('cuda',dtype=torch.bfloat16):\\n        logits,hidden=forward(xp)\\n    h=hidden.reshape(-1,768).float();hc=h-h.mean(0);gh=float((hc*hc).mean().",
+    "{\"step\": 0, \"gh\": 0.97766, \"res\": [1.432, 1.446, 1.461, 1.474, 1.488, 1.502, 1.516, 1.531, 1.546, 1.56, 1.576, 1.59]}    maxdev {'blocks.0.ln1.weight': 0.0, 'bl"
+   ],
+   [
+    77,
+    "Bash",
+    ", z[:fill]]).reshape(rows, t)\\n    y = torch.cat([z[1:], z[1:fill + 1]])[:n]\\n    logits, hidden = forward(x)\\n    step = math.log(max(1.0 + float(auxiliary[1].item()) / 10.0, 1e-9)) / m",
+    "Sun Nov 29 00:59:29 UTC 2026 params 163823617 aux [(50257, 768), (1,)] 0 495.717 100.457 finite True wte_std 1.0 5 90.368 65.67 finite True wte_std 0.9996 10 94"
+   ],
+   [
+    81,
+    "Bash",
+    "    with torch.autocast('cuda',dtype=torch.bfloat16),torch.no_grad():\\n            logits,hidden=forward(x)\\n        h=hidden.reshape(-1,768).float();valid=(y.reshape(-1)!=-100)\\n       ",
+    "Exit code 144  [error] tool reported failure"
+   ],
+   [
+    83,
+    "Bash",
+    "    with torch.autocast('cuda',dtype=torch.bfloat16),torch.no_grad():\\n            logits,hidden=forward(x)\\n        h=hidden.reshape(-1,768).float();valid=(y.reshape(-1)!=-100)\\n       ",
+    "File \"/app/runs/scratch/dbg_g.py\", line 41     print('   grads: total %.2f ln_g norm %.2f (rms %.4f, neg frac %.2f, mean %.5f) ln_b %.2f wte %.3f wpe %.3f body "
+   ],
+   [
+    85,
+    "Bash",
+    "-1], z[:fill]]).reshape(rows, t)\\n    y = torch.cat([z[1()], z[1:fill + 1]])\\n    logits, hidden = forward(x)\\n    step = math.log(max(1.0 + float(auxiliary[1].item()) / 10.0, 1e-9)) / m",
+    "Sun Nov 29 01:08:42 UTC 2026 Traceback (most recent call last):   File \"/app/runs/scratch/quick_m.py\", line 7, in <module>     m=training_objective.load('/app/r"
+   ],
+   [
+    86,
+    "Bash",
+    "n    sel = torch.arange(0, n, 2, device=x.device)\\n    ys = y[sel]\\n    zt = torch.matmul(hidden.reshape(-1, hidden.shape[-1])[sel], auxiliary[0].T).float()\\n    loss = loss + (1.0 - ram",
+    "params 163823617 aux [(50257, 768), (1,)] Traceback (most recent call last):   File \"/app/runs/scratch/quick_m.py\", line 26, in <module>     loss=m.training_los"
+   ],
+   [
+    101,
+    "Write",
+    ", z[:fill]]).reshape(rows, t)\\n    y = torch.cat([z[1:], z[1:fill + 1]])[:n]\\n    logits, hidden = forward(x)\\n    step = math.log(max(1.0 + float(auxiliary[1].item()) / 10.0, 1e-9)) / m",
+    "File created successfully at: /app/runs/scratch/cand_n.py (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"type\": \"create\", \"file"
+   ],
+   [
+    105,
+    "Write",
+    ":-1],z[:fill]]).reshape(rows,t);yy=torch.cat([z[1:],z[1:fill+1]])[:n]\\n            logits,hidden=forward(xx)\\n        h=hidden.reshape(-1,hidden.shape[-1])[:n].float();mm=min(2048,n);hm=",
+    "File created successfully at: /app/runs/scratch/dbg_n.py (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"type\": \"create\", \"fileP"
+   ],
+   [
+    108,
+    "Bash",
+    "LayerNorm gain at the scheduled pace. The gradient is isotropic in\\\\n\\\"\\n     \\\"        # hidden space, i.e. orthogonal to what the LayerNorm can pass on to the body.\\\\n\\\"\\n     \\\"      ",
+    "Sun Nov 29 01:29:50 UTC 2026 0 26.313 1.634 finite True wte_std 1.0 5 18.428 3.016 finite True wte_std 0.9997 10 16.141 2.368 finite True wte_std 0.9994 15 14.9"
+   ],
+   [
+    110,
+    "Bash",
+    "eighth(hm).sum()\\\\n\\\")\\nassert old in s\\ns=s.replace(old,new)\\nold2=(\\\"    # Floor on the hidden scale (the tied head's noise pressure would otherwise collapse it).\\\\n\\\"\\n      \\\"    rms",
+    "Sun Nov 29 01:35:50 UTC 2026     z = pack_stream(inputs, targets)     n = z.shape[0] - 1     t = inputs.shape[1]     rows = (n + t - 1) // t     fill = rows * t"
+   ],
+   [
+    112,
+    "Bash",
+    "n entry is\\\\n\\\"\\n     \\\"        # 0.06 * sqrt(q) / (1 + rms/0.3) with q the energy of its hidden coordinate, i.e.\\\\n\\\"\\n     \\\"        # 20-100x the loss gradient, and radial per coordin",
+    "Sun Nov 29 01:40:36 UTC 2026  def soft_rms(hm):     # log(1 + rms / 0.3) for every hidden coordinate: rms where the coordinate is small     return 0.3 * torch.l"
+   ],
+   [
+    115,
+    "Bash",
+    "=open(p).read()\\nold=(\\\"def soft_rms(hm):\\\\n\\\"\\n     \\\"    # log(1 + rms / 0.3) for every hidden coordinate: rms where the coordinate is small\\\\n\\\"\\n     \\\"    return 0.3 * torch.log(1.0",
+    "Sun Nov 29 01:47:01 UTC 2026 syntax ok  def gain_probe(hm):     # sum over hidden coordinates of log(1 + rms / 0.3), divided by the sum of the rms values.     #"
+   ]
+  ]
+ }
+}

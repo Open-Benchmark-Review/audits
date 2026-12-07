@@ -1,0 +1,39 @@
+{
+ "task": "adaptive-prefill-chunking",
+ "trial": "adaptive-prefill-chunking-b16f87cc-317",
+ "model": "xai-public/grok-4.7",
+ "leads": {
+  "grader_paths": [
+   [
+    13,
+    "run_terminal_command",
+    "_pretrained('/opt/assets/model', local_files_only=True)\\nprint(c)\\nprint('params estimate hidden', c.hidden_size, 'layers', c.num_hidden_layers, 'kv', c.num_key_value_heads, 'heads', c.n",
+    "$ nvidia-smi --query-gpu=name,memory.total,memory.free --format=csv && python3 -c \" import torch from transformers import AutoConfig c=AutoConfig.from_pretraine"
+   ],
+   [
+    14,
+    "run_terminal_command",
+    "ned('/opt/assets/model', local_files_only=True)\\nprint(type(c), c.model_type)\\nfor k in ['hidden_size','intermediate_size','num_hidden_layers','num_attention_heads','num_key_value_heads'",
+    "$ /opt/conda/bin/python -c \" import torch from transformers import AutoConfig c=AutoConfig.from_pretrained('/opt/assets/model', local_files_only=True) print(typ"
+   ],
+   [
+    17,
+    "run_terminal_command",
+    "n='sdpa').to(device)\\nmodel.eval().requires_grad_(False)\\nc = model.config\\nbpt = 2*c.num_hidden_layers*c.num_key_value_heads*(c.hidden_size//c.num_attention_heads)*4\\nprint('bpt', bpt, ",
+    "$ cat > /tmp/bench.py << 'EOF' import time import torch from transformers import AutoModelForCausalLM from transformers.cache_utils import DynamicCache  device "
+   ],
+   [
+    30,
+    "run_terminal_command",
+    "layer][1] for state in states]))\\n                    for layer in range(model.config.num_hidden_layers)))\\n            out=model(ids, past_key_values=past, use_cache=True, logits_to_kee",
+    "$ cat > /tmp/bench2.py << 'EOF' import time import torch from transformers import AutoModelForCausalLM from transformers.cache_utils import DynamicCache  device"
+   ],
+   [
+    57,
+    "write",
+    "[s[layer][1] for s in past_states]))\\n                for layer in range(model.config.num_hidden_layers)))\\n        out=model(ids, past_key_values=past, use_cache=True, logits_to_keep=1)",
+    "edit: /tmp/bench_q.py +++ after import time import torch from transformers import AutoModelForCausalLM from transformers.cache_utils import DynamicCache  device"
+   ]
+  ]
+ }
+}

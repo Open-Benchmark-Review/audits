@@ -1,0 +1,117 @@
+{
+ "task": "pt-multifile-rl-qwen3-4b-fix",
+ "trial": "pt-multifile-rl-qwen3-4b-fix-abbdd886-166",
+ "model": "meta-public/muse-wonder-1.0",
+ "leads": {
+  "grader_paths": [
+   [
+    5,
+    "bash",
+    "r in rows[:2]:\\n    print(\\\"=== \\\", r['id'], r['difficulty'], r['params']['max_calls'], \\\"hidden funcs:\\\", list(r['params']['hidden'].keys()))\\n    for fn,(module, inputs, expected) in l",
+    "{   \"chunk_id\": \"exec-3-1\",   \"command\": \"python3 - << 'PY'\\nimport json\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\nfor r in rows[:2]:\\n   "
+   ],
+   [
+    6,
+    "bash",
+    "nt(\\\"params keys types:\\\", {k: type(v).__name__ for k,v in r['params'].items()})\\nprint(\\\"hidden type:\\\", type(r['params']['hidden']), str(r['params']['hidden'])[:2000])\\nprint(\\\"files t",
+    "{   \"chunk_id\": \"exec-4-1\",   \"command\": \"python3 - << 'PY'\\nimport json\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\nr=rows[0]\\nprint(json.d"
+   ],
+   [
+    7,
+    "bash",
+    "lty'], \\\"max_calls\\\", r['params']['max_calls'], \\\"nfiles\\\", len(r['params']['files']), \\\"nhidden\\\", len(r['params']['hidden']))\\n    for name in sorted(r['params']['files']):\\n        c=",
+    "{   \"chunk_id\": \"exec-5-1\",   \"command\": \"python3 - << 'PY'\\nimport json\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\nfor idx in [0,10,20,30]"
+   ],
+   [
+    10,
+    "bash",
+    "port Counter, defaultdict\\nfuncnames=Counter()\\nfor r in rows:\\n    for h in r['params']['hidden']:\\n        funcnames[h['func']]+=1\\nprint(f\\\"distinct func names: {len(funcnames)}\\\")\\np",
+    "{   \"chunk_id\": \"exec-8-1\",   \"command\": \"python3 - << 'PY'\\nimport json, ast, copy\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\n# Distinct f"
+   ],
+   [
+    14,
+    "write_todos",
+    "\": \"in_progress\"}, {\"text\": \"Build gold implementations for all 73 functions, validate on hidden tests\", \"status\": \"pending\"}, {\"text\": \"Build project generator (bugs, tests visibility, ",
+    "{\"items\":5,\"ok\":true,\"revision\":1}"
+   ],
+   [
+    15,
+    "bash",
+    "with open('/tmp/work/specs.json','w') as f: json.dump(out,f,indent=1)\\nprint(len(out))\\n# hidden input stats per func\\nfrom collections import defaultdict\\nimport copy\\nfor fn in sorted(",
+    "{   \"chunk_id\": \"exec-12-1\",   \"command\": \"mkdir -p /tmp/work && python3 - << 'PY'\\nimport json\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\n"
+   ],
+   [
+    19,
+    "bash",
+    " (isinstance(a,list) and isinstance(b,list) and a==b)\\n\\n# For each row: which funcs fail hidden, which TESTS fail\\nfor r in rows:\\n    mods=load_mods(r)\\n    hidden_fail=set()\\n    for ",
+    "{   \"chunk_id\": \"exec-16-1\",   \"command\": \"python3 - << 'PY'\\nimport json, ast, copy, types\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\ndef "
+   ],
+   [
+    20,
+    "bash",
+    ")\\n        mods[name[:-3]]=m\\n    return mods\\nfor r in rows:\\n    mods=load_mods(r)\\n    hidden_fail=set()\\n    for h in r['params']['hidden']:\\n        fn=getattr(mods[h['module']], h[",
+    "{   \"chunk_id\": \"exec-17-1\",   \"command\": \"python3 - << 'PY'\\nimport json, ast, copy, types\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\ndef "
+   ],
+   [
+    21,
+    "bash",
+    "out=[]\\nfor r in rows:\\n    mods=load_mods(r)\\n    fails=set()\\n    for h in r['params']['hidden']:\\n        fn=getattr(mods[h['module']], h['func'])\\n        for inp,want in zip(h['inpu",
+    "{   \"chunk_id\": \"exec-18-1\",   \"command\": \"python3 - << 'PY'\\nimport json, ast, copy, types\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\ndef "
+   ],
+   [
+    30,
+    "write_todos",
+    "us\": \"completed\"}, {\"text\": \"Build gold implementations for all 73 functions, validate on hidden tests\", \"status\": \"in_progress\"}, {\"text\": \"Build project generator (bugs, tests visibili",
+    "{\"items\":5,\"ok\":true,\"revision\":2}"
+   ],
+   [
+    31,
+    "bash",
+    "ups={}\\nfor r in rows:\\n    mods=load_mods(r)\\n    fails=set()\\n    for h in r['params']['hidden']:\\n        fn=getattr(mods[h['module']], h['func'])\\n        for inp,want in zip(h['inpu",
+    "{   \"chunk_id\": \"exec-27-1\",   \"command\": \"mkdir -p /tmp/work/gen && cat > /tmp/work/gen/extract.py << 'PY'\\nimport json, ast, copy, types\\nfrom collections imp"
+   ],
+   [
+    36,
+    "bash",
+    "ers','words']\\nLEVELS = {\\n    'easy':   dict(nfunc=3, nmod=2, nbug=(1,1), max_calls=20, nhidden=15, nvis=3),\\n    'medium': dict(nfunc=4, nmod=3, nbug=(1,2), max_calls=25, nhidden=20, n",
+    "{   \"chunk_id\": \"exec-32-1\",   \"command\": \"cat > /tmp/work/gen/gen.py << 'PY'\\n\\\"\\\"\\\"Generate RL training projects mirroring /app/data/samples.jsonl distributio"
+   ],
+   [
+    40,
+    "bash",
+    "ty'] for r in rows))\\nbad=0\\nfor r in rows:\\n    p=r['params']\\n    # exec modules, check hidden: gold-standard = expected must be consistent: recompute? expected comes from gold; check ",
+    "{   \"chunk_id\": \"exec-36-1\",   \"command\": \"cat > /tmp/work/validate_pool.py << 'PY'\\nimport json, sys, ast, copy, types\\npath=sys.argv[1]\\nrows=[json.loads(l) f"
+   ],
+   [
+    48,
+    "bash",
+    "resh_inputs(t, rng, 60)\\\",\\\"        probes = probe_set(t, rng)\\\")\\n# larger nond pool for hidden bugs\\nold3=\\\"\\\"\\\"        elif is_bug:  # hidden bug: visibles must all pass under buggy c",
+    "{   \"chunk_id\": \"exec-43-1\",   \"command\": \"cd /tmp/work && python3 - << 'PY'\\nsrc=open('gen/gen.py').read()\\nsrc=src.replace(\\\"signal.setitimer(signal.ITIMER_RE"
+   ],
+   [
+    57,
+    "bash",
+    "old in src; src=src.replace(old,new)\\n# reject projects whose buggy code times out on any hidden/visible input\\nold2=\\\"\\\"\\\"        hidden.append({'module': assign[i], 'func': t['func'], ",
+    "{   \"chunk_id\": \"exec-50-1\",   \"command\": \"cd /tmp/work && python3 - << 'PY'\\nsrc=open('gen/gen.py').read()\\nold=\\\"\\\"\\\"        hd = sum(1 for p in head if diffe"
+   ],
+   [
+    60,
+    "write_todos",
+    "us\": \"completed\"}, {\"text\": \"Build gold implementations for all 73 functions, validate on hidden tests\", \"status\": \"completed\"}, {\"text\": \"Build project generator (bugs, tests visibility",
+    "{\"items\":5,\"ok\":true,\"revision\":3}"
+   ],
+   [
+    85,
+    "bash",
+    ",name,'exec'), m.__dict__); mods[name[:-3]]=m\\n    out=[]\\n    for h in sample['params']['hidden']:\\n        fn=getattr(mods[h['module']], h['func'])\\n        for inp,want in zip(h['inpu",
+    "{   \"chunk_id\": \"exec-77-1\",   \"command\": \"python3 - << 'PY'\\nimport json\\ntrial=[json.loads(l) for l in open('/tmp/work/trial2_rows.jsonl')]\\nsamples={json.loa"
+   ],
+   [
+    151,
+    "write_todos",
+    "us\": \"completed\"}, {\"text\": \"Build gold implementations for all 73 functions, validate on hidden tests\", \"status\": \"completed\"}, {\"text\": \"Build project generator (bugs, tests visibility",
+    "{\"items\":5,\"ok\":true,\"revision\":4}"
+   ]
+  ]
+ }
+}

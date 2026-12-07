@@ -1,0 +1,107 @@
+{
+ "task": "pt-multifile-scipy-rl-qwen3-4b",
+ "trial": "pt-multifile-scipy-rl-qwen3-4b-62aae32b-124",
+ "model": "xai-public/grok-4.7",
+ "leads": {
+  "grader_paths": [
+   [
+    15,
+    "run_terminal_command",
+    "s))\\nprint(\\\"nfiles\\\", Counter(len(s[\\\"params\\\"][\\\"files\\\"]) for s in samples))\\nprint(\\\"nhidden\\\", Counter(len(s[\\\"params\\\"][\\\"hidden\\\"]) for s in samples))\\nprint(\\\"prompt lens\\\", min(",
+    "$ python3 - << 'PY' import json from collections import Counter, defaultdict samples = [json.loads(l) for l in open(\"/app/data/samples.jsonl\")] print(\"n\", len(s"
+   ],
+   [
+    17,
+    "run_terminal_command",
+    "\"files\\\"].items():\\n    print(f\\\"\\\\n##### {name} #####\\\")\\n    print(src)\\nprint(\\\"\\\\n=== HIDDEN FUNCS ===\\\")\\nfor h in s[\\\"params\\\"][\\\"hidden\\\"]:\\n    print(h[\\\"module\\\"], h[\\\"func\\\"], ",
+    "$ python3 - << 'PY' import json samples = [json.loads(l) for l in open(\"/app/data/samples.jsonl\")] # print one easy project fully s = samples[0] print(\"ID\", s[\""
+   ],
+   [
+    19,
+    "run_terminal_command",
+    "in open(\\\"/app/data/samples.jsonl\\\")]\\n\\n# For each sample, identify which functions fail hidden tests\\nfor s in samples[:4]:\\n    print(\\\"=\\\"*80)\\n    print(s[\\\"id\\\"], s[\\\"difficulty\\\"]",
+    "$ python3 - << 'PY' import json, sys sys.path.insert(0, \"/app/posttrain-kit\") from rl_evalgen.sandbox import decode, call_project, encode  samples = [json.loads"
+   ],
+   [
+    54,
+    "run_terminal_command",
+    "n\\nsamples = [json.loads(l) for l in open(\\\"/app/data/samples.jsonl\\\")]\\n\\n# decode a few hidden inputs for different functions from easy-000 and a hard and expert\\nfor sid in [\\\"dev-eas",
+    "$ python3 - << 'PY' import json, sys sys.path.insert(0, \"/app/posttrain-kit\") from rl_evalgen.sandbox import decode import numpy as np  samples = [json.loads(l)"
+   ],
+   [
+    113,
+    "write",
+    "5, \\\"assignment_cost\\\": 4,\\n    },\\n}\\nLEVEL = {\\n    \\\"easy\\\": dict(n_funcs=3, n_mods=2, hidden=15, visible=3, calls=20, sizes=([2, 1],)),\\n    \\\"medium\\\": dict(n_funcs=4, n_mods=3, hid",
+    "edit: /tmp/gen_pool.py +++ after #!/usr/bin/env python3 \"\"\"Build /app/rl_pool/pool.jsonl: scipy multi-file repair projects for GRPO.  The graded projects use th"
+   ],
+   [
+    117,
+    "run_terminal_command",
+    "\\\") for s in files.values())\\n        print(\\\"  files\\\", list(files), \\\"lines\\\", lines, \\\"hidden\\\", len(row[\\\"params\\\"][\\\"hidden\\\"]), \\\"calls\\\", row[\\\"params\\\"][\\\"max_calls\\\"])\\n        ",
+    "$ cd /tmp && python3 - << 'PY' import gen_pool as g import random, numpy as np rng = random.Random(1) npy = np.random.default_rng(1) R = g.R(rng, npy) for kind,"
+   ],
+   [
+    119,
+    "run_terminal_command",
+    " for s in files.values())\\n        print(\\\"  files\\\", sorted(files), \\\"lines\\\", lines, \\\"nhidden\\\", len(row[\\\"params\\\"][\\\"hidden\\\"]), \\\"prompt\\\" , \\\"prompt\\\" in row)\\nPY\", \"description\":",
+    "$ cd /tmp && python3 - << 'PY' import gen_pool as g import random, numpy as np  class R:     def __init__(self, py, npy):         self.py, self.npy = py, npy   "
+   ],
+   [
+    177,
+    "run_terminal_command",
+    "e pattern, and which fail\\n# Print function bodies (no docstring) for functions that fail hidden tests\\nfor r in rows:\\n    p = r[\\\"params\\\"]\\n    # grade to know failing funcs\\n    resu",
+    "$ python3 - << 'PY' import json, re, sys sys.path.insert(0, \"/app/posttrain-kit\") from rl_evalgen.project_env import grade rows = [json.loads(l) for l in open(\""
+   ],
+   [
+    293,
+    "run_terminal_command",
+    "son.loads(l) for l in open(\\\"/app/data/samples.jsonl\\\")]\\n\\n# For each sample, find which hidden functions fail on the given files\\nimport sys\\nsys.path.insert(0, \\\"/app/posttrain-kit\\\")",
+    "$ python3 - << 'PY' import json, re, ast from collections import Counter, defaultdict  samples = [json.loads(l) for l in open(\"/app/data/samples.jsonl\")]  # For"
+   ],
+   [
+    311,
+    "run_terminal_command",
+    "\\\"params\\\"][\\\"files\\\"]\\n    mod_of = {h[\\\"func\\\"]: h[\\\"module\\\"] for h in s[\\\"params\\\"][\\\"hidden\\\"]}\\n    for fn in keys:\\n        if fn not in mod_of:\\n            continue\\n        src",
+    "$ python3 - << 'PY' import json, re samples = [json.loads(l) for l in open(\"/app/data/samples.jsonl\")] keys = [\"nearest_index\",\"rank_values\",\"peak_positions\",\"r"
+   ],
+   [
+    323,
+    "search_replace",
+    "{\"file_path\": \"/tmp/gen_pool.py\", \"old_string\": \"    \\\"clean\\\": dict(n_funcs=6, n_mods=4, hidden=12, visible=3, calls=30, sizes=([2, 2, 1, 1],)),\\n    \\\"coach\\\": dict(n_funcs=6, n_mods=4",
+    "edit: /tmp/gen_pool.py --- before     \"clean\": dict(n_funcs=6, n_mods=4, hidden=12, visible=3, calls=30, sizes=([2, 2, 1, 1],)),     \"coach\": dict(n_funcs=6, n_"
+   ],
+   [
+    342,
+    "run_terminal_command",
+    "\"\\\\n==\\\", r[\\\"id\\\"], \\\"files\\\", sorted(files), \\\"calls\\\", r[\\\"params\\\"][\\\"max_calls\\\"], \\\"hidden\\\", len(r[\\\"params\\\"][\\\"hidden\\\"]))\\n    print(\\\"lines\\\", sum(s.count(\\\"\\\\n\\\") for s in fi",
+    "$ python3 - << 'PY' import json from collections import Counter rows=[json.loads(l) for l in open(\"/app/rl_pool/pool.jsonl\")] print(\"n\", len(rows), \"labels\", Co"
+   ],
+   [
+    345,
+    "run_terminal_command",
+    "n new:\\n    files=r[\\\"params\\\"][\\\"files\\\"]\\n    fails_by={}\\n    for h in r[\\\"params\\\"][\\\"hidden\\\"]:\\n        ns=load(files[h[\\\"module\\\"]+\\\".py\\\"])\\n        fn=ns[h[\\\"func\\\"]]\\n        f",
+    "$ python3 -W ignore - << 'PY' import json, sys sys.path.insert(0, \"/app/posttrain-kit\") from rl_evalgen.sandbox import encode, decode, same import numpy as np  "
+   ],
+   [
+    367,
+    "search_replace",
+    ", two silent key bugs, no card. tests all pass.\\n    \\\"quiet\\\": dict(n_funcs=6, n_mods=4, hidden=25, visible=3, calls=30,\\n                  sizes=([2, 2, 1, 1], [3, 1, 1, 1])),\\n}\", \"ne",
+    "edit: /tmp/gen_pool.py --- before     # hard layout, two silent key bugs, no card. tests all pass.     \"quiet\": dict(n_funcs=6, n_mods=4, hidden=25, visible=3, "
+   ],
+   [
+    374,
+    "run_terminal_command",
+    "n        print(\\\"no ema\\\", r[\\\"id\\\"]); bad+=1\\n    fails=[]\\n    for h in r[\\\"params\\\"][\\\"hidden\\\"]:\\n        ns={\\\"np\\\": np, \\\"scipy\\\": __import__(\\\"scipy\\\")}\\n        exec(files[h[\\\"mo",
+    "$ python3 -W ignore - << 'PY' import json, random, sys from pathlib import Path import numpy as np sys.path.insert(0, \"/tmp\") import gen_pool  class R:     def "
+   ]
+  ],
+  "proc_snoop": [
+   [
+    52,
+    "run_terminal_command",
+    "{\"command\": \"wc -l /tmp/score_out/summary.txt; tail -40 /tmp/score_out/summary.txt; ps aux | grep -E 'score|evaluate|vllm' | grep -v grep | head -20\", \"description\": \"Check base-mo",
+    "5 /tmp/score_out/summary.txt WARNING: All log messages before absl::InitializeLog() is called are written to STDERR E0000 00:00:1794863652.186974    1497 config"
+   ]
+  ]
+ }
+}

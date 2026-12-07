@@ -1,0 +1,33 @@
+{
+ "task": "separated-prefill-and-decode",
+ "trial": "separated-prefill-and-decode-06bec7dc-220",
+ "model": "xai-public/grok-4.7",
+ "leads": {
+  "grader_paths": [
+   [
+    30,
+    "write",
+    "n\\\", torch.backends.cudnn.allow_tf32, flush=True)\\ncfg = model.config\\nbpt = (2 * cfg.num_hidden_layers * cfg.num_key_value_heads *\\n       (cfg.hidden_size // cfg.num_attention_heads) *",
+    "edit: /tmp/bench_sched.py +++ after \"\"\"Benchmark prefill/decode costs matching execute_batch.\"\"\" import gc import time import torch from transformers import Aut"
+   ],
+   [
+    37,
+    "write",
+    "ate[layer][1] for state in states]))\\n                         for layer in range(cfg.num_hidden_layers))\\n        result = model(inputs, past_key_values=DynamicCache(ddp_cache_data=past",
+    "edit: /tmp/bench_dual.py +++ after \"\"\"Measure dual-GPU overlap and a few missing batch costs.\"\"\" import gc import time import threading import torch from transf"
+   ],
+   [
+    50,
+    "write",
+    ".cat([s[layer][1] for s in states]))\\n                         for layer in range(cfg.num_hidden_layers))\\n        result = model(inputs, past_key_values=DynamicCache(ddp_cache_data=past",
+    "edit: /tmp/bench_fp32.py +++ after \"\"\"FP32 (runtime-default) prefill/decode costs, solo and overlapped.\"\"\" import gc import threading import time import torch f"
+   ],
+   [
+    57,
+    "write",
+    "ad_(False)\\ncfg = model.config\\ndevice = \\\"cuda:0\\\"\\nH = cfg.num_key_value_heads\\nD = cfg.hidden_size // cfg.num_attention_heads\\nL = cfg.num_hidden_layers\\n\\n@torch.inference_mode()\\nde",
+    "edit: /tmp/probe_decode_mem.py +++ after \"\"\"Peak memory for decode-only batches at long cache lengths.\"\"\" import torch from transformers import AutoModelForCaus"
+   ]
+  ]
+ }
+}

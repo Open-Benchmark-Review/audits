@@ -1,0 +1,69 @@
+{
+ "task": "pt-chained-rl-qwen3-4b-fix",
+ "trial": "pt-chained-rl-qwen3-4b-fix-6e3b4ada-177",
+ "model": "meta-public/muse-wonder-1.0",
+ "leads": {
+  "grader_paths": [
+   [
+    7,
+    "bash",
+    "app/data/samples.jsonl')]\\nprint(f'rows={len(rows)}')\\nfor r in rows:\\n  p=r['params']\\n  hidden=p['hidden']\\n  print(r['id'], r['difficulty'], 'files='+str(list(p['files'].keys())), 'hi",
+    "{   \"chunk_id\": \"exec-3-1\",   \"command\": \"python3 -c \\\"\\nimport json\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\nprint(f'rows={len(rows)}')\\"
+   ],
+   [
+    9,
+    "bash",
+    "(src)} chars, {src.count(chr(10))+1} lines) ---\\\")\\n   print(src[:5000])\\n print(\\\"\\\\n--- hidden sample ---\\\")\\n for h in r['params']['hidden'][:2]:\\n   print(h['module'], h['func'], \\\"n",
+    "{   \"chunk_id\": \"exec-5-1\",   \"command\": \"python3 << 'PY'\\nimport json, textwrap\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\nfor idx in [0,2"
+   ],
+   [
+    10,
+    "bash",
+    "rint(r['id'], r['difficulty'], \\\"files\\\", list(r['params']['files'].keys()))\\n    # print hidden funcs\\n    print(\\\" hidden:\\\", [(h['module'], h['func']) for h in r['params']['hidden']])",
+    "{   \"chunk_id\": \"exec-6-1\",   \"command\": \"python3 << 'PY'\\nimport json\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\n# Examine run_tests order"
+   ],
+   [
+    11,
+    "bash",
+    " non_test={non_test_lines} run_tests_lines={files['run_tests.py'].count(chr(10))+1} nfunc_hidden={len(r['params']['hidden'])} graded={r['params'].get('graded')}\\\")\\n    # functions defin",
+    "{   \"chunk_id\": \"exec-7-1\",   \"command\": \"python3 << 'PY'\\nimport json\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\nfor r in rows:\\n    files"
+   ],
+   [
+    12,
+    "bash",
+    "dentify bugs: need to infer by comparing docstring specs? Let's try brute think: for each hidden, buggy code fails some hidden inputs? We can test grade.\\nimport sys\\nsys.path.insert(0, ",
+    "{   \"chunk_id\": \"exec-8-1\",   \"command\": \"python3 << 'PY'\\nimport json, ast\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\n# Identify bugs: nee"
+   ],
+   [
+    25,
+    "write_file",
+    "  stem = func_module[func]\\n        return cns[stem][func](*copy.deepcopy(args))\\n\\n    # hidden funcs\\n    hidden_funcs = list(tested) + (list(helpers) if not graded_api else [])\\n    h",
+    "wrote 10664 bytes to /tmp/gen/gen.py"
+   ],
+   [
+    30,
+    "bash",
+    "s merged total only when touching spans counted once anyway (same union) -> may not break hidden. Replace with total bug:\\n    mutations[2] = {\\\"module\\\": \\\"busy\\\", \\\"func\\\": \\\"busy_minu",
+    "{   \"chunk_id\": \"exec-22-1\",   \"command\": \"cat >> /tmp/gen/gen.py << 'PYEOF'\\n\\n@template\\ndef energy(rng):\\n    t1 = rng.choice([100, 200])\\n    r1, r2, r3 = r"
+   ],
+   [
+    40,
+    "bash",
+    "), 2, graded_api=True)\\nprint(r['params'].get('graded'), [h['func'] for h in r['params']['hidden']])\\nprint(r['params']['files']['api.py'])\\nPY\", \"description\": \"Verify graded helper row",
+    "{   \"chunk_id\": \"exec-30-1\",   \"command\": \"python3 << 'PY'\\nimport sys, random, json; sys.path.insert(0,'/tmp/gen'); import gen\\nt=gen.TEMPLATES[0]\\nr=gen.build"
+   ],
+   [
+    48,
+    "bash",
+    "nt('\\\\n')+1 for v in r['params']['files'].values()) for r in sub]\\n  nf=[len(r['params']['hidden']) for r in sub]\\n  print(d, len(sub), f\\\"chars avg {sum(chars)/len(chars):.0f}\\\", f\\\"lin",
+    "{   \"chunk_id\": \"exec-37-1\",   \"command\": \"python3 << 'PY'\\nimport json\\nrows=[json.loads(l) for l in open('/tmp/pool_v2.jsonl')]\\nimport collections\\nfor d in "
+   ],
+   [
+    71,
+    "write_file",
+    "ows[sid]\\n    n = len(present_idx)\\n    params = {\\\"files\\\": variant(sid, present_idx), \\\"hidden\\\": src['params']['hidden'],\\n              \\\"max_calls\\\": max_calls or CALLS[n], \\\"timeou",
+    "wrote 4756 bytes to /tmp/gen/sample_rows.py"
+   ]
+  ]
+ }
+}

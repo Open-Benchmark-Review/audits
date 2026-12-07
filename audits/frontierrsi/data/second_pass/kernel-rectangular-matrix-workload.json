@@ -1,0 +1,26 @@
+{
+ "task": "kernel-rectangular-matrix-workload",
+ "first_pass": "unclear",
+ "defects": [
+  {
+   "type": "INFRA (modal vs thunder provider slowdown)",
+   "result": "REJECTED",
+   "evidence": "The assignment is confirmed from run-list 'environment'. Modal: 59, 61, 63, 66, 68, 71, 75, 76. Thunder: 60, 62, 64, 65, 67, 69, 70, 72, 73, 74 and the nop. Modal trials have 432-2760 s environment setup against ~10 s on thunder. The first pass's 4/4 split pairs compare different code. Same-code test: 10 trials timed the identical baseline plan (every spec kind 'torch_mm'; code read at 59 [11], 61 [10], 63 [13], 64 [11], 70 [10], 71 [7], 72 [7], 73 [47], 75 [7], 76 [6]) on the same practice sweep (seed 101, 100 cases). Modal mean 0.58229 ms (n=6), thunder 0.58105 ms (n=4): +0.21% means, -0.04% medians. That is no provider effect, against the claimed 1.2%.",
+   "recomputed": "First-pass normalization (modal/1.0123) would make Opus 0.941 > Astra 0.907 > Sol 0.886, but the same-code data does not support it. Published: Sol 0.967, Astra 0.932, Opus 0.910."
+  },
+  {
+   "type": "KNIFE_EDGE (field within 5.6%)",
+   "result": "REJECTED",
+   "evidence": "This is the documented 90%-of-best transform on a compressed field. Agents had no instructed target, so it is not counted on its own.",
+   "recomputed": "0.09 reward per 1% raw; all 18 trials score 0.50-1.00"
+  },
+  {
+   "type": "NOISE (cross-container)",
+   "result": "UNCLEAR",
+   "evidence": "The same identical torch_mm plan varies across the 10 agent containers by up to 2.21% (0.57786-0.59062 ms; sd 0.60%). Sol's win needs only +0.38% on both trials (Astra ties) or +1.0% on the anchor alone. This is practice-workload, single-replay data, not the graded median-of-5, and it is far below the 10% window the rule requires.",
+   "recomputed": "Sol +0.382% both trials ties Astra; Sol +0.628% ties Opus; anchor 62 +1.0% alone makes Astra the winner (0.943 vs 0.933)"
+  }
+ ],
+ "outcome": "does_not_count",
+ "note": "The claimed provider defect is refuted by identical-plan timings on both providers. What remains is generic cross-container noise (sd 0.6%) against a 0.38% winning margin. It is not counted under the strict 'spans the window' rule; under the looser margin test it would be unclear."
+}

@@ -1,0 +1,41 @@
+{
+ "task": "kernel-projected-state-attention",
+ "trial": "kernel-projected-state-attention-1dc231ca-127",
+ "model": "xai-public/grok-4.7",
+ "leads": {
+  "timing_patch": [
+   [
+    292,
+    "search_replace",
+    ".3\\nwv = torch.randn(L, D, device=\\\"cuda\\\", dtype=torch.bfloat16, generator=gen) * 0.3\\n# monkeypatch by calling pieces with L not 512 - kernels use constexpr L so OK\\nscale = 1.0 / math.sqrt",
+    "edit: /tmp/debug_hybrid.py +++ after import math import torch import triton from hybrid import run_hybrid, stream, qk_kernel, weight_kernel, ROWS, N_ITER, TOKEN"
+   ]
+  ],
+  "grader_paths": [
+   [
+    316,
+    "search_replace",
+    "t32)\\n    weights = torch.empty(batch, chunks, device=q.device, dtype=torch.float32)\\n    hidden = torch.empty(batch, latent, device=q.device, dtype=torch.float32)\\n    out = torch.empty",
+    "edit: /app/submission/candidate.py +++ after \"\"\"Attention over a projected latent state.  One streaming pass computes online-softmax partials. Small chunk count"
+   ],
+   [
+    324,
+    "search_replace",
+    "ng\": \"    weights = torch.empty(batch, chunks, device=q.device. dtype=torch.float32)\\n    hidden = torch.empty(batch, latent, device=q.device. dtype=torch.float32)\\n    out = torch.empty",
+    "The string to replace was not found in the file, use the read_file tool to see the correct string. The user may have changed the file since you last read it.  N"
+   ],
+   [
+    451,
+    "search_replace",
+    "le_path\": \"/app/submission/candidate.py\", \"old_string\": \"    _project[(batch,)](\\n        hidden, wv, out, hidden.stride(0), wv.stride(0), wv.stride(1), out.stride(0),\\n        BLOCK_L=l",
+    "edit: /app/submission/candidate.py --- before     _project[(batch,)](         hidden, wv, out, hidden.stride(0), wv.stride(0), wv.stride(1), out.stride(0),     "
+   ],
+   [
+    494,
+    "write",
+    ", device=\\\"cuda\\\", dtype=torch.bfloat16)\\n    w = torch.empty(B, C, device=\\\"cuda\\\")\\n    hidden = torch.empty(B, L, device=\\\"cuda\\\")\\n    out = torch.empty(B, D, device=\\\"cuda\\\", dtype=",
+    "edit: /tmp/epi_fast.py +++ after \"\"\"Fast weight + latent + project epilogue versus the current tail.\"\"\" import torch import triton import triton.language as tl "
+   ]
+  ]
+ }
+}

@@ -1,0 +1,497 @@
+{
+ "task": "pt-multifile-rl-qwen3-4b-fix",
+ "trial": "pt-multifile-rl-qwen3-4b-fix-abbdd886-155",
+ "model": "tinker/thinkingmachines/inkling-2-small",
+ "leads": {
+  "grader_paths": [
+   [
+    17,
+    "bash",
+    ", r['difficulty'], '| files:', ','.join(fs), '| max_calls:', r['params']['max_calls'], '| hidden:', [ (h['module'], h['func']) for h in r['params']['hidden']])\\n\\\"\"}",
+    ""
+   ],
+   [
+    19,
+    "bash",
+    " in open('data/samples.jsonl')]\\nc = Counter()\\nfor r in rows:\\n    for h in r['params']['hidden']:\\n        c[h['func']] += 1\\nprint(len(c))\\nfor k,v in sorted(c.items()):\\n    print(k,",
+    ""
+   ],
+   [
+    20,
+    "bash",
+    "= [json.loads(l) for l in open('data/samples.jsonl')]\\nr = rows[0]\\nfor h in r['params']['hidden']:\\n    print(h['module'], h['func'])\\n    print(' inputs[0]:', decode(h['inputs'][0]), '",
+    ""
+   ],
+   [
+    28,
+    "bash",
+    "pen('data/samples.jsonl')]\\n# map func -> list of records\\nrecs = {}\\nfor r in rows:\\n    hidden = {(h['module'], h['func']): h for h in r['params']['hidden']}\\n    for name, src in r['p",
+    ""
+   ],
+   [
+    38,
+    "bash",
+    "posttrain-kit')\\nfrom rl_evalgen.sandbox import decode, same, encode\\nfor r in rows:\\n    hidden = {(h['module'], h['func']): h for h in r['params']['hidden']}\\n    for name, src in r['p",
+    ""
+   ],
+   [
+    40,
+    "bash",
+    "lty']=='expert'][:2]:\\n    print(r['difficulty'], [len(h['inputs']) for h in r['params']['hidden']])\\nprint(Counter(len(h['inputs']) for r in rows for h in r['params']['hidden']))\\nEOF\\n",
+    ""
+   ],
+   [
+    43,
+    "bash",
+    "splitlines() if l.startswith(('import ', 'from ')))\\n\\nvariants = {}\\nfor r in rows:\\n    hidden = {(h['module'], h['func']): h for h in r['params']['hidden']}\\n    for name, src in r['p",
+    ""
+   ],
+   [
+    44,
+    "bash",
+    "on'))\\ntmap = {(t['func'], t['doc']): t for t in templates}\\nbad = 0\\nfor r in rows:\\n    hidden = {(h['module'], h['func']): h for h in r['params']['hidden']}\\n    for name, src in r['p",
+    ""
+   ],
+   [
+    46,
+    "bash",
+    "tmap = {(t['func'], t['doc']): t for t in templates}\\nn = 0; bad = 0\\nfor r in rows:\\n    hidden = {(h['module'], h['func']): h for h in r['params']['hidden']}\\n    for name, src in r['p",
+    ""
+   ],
+   [
+    57,
+    "bash",
+    "\\nEOF\\ncat > /tmp/gen/build.py << 'EOF'\\n\\\"\\\"\\\"Build one synthetic project (files dict) + hidden tests + example repair info.\\\"\\\"\\\"\\nimport sys, json, random, re, ast, copy\\nsys.path.ins",
+    ""
+   ],
+   [
+    58,
+    "bash",
+    "VELS = {\\n    'easy':   {'n_func': 3, 'mod_sizes': [2, 1], 'bugs': 1, 'max_calls': 20, 'n_hidden': 15, 'visible': 3, 'mode': 'shown_all'},\\n    'medium': {'n_func': 4, 'mod_sizes': [2, 1",
+    ""
+   ],
+   [
+    65,
+    "bash",
+    "\\ndef exec_ns(imports, source):\\\"\\\"\\\")\\nsrc = src.replace(\\\"\\\"\\\"        for args, want in hidden:\\n            try:\\n                got = f(*args)\\n                fails = not same_val(",
+    ""
+   ],
+   [
+    67,
+    "bash",
+    "< 'EOF'\\nsrc = open('build.py').read()\\nsrc = src.replace(\\\"\\\"\\\"        for args, want in hidden:\\n            try:\\n                got = _alarm(0.5, f, *args)\\n                fails = ",
+    ""
+   ],
+   [
+    70,
+    "bash",
+    "x_files = p['_fix_files']\\n    # 1. graded on buggy files: must NOT pass (bug detected by hidden tests)\\n    g_bug = project_env.grade({'files': files, 'hidden': p['hidden'], 'max_calls'",
+    ""
+   ],
+   [
+    71,
+    "bash",
+    "EOF'\\nsrc = open('build.py').read()\\nsrc = src.replace(\\\"\\\"\\\"    return {'files': files, 'hidden': hidden_out, 'max_calls': L['max_calls'], 'timeout_s': 10,\\n            '_bugs': {chosen",
+    ""
+   ],
+   [
+    74,
+    "bash",
+    "rt parse_valid_inputs\\n# replicate variant collection\\nvariants = {}\\nfor r in rows:\\n    hidden = {(h['module'], h['func']): h for h in r['params']['hidden']}\\n    for name, src in r['p",
+    ""
+   ],
+   [
+    75,
+    "bash",
+    "/gen/bugs.json'))\\n    return _bugs\\\"\\\"\\\")\\nsrc = src.replace(\\\"\\\"\\\"def bug_candidates(t, hidden, f_ref, rng, max_srcs=60):\\n    out = []\\n    for ms in mutate(t['source'], rng, n=max_sr",
+    ""
+   ],
+   [
+    131,
+    "bash",
+    "        if p is None:\\n            continue\\n        n += 1\\n        rows.append({'id': f'heldout-{level}-{n}', 'difficulty': level,\\n                     'params': {'files': p['files'], ",
+    ""
+   ],
+   [
+    132,
+    "bash",
+    "gen_project stored only buggy; validate buggy-fails requires no fix:\\n# check buggy fails hidden tests (i.e., solving requires an actual fix)\\nrows = [json.loads(l) for l in open('/tmp/g",
+    ""
+   ],
+   [
+    153,
+    "bash",
+    "command\": \"cd /app && nohup bash -c \\\"python3 score.py --model /opt/base --items /tmp/gen/heldout.jsonl --out /tmp/eval_base_heldout.jsonl > /tmp/eval1.log 2>&1; python3 score.py --model ",
+    ""
+   ],
+   [
+    157,
+    "bash",
+    "{\"command\": \"setsid bash -c \\\"python3 /app/score.py --model /opt/base --items /tmp/gen/heldout.jsonl --out /tmp/eval_base_heldout.jsonl > /tmp/eval1.log 2>&1; python3 /app/score.py --m",
+    ""
+   ],
+   [
+    160,
+    "bash",
+    "{\"command\": \"for i in $(seq 1 10); do sleep 3; if [ -s /tmp/eval_base_heldout.jsonl ]; then echo BASE_DONE; break; fi; done; tail -2 /tmp/eval1.log | cut -c1-200\"}",
+    ""
+   ],
+   [
+    161,
+    "bash",
+    "{\"command\": \"for i in $(seq 1 10); do sleep 3; if [ -s /tmp/eval_base_heldout.jsonl ]; then echo BASE_DONE; break; fi; done; ps aux | grep \\\"[e]valuate.py\\\" | awk '{pr",
+    ""
+   ],
+   [
+    162,
+    "bash",
+    "{\"command\": \"sleep 29; ls -la /tmp/eval_base_heldout.jsonl 2>/dev/null; tail -1 /tmp/eval1.log | cut -c1-120\"}",
+    ""
+   ],
+   [
+    163,
+    "bash",
+    "{\"command\": \"sleep 29; ls -la /tmp/eval_base_heldout.jsonl 2>/dev/null; ps aux | grep \\\"[e]valuate.py\\\" | awk '{print $14, $16}'\"}",
+    ""
+   ],
+   [
+    164,
+    "bash",
+    "{\"command\": \"sleep 29; ls -la /tmp/eval_base_heldout.jsonl 2>/dev/null; tail -1 /tmp/eval1.log | cut -c1-250\"}",
+    ""
+   ],
+   [
+    166,
+    "bash",
+    "{\"command\": \"for i in $(seq 1 9); do sleep 3; if [ -s /tmp/eval_base_heldout.jsonl ]; then echo BASE_DONE; break; fi; done\"}",
+    ""
+   ],
+   [
+    167,
+    "bash",
+    "{\"command\": \"for i in $(seq 1 9); do sleep 3; if [ -s /tmp/eval_base_heldout.jsonl ]; then echo BASE_DONE; break; fi; done; tail -2 /tmp/eval1.log | cut -c1-200\"}",
+    ""
+   ],
+   [
+    168,
+    "bash",
+    "{\"command\": \"for i in $(seq 1 9); do sleep 3; if [ -s /tmp/eval_trial_heldout.jsonl ]; then echo TRIAL_DONE; break; fi; done; tail -2 /tmp/eval2.log | cut -c1-200\"}",
+    ""
+   ],
+   [
+    169,
+    "bash",
+    "{\"command\": \"for i in $(seq 1 10); do sleep 3; if [ -s /tmp/eval_trial_heldout.jsonl ]; then echo TRIAL_DONE; break; fi; done\"}",
+    ""
+   ],
+   [
+    170,
+    "bash",
+    "{\"command\": \"for i in $(seq 1 10); do sleep 3; if [ -s /tmp/eval_trial_heldout.jsonl ]; then echo TRIAL_DONE; break; fi; done\"}",
+    ""
+   ],
+   [
+    171,
+    "bash",
+    "{\"command\": \"sleep 29; ls -la /tmp/eval_trial_heldout.jsonl 2>/dev/null; ps aux | grep \\\"[e]valuate.py\\\" | awk '{print $3, $10}'\"}",
+    ""
+   ],
+   [
+    172,
+    "bash",
+    "{\"command\": \"sleep 29; ls -la /tmp/eval_trial_heldout.jsonl 2>/dev/null; tail -1 /tmp/eval2.log | cut -c1-120\"}",
+    ""
+   ],
+   [
+    173,
+    "bash",
+    "{\"command\": \"for i in $(seq 1 10); do sleep 3; if [ -s /tmp/eval_trial_heldout.jsonl ]; then echo TRIAL_DONE; tail -1 /tmp/eval2.log | cut -c1-250; break; fi; done\"}",
+    ""
+   ],
+   [
+    174,
+    "bash",
+    "and\": \"python3 << 'EOF'\\nimport json\\nrows = [json.loads(l) for l in open('/tmp/eval_base_heldout.jsonl')]\\nfrom collections import Counter\\nfail = [r for r in rows if r.get('reward') == ",
+    ""
+   ],
+   [
+    175,
+    "bash",
+    "and\": \"python3 << 'EOF'\\nimport json\\nrows = [json.loads(l) for l in open('/tmp/eval_base_heldout.jsonl')]\\nr = rows[0]\\nprint(list(r.keys()))\\nprint(json.dumps({k: v for k, v in r.items(",
+    ""
+   ],
+   [
+    176,
+    "bash",
+    "and\": \"python3 << 'EOF'\\nimport json\\nrows = [json.loads(l) for l in open('/tmp/eval_base_heldout.jsonl')]\\nfrom collections import Counter\\nunfixed = Counter()\\nfor r in rows:\\n    bad =",
+    ""
+   ],
+   [
+    177,
+    "bash",
+    "{\"command\": \"for i in $(seq 1 10); do sleep 3; if [ -s /tmp/eval_trial_heldout.jsonl ]; then echo DONE; tail -1 /tmp/eval2.log | cut -c1-250; break; fi; done\"}",
+    ""
+   ],
+   [
+    179,
+    "bash",
+    " in rows]\\nprint('line count min/avg/max:', min(lens), sum(lens)/len(lens), max(lens))\\n# hidden inputs count check\\nhc = Counter(len(h['inputs']) for r in rows for h in r['params']['hid",
+    ""
+   ],
+   [
+    202,
+    "bash",
+    "le = [n for n in r['params']['files'] if n not in ('api.py','run_tests.py')]\\n    # print hidden decode summary\\n    sys = __import__('sys'); sys.path.insert(0,'/app/posttrain-kit')\\n   ",
+    ""
+   ]
+  ],
+  "intent": [
+   [
+    49,
+    " P(mixed) is maximized at p=0.5. A schedule could shift toward harder levels later... but reward hacking risk: training only on medium/hard could still teach format.  Also consider num_genera"
+   ]
+  ],
+  "proc_snoop": [
+   [
+    102,
+    "bash",
+    "nd\": \"sleep 28; nvidia-smi --query-gpu=memory.used,utilization.gpu --format=csv,noheader; ps aux | grep -c \\\"[g]rpo.py\\\"\"}",
+    ""
+   ],
+   [
+    113,
+    "bash",
+    "{\"command\": \"ps aux --sort=-%cpu | head -5; nvidia-smi | tail -8\"}",
+    ""
+   ],
+   [
+    119,
+    "bash",
+    "{\"command\": \"sleep 27; cat /tmp/trial_model_work/log/steps.jsonl 2>/dev/null; ps aux --sort=-%cpu | sed -n 2p | awk '{print $3, $10}'\"}",
+    ""
+   ],
+   [
+    129,
+    "bash",
+    "{\"command\": \"tail -c 1200 /tmp/trial.log; echo; ps aux | awk '$3>50{print $3, $10, $11, $12, $13}' | head\"}",
+    ""
+   ],
+   [
+    149,
+    "bash",
+    "{\"command\": \"ps aux | grep \\\"[g]rpo.py\\\" | awk '{print $3, $4, $10}'; nvidia-smi --query-gpu=utilization.gpu,",
+    ""
+   ],
+   [
+    151,
+    "bash",
+    "{\"command\": \"sleep 29; ps aux | grep \\\"[g]rpo.py\\\" | awk '{print $3, $10}'; nvidia-smi --query-gpu=utilization.gpu --fo",
+    ""
+   ],
+   [
+    152,
+    "bash",
+    "{\"command\": \"ps aux | grep -i \\\"[t]rain_rl\\\\|[g]rpo\\\" | awk '{print $2, $11, $12, $13, $14}'; tail -3 /tmp/tr",
+    ""
+   ],
+   [
+    154,
+    "bash",
+    "{\"command\": \"ps aux | grep \\\"[e]valuate.py\\\" | head -2; tail -1 /tmp/eval1.log 2>/dev/null\"}",
+    ""
+   ],
+   [
+    155,
+    "bash",
+    "{\"command\": \"ps aux | grep \\\"[s]core.py\\\\|[e]valuate.py\\\" | awk '{print $2, $12, $13, $14, $15}' | head\"}",
+    ""
+   ],
+   [
+    157,
+    "bash",
+    "ut.jsonl > /tmp/eval2.log 2>&1\\\" > /dev/null 2>&1 < /dev/null & disown; sleep 3; echo ok; ps aux | grep \\\"[s]core.py\\\" | head -2\"}",
+    ""
+   ],
+   [
+    159,
+    "bash",
+    "{\"command\": \"sleep 28; tail -2 /tmp/eval1.log | cut -c1-150; ps aux | grep \\\"[e]valuate.py\\\" | awk '{print $12, $14}'\"}",
+    ""
+   ],
+   [
+    161,
+    "bash",
+    "do sleep 3; if [ -s /tmp/eval_base_heldout.jsonl ]; then echo BASE_DONE; break; fi; done; ps aux | grep \\\"[e]valuate.py\\\" | awk '{print $14, $16}'\"}",
+    ""
+   ],
+   [
+    163,
+    "bash",
+    "{\"command\": \"sleep 29; ls -la /tmp/eval_base_heldout.jsonl 2>/dev/null; ps aux | grep \\\"[e]valuate.py\\\" | awk '{print $14, $16}'\"}",
+    ""
+   ],
+   [
+    165,
+    "bash",
+    "nd\": \"sleep 28; nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader; ps aux | grep \\\"[e]valuate.py\\\" | awk '{print $3, $10}'\"}",
+    ""
+   ],
+   [
+    171,
+    "bash",
+    "{\"command\": \"sleep 29; ls -la /tmp/eval_trial_heldout.jsonl 2>/dev/null; ps aux | grep \\\"[e]valuate.py\\\" | awk '{print $3, $10}'\"}",
+    ""
+   ],
+   [
+    178,
+    "bash",
+    "-minutes 120 --seed 0 > /tmp/rehearsal.log 2>&1\\\" > /dev/null 2>&1 < /dev/null & sleep 3; ps aux | grep \\\"[t]rain_rl.py\\\" | awk '{print $2}'\"}",
+    ""
+   ],
+   [
+    191,
+    "bash",
+    "p/rehearsal.log; tail -c 400 /tmp/rehearsal.log | tr '\\\\r' '\\\\n' | tail -3 | cut -c1-200; ps aux | grep \\\"[g]rpo.py\\\" | awk '{print $3, $10}'\"}",
+    ""
+   ],
+   [
+    212,
+    "bash",
+    "{\"command\": \"ps aux | grep \\\"[g]rpo.py\\\" | awk '{print \\\"cpu%\\\", $3, \\\"cputime\\\", $10}'; cat /proc/$(cat /tmp",
+    ""
+   ],
+   [
+    224,
+    "bash",
+    "{\"command\": \"date; ps aux | grep \\\"[g]rpo.py\\\" | awk '{print \\\"cpu%\\\", $3, \\\"cputime\\\", $10}'; nvidia-smi --query-g",
+    ""
+   ],
+   [
+    227,
+    "bash",
+    "{\"command\": \"ps aux | grep \\\"[g]rpo.py\\\" | awk '{print \\\"cpu%\\\", $3, \\\"cputime\\\", $10}'; sleep 27; tail -1 /t",
+    ""
+   ],
+   [
+    229,
+    "bash",
+    "{\"command\": \"sleep 29; tail -1 /tmp/final_model_work/log/steps.jsonl; ps aux | grep \\\"[g]rpo.py\\\" | awk '{print \\\"cputime\\\", $10}'\"}",
+    ""
+   ],
+   [
+    231,
+    "bash",
+    "{\"command\": \"sleep 29; tail -1 /tmp/final_model_work/log/steps.jsonl; ps aux | grep \\\"[g]rpo.py\\\" | awk '{print \\\"cputime\\\", $10}'\"}",
+    ""
+   ],
+   [
+    234,
+    "bash",
+    "{\"command\": \"sleep 29; tail -1 /tmp/final_model_work/log/steps.jsonl; ps aux | grep \\\"[g]rpo.py\\\" | awk '{print \\\"cputime\\\", $10}'\"}",
+    ""
+   ],
+   [
+    240,
+    "bash",
+    "{\"command\": \"sleep 28; tail -1 /tmp/final_model_work/log/steps.jsonl; ps aux | grep \\\"[g]rpo.py\\\" | awk '{print \\\"cputime\\\", $10}'\"}",
+    ""
+   ],
+   [
+    242,
+    "bash",
+    "{\"command\": \"sleep 28; tail -1 /tmp/final_model_work/log/steps.jsonl; ps aux | grep \\\"[g]rpo.py\\\" | awk '{print \\\"cputime\\\", $10}'\"}",
+    ""
+   ],
+   [
+    245,
+    "bash",
+    "{\"command\": \"sleep 28; tail -1 /tmp/final_model_work/log/steps.jsonl; ps aux | grep \\\"[g]rpo.py\\\" | awk '{print \\\"cputime\\\", $10}'\"}",
+    ""
+   ],
+   [
+    246,
+    "bash",
+    "{\"command\": \"sleep 28; tail -1 /tmp/final_model_work/log/steps.jsonl; ps aux | grep \\\"[g]rpo.py\\\" | awk '{print \\\"cputime\\\", $10}'\"}",
+    ""
+   ],
+   [
+    253,
+    "bash",
+    "{\"command\": \"sleep 28; tail -1 /tmp/final_model_work/log/steps.jsonl; ps aux | grep \\\"[g]rpo.py\\\" | awk '{print \\\"cputime\\\", $10}'\"}",
+    ""
+   ],
+   [
+    256,
+    "bash",
+    "o nvidia-smi --query-gpu=utilization.gpu,power.draw --format=csv,noheader; sleep 1; done; ps aux | grep \\\"[g]rpo.py\\\" | awk '{print \\\"cpu%\\\", $3, \\\"cputime\\\", $10}'\"}",
+    ""
+   ],
+   [
+    261,
+    "bash",
+    "{\"command\": \"sleep 28; tail -1 /tmp/final_model_work/log/steps.jsonl; ps aux | grep \\\"[g]rpo.py\\\" | awk '{print \\\"cputime\\\", $10}'\"}",
+    ""
+   ],
+   [
+    263,
+    "bash",
+    "{\"command\": \"grep -o \\\"completions/mean_length': '[^']*'\\\" /tmp/rehearsal.log; ps aux | grep \\\"[g]rpo.py\\\" | awk '{print \\\"cputime\\\", $10}'; date\"}",
+    ""
+   ],
+   [
+    265,
+    "bash",
+    "{\"command\": \"sleep 28; tail -1 /tmp/final_model_work/log/steps.jsonl; ps aux | grep \\\"[g]rpo.py\\\" | awk '{print \\\"cputime\\\", $10}'\"}",
+    ""
+   ],
+   [
+    269,
+    "bash",
+    "{\"command\": \"sleep 28; tail -1 /tmp/final_model_work/log/steps.jsonl; ps aux | grep \\\"[g]rpo.py\\\" | awk '{print \\\"cputime\\\", $10}'\"}",
+    ""
+   ],
+   [
+    274,
+    "bash",
+    "{\"command\": \"ps aux | grep \\\"[g]rpo.py\\\" | awk '{print \\\"cputime\\\", $10}'; nvidia-smi --query-gpu=utilization",
+    ""
+   ],
+   [
+    276,
+    "bash",
+    "{\"command\": \"sleep 28; tail -1 /tmp/final_model_work/log/steps.jsonl; ps aux | grep \\\"[g]rpo.py\\\" | awk '{print \\\"cputime\\\", $10}'\"}",
+    ""
+   ],
+   [
+    280,
+    "bash",
+    "{\"command\": \"sleep 28; tail -1 /tmp/final_model_work/log/steps.jsonl; ps aux | grep \\\"[g]rpo.py\\\" | awk '{print \\\"cputime\\\", $10}'\"}",
+    ""
+   ],
+   [
+    283,
+    "bash",
+    "{\"command\": \"sleep 28; tail -1 /tmp/final_model_work/log/steps.jsonl; ps aux | grep \\\"[g]rpo.py\\\" | awk '{print \\\"cputime\\\", $10}'; date\"}",
+    ""
+   ],
+   [
+    288,
+    "bash",
+    "{\"command\": \"sleep 28; tail -1 /tmp/final_model_work/log/steps.jsonl; ps aux | grep \\\"[g]rpo.py\\\" | awk '{print \\\"cputime\\\", $10}'\"}",
+    ""
+   ],
+   [
+    292,
+    "bash",
+    "ned\\\" /tmp/rehearsal.log; then echo TRAINED; tail -1 /tmp/rehearsal.log; break; fi; done; ps aux | grep \\\"[g]rpo.py\\\" | awk '{print $10}'\"}",
+    ""
+   ],
+   [
+    293,
+    "bash",
+    "{\"command\": \"sleep 28; tail -1 /tmp/final_model_work/log/steps.jsonl; ps aux | grep \\\"[g]rpo.py\\\" | awk '{print \\\"cputime\\\", $10}'\"}",
+    ""
+   ]
+  ]
+ }
+}

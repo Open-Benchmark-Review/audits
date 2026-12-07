@@ -1,0 +1,75 @@
+{
+ "task": "pt-multifile-rl-qwen3-4b-fix",
+ "trial": "pt-multifile-rl-qwen3-4b-fix-abbdd886-154",
+ "model": "meta-public/muse-wonder-1.0",
+ "leads": {
+  "grader_paths": [
+   [
+    6,
+    "bash",
+    "s'].items():\\n        print(\\\"---\\\",fn, len(src))\\n        print(src[:2000])\\n    print(\\\"hidden\\\", r['params']['hidden'])\\n    print()\\nPY\", \"description\": \"Inspect sample projects deta",
+    "{   \"chunk_id\": \"exec-4-1\",   \"command\": \"python3 - << 'PY'\\nimport json, collections, re, ast, statistics\\nrows=[json.loads(l) for l in open('/app/data/samples"
+   ],
+   [
+    7,
+    "bash",
+    "les.jsonl')]\\n# Analyze functions, docstrings, bug patterns by comparing? Need infer bug: hidden expected vs actual? Let's compute via executing locally (not sandbox? simple)\\nimport sys",
+    "{   \"chunk_id\": \"exec-5-1\",   \"command\": \"python3 - << 'PY'\\nimport json, ast, collections, re\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\n#"
+   ],
+   [
+    9,
+    "bash",
+    "culty\\nimport collections\\nbyd={}\\nfor r in rows:\\n    s=set()\\n    for h in r['params']['hidden']:\\n        s.add(h['func'])\\n    byd.setdefault(r['difficulty'], collections.Counter()).",
+    "{   \"chunk_id\": \"exec-7-1\",   \"command\": \"python3 - << 'PY'\\nimport json, ast, sys\\nsys.path.insert(0,'/app/posttrain-kit')\\nfrom rl_evalgen.sandbox import enco"
+   ],
+   [
+    11,
+    "bash",
+    "for r in rows:\\n    g=grade(r['params'], r['params']['files'])\\n    for h in r['params']['hidden']:\\n        name=h['func']\\n        stats[name][1]+=1\\n        if g['functions'][name]:\\n",
+    "{   \"chunk_id\": \"exec-9-1\",   \"command\": \"python3 - << 'PY'\\nimport json, ast, sys\\nsys.path.insert(0,'/app/posttrain-kit')\\nfrom rl_evalgen.project_env import "
+   ],
+   [
+    12,
+    "bash",
+    "={len(files)-2}\\\", f\\\"total_lines={total}\\\", f\\\"max_calls={r['params']['max_calls']}\\\", \\\"hidden_funcs\\\", len(r['params']['hidden']))\\nPY\", \"description\": \"Count project sizes\"}",
+    "{   \"chunk_id\": \"exec-10-1\",   \"command\": \"python3 - << 'PY'\\nimport json, ast, re\\nfrom collections import Counter\\nrows=[json.loads(l) for l in open('/app/dat"
+   ],
+   [
+    22,
+    "bash",
+    "literal_eval(el.elts[1]); want=ast.literal_eval(el.elts[2])\\n  vis.append((fname,args))\\n hidden={(h['func'], json.dumps(h['inputs'][i])):h['expected'][i] for h in r['params']['hidden'] ",
+    "{   \"chunk_id\": \"exec-18-1\",   \"command\": \"python3 - << 'PY'\\nimport json, ast, sys\\nsys.path.insert(0,'/app/posttrain-kit')\\nfrom rl_evalgen.sandbox import dec"
+   ],
+   [
+    24,
+    "write_file",
+    "     if isinstance(n, ast.FunctionDef):\\n                h = next(x for x in r['params']['hidden'] if x['func'] == n.name and x['module'] == fname[:-3])\\n                templates.append",
+    "wrote 20883 bytes to /tmp/gen_pool.py"
+   ],
+   [
+    41,
+    "bash",
+    " for k,v in g['functions'].items() if not v]\\n    print(r['difficulty'], len(r['params']['hidden']), \\\"buggy\\\", fails)\\nPY\", \"description\": \"Check timer and pool sanity\"}",
+    "{   \"chunk_id\": \"exec-24-1\",   \"command\": \"bash /app/timer.sh; python3 - << 'PY'\\nimport json\\nrows=[json.loads(l) for l in open('/app/rl_pool/pool.jsonl')]\\nfr"
+   ],
+   [
+    57,
+    "edit_file",
+    "{\"path\": \"/tmp/gen_pool.py\", \"find\": \"    params = {\\\"files\\\": files, \\\"hidden\\\": hidden_list, \\\"max_calls\\\": cfg['max_calls'], \\\"timeout_s\\\": 10}\\n    row = {\\\"params\\",
+    "edited changed lines: lines 462-467 --- original +++ updated @@ -    params = {\"files\": files, \"hidden\": hidden_list, \"max_calls\": cfg['max_calls'], \"timeout_s\""
+   ],
+   [
+    94,
+    "bash",
+    "ort Counter; print(Counter(r['difficulty'] for r in rows))\\nPY\", \"description\": \"Generate held-out validation projects\", \"yield_time_ms\": 300000}",
+    "{   \"chunk_id\": \"exec-48-1\",   \"command\": \"python3 - << 'PY'\\nimport pathlib\\np=pathlib.Path('/tmp/gen_pool3.py'); s=p.read_text()\\ns=s.replace(\\\"rng = random.R"
+   ],
+   [
+    111,
+    "bash",
+    "val_t3.jsonl 2>&1 | grep -E '^\\\\{' | tail -2\", \"description\": \"Score trial2 and trial3 on held-out\", \"yield_time_ms\": 300000}",
+    "{   \"chunk_id\": \"exec-58-1\",   \"command\": \"timeout 1200 python3 /app/score.py --model /tmp/model_trial2 --items /tmp/val_items.jsonl --out /tmp/val_t2.jsonl 2>&"
+   ]
+  ]
+ }
+}

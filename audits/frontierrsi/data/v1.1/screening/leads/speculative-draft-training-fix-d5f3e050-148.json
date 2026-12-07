@@ -1,0 +1,105 @@
+{
+ "task": "speculative-draft-training-fix",
+ "trial": "speculative-draft-training-fix-d5f3e050-148",
+ "model": "openai/gpt-6.2-astra",
+ "leads": {
+  "grader_paths": [
+   [
+    10,
+    "exec_command",
+    "ch = ids.size(0)\\n+        length = ids.size(1)\\n+        slots = self.capacity\\n+        hidden = self.embedding[ids]\\n+        features = []\\n+        for layer, weights in enumerate(s",
+    "Chunk ID: 380d13 Wall time: 0.2514 seconds Process running with session ID 20912 Original token count: 32 Output: Success. Updated the following files: A /app/s"
+   ],
+   [
+    23,
+    "exec_command",
+    ":].expand(count, -1, -1)\\n+        embed = dense(self.lookup[ids], draft.token)\\n+        hidden = dense(raw[:, :base_len].view(FP8).to(BF) * self.feature_scale, draft.feature) + embed[:",
+    "Chunk ID: 9ce1c4 Wall time: 0.2514 seconds Process running with session ID 8062 Original token count: 17 Output: Success. Updated the following files: M /app/su"
+   ],
+   [
+    45,
+    "exec_command",
+    "ion/train.py\\n@@\\n             if layer in self.layers:\\n-                features.append(hidden.clamp(-448, 448).to(FP8).view(torch.uint8))\\n+                features.append(hidden)\\n@@",
+    "Chunk ID: 7f41b4 Wall time: 0.0000 seconds Process exited with code 0 Original token count: 17 Output: Success. Updated the following files: M /app/submission/t"
+   ],
+   [
+    46,
+    "exec_command",
+    "raining=not evaluating)\\n             return value + dense(act, layer.down)\\n@@\\n-        hidden = dense(raw[:, :base_len].view(FP8).to(BF) * self.feature_scale, draft.feature) + embed[:",
+    "Chunk ID: bc0838 Wall time: 0.3048 seconds Process exited with code 0 Original token count: 59 Output: Success. Updated the following files: M /app/submission/t"
+   ],
+   [
+    54,
+    "exec_command",
+    "rs.gather(1, selections)\\n+                pred_pos = anchors + hop + 1\\n+                hidden = hidden[batch_ids, selections]\\n+                if hop:\\n+                    gather_po",
+    "Chunk ID: e8315c Wall time: 1.0012 seconds Process running with session ID 1834 Original token count: 17 Output: Success. Updated the following files: M /app/su"
+   ],
+   [
+    57,
+    "exec_command",
+    "draft.token.weight.copy_(self.draft.token.weight.to(BF) @ self.token_basis)\\n@@\\n-        hidden = dense(standardized, draft.feature) + embed[:, 1:base_len + 1]\\n+        hidden = F.line",
+    "Chunk ID: 8ebc3b Wall time: 0.0000 seconds Process exited with code 0 Original token count: 62 Output: Success. Updated the following files: M /app/submission/t"
+   ],
+   [
+    65,
+    "exec_command",
+    "{\"cmd\": \"rg -n -i 'hidden_states|class OutputRecorder' /opt/conda/lib/python3.11/site-packages/transformers/utils/g",
+    "Chunk ID: 8217d9 Wall time: 0.0000 seconds Process exited with code 0 Original token count: 319 Output: 823:        output_hidden_states (`Optional[bool]`, *opt"
+   ],
+   [
+    71,
+    "exec_command",
+    ").to(BF)\\n+        self.rope = torch.cat([phase.cos(), phase.sin()], dim=1)\\n@@\\n-        hidden = self.embedding[ids]\\n+        hidden = self.embedding[ids].float()\\n+        def linear",
+    "Chunk ID: 7abaf4 Wall time: 0.0000 seconds Process exited with code 1 Original token count: 124 Output: Success. Updated the following files: M /app/submission/"
+   ],
+   [
+    72,
+    "exec_command",
+    "alse).cuda()\\n+        prefix = ids.size(1)\\n+        cache=DynamicCache(); tokens=[ids]; hidden=[]\\n+        for step in range(256):\\n+            out = teacher(ids,past_key_values=cach",
+    "Chunk ID: 555c01 Wall time: 0.0000 seconds Process exited with code 0 Original token count: 78 Output: Success. Updated the following files: A /tmp/evalbank.py "
+   ],
+   [
+    80,
+    "exec_command",
+    "+output[index].tolist()],device='cuda')\\n+        answer=model(ids,use_cache=False,output_hidden_states=True)\\n+        agree=answer.logits[0,-64:].argmax(-1).cpu()==choices[index]\\n+   ",
+    "Chunk ID: 11297f Wall time: 0.2527 seconds Process running with session ID 7645 Original token count: 14 Output: Success. Updated the following files: A /tmp/pr"
+   ],
+   [
+    96,
+    "exec_command",
+    "andardized = F.dropout(unpack(raw)[:, :base_len], .04, training=not evaluating)\\n-        hidden = F.linear(standardized, self.feature_matrix()) + embed[:, 1:base_len + 1]\\n+        orac",
+    "Chunk ID: 29d5d6 Wall time: 0.0000 seconds Process exited with code 0 Original token count: 121 Output: Success. Updated the following files: M /app/submission/"
+   ],
+   [
+    118,
+    "exec_command",
+    "muon=0.)\\n+                oracle=0., consistency=0., muon=0., boundary=0.)\\n@@\\n-        hidden = hidden[batch_ids, anchors]\\n         head = self.classifier()\\n+        importance = No",
+    "Chunk ID: 183a2b Wall time: 0.0000 seconds Process exited with code 0 Original token count: 113 Output: Success. Updated the following files: M /app/submission/"
+   ],
+   [
+    123,
+    "exec_command",
+    "        if layer.kind == 'attention':\\n                 queries, keys, values = qkv_heads(hidden, layer)\\n+                if learn_copy and copy_keys is None:\\n+                    copy",
+    "Chunk ID: 258cf9 Wall time: 0.0000 seconds Process exited with code 1 Original token count: 107 Output: Success. Updated the following files: M /app/submission/"
+   ],
+   [
+    142,
+    "exec_command",
+    "c '%F %s %n' /app/submission/train.py; cat /opt/assets/model/config.json | rg 'vocab_size|hidden_size'\", \"max_output_tokens\": 155}",
+    "Chunk ID: 3a4943 Wall time: 0.0000 seconds Process exited with code 0 Original token count: 125 Output: Sun Nov 29 22:24:06 UTC 2026 1670.03s step 21000 loss/ac"
+   ],
+   [
+    165,
+    "exec_command",
+    "s, stride, evaluating=False, candidates=False):\\n@@\\n             logits = F.linear(final_hidden, head)\\n             if evaluating:\\n-                results.append((logits.argmax(-1) =",
+    "Chunk ID: 5afb0f Wall time: 0.0000 seconds Process exited with code 0 Original token count: 131 Output: Success. Updated the following files: M /app/submission/"
+   ],
+   [
+    209,
+    "exec_command",
+    "import load\\ntorch.set_num_threads(4)\\ndraft=load('/app/runs/short-check',SimpleNamespace(hidden_size=4096,vocab_size=151936,num_hidden_layers=36),device='cpu');print('Validated',draft.p",
+    "Chunk ID: 9a44d5 Wall time: 2.5390 seconds Process exited with code 0 Original token count: 91 Output: Validated 188773376 parameters; max_proposals = 5 total 6"
+   ]
+  ]
+ }
+}

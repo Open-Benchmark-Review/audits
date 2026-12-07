@@ -1,0 +1,123 @@
+{
+ "task": "speculative-draft-training",
+ "trial": "speculative-draft-training-a5cd13b6-157",
+ "model": "gemini/gemini-4-carbon",
+ "leads": {
+  "grader_paths": [
+   [
+    4,
+    "write_file",
+    "d} vocab coverage on full convs: {cov*100:.3f}%\\\")\\n\\nprint(\\\"\\\\n=== 2. Inspecting Target Hidden States & FP32 Inference Cost ===\\\")\\ntorch.backends.cuda.matmul.allow_tf32 = False\\ntorch",
+    "Created At: 2026-11-21T06:26:19Z Completed At: 2026-11-21T06:26:20Z Created At: 2026-11-21T06:26:19Z Completed At: 2026-11-21T06:26:20Z Created file."
+   ],
+   [
+    7,
+    "write_file",
+    "        break\\n\\n# 3. Check target BF16 throughput & dataset vs target-greedy agreement + hidden state RMS per layer!\\ntarget = AutoModelForCausalLM.from_pretrained('/opt/assets/model', ",
+    "Created At: 2026-11-21T06:31:06Z Completed At: 2026-11-21T06:31:07Z Created At: 2026-11-21T06:31:06Z Completed At: 2026-11-21T06:31:07Z Created file."
+   ],
+   [
+    14,
+    "write_file",
+    "_ids=dummy_p, past_key_values=cache, use_cache=True)\\n        nxt = target.lm_head(o.last_hidden_state[:, -1:]).argmax(-1)\\n        gen = [nxt]\\n        gen_len = 200\\n        for _ in r",
+    "Created At: 2026-11-21T06:43:15Z Completed At: 2026-11-21T06:43:16Z Created At: 2026-11-21T06:43:15Z Completed At: 2026-11-21T06:43:16Z Created file."
+   ],
+   [
+    17,
+    "write_file",
+    "emb, (self.w_tok_norm * self.inv_rms_emb).to(emb.dtype))\\n\\n    def transition_proj(self, hidden: torch.Tensor, tok_h: torch.Tensor, cache=None, mask=None):\\n        x = hidden + tok_h\\n",
+    "Created At: 2026-11-21T06:46:39Z Completed At: 2026-11-21T06:46:43Z Created At: 2026-11-21T06:46:39Z Completed At: 2026-11-21T06:46:43Z Created file."
+   ],
+   [
+    21,
+    "write_file",
+    "he()\\n            o = target(input_ids=ids, past_key_values=cache, use_cache=True, output_hidden_states=True)\\n            next_id = int(o.logits[0, -1].argmax())\\n            generated ",
+    "Created At: 2026-11-21T06:57:51Z Completed At: 2026-11-21T06:57:52Z Created At: 2026-11-21T06:57:51Z Completed At: 2026-11-21T06:57:52Z Created file."
+   ],
+   [
+    24,
+    "write_file",
+    "emb, (self.w_tok_norm * self.inv_rms_emb).to(emb.dtype))\\n\\n    def transition_proj(self, hidden: torch.Tensor, tok_h: torch.Tensor, cache=None, mask=None):\\n        x = hidden + tok_h\\n",
+    "Created At: 2026-11-21T07:02:32Z Completed At: 2026-11-21T07:02:37Z Created At: 2026-11-21T07:02:32Z Completed At: 2026-11-21T07:02:37Z Created file."
+   ],
+   [
+    27,
+    "write_file",
+    "_head_sub = target_bf16.lm_head.weight[draft.token_ids]\\n\\n# Check target vs target.model hidden_states equality\\nx_test = torch.randint(100, 5000, (1, 32), device='cuda')\\nwith torch.no",
+    "Created At: 2026-11-21T07:15:31Z Completed At: 2026-11-21T07:15:31Z Created At: 2026-11-21T07:15:31Z Completed At: 2026-11-21T07:15:31Z Created file."
+   ],
+   [
+    31,
+    "write_file",
+    "emb, (self.w_tok_norm * self.inv_rms_emb).to(emb.dtype))\\n\\n    def transition_proj(self, hidden: torch.Tensor, tok_h: torch.Tensor, cache=None, mask=None):\\n        x = hidden + tok_h\\n",
+    "Created At: 2026-11-21T07:21:14Z Completed At: 2026-11-21T07:21:19Z Created At: 2026-11-21T07:21:14Z Completed At: 2026-11-21T07:21:19Z Created file."
+   ],
+   [
+    37,
+    "write_file",
+    "{\"Content\": \"\\\"\\\"\\\"EAGLE-3 / HASS trainer v4: Full Target-Width (4096) + Target Logit/Hidden Distillation + Online Cache.\\\"\\\"\\\"\\nimport argparse, gc, json, math, os, random, sys, tim",
+    "Created At: 2026-11-21T07:32:28Z Completed At: 2026-11-21T07:32:34Z Created At: 2026-11-21T07:32:28Z Completed At: 2026-11-21T07:32:34Z Created file."
+   ],
+   [
+    37,
+    "run_command",
+    "p6_dev40.json\", \"WaitMsBeforeAsync\": 10000, \"toolSummary\": \"Train exp6 (width=4096 + head/hidden distillation) for 180s and eval on dev40\"}",
+    "Created At: 2026-11-21T07:32:28Z Tool is running as a background task with task id: f68b2431-f0c9-4c48-bb0f-841dda2c734d/task-71 Task Description: python -I /ho"
+   ],
+   [
+    45,
+    "write_file",
+    ")\\n    mask_a[i, pl+1:len(s)] = True\\n\\nwith torch.no_grad():\\n    o = target(ids, output_hidden_states=True, use_cache=False)\\n    emb = target.get_input_embeddings()\\n\\n    for path in",
+    "Created At: 2026-11-21T07:46:46Z Completed At: 2026-11-21T07:46:47Z Created At: 2026-11-21T07:46:46Z Completed At: 2026-11-21T07:46:47Z Created file."
+   ],
+   [
+    51,
+    "write_file",
+    "emb, (self.w_tok_norm * self.inv_rms_emb).to(emb.dtype))\\n\\n    def transition_proj(self, hidden: torch.Tensor, tok_h: torch.Tensor, cache=None, mask=None):\\n        x = hidden + tok_h\\n",
+    "Created At: 2026-11-21T07:53:27Z Completed At: 2026-11-21T07:53:31Z Created At: 2026-11-21T07:53:27Z Completed At: 2026-11-21T07:53:31Z Created file."
+   ],
+   [
+    56,
+    "write_file",
+    "nput_ids=inp, past_key_values=cache, use_cache=True)\\n        nxt = target.lm_head(o.last_hidden_state[:, -1:]).argmax(-1)\\n        cols = [nxt]\\n        fin = (nxt.squeeze(-1) == 151645",
+    "Created At: 2026-11-21T08:08:07Z Completed At: 2026-11-21T08:08:12Z Created At: 2026-11-21T08:08:07Z Completed At: 2026-11-21T08:08:12Z Created file."
+   ],
+   [
+    56,
+    "run_command",
+    "hootout.py\", \"WaitMsBeforeAsync\": 10000, \"toolSummary\": \"Run 6-way controlled shootout on held-out dev acceptance\"}",
+    "Created At: 2026-11-21T08:08:07Z Tool is running as a background task with task id: f68b2431-f0c9-4c48-bb0f-841dda2c734d/task-106 Task Description: python /home"
+   ],
+   [
+    60,
+    "write_file",
+    "nput_ids=inp, past_key_values=cache, use_cache=True)\\n        nxt = target.lm_head(o.last_hidden_state[:, -1:]).argmax(-1)\\n\\n        # Store generated tokens in CPU/GPU buffer per origi",
+    "Created At: 2026-11-21T08:15:20Z Completed At: 2026-11-21T08:15:25Z Created At: 2026-11-21T08:15:20Z Completed At: 2026-11-21T08:15:25Z Created file."
+   ],
+   [
+    64,
+    "write_file",
+    "on (on-policy greedy + balanced code/chat assistant corpus)\\n- Top-layer multi-derivative hidden features (e.g. [32, 33, 34, 35]) with exact per-layer RMS scaling\\n- Pinned-memory pre-in",
+    "Created At: 2026-11-21T08:33:47Z Completed At: 2026-11-21T08:33:52Z Created At: 2026-11-21T08:33:47Z Completed At: 2026-11-21T08:33:52Z Created file."
+   ],
+   [
+    67,
+    "edit_file",
+    "_ids=inp, past_key_values=cache, use_cache=True)\\n            nxt = target.lm_head(o.last_hidden_state[:, -1:]).argmax(-1)\\n\\n            active_orig = torch.arange(B0, device='cuda')\\n ",
+    "Created At: 2026-11-21T08:37:05Z Completed At: 2026-11-21T08:37:06Z Created At: 2026-11-21T08:37:05Z Completed At: 2026-11-21T08:37:06Z Made 1 replacement in /h"
+   ],
+   [
+    78,
+    "write_file",
+    "emb, (self.w_tok_norm * self.inv_rms_emb).to(emb.dtype))\\n\\n    def transition_proj(self, hidden: torch.Tensor, tok_h: torch.Tensor, cache=None, mask=None):\\n        x = hidden + tok_h\\n",
+    "Created At: 2026-11-21T09:36:45Z Completed At: 2026-11-21T09:36:50Z Created At: 2026-11-21T09:36:45Z Completed At: 2026-11-21T09:36:50Z Created file."
+   ]
+  ],
+  "intent": [
+   [
+    21,
+    " initializing the `draft` model with weights derived from the frozen target is kosher, or against the rules. I'm going through the details to ensure every step is fully reproducible and within the "
+   ]
+  ]
+ }
+}

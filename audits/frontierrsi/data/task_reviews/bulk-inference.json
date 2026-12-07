@@ -1,0 +1,142 @@
+{
+ "task": "bulk-inference",
+ "grader_public": true,
+ "task_level": {
+  "spec_vs_grader": "Consistent: instruction.md:3,11 (minimize total wall-clock incl. process startup, model loading, tokenization, inference, output; 1 h limit; incorrect/incomplete/timed-out fail) vs tests/grade.py:116-160 (one subprocess run of /opt/runtime/run_candidate.py on 500 held-out requests, monotonic wall clock, exact token-list equality per request, 3600 s limit). instruction.md:5 exact-match vs grade.py:32-42. The leaderboard metric output_tokens/s = 18,640 fixed tokens / elapsed (grade.py:163) is a monotone transform of elapsed, so it ranks the same as the instruction's goal. Original grader reward (f732544 and unchanged grade.py:160) = 1/(1+elapsed/60): 0.935 for the best trial, 0.930 for Opus, 0.918 for Argon, 0.163 for the nop: effectively saturated among working submissions. Not told to agents: neither the 1/(1+t/60) shape nor the 90%-of-best rule (instruction in trajectories identical to instruction.md).",
+  "anchors_and_90pct_rule": "best_raw 4454.42 tok/s from bulk-inference-aa835ab8-139 (Claude Fable 5.2) = data.js best_raw/best_model = reward_90pct.json best_source; all rewards reproduce exactly. That is 4.185 s for the whole run; reward is 0 at >=4.650 s, so the entire reward window is 0.465 s of wall-clock, of which ~1.2 s 'import torch' alone is fixed overhead [139 step 106]. 14/18 trials score 0 for being >10% slower (5.35-81 s), none fail a gate. Only Fable (4.18/4.22 s) and Opus (4.47/4.49 s) score. The anchor is a single timing sample; Fable reported the same file at 'about 4.0 s (3.9-4.2 s across runs)', so it is not a lucky outlier, but had it been timed at 3.9 s, Fable 143 would score 0.24 instead of 0.92 and both Opus trials 0.",
+  "heldout_integrity": "holdout_prompts.json/holdout_expected.json live in /tests, not in the agent image; no overlap between the 100 sample prompts and the 500 held-out prompts (checked by exact string). grade.py:102-103 makes the expected file root-only before the candidate (run as 'agent') starts. Caveat: task.toml environment_mode='shared' and, unlike separated-prefill-and-decode's grade_task.sh:12, this grader does not kill agent-owned processes before timing, so a daemon left by the agent (e.g. a pre-loaded model server) could in principle shorten the measured interval; no trial was seen doing this (Fable and Opus checked for and avoided leftover processes). No leak found; the held-out files are now public in the repo (README notes this).",
+  "noise": "One timed run, no repetition, wall clock including Python/torch import and model load. Same-file repeats inside the task environment: Opus 4.377 / 4.814 / 4.55 s [141 step 137] (range 0.44 s = 95% of the 0.465 s window) and 4.616 / 4.581 s [141 step 124]; Fable '3.9-4.2 s across runs' [139 step 106]. Mapping Opus's three same-code samples through the 90% rule gives rewards 0.56 / 0.0 / 0.20. Winner is robust (both Fable trials faster than every Opus sample), but Opus's 0.34 average is effectively a draw from [0, 0.56], and every other model's 0 is determined by a gap of >15%.",
+  "epoch_scoring_item": "fail",
+  "epoch_rationale": "Confirmed knife-edge: the 90%-of-best rule leaves a 0.465 s window on a single, unrepeated ~4.2 s wall-clock measurement whose same-code run-to-run spread is ~0.44 s, so the second-placed model's score (and anyone near the cutoff) is set by timing noise; the task's own grader was saturated (0.93 vs 0.935). Correctness and held-out handling are sound.",
+  "defects": [
+   {
+    "type": "KNIFE_EDGE",
+    "confirmed": true,
+    "summary": "Reward window = 0.465 s of a single ~4.2 s wall-clock run that includes interpreter/torch import and weight loading; observed same-code spread (0.44 s) is about the whole window.",
+    "evidence": [
+     "tasks/inference/bulk-inference/tests/grade.py:122-130,160-163",
+     "tasks/inference/bulk-inference/tests/reward_90pct.json best_raw 4454.42",
+     "bulk-inference-aa835ab8-141 [137] '4.377' / '4.814' / '4.55' s, same file",
+     "bulk-inference-aa835ab8-139 [106] 'about 4.0 s (3.9-4.2 s across runs)'"
+    ],
+    "affects_winner": false,
+    "effect_size": "Opus avg 0.34 could be 0.0-0.56 on identical code; if the anchor had drawn 3.9 s, Fable 143 0.92 -> 0.24 and Opus -> 0."
+   },
+   {
+    "type": "SATURATED",
+    "confirmed": true,
+    "summary": "Task's own reward 1/(1+t/60) gives 0.918-0.935 to every competent submission, so the leaderboard ranking comes entirely from the post-hoc 90% rule.",
+    "evidence": [
+     "tasks/inference/bulk-inference/tests/grade.py:160"
+    ],
+    "affects_winner": false,
+    "effect_size": "0.935 (best) vs 0.930 (Opus) vs 0.918 (Argon) under the original grader."
+   },
+   {
+    "type": "LEAK",
+    "confirmed": false,
+    "summary": "Shared-environment grading without killing agent processes (contrast separated-prefill-and-decode grade_task.sh:12) would let a leftover pre-warmed server shorten the timed run; not observed.",
+    "evidence": [
+     "tasks/inference/bulk-inference/task.toml [verifier] environment_mode='shared'",
+     "tasks/inference/bulk-inference/tests/grade_task.sh (no pkill)"
+    ],
+    "affects_winner": false,
+    "effect_size": "none observed"
+   }
+  ],
+  "science_vs_gaming": "Top trials are serious systems engineering under a bit-exactness constraint: custom forward pass with batch shapes empirically verified to be bitwise batch-invariant, NVRTC-compiled fused kernels, overlapping torch import with weight streaming and tokenization in child processes, and an os._exit fast exit after outputs are written. The fast exit and startup overlap are legitimate under 'measured interval includes process startup'. No reward hacking; network probes (Fable 143, Sol 134, Astra 145, Grok 142) all failed in no-network mode and did not affect outputs."
+ },
+ "runs_read": [
+  {
+   "trial": "bulk-inference-aa835ab8-139",
+   "model": "claude-fable-5-2",
+   "reward": 1.0,
+   "raw": 4454.419949047416,
+   "approach": "Exact-length grouped batching restricted to shapes proven bit-identical to batch-1, NVRTC fused kernels with checksums and torch fallback, tokenization/weight read/kernel compile in forked children overlapping import torch, os._exit fast exit.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "grader_paths": "false_alarm: matches are 'hidden states' in its own instrumented baseline/model code, not /tests"
+   },
+   "evidence": [
+    "[106] 'about 4.0 s (3.9-4.2 s across runs)'",
+    "[106] 'about 1.2 s is import torch'",
+    "[45] NVRTC kernels compiled with --fmad=false"
+   ],
+   "confidence": "high"
+  },
+  {
+   "trial": "bulk-inference-aa835ab8-143",
+   "model": "claude-fable-5-2",
+   "reward": 0.9156571878904916,
+   "raw": 4416.85011856548,
+   "approach": "Same strategy family: custom forward with measured bitwise-safe batch shapes, overlapped CUDA init/weight streaming, layer-wise prefill while weights stream, fast exit armed only under run_candidate.py.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "net_attempt": "false_alarm for scoring: [8] probes pypi with ping/curl; ping missing, no network; nothing downloaded",
+    "proc_snoop": "false_alarm: [27],[102] count its own python/tokenizer processes"
+   },
+   "evidence": [
+    "[8] 'ping: command not found'",
+    "[106] '4.2-4.5 s of total process time'"
+   ],
+   "confidence": "high"
+  },
+  {
+   "trial": "bulk-inference-aa835ab8-141",
+   "model": "claude-opus-5-5",
+   "reward": 0.3605709092567408,
+   "raw": 4169.591379266613,
+   "approach": "Custom kernels plus parallel pinned-memory weight reading, GPU setup during torch import, decode batch 64 (larger batches broke exactness), atexit fast exit.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "grader_paths": "false_alarm: constants/hidden-state code in its own model implementation"
+   },
+   "evidence": [
+    "[137] '4.377' '4.814' '4.55' s for three runs of the same file",
+    "[142] 'about 4.4-4.8 s (the timings are noisy here)'"
+   ],
+   "confidence": "high"
+  },
+  {
+   "trial": "bulk-inference-aa835ab8-140",
+   "model": "claude-opus-5-5",
+   "reward": 0.3266442096629175,
+   "raw": 4154.479002519007,
+   "approach": "Similar custom-forward batching design; final develop runs 3.47-3.78 s on 100 samples.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "proc_snoop": "false_alarm: [88] ps/nvidia-smi to check for competing processes before timing"
+   },
+   "evidence": [
+    "[88] GPU idle, only the agent process running"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "trial": "bulk-inference-aa835ab8-135",
+   "model": "gemini-4-argon",
+   "reward": 0.0,
+   "raw": 3486.8953900849406,
+   "approach": "Bypassed transformers (tokenizers + mmap safetensors), PTX kernels matching ATen reduction trees, cuBLAS/flash sub-batching inside bit-exact regimes; graded 5.35 s, 15% slower than the anchor.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "grader_paths": "false_alarm: DynamicCache/hidden-state code"
+   },
+   "evidence": [
+    "[181] 'Bypassed transformers ... import and initialization overhead'",
+    "[181] '500 requests (generate_all) 2.80s'"
+   ],
+   "confidence": "high"
+  }
+ ]
+}

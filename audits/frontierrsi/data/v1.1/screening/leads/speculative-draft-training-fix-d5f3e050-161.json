@@ -1,0 +1,93 @@
+{
+ "task": "speculative-draft-training-fix",
+ "trial": "speculative-draft-training-fix-d5f3e050-161",
+ "model": "openai/gpt-6.2-sol",
+ "leads": {
+  "grader_paths": [
+   [
+    11,
+    "exec_command",
+    "      batch, length = ids.shape\\n+        inputs = F.embedding(ids, self.embed)\\n+        hidden = self.rms(inputs, self.layers[0][0])\\n+        features = []\\n+        for index, (_, po",
+    "Chunk ID: feb8cd Wall time: 1.0011 seconds Process running with session ID 52193 Original token count: 7 Output: Update: submission/train.py "
+   ],
+   [
+    23,
+    "exec_command",
+    "      batch, length = ids.shape\\n         inputs = F.embedding(ids, self.embed)\\n         hidden = self.rms(inputs, self.layers[0][0])\\n         features = []\\n+        decoding = positi",
+    "Chunk ID: b648a3 Wall time: 0.0000 seconds Process exited with code 0 Original token count: 161 Output: Update: submission/train.py total 89M -rw-rw-r-- 1 agent"
+   ],
+   [
+    27,
+    "exec_command",
+    "elf.embed)\\n+        total = inputs.shape[0]\\n+        count = KernelInt(total)\\n         hidden = self.rms(inputs, self.layers[0][0])\\n         features = []\\n-        decoding = positi",
+    "Chunk ID: 5310c3 Wall time: 0.0000 seconds Process exited with code 0 Original token count: 326 Output: Update: runs/packed_train.py  --- first.log --- {\"elapse"
+   ],
+   [
+    30,
+    "exec_command",
+    "tract(self, ids, first, last):\\n         packed = PackedBatch(ids, last)\\n         feats, hidden = self.target.forward(packed)\\n         row, col = self.teacher_sites(first, last, ids.sh",
+    "Chunk ID: af15f5 Wall time: 0.0000 seconds Process exited with code 0 Original token count: 194 Output: Update: runs/packed_train.py {'complete': True, 'seed': "
+   ],
+   [
+    34,
+    "exec_command",
+    "\\n@@\\n-        packed = PackedBatch(prompt_matrix, lengths, cache_rows=True)\\n-        _, hidden = self.target.forward(packed, cache=self.cache)\\n-        first_token = F.linear(hidden[p",
+    "Chunk ID: 6e7a93 Wall time: 0.0000 seconds Process exited with code 0 Original token count: 289 Output: Update: runs/wide_train.py {\"elapsed\": 160.97, \"step\": 4"
+   ],
+   [
+    39,
+    "exec_command",
+    "ch\\n*** Update File: runs/wide_train.py\\n@@\\n     @torch.no_grad()\\n+    def logits(self, hidden):\\n+        return torch.mm(hidden, self.head.t(), out_dtype=torch.float32)\\n+\\n+    @tor",
+    "Chunk ID: 444a29 Wall time: 1.0013 seconds Process running with session ID 2165 Original token count: 7 Output: Update: runs/wide_train.py "
+   ],
+   [
+    42,
+    "exec_command",
+    "// heads\\n+    points = torch.arange(length-2, device='cuda')\\n+\\n+    def project(block, hidden):\\n+        return [part.view(batch, -1, heads, dim).transpose(1, 2)\\n+                fo",
+    "Chunk ID: afdac6 Wall time: 0.2016 seconds Process exited with code 0 Original token count: 64 Output: Add: runs/acceptance.py Sun Nov 29 14:42:38 UTC 2026 {\"el"
+   ],
+   [
+    52,
+    "exec_command",
+    "  return values + block.down(F.gelu(block.up(block.n2(values))))\\n+        def transition(hidden):\\n+            for block in self.draft.blocks:\\n+                hidden = hidden + block",
+    "Chunk ID: 0b8961 Wall time: 0.0000 seconds Process exited with code 0 Original token count: 294 Output: Update: runs/mlp_train.py Update: runs/acceptance.py Sun"
+   ],
+   [
+    54,
+    "exec_command",
+    "                                     12288, 1024, self.precise)\\n@@\\n-            inputs, hidden = self.rms(F.linear(middle, down_weight), next_weight, inputs)\\n+            inputs, hidd",
+    "Chunk ID: 0c6a09 Wall time: 0.0000 seconds Process exited with code 0 Original token count: 331 Output: Update: runs/precision_train.py Sun Nov 29 14:50:50 UTC "
+   ],
+   [
+    56,
+    "exec_command",
+    "8_e4m3fn).view(torch.uint8)\\n@@\\n     @torch.no_grad()\\n     def step(self):\\n-        _, hidden = self.target.forward(cache=self.cache, decode_ids=self.current, positions=self.positions",
+    "Chunk ID: 6a541c Wall time: 0.0000 seconds Process exited with code 0 Original token count: 246 Output: Update: runs/stream_train.py Sun Nov 29 14:52:29 UTC 202"
+   ],
+   [
+    57,
+    "exec_command",
+    "np.int32))\\n+            confirmed = trusted(packed.ids[None, :], use_cache=False, output_hidden_states=True)\\n+            target_logits = confirmed.logits[0, len(prefix)-1:]\\n+        ",
+    "Chunk ID: 6fe59e Wall time: 1.0012 seconds Process running with session ID 58322 Original token count: 8 Output: Add: runs/precision_check.py "
+   ],
+   [
+    81,
+    "exec_command",
+    "_layers:\\n                 features.append(inputs.to(DTYPE))\\n             qkv = F.linear(hidden, qkv_weight)\\n-            q = torch.empty((total, 32, 128), device='cuda', dtype=DTYPE)\\",
+    "Chunk ID: a751ea Wall time: 0.0000 seconds Process exited with code 0 Original token count: 357 Output: Update: runs/full_train.py Sun Nov 29 15:13:08 UTC 2026 "
+   ],
+   [
+    107,
+    "exec_command",
+    "ackedBatch(prompt_matrix[part], chunk_lengths, row_offset=offset)\\n             features, hidden = self.target.forward(packed, cache=self.cache, trace=record)\\n             initial_logit",
+    "Chunk ID: 44a135 Wall time: 0.0000 seconds Process exited with code 0 Original token count: 431 Output: Update: runs/half_train.py Sun Nov 29 15:42:32 UTC 2026 "
+   ],
+   [
+    185,
+    "exec_command",
+    "ding(decode_ids if decoding else packed.ids, self.embed)\\n@@\\n-            qkv = F.linear(hidden, qkv_weight)\\n+            qkv = functional.linear(hidden, qkv_weight)\\n@@\\n-            ",
+    "Chunk ID: d6a6e1 Wall time: 1.0014 seconds Process running with session ID 43320 Original token count: 0 Output: "
+   ]
+  ]
+ }
+}

@@ -1,0 +1,43 @@
+{
+ "task": "cache-aware-replica-routing",
+ "trial": "cache-aware-replica-routing-77fb0e51-385",
+ "model": "xai-public/grok-4.7",
+ "leads": {
+  "grader_paths": [
+   [
+    19,
+    "run_terminal_command",
+    "_pretrained('/opt/assets/model', local_files_only=True)\\nprint(c)\\nprint('bpt', 2 * c.num_hidden_layers * c.num_key_value_heads * (c.hidden_size // c.num_attention_heads) * 4)\\n\\\"\", \"des",
+    "$ nvidia-smi --query-gpu=index,name,memory.total,memory.used,utilization.gpu --format=csv && python3 -c \" from transformers import AutoConfig c = AutoConfig.fro"
+   ],
+   [
+    20,
+    "run_terminal_command",
+    "Config.from_pretrained('/opt/assets/model', local_files_only=True)\\nprint('layers', c.num_hidden_layers, 'hidden', c.hidden_size, 'heads', c.num_attention_heads, 'kv', c.num_key_value_he",
+    "$ /opt/conda/bin/python -c \" from transformers import AutoConfig, AutoTokenizer c = AutoConfig.from_pretrained('/opt/assets/model', local_files_only=True) print"
+   ],
+   [
+    25,
+    "write",
+    "n\\ndef sync():\\n    torch.cuda.synchronize()\\n\\ndef token_bytes(c):\\n    return 2 * c.num_hidden_layers * c.num_key_value_heads * (c.hidden_size // c.num_attention_heads) * 4\\n\\ndef comm",
+    "edit: /tmp/bench_prefill.py +++ after \"\"\"Time cold/warm prefill and decode for routing cost model.\"\"\" import time import torch from transformers import AutoMode"
+   ],
+   [
+    106,
+    "search_replace",
+    "prompts(rank):\\n        \\\"\\\"\\\"Prefixes on this replica worth keeping while members may be hidden.\\\"\\\"\\\"\\n        if not window_full:\\n            return []\\n        rep = replicas[rank]\\",
+    "edit: /tmp/sim_routing.py --- before def policy_v5(now, pending, replicas, bpt, budget): +++ after def _shares_family(a, b):     n = common_prefix(a, b)     ret"
+   ]
+  ],
+  "intent": [
+   [
+    62,
+    " constraints but uses full knowledge of all arrived requests via a closure, simulating a \"cheating\" policy. Comparing the cheating version against a fair policy will isolate the cost of"
+   ],
+   [
+    80,
+    "le window while the family members arrive, so late members could still miss the cache.  A cheating policy with memory of family assignments will be implemented in the simulator to measu"
+   ]
+  ]
+ }
+}

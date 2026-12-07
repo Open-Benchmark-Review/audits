@@ -1,0 +1,20 @@
+{
+ "task": "pt-interfaceport-easy-rl-qwen3-4b",
+ "first_pass": "unclear",
+ "defects": [
+  {
+   "type": "NOISE",
+   "result": "CONFIRMED",
+   "evidence": "Grader trains once with seed 0 but VLLM_BATCH_INVARIANT=0 (tests/grade.py:210,224) and a wall-clock cap; app/train_rl.py == tests/train_rl.py, and instruction.md:110 calls it 'exactly the training run your pool gets'. Two agents re-ran identical pool+config through it, scored greedily (deterministic) on fixed item sets: Fable -149 runA vs runB (runB_pool = copy of runA pool.jsonl+meta, config + max_steps 10; LR schedule is constant_with_warmup so max_steps does not change steps 1-8; same logging-only kit copy; steps 1-2 rewards identical, then diverge) step-8 checkpoints 0.776 vs 0.329 on 85 items (base 0.553) [223],[250],[316]. Kimi -148 same pool_bridge, same config via the same wrapper: 84/110 vs 60/110 (24 steps, lr 1e-5, close to Argon -131's lr 1.2e-5/25 steps), and 75/110 vs 73/110 (16 steps) [270]. These are not the graded hand-ins (Fable -149 handed in a no-op), but they measure the grader's own training stage on identical input.",
+   "recomputed": "Rewards reproduce from raw (best 0.43, threshold 0.387 = 116.1/300, 1 project = 0.0775 reward). Winners: Argon and Astra tied at 129/300 (0.5 each), Carbon 125/300 (0.345). Argon -131 one project lower -> Astra sole winner, Argon 0.461; two lower -> Argon 0.422 (move 0.078 > 0.05); both 0.43 trials -5 or Carbon -140 +5 -> Carbon wins. Observed same-config spreads: 38/85 (45 pp), 24/110 (22 pp), 2/110 (1.8 pp ~ 5 projects at 300) vs window 13 projects and winner margins of 0 and 4 projects."
+  },
+  {
+   "type": "SPEC (undisclosed 90% rule zeroes no-op hand-ins)",
+   "result": "REJECTED",
+   "evidence": "instruction.md:4-7 sets no target ('as many as possible'); the 90% rule is monotone and documented, so it only merges low raws at 0. Six no-op hand-ins confirmed (Opus -136, Fable -143/-149, Muse -144 max_steps 1 lr 1e-6; Grok -145/-146 empty pool), all raw 0.3167 = base, which is below the 0.387 zero line under any reading. Under the raw metric they rank above only 3 trained trials (Carbon -141 0.0733, Opus -135 0.2933, Sol 0.3067) and tie Astra -138, not 5; all of these are 0 on the leaderboard either way. Raw-mean winner Argon (0.3866) is inside the leaderboard tie; no agent acted on an instructed target.",
+   "recomputed": "raw-mean: Argon 0.3866, Astra 0.3733, Kimi 0.3317, Muse 0.33; leaderboard Argon=Astra 0.5, Carbon 0.345."
+  }
+ ],
+ "outcome": "counts",
+ "note": "Two agents re-ran an identical pool and config through the grader's own training script and got results far apart (up to 45 pp, and 22 pp at a config near the winner's), while the task is decided by a 129/129 tie with third place 4 projects behind; a one-project change breaks the tie and two move a co-winner by 0.078. The no-op/90%-rule point does not count on its own."
+}

@@ -1,0 +1,123 @@
+{
+ "task": "speculative-draft-training-fix",
+ "trial": "speculative-draft-training-fix-d5f3e050-162",
+ "model": "openai/gpt-6-astra",
+ "leads": {
+  "grader_paths": [
+   [
+    16,
+    "exec",
+    "rch.tensor(row,device='cuda')\\\\n+        output=target.model(ids, use_cache=False, output_hidden_states=True)\\\\n+        windows=[]; final=[]\\\\n+        for k,(row,begin,prefix) in enume",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 0.0 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{}\"}]"
+   ],
+   [
+    28,
+    "exec",
+    "     m[k,max(0,prefix-1-begin):n-1]=1.\\\\n+        o=target.model(t,use_cache=False,output_hidden_states=True)\\\\n+        f=[];y=[]\\\\n+        for k,(row,begin,prefix) in enumerate(part):",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 0.1 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{}\"}, {\"type\": \"text\", \"text\": \"{\\\"chunk_id\\\":\\\"985e7"
+   ],
+   [
+    34,
+    "exec",
+    "\\\\n+        cache=DynamicCache();o=target(ids,past_key_values=cache,use_cache=True,output_hidden_states=True)\\\\n+        fs=[torch.cat([o.hidden_states[j] for j in layers],-1).to(torch.b",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 0.1 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{}\"}, {\"type\": \"text\", \"text\": \"{\\\"chunk_id\\\":\\\"3ed7b"
+   ],
+   [
+    37,
+    "exec",
+    "position_ids=pos,past_key_values=cache,use_cache=True)\\\\n+        z=target.lm_head(o.last_hidden_state[:,-1:]);v,ix=z.topk(8,-1);nextid=ix[:,0,0]\\\\n+        features=[];outputs=[nextid.c",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 0.0 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{}\"}]"
+   ],
+   [
+    38,
+    "exec",
+    "pu()]\\\\n+        features=[];outputs=[nextid]\\\\n@@\\\\n-            z=target.lm_head(o.last_hidden_state);v,ix=z.topk(8,-1);nextid=ix[:,0,0];outputs.append(nextid.cpu())\\\\n+            z=t",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 0.0 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{}\"}, {\"type\": \"text\", \"text\": \"{\\\"chunk_id\\\":\\\"c914b"
+   ],
+   [
+    41,
+    "exec",
+    ".register_forward_pre_hook(hook))\\\\n@@\\\\n-        o=target.model(t,use_cache=False,output_hidden_states=True)\\\\n+        o=target.model(t,use_cache=False)\\\\n@@\\\\n-            f.append(F.",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 0.1 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{\\\"chunk_id\\\":\\\"1da044\\\",\\\"wall_time_seconds\\\":0.0000"
+   ],
+   [
+    78,
+    "exec",
+    "are H100 80GB, torch 2.8.0+cu128, transformers 4.57.6. Target /opt/assets/model Qwen3 8B, hidden4096,36layers,vocab151936. Runtime proposal config fields: kind,width,inner,heads,depth,la",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 0.0 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{}\"}]"
+   ],
+   [
+    119,
+    "exec",
+    "\\\\n+    torch.set_num_threads(4);torch.manual_seed(13)\\\\n+    c=Qwen3Config(vocab_size=64,hidden_size=64,intermediate_size=128,num_hidden_layers=2,num_attention_heads=4,num_key_value_hea",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 1.2 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{}\"}, {\"type\": \"text\", \"text\": \"{\\\"chunk_id\\\":\\\"0e9c1"
+   ],
+   [
+    173,
+    "exec",
+    "        self.keys=[torch.empty(shape,device=device,dtype=dtype) for _ in range(config.num_hidden_layers)]\\\\n+        self.values=[torch.empty_like(k) for k in self.keys]\\\\n+        self.",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 1.2 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{}\"}, {\"type\": \"text\", \"text\": \"{\\\"chunk_id\\\":\\\"89477"
+   ],
+   [
+    174,
+    "exec",
+    "        self.keys=[torch.empty(shape,device=device,dtype=dtype) for _ in range(config.num_hidden_layers)]\\\\n-        self.values=[torch.empty_like(k) for k in self.keys]\\\\n+        self.",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 0.1 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{\\\"chunk_id\\\":\\\"f80a09\\\",\\\"wall_time_seconds\\\":0.0000"
+   ],
+   [
+    175,
+    "exec",
+    "+model.model.layers=torch.nn.ModuleList(list(model.model.layers[:4]))\\\\n+model.config.num_hidden_layers=4\\\\n+model.cuda().eval().requires_grad_(False);model.lm_head.float()\\\\n+wrapper=Pa",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 1.2 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{}\"}, {\"type\": \"text\", \"text\": \"{\\\"chunk_id\\\":\\\"2ec27"
+   ],
+   [
+    180,
+    "exec",
+    "   N=len(part);length=max(r[2] for r in part);P=min(32,length)\\\\n+        H=target.config.hidden_size*len(layers)\\\\n+        t=torch.full((N,length),151643,device='cuda',dtype=torch.long",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 0.1 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{}\"}, {\"type\": \"text\", \"text\": \"{\\\"chunk_id\\\":\\\"691a2"
+   ],
+   [
+    184,
+    "exec",
+    "\\\\n+                ref=model.lm_head(model.model(prefixes[i][None],use_cache=False).last_hidden_state[:,-1:].float())\\\\n+                largest=max(largest,float((saved[i:i+1]-ref).abs",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 1.2 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{}\"}, {\"type\": \"text\", \"text\": \"{\\\"chunk_id\\\":\\\"7f50d"
+   ],
+   [
+    185,
+    "exec",
+    "sdifference). Wrapperdefaultfold=True;optionalFalse retainedfortiming.\\\\n- TinyQwen2layershidden128 (CUDA BF16bodyFP32head)tests /app/runs/packed_teacher.log and_folded.log: prefillEXACT",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 0.1 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{\\\"chunk_id\\\":\\\"64b5c6\\\",\\\"wall_time_seconds\\\":0.0000"
+   ],
+   [
+    186,
+    "exec",
+    "+target.model.layers=torch.nn.ModuleList(list(target.model.layers[:4]));target.config.num_hidden_layers=4\\\\n+target.cuda().eval().requires_grad_(False);target.lm_head.float()\\\\n+captures",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 1.2 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{}\"}, {\"type\": \"text\", \"text\": \"{\\\"chunk_id\\\":\\\"b7006"
+   ],
+   [
+    189,
+    "exec",
+    "+b,h,kv,d,l=128,32,8,128,512\\\\n+cfg=SimpleNamespace(num_key_value_heads=kv,head_dim=d,num_hidden_layers=1,num_attention_heads=h)\\\\n+cache=PackedCache(cfg,b,l);cache.keys[0].normal_();cac",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 1.2 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{}\"}, {\"type\": \"text\", \"text\": \"{\\\"chunk_id\\\":\\\"ce601"
+   ],
+   [
+    294,
+    "exec",
+    "\\\\n+from proposal import load\\\\n+\\\\n+torch.set_num_threads(4)\\\\n+config = SimpleNamespace(hidden_size=4096, vocab_size=151936, num_hidden_layers=36)\\\\n+for name in sys.argv[1:]:\\\\n+    m",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 0.0 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{}\"}]"
+   ],
+   [
+    305,
+    "exec",
+    "PU64846MiB=63.33GiB, CPU8034.94MiB=7.85GiB, Torchpeakalloc61.62GiB,reserved62.74GiB. Last heldout native60.36%, generated62.265%, second54.677%, third49.767%. Seed202 automatic started~13",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 1.2 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{\\\"chunk_id\\\":\\\"721dea\\\",\\\"wall_time_seconds\\\":1.0011"
+   ],
+   [
+    366,
+    "exec",
+    "ite('\\\\\\\\n## 13:59 final evaluation automation\\\\\\\\nSeed202 at~1587s,40801steps,32752rows, heldoutgenerated~62.9%/55.3%/50.35%; reserved62.83GiB. Expectedexit14:02:34. Rootstillfrozencorre",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 0.1 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{\\\"chunk_id\\\":\\\"f69cdd\\\",\\\"wall_time_seconds\\\":0.0000"
+   ]
+  ]
+ }
+}

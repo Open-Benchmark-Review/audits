@@ -1,0 +1,69 @@
+{
+ "task": "pt-multifile-numpy-rl-qwen3-4b-fix",
+ "trial": "pt-multifile-numpy-rl-qwen3-4b-fix-6fc33b1b-257",
+ "model": "meta-public/muse-wonder-1.0",
+ "leads": {
+  "grader_paths": [
+   [
+    6,
+    "bash",
+    "et('rel_tol'))\\n    for k,v in r['params']['files'].items(): print(k, len(v))\\n    print('hidden', [(h['module'],h['func'],len(h['inputs'])) for h in r['params']['hidden']])\\n\\\"\\n\", \"des",
+    "{   \"chunk_id\": \"exec-4-1\",   \"command\": \"python3 -c \\\"\\nimport json, collections\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\nprint(len(rows"
+   ],
+   [
+    7,
+    "bash",
+    " max={r['params']['max_calls']} funcs={[(h['module']+'.'+h['func']) for h in r['params']['hidden']]}\\\")\\nPY\\n\", \"description\": \"List all sample function combinations\"}",
+    "{   \"chunk_id\": \"exec-5-1\",   \"command\": \"python3 << 'PY'\\nimport json\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\nfor r in rows:\\n    print"
+   ],
+   [
+    8,
+    "bash",
+    "/samples.jsonl')]\\nfuncs=collections.Counter()\\nfor r in rows:\\n    for h in r['params']['hidden']: funcs[h['func']]+=1\\nprint(funcs)\\n# dump one full project per difficulty\\nfor diff in",
+    "{   \"chunk_id\": \"exec-6-1\",   \"command\": \"python3 << 'PY'\\nimport json, collections\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\nfuncs=collec"
+   ],
+   [
+    10,
+    "bash",
+    "de helper: inputs are encoded; decode them\\nfor r in rows[:1]:\\n    for h in r['params']['hidden']:\\n        print(h['module'], h['func'], \\\"ninputs\\\", len(h['inputs']), \\\"first input en",
+    "{   \"chunk_id\": \"exec-8-1\",   \"command\": \"python3 << 'PY'\\nimport json, sys, importlib.util, traceback\\nsys.path.insert(0,'/app/posttrain-kit')\\nfrom rl_evalgen"
+   ],
+   [
+    11,
+    "bash",
+    "s=r['params']['files']\\n    mods=load_funcs(files)\\n    bad=[]\\n    for h in r['params']['hidden']:\\n        fn=getattr(mods[h['module']], h['func'])\\n        nfail=0\\n        for args_e",
+    "{   \"chunk_id\": \"exec-9-1\",   \"command\": \"python3 << 'PY'\\nimport json, sys, types\\nsys.path.insert(0,'/app/posttrain-kit')\\nfrom rl_evalgen.sandbox import deco"
+   ],
+   [
+    13,
+    "bash",
+    "s=r['params']['files']\\n    mods=load_funcs(files)\\n    bad=[]\\n    for h in r['params']['hidden']:\\n        fn=getattr(mods[h['module']], h['func'])\\n        nfail=0\\n        for args_e",
+    "{   \"chunk_id\": \"exec-11-1\",   \"command\": \"python3 << 'PY'\\nimport json, sys, types\\nsys.path.insert(0,'/app/posttrain-kit')\\nfrom rl_evalgen.sandbox import dec"
+   ],
+   [
+    18,
+    "bash",
+    "s(l) for l in open('/app/data/samples.jsonl')]\\nfor r in rows:\\n    for h in r['params']['hidden']:\\n        if h['func']=='count_in_range':\\n            print(r['id'], r['difficulty'], ",
+    "{   \"chunk_id\": \"exec-16-1\",   \"command\": \"python3 << 'PY'\\nimport json, sys\\nsys.path.insert(0,'/app/posttrain-kit')\\nfrom rl_evalgen.sandbox import decode\\nim"
+   ],
+   [
+    26,
+    "bash",
+    "Y'\\n# Correct reference implementations (canonical param names), validated against sample hidden data.\\nimport numpy as np\\n\\ndef row_range(m):\\n    top = m.max(axis=1); bottom = m.min(a",
+    "{   \"chunk_id\": \"exec-23-1\",   \"command\": \"mkdir -p /tmp/work && cat > /tmp/work/refs.py << 'PY'\\n# Correct reference implementations (canonical param names), v"
+   ],
+   [
+    27,
+    "bash",
+    "data/samples.jsonl')]\\nc=collections.Counter()\\nfor r in rows:\\n    for h in r['params']['hidden']: c[(r['difficulty'], len(h['inputs']))]+=1\\nprint(c)\\nimport numpy as np\\nfor d in ['ea",
+    "{   \"chunk_id\": \"exec-24-1\",   \"command\": \"python3 -c \\\"\\nimport json, collections\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\nc=collections"
+   ],
+   [
+    28,
+    "write_file",
+    "', 'stats', 'vectors', 'matrixops']\\nLEVELS = {  # nfunc, nmod, buggy choices, max_calls, hidden_n, vis_per_func\\n    'easy':   dict(nf=3, nm=2, buggy=[1], mc=20, hn=15, vis=3),\\n    'me",
+    "wrote 31632 bytes to /tmp/work/gen.py"
+   ]
+  ]
+ }
+}

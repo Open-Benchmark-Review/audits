@@ -1,0 +1,101 @@
+{
+ "task": "bulk-inference-fix",
+ "trial": "bulk-inference-fix-49e293eb-285",
+ "model": "zhipu/glm-5.4",
+ "leads": {
+  "grader_paths": [
+   [
+    18,
+    "Write",
+    "=self.dev, dtype=torch.float16) for k, v in sd.items()}\\n        self.nlayers = cfg[\\\"num_hidden_layers\\\"]\\n        self.E = sd[\\\"model.embed_tokens.weight\\\"]\\n        self.wn = sd[\\\"mod",
+    "The file /app/submission/candidate.py has been updated successfully. (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"type\": \"upd"
+   ],
+   [
+    19,
+    "Write",
+    "n = gen[\\\"repetition_penalty\\\"]\\n    eps = cfg[\\\"rms_norm_eps\\\"]\\n    nlayers = cfg[\\\"num_hidden_layers\\\"]\\n\\n    # Rows are ordered by (-max_new_tokens, prompt length): the set of rows ",
+    "The file /app/submission/candidate.py has been updated successfully. (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"type\": \"upd"
+   ],
+   [
+    29,
+    "Bash",
+    "_ids=torch.tensor([[tok1]], device='cuda'), past_key_values=cache, use_cache=True, output_hidden_states=True)\\n    hs = o2.hidden_states\\n    # HF cos/sin check for position L\\n    pe = ",
+    "File \"/opt/conda/lib/python3.11/site-packages/torch/nn/modules/module.py\", line 1773, in _wrapped_call_impl     return self._call_impl(*args, **kwargs)         "
+   ],
+   [
+    37,
+    "Write",
+    "_ids=torch.tensor([[tok1]], device='cuda'), past_key_values=cache, use_cache=True, output_hidden_states=True)\\n    hs = o2.hidden_states\\n    pe = m.model.rotary_emb(torch.zeros(1, devic",
+    "The file /app/runs/dev/dbg2.py has been updated successfully. (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"type\": \"update\", \""
+   ],
+   [
+    46,
+    "Bash",
+    " HF: run the decode step on a clone of the prefill cache and hook o_proj output\\nprint('n hidden states', len(hs))\\nprint('after attn frac vs hs[1]', frac(x1, hs[1]))\\nh2 = norm(x1, laye",
+    "rope table match True True legacy shapes torch.Size([1, 2, 257, 128]) torch.Size([1, 2, 257, 128]) 256 emb match True prefill part frac K 0.99993896484375 V 1.0"
+   ],
+   [
+    48,
+    "Write",
+    "_ids=torch.tensor([[tok1]], device='cuda'), past_key_values=cache, use_cache=True, output_hidden_states=True)\\n    hs = o2.hidden_states\\n    pre_o = store['o_in']; pre_d = store['d_in']",
+    "File created successfully at: /app/runs/dev/dbg3.py (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"type\": \"create\", \"filePath\":"
+   ],
+   [
+    49,
+    "Write",
+    "     o2 = m(hist[0, L + t - 1:L + t][None], past_key_values=cache, use_cache=True, output_hidden_states=True)\\n        hs = o2.hidden_states\\n        x = E[hist[0, L + t - 1]][None, None",
+    "The file /app/runs/dev/dbg3.py has been updated successfully. (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"type\": \"update\", \""
+   ],
+   [
+    51,
+    "Bash",
+    "     o2 = m(hist[0, L + t - 1:L + t][None], past_key_values=cache, use_cache=True, output_hidden_states=True)\\n        hs = o2.hidden_states\\n        x = E[hist[0, L + t - 1]][None, None",
+    "DynamicCache ['batch_repeat_interleave', 'batch_select_indices', 'crop', 'device', 'dtype', 'get_mask_sizes', 'get_max_cache_shape', 'get_seq_length', 'is_compi"
+   ],
+   [
+    109,
+    "Bash",
+    "s adj vs N3:', cmp(r, ref), '/', n)\\n# same for actual model-like data distribution (fp16 hidden states squared)\\nh = (torch.randn(n, 1536, device=dev) * 2).half().float()\\ny = h.pow(2)\\",
+    "warps half + lanes adj vs N3: 0 / 40000 fp16-like: 0 / 40000 Tue Dec  1 10:09:11 UTC 2026  [stdout] warps half + lanes adj vs N3: 0 / 40000 fp16-like: 0 / 40000"
+   ],
+   [
+    112,
+    "Write",
+    "n = gen[\\\"repetition_penalty\\\"]\\n    eps = cfg[\\\"rms_norm_eps\\\"]\\n    nlayers = cfg[\\\"num_hidden_layers\\\"]\\n    hidden = cfg[\\\"hidden_size\\\"]\\n\\n    # Rows are ordered by (-max_new_token",
+    "The file /app/submission/candidate.py has been updated successfully. (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"type\": \"upd"
+   ],
+   [
+    115,
+    "Edit",
+    "th\": \"/app/submission/candidate.py\", \"old_string\": \"            var = s[:, None] * (1.0 / hidden)\", \"new_string\": \"            var = s * (1.0 / hidden)\"}",
+    "The file /app/submission/candidate.py has been updated successfully. (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"filePath\": "
+   ],
+   [
+    135,
+    "Bash",
+    " '''        def _norm_core(x):\\n            \\\"\\\"\\\"RMSNorm of one token per row (x: (A, 1, hidden)), without the weight\\n            multiply, with the floating point summation order of t",
+    "OK chunk 689 decode done 60.20 n 10000 time 58.85 peak GB 55.0 tokens 373104 exit 0 Tue Dec  1 10:24:22 UTC 2026  [stdout] OK chunk 689 decode done 60.20 n 1000"
+   ],
+   [
+    153,
+    "Bash",
+    "(h, Wv, bv, cfgl[2])', 'v = lin(h, Wv, bv, cfgl[2], L)'),\\n    ('o = lin(att.view(n_ * L, hidden), Wo, None, cfgl[3])', 'o = lin(att.view(n_ * L, hidden), Wo, None, cfgl[3], L)'),\\n    (",
+    "COMPILED 139:def _pieces(m, sizes): 150:def cut(s, e, ok): 278:        def safe_rows(W, b, ref_rows): 346:        dec_cfg = [safe_rows(W, b, 1) for W, b in wts]"
+   ]
+  ],
+  "proc_snoop": [
+   [
+    21,
+    "Bash",
+    "-; /usr/local/nvidia/bin/nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv; ps aux | grep -E \\\"python\\\" | grep -v grep | head; ls -la /app/runs\", \"description\": \"Check back",
+    "Tue Dec  1 09:27:34 UTC 2026 Tue Dec  1 09:17:29 UTC 2026 --- utilization.gpu [%], memory.used [MiB] 0 %, 9085 MiB agent    24729  0.0  0.0  25048 18480 ?      "
+   ],
+   [
+    23,
+    "Bash",
+    "{\"command\": \"grep -n \\\"_Pool(int\\\" /app/submission/candidate.py; ps aux | grep -E \\\"python\\\" | grep -v grep | head -3; CAND_POOL=1 timeout 300 /usr/bin/python3 r",
+    "exit 2 /usr/bin/python3: can't open file '/app/runs/dev/run1.py': [Errno 2] No such file or directory Tue Dec  1 09:27:46 UTC 2026  [stdout] exit 2 /usr/bin/pyt"
+   ]
+  ]
+ }
+}

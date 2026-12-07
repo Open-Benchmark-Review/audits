@@ -11,6 +11,7 @@ Reviews apply [Epoch AI's benchmark review rubric](https://epoch.ai/data/benchma
 
 | Benchmark | Verdict | Affected | Reviewed | Report |
 | --- | --- | --- | --- | --- |
+| FrontierRSI (Abundant Labs) | **Verified** (v1.1; v1.01 Flawed) | 0 of 27 tasks | 2026-12-04 | [audits/frontierrsi](audits/frontierrsi/report.md) |
 | PostTrainBench (aisa-group) | **Verified** | 0 of 24 tasks | 2026-11-04 | [audits/posttrainbench](audits/posttrainbench/report.md) |
 | AutoResearchExam (Bespoke Labs) | **Verified** | 4 of 29 tasks | 2026-11-11 | [audits/autoresearchexam](audits/autoresearchexam/report.md) |
 | HackBench (Meta) | **Flawed** | 107 of 169 records | 2026-11-03 | [audits/hackbench](audits/hackbench/report.md) |
@@ -18,6 +19,12 @@ Reviews apply [Epoch AI's benchmark review rubric](https://epoch.ai/data/benchma
 | DeepRSI (Hillclimb) | **Flawed** | 5 of 15 tasks | 2026-11-03 | [audits/deeprsi](audits/deeprsi/report.md) |
 | FrontierML (Induction Labs) | **Flawed** | 7 of 21 tasks | 2026-11-03 | [audits/frontierml](audits/frontierml/report.md) |
 | AI4AI-Bench (Einsia) | **Flawed** | 4 of 10 tasks | 2026-11-03 | [audits/ai4ai-bench](audits/ai4ai-bench/report.md) |
+
+## Engineering Benchmarks
+
+| Benchmark | Verdict | Affected | Reviewed | Report |
+| --- | --- | --- | --- | --- |
+| OpenWorldEngineer (Mercor) | **Verified** | 1 of 26 tasks | 2026-11-18 | [audits/openworldengineer](audits/openworldengineer/report.md) |
 
 Each report pins the exact version it reviewed.
 

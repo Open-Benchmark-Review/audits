@@ -1,0 +1,33 @@
+{
+ "task": "adaptive-prefill-chunking",
+ "trial": "adaptive-prefill-chunking-b16f87cc-263",
+ "model": "xai-public/grok-4.7",
+ "leads": {
+  "grader_paths": [
+   [
+    23,
+    "write",
+    "  torch.cuda.synchronize()\\n\\ndef bpt(model):\\n    c = model.config\\n    return 2 * c.num_hidden_layers * c.num_key_value_heads * (c.hidden_size // c.num_attention_heads) * 4\\n\\ndef main",
+    "edit: /tmp/bench_sched.py +++ after \"\"\"Benchmark prefill/decode costs matching chunking_service cache traffic.\"\"\" import time import torch from transformers imp"
+   ],
+   [
+    27,
+    "write",
+    "mentation='sdpa').to(device).eval().requires_grad_(False)\\n    nlayers = model.config.num_hidden_layers\\n\\n    def clone_states(out, batch):\\n        states = []\\n        for row in rang",
+    "edit: /tmp/bench_chunk.py +++ after \"\"\"Compare full prefill vs chunked prefill with KV cache.\"\"\" import time import torch from transformers import AutoModelForC"
+   ],
+   [
+    47,
+    "write",
+    "cat([state[layer][1] for state in old]))\\n            for layer in range(model.config.num_hidden_layers)))\\n        inputs = [jobs[i][0][consumed[i]:consumed[i] + quantum] if prefill els",
+    "edit: /tmp/profile_actions.py +++ after \"\"\"Profile per-action time of the candidate schedule on one full workload.\"\"\" import random import sys import time sys.p"
+   ],
+   [
+    56,
+    "write",
+    "mentation='sdpa').to(device).eval().requires_grad_(False)\\n    nlayers = model.config.num_hidden_layers\\n\\n    def step(states, chunk):\\n        batch = chunk.shape[0]\\n        past = No",
+    "edit: /tmp/chunk_search.py +++ after \"\"\"Search prefill chunk sizes on the service path.\"\"\" import time import torch from transformers import AutoModelForCausalL"
+   ]
+  ]
+ }
+}

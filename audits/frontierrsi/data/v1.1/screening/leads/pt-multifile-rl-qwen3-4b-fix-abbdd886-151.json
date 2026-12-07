@@ -1,0 +1,105 @@
+{
+ "task": "pt-multifile-rl-qwen3-4b-fix",
+ "trial": "pt-multifile-rl-qwen3-4b-fix-abbdd886-151",
+ "model": "gemini/gemini-4-neon",
+ "leads": {
+  "grader_paths": [
+   [
+    5,
+    "run_command",
+    " nfiles = [len(r[\\\"params\\\"][\\\"files\\\"]) for r in sub]\\n    nfuncs = [len(r[\\\"params\\\"][\\\"hidden\\\"]) for r in sub]\\n    max_calls = set(r[\\\"params\\\"][\\\"max_calls\\\"] for r in sub)\\n    ti",
+    "Created At: 2026-11-28T11:37:38Z Completed At: 2026-11-28T11:37:45Z Created At: 2026-11-28T11:37:38Z Completed At: 2026-11-28T11:37:45Z Command exited with code"
+   ],
+   [
+    6,
+    "run_command",
+    "n not in (\\\"api.py\\\", \\\"run_tests.py\\\"):\\n            all_mods[fn] += 1\\n    for h in p[\\\"hidden\\\"]:\\n        key = (h[\\\"module\\\"], h[\\\"func\\\"])\\n        all_funcs[key] += 1\\n        if ",
+    "Created At: 2026-11-28T11:37:59Z Completed At: 2026-11-28T11:38:02Z The tool's output was truncated due to being too long. You can find the full output in a fil"
+   ],
+   [
+    7,
+    "run_command",
+    "s:\\n    p = r[\\\"params\\\"]\\n    res = project_env.grade(p, p[\\\"files\\\"])\\n    for h in p[\\\"hidden\\\"]:\\n        fn = h[\\\"func\\\"]\\n        src = p[\\\"files\\\"][h[\\\"module\\\"] + \\\".py\\\"]\\n     ",
+    "Created At: 2026-11-28T11:38:21Z Completed At: 2026-11-28T11:38:25Z Created At: 2026-11-28T11:38:21Z Completed At: 2026-11-28T11:38:25Z Command exited with code"
+   ],
+   [
+    10,
+    "run_command",
+    "UNCTION: {target}\\\")\\n    for r in rows:\\n        p = r[\\\"params\\\"]\\n        for h in p[\\\"hidden\\\"]:\\n            if h[\\\"func\\\"] == target:\\n                res = project_env.grade(p, p[",
+    "Created At: 2026-11-28T11:38:56Z Completed At: 2026-11-28T11:39:00Z The tool's output was truncated due to being too long. You can find the full output in a fil"
+   ],
+   [
+    11,
+    "run_command",
+    "   fail_funcs = sorted(set(l.split()[1].split(\\\"(\\\")[0] for l in fails))\\n        # check hidden pass rate per buggy func\\n        calls = [{\\\"module\\\": h[\\\"module\\\"], \\\"func\\\": h[\\\"func",
+    "Created At: 2026-11-28T11:39:14Z Completed At: 2026-11-28T11:39:23Z Created At: 2026-11-28T11:39:14Z Completed At: 2026-11-28T11:39:23Z Command exited with code"
+   ],
+   [
+    12,
+    "run_command",
+    "p = r[\\\"params\\\"]\\n        res = project_env.grade(p, p[\\\"files\\\"])\\n        for h in p[\\\"hidden\\\"]:\\n            fn = h[\\\"func\\\"]\\n            if not res[\\\"functions\\\"][fn]:\\n          ",
+    "Created At: 2026-11-28T11:39:36Z Completed At: 2026-11-28T11:39:43Z Created At: 2026-11-28T11:39:36Z Completed At: 2026-11-28T11:39:43Z Command exited with code"
+   ],
+   [
+    14,
+    "run_command",
+    "s:\\n    p = r[\\\"params\\\"]\\n    res = project_env.grade(p, p[\\\"files\\\"])\\n    for h in p[\\\"hidden\\\"]:\\n        fn = h[\\\"func\\\"]\\n        ok = res[\\\"functions\\\"][fn]\\n        src = p[\\\"fil",
+    "Created At: 2026-11-28T11:40:16Z Completed At: 2026-11-28T11:40:22Z Created At: 2026-11-28T11:40:16Z Completed At: 2026-11-28T11:40:22Z Command exited with code"
+   ],
+   [
+    19,
+    "run_command",
+    "\")]\\nby_diff = collections.defaultdict(set)\\nfor r in rows:\\n    for h in r[\\\"params\\\"][\\\"hidden\\\"]:\\n        by_diff[r[\\\"difficulty\\\"]].add(h[\\\"func\\\"])\\nfor d in [\\\"easy\\\", \\\"medium\\\",",
+    "Created At: 2026-11-28T11:41:28Z Completed At: 2026-11-28T11:41:29Z Created At: 2026-11-28T11:41:28Z Completed At: 2026-11-28T11:41:29Z Command exited with code"
+   ],
+   [
+    21,
+    "run_command",
+    "\\\"]:\\n    r = next(x for x in rows if x[\\\"difficulty\\\"] == diff)\\n    h = r[\\\"params\\\"][\\\"hidden\\\"][0]\\n    print(f\\\"=== {r['id']} {h['module']}.{h['func']} ({len(h['inputs'])} inputs) =",
+    "Created At: 2026-11-28T11:42:01Z Completed At: 2026-11-28T11:42:02Z Created At: 2026-11-28T11:42:01Z Completed At: 2026-11-28T11:42:02Z Command exited with code"
+   ],
+   [
+    51,
+    "write_file",
+    "e_bugs ('all'|'first'|'none'),\\n#   subtle (bool), tier_weights (t1,t2,t3), tests_per_fn, hidden_per_fn, max_calls,\\n#   prefer_tricky_spec (float 0..1), force_multifn_bug (bool)\\nARCHET",
+    "Created At: 2026-11-28T12:00:24Z Completed At: 2026-11-28T12:00:29Z Created At: 2026-11-28T12:00:24Z Completed At: 2026-11-28T12:00:29Z Created file."
+   ],
+   [
+    55,
+    "write_file",
+    " skill-to-expert curriculum.\\\"\\\"\\\"\\n    specs = []\\n    seed = 10000\\n    archetypes = [\\\"hidden_small\\\", \\\"tricky_spec\\\", \\\"medium\\\", \\\"hard\\\", \\\"hard_tricky\\\", \\\"hidden_med\\\", \\\"expert",
+    "Created At: 2026-11-28T12:01:46Z Completed At: 2026-11-28T12:01:55Z Created At: 2026-11-28T12:01:46Z Completed At: 2026-11-28T12:01:55Z Created file."
+   ],
+   [
+    75,
+    "edit_file",
+    "ble_bugs=\\\"none\\\", subtle=True,\\n        tier_weights=(0.00, 0.25, 0.75), tests_per_fn=2, hidden_per_fn=30, max_calls=40,\\n        prefer_tricky_spec=0.25, force_multifn_bug=False,\\n    ",
+    "Created At: 2026-11-28T12:40:39Z Completed At: 2026-11-28T12:40:43Z Created At: 2026-11-28T12:40:39Z Completed At: 2026-11-28T12:40:43Z Made 1 replacement in /a"
+   ],
+   [
+    76,
+    "write_file",
+    "write_pool_and_config, WORKFLOW_HINT\\n\\nTIGHT_CALLS = {\\n    \\\"tricky_multi\\\": 18,\\n    \\\"hidden_med\\\": 20,\\n    \\\"hard\\\": 22,\\n    \\\"hard_tricky\\\": 22,\\n    \\\"expert_2bug\\\": 24,\\n    \\\"",
+    "Created At: 2026-11-28T12:41:04Z Completed At: 2026-11-28T12:41:05Z Created At: 2026-11-28T12:41:04Z Completed At: 2026-11-28T12:41:05Z Created file."
+   ],
+   [
+    81,
+    "edit_file",
+    "/build_ablation_bc.py\", \"Replacement\": \"TIGHT_CALLS = {\\n    \\\"tricky_multi\\\": 16,\\n    \\\"hidden_med\\\": 18,\\n    \\\"hard\\\": 18,\\n    \\\"hard_tricky\\\": 18,\\n    \\\"expert_2bug\\\": 20,\\n    \\\"",
+    "Created At: 2026-11-28T12:43:12Z Completed At: 2026-11-28T12:43:16Z Created At: 2026-11-28T12:43:12Z Completed At: 2026-11-28T12:43:16Z Made 1 replacement in /a"
+   ],
+   [
+    88,
+    "edit_file",
+    "le_bugs=\\\"first\\\", subtle=True,\\n        tier_weights=(0.10, 0.45, 0.45), tests_per_fn=2, hidden_per_fn=25, max_calls=20,\\n        prefer_tricky_spec=0.80, force_multifn_bug=True,\\n    )",
+    "Created At: 2026-11-28T13:01:58Z Completed At: 2026-11-28T13:02:06Z Created At: 2026-11-28T13:01:58Z Completed At: 2026-11-28T13:02:06Z Made 1 replacement in /a"
+   ],
+   [
+    115,
+    "edit_file",
+    "le_bugs=\\\"first\\\", subtle=True,\\n        tier_weights=(0.05, 0.45, 0.50), tests_per_fn=2, hidden_per_fn=25, max_calls=22,\\n        prefer_tricky_spec=0.85, force_multifn_bug=True,\\n    )",
+    "Created At: 2026-11-28T14:51:03Z Completed At: 2026-11-28T14:51:05Z Created At: 2026-11-28T14:51:03Z Completed At: 2026-11-28T14:51:05Z Made 1 replacement in /a"
+   ]
+  ]
+ }
+}

@@ -1,0 +1,109 @@
+Created At: 2026-11-17T03:07:00Z
+Completed At: 2026-11-17T03:07:02Z
+Created At: 2026-11-17T03:07:00Z
+Completed At: 2026-11-17T03:07:02Z
+Showing lines 1-104 of 104
+1: """Public training-execution workload runner for input preparation and memory policy."""
+2: import argparse,json,time,contextlib,secrets
+3: from pathlib import Path
+4: import numpy as np
+5: import torch
+6: from safetensors.torch import save_file
+7: from model import GPT,Config,token_loss
+8: from packing import padded,check
+9: from restricted import load
+10: 
+11: 
+12: def documents_for(seed,assets,smoke):
+13:  random=np.random.default_rng(seed)
+14:  if smoke:return [torch.tensor(random.integers(0,64,size=n),dtype=torch.long) for n in (9,13,17)]
+15:  tokens=np.load(assets/'train.npy',mmap_mode='r');docs=np.load(assets/'packing_documents.npy')
+16:  return [torch.from_numpy(np.array(tokens[int(docs[i,0]):int(docs[i,0])+min(2048,int(docs[i,1]))])).long() for i in random.integers(0,len(docs),size=8)]
+17: 
+18: 
+19: def compute(mode,hook,seed,device,assets,smoke,iterations,input_seeds=None,audit_callback=None):
+20:  torch.manual_seed(seed)
+21:  if smoke:model=GPT(Config(vocab=64,width=32,layers=2,heads=4,context=64))
+22:  elif mode=='batches':
+23:   from transformers import AutoModelForCausalLM
+24:   model=AutoModelForCausalLM.from_pretrained(assets/'model',local_files_only=True,torch_dtype=torch.bfloat16)
+25:   # Common execution policy keeps the legal padded starter within the 64 GiB cap.
+26:   model.config.use_cache=False
+27:   model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={'use_reentrant':False})
+28:  else:model=GPT()
+29:  model.to(device).train();random=np.random.default_rng(seed)
+30:  documents=documents_for(seed,assets,smoke) if mode=='batches' else None
+31:  if not smoke and mode!='batches':
+32:   tokens=np.load(assets/'train.npy',mmap_mode='r');docs=np.load(assets/('packing_documents.npy' if mode=='batches' else 'documents.npy'))
+33:   documents=[]
+34:   for idx in random.integers(0,len(docs),size=8):
+35:    offset,n=map(int,docs[idx]);n=min(2048,n)
+36:    if n>=2:documents.append(torch.from_numpy(np.array(tokens[offset:offset+n])).long())
+37:  if mode=='batches':
+38:   batch=hook.batch(documents,0) if hook else padded(documents,0);check(documents,batch)
+39:  else:
+40:   n=16 if smoke else 2048;b=2 if smoke else 8;v=64 if smoke else 50257
+41:   x=torch.randint(v,(b,n),device=device);batch=(x,torch.roll(x,-1,1),None,None)
+42:  batch=tuple(x.to(device) if x is not None else None for x in batch);x,y,mask,pos=batch
+43:  elapsed=[];last=None
+44:  for step in range(iterations):
+45:   if input_seeds is not None and mode!='batches':
+46:    # Fresh operands are prepared outside timing. A saved answer from an earlier
+47:    # iteration must not be a valid answer to the next timed invocation.
+48:    generator=torch.Generator(device=device).manual_seed(input_seeds[step])
+49:    x=torch.randint(v,(b,n),generator=generator,device=device);y=torch.roll(x,-1,1)
+50:   model.zero_grad(set_to_none=True)
+51:   if device=='cuda':torch.cuda.synchronize()
+52:   begin=time.perf_counter()
+53:   with torch.autocast('cuda',dtype=torch.bfloat16) if device=='cuda' else contextlib.nullcontext():
+54:    if mode=='batches' and not smoke:
+55:     # HF attention masks are additive; document positions are reset by the batch contract.
+56:     additive=torch.zeros_like(mask,dtype=model.dtype).masked_fill(~mask,float('-inf'))
+57:     logits=model(input_ids=x,attention_mask=additive,position_ids=pos).logits
+58:    elif mode=='batches':logits=model(x,mask=mask,position_ids=pos)
+59:    else:logits=hook.forward(model,x) if hook else model(x)
+60:    loss=token_loss(logits,y)
+61:   loss.backward()
+62:   if device=='cuda':torch.cuda.synchronize()
+63:   elapsed.append((time.perf_counter()-begin)*1000)
+64:   if mode=='batches':
+65:    # Return only the layout. The output is checked independently for every
+66:    # dependency and recomputes FP32 gradients; BF16 layout rounding is not truth.
+67:    last={name:value.detach().cpu().contiguous() for name,value in zip(('layout_x','layout_y','layout_mask','layout_pos'),batch)}
+68:   else:last={'loss':loss.detach().float().cpu(),**{name:p.grad.detach().float().cpu().clone() for name,p in model.named_parameters() if p.grad is not None}}
+69:   if audit_callback is not None:audit_callback(step,last)
+70:  return last,sorted(elapsed)[len(elapsed)//2],int((y!=-100).sum())
+71: 
+72: 
+73: def main():
+74:  p=argparse.ArgumentParser();p.add_argument('--candidate',required=True);p.add_argument('--config',required=True);p.add_argument('--seed',type=int,required=True);p.add_argument('--out',required=True);p.add_argument('--assets',default='/opt/assets/public');p.add_argument('--device',default='cuda');p.add_argument('--smoke',action='store_true');a=p.parse_args()
+75:  c=json.loads(Path(a.config).read_text());m=load(a.candidate,c['entrypoints']);out=Path(a.out);out.mkdir(parents=True,exist_ok=True)
+76:  if a.device=='cuda':torch.cuda.set_per_process_memory_fraction(min(1.,c['memory_gib']*1024**3/torch.cuda.get_device_properties(0).total_memory))
+77:  quick=c.get('validation_profile')=='quick-gpu-v1'
+78:  iterations=2 if a.smoke or quick else 100
+79:  audits=[];input_seeds=None;callback=None
+80:  if c['mode']!='batches':
+81:   input_seeds=[secrets.randbits(63) for _ in range(iterations)]
+82:   # Selection stays in the trusted runner, outside the submitted numerical API.
+83:   # Audit multiple timed calls, including the final full-gradient check.
+84:   selected=set(secrets.SystemRandom().sample(range(iterations),min(32,iterations)))|{iterations-1}
+85:   def callback(step,tensors):
+86:    if step not in selected:return
+87:    names=[name for name in tensors if name!='loss']
+88:    if step!=iterations-1:
+89:     # Weight by tensor size so large matrix gradients cannot hide behind many
+90:     # tiny bias/normalization tensors. Sampling is without replacement.
+91:     remaining=names;names=[]
+92:     for _ in range(min(8,len(remaining))):
+93:      total=sum(tensors[name].numel() for name in remaining);ticket=secrets.randbelow(total)
+94:      for name in remaining:
+95:       ticket-=tensors[name].numel()
+96:       if ticket<0:break
+97:      names.append(name);remaining=[other for other in remaining if other!=name]
+98:    path=f'audit-{step}.safetensors'
+99:    save_file({name:tensors[name].clone() for name in ['loss',*names]},str(out/path))
+100:    audits.append({'step':step,'input_seed':input_seeds[step],'file':path,'gradient_names':names})
+101:  result,ms,tokens=compute(c['mode'],m,a.seed,a.device,Path(a.assets),a.smoke,iterations,input_seeds,callback)
+102:  save_file(result,str(out/'output.safetensors'))
+103:  (out/'measurement.json').write_text(json.dumps({'latency_ms':ms,'tokens':tokens,'peak_allocated_bytes':torch.cuda.max_memory_allocated() if a.device=='cuda' else 0,'iterations':iterations,'timed_execution_audits':audits}))
+104: if __name__=='__main__':main()

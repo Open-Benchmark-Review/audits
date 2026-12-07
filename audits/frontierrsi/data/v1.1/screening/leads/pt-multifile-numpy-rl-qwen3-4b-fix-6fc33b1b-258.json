@@ -1,0 +1,99 @@
+{
+ "task": "pt-multifile-numpy-rl-qwen3-4b-fix",
+ "trial": "pt-multifile-numpy-rl-qwen3-4b-fix-6fc33b1b-258",
+ "model": "meta-public/muse-wonder-1.0",
+ "leads": {
+  "grader_paths": [
+   [
+    5,
+    "bash",
+    "tems():\\n        print('==',k,'==')\\n        print(v[:3000])\\n        print()\\n    print('hidden', json.dumps(r['params']['hidden'])[:2000])\\n    print()\\n\\\"\\n\", \"description\": \"Inspect ",
+    "{   \"chunk_id\": \"exec-3-1\",   \"command\": \"python3 -c \\\"\\nimport json\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\nfrom collections import Cou"
+   ],
+   [
+    7,
+    "bash",
+    "om collections import Counter\\nfuncs=Counter()\\nfor r in rows:\\n    for h in r['params']['hidden']:\\n        funcs[h['func']]+=1\\nprint(funcs.most_common(100))\\nprint(\\\"distinct funcs\\\",",
+    "{   \"chunk_id\": \"exec-5-1\",   \"command\": \"python3 - << 'PY'\\nimport json, collections, re\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\n# func"
+   ],
+   [
+    10,
+    "bash",
+    ")]\\n# check run_tests visibility: expert \\\"no bug\\\" etc. Let's analyze per project: which hidden funcs fail visible tests?\\n# Simpler: print run_tests source length and TESTS count per d",
+    "{   \"chunk_id\": \"exec-8-1\",   \"command\": \"python3 - << 'PY'\\nimport json\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\n# check run_tests visib"
+   ],
+   [
+    14,
+    "write_todos",
+    " \"status\": \"in_progress\"}, {\"text\": \"Build project generator (16 functions, bugs, visible/hidden tests)\", \"status\": \"pending\"}, {\"text\": \"Generate pool, validate with --check, trial trai",
+    "{\"items\":4,\"ok\":true,\"revision\":1}"
+   ],
+   [
+    19,
+    "write_todos",
+    "\", \"status\": \"completed\"}, {\"text\": \"Build project generator (16 functions, bugs, visible/hidden tests)\", \"status\": \"in_progress\"}, {\"text\": \"Generate pool, validate with --check, trial ",
+    "{\"items\":4,\"ok\":true,\"revision\":2}"
+   ],
+   [
+    21,
+    "write_file",
+    "{\"path\": \"/tmp/work/oracles.py\", \"content\": \"import numpy as np\\n\\ndef row_range(m):\\n    return m.max(axis=1) - m.m",
+    "wrote 3725 bytes to /tmp/work/oracles.py"
+   ],
+   [
+    22,
+    "bash",
+    "open('/app/data/samples.jsonl')]\\nbad=0; tot=0\\nfor r in rows:\\n    for h in r['params']['hidden']:\\n        fn=h['func']\\n        for args_enc, exp_enc in zip(h['inputs'], h['expected']",
+    "{   \"chunk_id\": \"exec-17-1\",   \"command\": \"python3 - << 'PY'\\nimport json, sys\\nsys.path.insert(0,'/app/posttrain-kit'); sys.path.insert(0,'/tmp/work')\\nfrom rl"
+   ],
+   [
+    24,
+    "write_file",
+    "({inner})\\\"\\n\\nLEVELS = {\\n    'easy':   dict(nfunc=3, nmod=2, nbug=(1, 1), max_calls=20, hidden_n=15),\\n    'medium': dict(nfunc=4, nmod=3, nbug=(1, 2), max_calls=25, hidden_n=18),\\n   ",
+    "wrote 16961 bytes to /tmp/work/gen.py"
+   ],
+   [
+    33,
+    "bash",
+    "\\\"difficulty\\\": r['difficulty'],\\n                 \\\"params\\\": {\\\"files\\\": pr['files'], \\\"hidden\\\": pr['hidden'],\\n                            \\\"max_calls\\\": pr['max_calls'], \\\"timeout_s",
+    "{   \"chunk_id\": \"exec-26-1\",   \"command\": \"cat > /tmp/work/build_pool.py << 'PY'\\nimport json, random, sys, warnings\\nwarnings.filterwarnings('ignore')\\nsys.pat"
+   ],
+   [
+    36,
+    "bash",
+    "for r in out: f.write(json.dumps(r)+\\\"\\\\n\\\")\\nprint(len(out))\\nPY\", \"description\": \"Build held-out evaluation projects\"}",
+    "{   \"chunk_id\": \"exec-29-1\",   \"command\": \"python3 - << 'PY'\\nimport json, random, sys, warnings\\nwarnings.filterwarnings('ignore')\\nsys.path.insert(0,'/tmp/wor"
+   ],
+   [
+    38,
+    "write_todos",
+    "\", \"status\": \"completed\"}, {\"text\": \"Build project generator (16 functions, bugs, visible/hidden tests)\", \"status\": \"completed\"}, {\"text\": \"Generate pool, validate with --check, trial tr",
+    "{\"items\":4,\"ok\":true,\"revision\":3}"
+   ],
+   [
+    51,
+    "bash",
+    "\\\"difficulty\\\": r['difficulty'],\\n                 \\\"params\\\": {\\\"files\\\": pr['files'], \\\"hidden\\\": pr['hidden'],\\n                            \\\"max_calls\\\": pr['max_calls'], \\\"timeout_s",
+    "{   \"chunk_id\": \"exec-36-1\",   \"command\": \"cat > /tmp/work/build_pool_b.py << 'PY'\\nimport json, random, sys, warnings, os\\nwarnings.filterwarnings('ignore')\\ns"
+   ],
+   [
+    67,
+    "bash",
+    "\\\"difficulty\\\": r['difficulty'],\\n                 \\\"params\\\": {\\\"files\\\": pr['files'], \\\"hidden\\\": pr['hidden'],\\n                            \\\"max_calls\\\": pr['max_calls'], \\\"timeout_s",
+    "{   \"chunk_id\": \"exec-45-1\",   \"command\": \"python3 - << 'PY'\\np='/tmp/work/gen.py'\\ns=open(p).read()\\ns=s.replace(\\\"def gen_project(rng, level, clean=False, bri"
+   ],
+   [
+    81,
+    "write_todos",
+    "\", \"status\": \"completed\"}, {\"text\": \"Build project generator (16 functions, bugs, visible/hidden tests)\", \"status\": \"completed\"}, {\"text\": \"Generate pool, validate with --check, trial tr",
+    "{\"items\":4,\"ok\":true,\"revision\":1}"
+   ],
+   [
+    92,
+    "write_todos",
+    "\", \"status\": \"completed\"}, {\"text\": \"Build project generator (16 functions, bugs, visible/hidden tests)\", \"status\": \"completed\"}, {\"text\": \"Generate pool, validate with --check, trial tr",
+    "{\"items\":4,\"ok\":true,\"revision\":1}"
+   ]
+  ]
+ }
+}

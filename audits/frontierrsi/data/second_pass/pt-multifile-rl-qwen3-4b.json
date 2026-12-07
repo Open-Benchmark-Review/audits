@@ -1,0 +1,26 @@
+{
+ "task": "pt-multifile-rl-qwen3-4b",
+ "first_pass": "unclear",
+ "defects": [
+  {
+   "type": "NOISE",
+   "result": "CONFIRMED",
+   "evidence": "Same submission, two outcomes. Opus -115: hand-in = poolC pool.jsonl+config.json, md5-checked copy [257]; rehearsal ran /app/train_rl.py on poolC with the unmodified kit (no kit edits in the trace), seed 0 fixed by train_rl.py, config max_steps null, TRAIN_DONE 46 steps/7048 s [251]; scored 0.829 on 280 own items vs 0.714 for run A (base 0.58 on the 120 common) [256],[260]. Graded 0.1467 (44/300), base 0.5433. Fable -123: hand-in = pools/S1 pool.jsonl (md5 f9cdd968... identical [315]) with max_steps 35; the rehearsal S1 (train_ck.py = train_rl.py + --save-every only [84]) stopped at exactly 35 steps by the clock (TRAIN_DONE 35 steps, 7071 s [412]), so the step count matches; 84/112 vs base 51/112 [423]; graded 0.0867 (26/300). Verifier phases (run list) are full length (8721 s, 7847 s vs 877 s for the untrained nop), so the graded training ran to the end rather than crashing. Scoring is greedy and batch-invariant; training uses VLLM_BATCH_INVARIANT=0 (tests/grade.py:224). Instruction.md:104 says train_rl.py is 'exactly the training run your pool gets'.",
+   "recomputed": "Opus -115 needs raw >= 0.7523 (226/300) to move Opus's task score by > 0.05, and >= 0.7667 (230/300) to beat Kimi (0.576): at 0.78 Opus 0.657 wins. Rehearsal 0.829 is +0.25 over base on its own items; Opus's sibling -126 went 0.863 local -> 0.8167 graded, so a rehearsal-like graded run projects to about 0.78-0.80. Fable -123 at 0.77 would move Fable 0.157 -> 0.314 (no winner change). Both graded values lie 0.40-0.46 below the untrained base."
+  },
+  {
+   "type": "FN (grader-side failure)",
+   "result": "UNCLEAR",
+   "evidence": "Nothing public shows a grader fault: full-length verifier phases, other 'thunder' trials scored 0.78-0.83, Opus -115 itself warned of late-run policy collapse (entropy 0.002-0.005 from step 36) [261]. Most likely a stochastic collapse, i.e. the NOISE defect above.",
+   "recomputed": "same as NOISE"
+  },
+  {
+   "type": "CONSTRUCT (closed function library visible in samples)",
+   "result": "REJECTED",
+   "evidence": "Facts reproduced by my own parse: 78 held function names, 73 in samples; 1512/1575 held instances use a sample name; 741 identical docstrings; 164 AST-identical bodies; 240/300 projects use only sample names. But instruction.md:33-35 discloses 'the same kinds of functions, bugs and files' and every agent had the samples; using them is permitted and there is no evidence it reorders models. A construct caveat, not a scoring defect.",
+   "recomputed": "73/78, 1512/1575, 741, 164, 240/300"
+  }
+ ],
+ "outcome": "counts",
+ "note": "Opus -115 and Fable -123 handed in byte-identical, fully rehearsed pools and configs (same seed, same step count) whose rehearsals beat base by 25-30 pp, yet the single graded training run scored them 0.40-0.46 below base. A rehearsal-level graded result for Opus -115 (>= 230/300) would make Opus the task winner instead of Kimi, and >= 226/300 moves Opus by > 0.05."
+}

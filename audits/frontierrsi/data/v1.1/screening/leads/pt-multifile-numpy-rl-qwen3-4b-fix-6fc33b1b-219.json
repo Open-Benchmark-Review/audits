@@ -1,0 +1,161 @@
+{
+ "task": "pt-multifile-numpy-rl-qwen3-4b-fix",
+ "trial": "pt-multifile-numpy-rl-qwen3-4b-fix-6fc33b1b-219",
+ "model": "anthropic/claude-opus-5-5",
+ "leads": {
+  "grader_paths": [
+   [
+    8,
+    "Bash",
+    " p['rel_tol'], sorted(p['files']), [ (h['module'],h['func'],len(h['inputs'])) for h in p['hidden']], sum(len(s.splitlines()) for s in p['files'].values()))\\n\\\"\\n\", \"description\": \"Summar",
+    "40 dev-easy-000 easy 20 10 ['numpy'] 1e-07 ['api.py', 'numeric.py', 'parsing.py', 'run_tests.py'] [('parsing', 'top_k_indices', 15), ('numeric', 'row_range', 15"
+   ],
+   [
+    9,
+    "Bash",
+    "arams']['files'].items():\\n    print('#####', n); print(s)\\nprint(json.dumps(r['params']['hidden'][0])[:3000])\\n\\\"\\n\", \"description\": \"Show an easy sample project in full\"}",
+    "You are fixing bugs in a small Python project. Some of its functions do not do what their docstrings say. Find the bugs and fix them.  The project is graded wit"
+   ],
+   [
+    14,
+    "Bash",
+    "lls=[{\\\"module\\\":h[\\\"module\\\"],\\\"func\\\":h[\\\"func\\\"],\\\"inputs\\\":h[\\\"inputs\\\"]} for h in p['hidden']]\\n    res,why=call_project(p['files'],calls,timeout_s=30,libs=['numpy'])\\n    status={}",
+    "dev-easy-000 {'row_range': (False, 15, 15)} visible fails: Counter({'row_range': 2}) ['7/9 tests passed'] dev-easy-001 {'masked_mean': (False, 12, 15)} visible "
+   ],
+   [
+    15,
+    "Bash",
+    "lls=[{\\\"module\\\":h[\\\"module\\\"],\\\"func\\\":h[\\\"func\\\"],\\\"inputs\\\":h[\\\"inputs\\\"]} for h in p['hidden']]\\n    res,why=call_project(p['files'],calls,timeout_s=30,libs=['numpy'])\\n    for h,rr ",
+    "============================== average_ranks 11 --- OK ['dev-medium-003', 'dev-medium-005', 'dev-medium-006', 'dev-expert-001', 'dev-expert-002', 'dev-expert-00"
+   ],
+   [
+    20,
+    "Bash",
+    "son.loads(l) for l in open('/app/data/samples.jsonl')]\\nr=rows[39]\\nfor h in r['params']['hidden']:\\n    print('==',h['func'])\\n    for a,e in list(zip(h['inputs'],h['expected']))[:30]:\\",
+    "== count_regions     [{\"__array__\": [\"bool\", [1, 1], [[false]]]}] -> 0     [{\"__array__\": [\"bool\", [1, 1], [[true]]]}] -> 1     [{\"__array__\": [\"bool\", [1, 3], "
+   ],
+   [
+    22,
+    "Bash",
+    "t=collections.defaultdict(collections.Counter)\\nfor r in rows:\\n    for h in r['params']['hidden']:\\n        for i,a in enumerate(h['inputs'][:7]):\\n            first[h['func']][(i,json.",
+    "== average_ranks    0 9 [{\"__array__\": [\"int\", [0], []]}]    1 9 [{\"__array__\": [\"int\", [2], [2, 1]]}]    2 2 [{\"__array__\": [\"int\", [0], []]}]    2 9 [{\"__arra"
+   ],
+   [
+    39,
+    "Write",
+    "\\n\\nLEVELS = {\\n    \\\"easy\\\": dict(nfuncs=3, nmods=2, nbugs=[1], show=\\\"all\\\", ntests=3, nhidden=15, max_calls=20),\\n    \\\"medium\\\": dict(nfuncs=4, nmods=3, nbugs=[1, 2], show=\\\"all\\\", n",
+    "File created successfully at: /tmp/work/gen/project.py (file state is current in your context \u2014 no need to Read it back)  [metadata] {\"type\": \"create\", \"filePat"
+   ],
+   [
+    45,
+    "Bash",
+    "d()\\n# category-weighted mutant ordering\\nsrc=src.replace('''def bug_profile(fi, mut_src, hidden_inputs, small_inputs, hidden_wants):''','''CATEGORY_WEIGHTS = {\\\"comparison\\\": 1.0, \\\"ind",
+    "easy [('pairwise_l1', 'var u->q', 'variable', 1.0, 'show')] easy [('masked_mean', 'var sel->mask', 'variable', 0.2, 'show')] easy [('top_k_indices', 'func argso"
+   ],
+   [
+    46,
+    "Bash",
+    "c=src.replace('''    fn = compile_func(mut_src, fi.name)\\n    hf = 0\\n    for a, w in zip(hidden_inputs, hidden_wants):\\n        if not outcomes_equal(run_func(fn, a), w):\\n            h",
+    "40:    raise Timeout() 210:            raise Timeout() Shell cwd was reset to /app  [stdout] 40:    raise Timeout() 210:            raise Timeout() [stderr]  Sh"
+   ],
+   [
+    72,
+    "Bash",
+    ".jsonl')]\\nstats=collections.defaultdict(list)\\nfor r in rows:\\n    for h in r['params']['hidden']:\\n        for a in h['inputs'][5:]:\\n            args=[decode(x) for x in a]\\n         ",
+    "top_k_indices 405 means [5.46 2.49 0.18 0.48] min [1. 0. 0. 0.] max [10.  5.  1.  1.] moving_average 385 means [6.6  2.48 0.24] min [0. 1. 0.] max [12.  4.  1.]"
+   ],
+   [
+    73,
+    "Bash",
+    ".replace('''def make_project(rng, level, nbugs=None, nfuncs=None, nmods=None, show=None, nhidden=None, max_calls=None,\\n                 subtle_max=0.5, pool=None, func_names=None, extra",
+    "224:                 frac_range=None, pool=None, func_names=None, extra_hidden=0, frac_exception=0.1): 289:            frac = hf / len(ins) 290:            lo_f"
+   ],
+   [
+    78,
+    "Bash",
+    "ept with probability p up to hi2): like the samples, easy and medium bugs fail on\\n# most hidden inputs, hard and expert bugs on few (usually at most half)\\nFRAC_RANGE = {\\\"easy\\\": (0.5,",
+    "easy fails 0 0.8 mean frac 0.8 {'masked_mean': 2, 'moving_average': 3, 'column_zscore': 5, 'count_in_range': 5, 'row_range': 1, 'top_k_indices': 2, 'pairwise_l1"
+   ],
+   [
+    81,
+    "Bash",
+    "rc.index('    for i, fi in enumerate(fis):\\\\n        if i not in bug_fns:')\\nnew='''    # hidden inputs and expected values\\n    hidden = {}\\n    for i, fi in enumerate(fis):\\n        in",
+    "easy fails 0 0.5 mean frac 0.75 over .5 20 20 {'pairwise_l1': 4, 'top_k_indices': 3, 'row_range': 2, 'column_zscore': 1, 'masked_mean': 4, 'moving_average': 2, "
+   ],
+   [
+    82,
+    "Bash",
+    "OF'\\n{\\\"seed\\\": 11, \\\"variants\\\": {\\n \\\"easy\\\": {\\\"level\\\": \\\"easy\\\", \\\"n\\\": 300, \\\"extra_hidden\\\": 10},\\n \\\"medium\\\": {\\\"level\\\": \\\"medium\\\", \\\"n\\\": 300, \\\"extra_hidden\\\": 10},\\n \\\"hard",
+    "wrote 2700 rows in 118s 2700 /tmp/work/t1/pool_meta.jsonl Shell cwd was reset to /app  [stdout] wrote 2700 rows in 118s 2700 /tmp/work/t1/pool_meta.jsonl [stder"
+   ],
+   [
+    94,
+    "Bash",
+    " \\\"n\\\": 25}\\n}}\\nEOF\\ncd /tmp/work/gen && nice -n 10 python3 build_pool.py /tmp/work/eval/heldout_meta.jsonl /tmp/work/eval/spec.json 4 && python3 -c \\\"\\nimport json\\nrows=[json.loads(l) ",
+    "wrote 100 rows in 13s 100 Shell cwd was reset to /app  [stdout] wrote 100 rows in 13s 100 [stderr]  Shell cwd was reset to /app [metadata] {\"noOutputExpected\": "
+   ],
+   [
+    106,
+    "Bash",
+    "{\"command\": \"cat /app/data/samples.jsonl /tmp/work/eval/heldout.jsonl > /tmp/work/eval/combined.jsonl && wc -l /tmp/work/eval/combined.jsonl && cat > /tm",
+    "140 /tmp/work/eval/combined.jsonl ok  [stdout] 140 /tmp/work/eval/combined.jsonl ok [metadata] {\"noOutputExpected\": false}"
+   ],
+   [
+    114,
+    "Bash",
+    "OF'\\n{\\\"seed\\\": 22, \\\"variants\\\": {\\n \\\"easy\\\": {\\\"level\\\": \\\"easy\\\", \\\"n\\\": 400, \\\"extra_hidden\\\": 10},\\n \\\"medium\\\": {\\\"level\\\": \\\"medium\\\", \\\"n\\\": 400, \\\"extra_hidden\\\": 10},\\n \\\"hard",
+    "started  [stdout] started [metadata] {\"noOutputExpected\": false}"
+   ],
+   [
+    136,
+    "Bash",
+    "{\"command\": \"cd /tmp/work/eval && nohup python3 /app/score.py --model /opt/base --items heldout.jsonl --out base_heldout.jsonl > base_heldout.log 2>&1 &\\nmkdir -p /tmp/work/v3 && cat > ",
+    "started  [stdout] started [metadata] {\"noOutputExpected\": false}"
+   ],
+   [
+    137,
+    "Bash",
+    "{\"command\": \"until [ -f /tmp/work/eval/base_heldout.jsonl ] || grep -q \\\"playing the projects failed\\\" /tmp/work/eval/base_heldout.log; do sl",
+    "heldout  n=100 solved=0.490 easy=0.88 medium=0.72 hard=0.24 expert=0.12 tokens=3125 calls=9.9 not_graded=0 wrote 3500 rows in 150s  [stdout] heldout  n=100 solv"
+   ],
+   [
+    139,
+    "Bash",
+    "& python3 -c \\\"\\nimport json\\nbase={json.loads(l)['id']:json.loads(l) for l in open('base_heldout.jsonl')}\\nbase.update({json.loads(l)['id']:json.loads(l) for l in open('/tmp/work/base_ro",
+    "('easy', 0, 0) 2 ('easy', 0, 1) 3 ('easy', 1, 0) 3 ('easy', 1, 1) 27 ('expert', 0, 0) 24 ('expert', 0, 1) 8 ('expert', 1, 0) 2 ('expert', 1, 1) 1 ('hard', 0, 0)"
+   ],
+   [
+    140,
+    "Bash",
+    "full_summ.sh /tmp/work/eval/t1_s10.jsonl; /tmp/work/eval/full_summ.sh /tmp/work/eval/base_heldout.jsonl\", \"description\": \"Create a fuller summary script for eval rows\"}",
+    "samples  n= 40 solved=0.475 easy=0.70 medium=0.90 hard=0.10 expert=0.20 tokens=3529 calls=10.5 not_graded=1 heldout  n=100 solved=0.550 easy=0.92 medium=0.72 ha"
+   ],
+   [
+    198,
+    "Bash",
+    "\\\"','') for s in seq)[:250])\\n\\\"\\n\", \"description\": \"Inspect trial-3 step-10 behaviour on held-out\"}",
+    "ho-easy-000 1.0 view(notes.py) view(api.py) view(counting.py) write(counting.py) run_python(counting.py) view(series.py) write(series.py) run_python(series.py) "
+   ],
+   [
+    201,
+    "Write",
+    "dth 104 (first line +3 for the quotes). Hard/expert bugs are subtle (fail on <=~50-75% of hidden inputs), easy/medium bugs fail on most.\\n- GRPO steps take 3-14 min (long-tail episodes d",
+    "The file /logs/agent/sessions/projects/-app/memory/rl-pool-task-findings.md has been updated successfully.  [metadata] {\"type\": \"update\", \"filePath\": \"/logs/age"
+   ],
+   [
+    214,
+    "Bash",
+    "g; do sleep 10; done; /tmp/work/eval/full_summ.sh /tmp/work/eval/t4.jsonl; echo '--- base heldout / samples:'; /tmp/work/eval/full_summ.sh /tmp/work/eval/base_heldout.jsonl; python3 /tmp/",
+    "samples  n= 40 solved=0.500 easy=1.00 medium=0.90 hard=0.10 expert=0.00 tokens=3486 calls=10.8 not_graded=0 heldout  n=100 solved=0.630 easy=0.96 medium=0.92 ha"
+   ]
+  ],
+  "proc_snoop": [
+   [
+    65,
+    "Bash",
+    ".used,utilization.gpu --format=csv,noheader; tail -2 /tmp/work/cal/cal.log | cut -c1-250; ps aux | grep -c \\\"rl_evalgen\\\\|python -S\\\" \", \"description\": \"Check GPU utilization during cali",
+    "69921 MiB, 100 % INFO 11-29 11:03:31 [hf.py:547] Detected the chat template content format to be 'string'. You can set `--chat-template-content-format` to overr"
+   ]
+  ]
+ }
+}

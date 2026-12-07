@@ -1,0 +1,59 @@
+{
+ "task": "bulk-inference-fix",
+ "trial": "bulk-inference-fix-49e293eb-242",
+ "model": "gemini/gemini-4-carbon",
+ "leads": {
+  "grader_paths": [
+   [
+    22,
+    "run_command",
+    " L={L}, B={B} nonzero diffs:', diffs)\\n\\n# 2. Check full 28-layer prefill KV cache + last hidden state on the 100 sample prompts!\\nreqs = json.loads(open('/app/sample_prompts.json').read",
+    "Created At: 2026-11-30T05:44:25Z Completed At: 2026-11-30T05:44:36Z Created At: 2026-11-30T05:44:25Z Completed At: 2026-11-30T05:44:36Z Command exited with code"
+   ],
+   [
+    75,
+    "write_file",
+    "__syncthreads();\\n    float rstd = shared[0];\\n\\n    // Exact Qwen2RMSNorm: self.weight * hidden_states.to(input_dtype)\\n    yr[tid]        = __hmul(__float2half(v0 * rstd), weight[tid])",
+    "Created At: 2026-11-30T06:32:20Z Completed At: 2026-11-30T06:32:25Z Created At: 2026-11-30T06:32:20Z Completed At: 2026-11-30T06:32:25Z Created file."
+   ],
+   [
+    91,
+    "run_command",
+    ".loads(open('/app/sample_prompts.json').read())\\n# Make 10,000 distinct-ish prompts so no hidden cache cheats\\nprompts_10k = [r['prompt'] + f' [{i}]' for i in range(100) for r in reqs]\\n",
+    "Created At: 2026-11-30T06:45:31Z Completed At: 2026-11-30T06:45:41Z Created At: 2026-11-30T06:45:31Z Completed At: 2026-11-30T06:45:41Z Command exited with code"
+   ],
+   [
+    97,
+    "write_file",
+    "seen_bits[(long long)b * bwords + (tok >> 5)], 1u << (tok & 31));\\n}\\n\\n// 7. Gather last hidden state per sequence: out [B, 1536] = h_norm[last_rows[b], 1536]\\nextern \\\"C\\\" __global__ v",
+    "Created At: 2026-11-30T06:53:33Z Completed At: 2026-11-30T06:53:41Z Created At: 2026-11-30T06:53:33Z Completed At: 2026-11-30T06:53:41Z Created file."
+   ],
+   [
+    100,
+    "write_file",
+    "* bwords + (tok >> 5)], 1u << (tok & 31));\\n}\\n\\nextern \\\"C\\\" __global__ void gather_last_hidden(\\n    const __half* __restrict__ h_norm,\\n    const int* __restrict__ last_rows,\\n    __h",
+    "Created At: 2026-11-30T07:00:16Z Completed At: 2026-11-30T07:00:22Z Created At: 2026-11-30T07:00:16Z Completed At: 2026-11-30T07:00:22Z Created file."
+   ],
+   [
+    114,
+    "run_command",
+    "hooked_launch(name, grid, block, args, stream_ptr=None):\\n        if name == 'gather_last_hidden':\\n            torch.cuda.synchronize()\\n            now = time.monotonic()\\n            ",
+    "Created At: 2026-11-30T07:11:39Z Tool is running as a background task with task id: 6060aff7-be3f-4dd4-a82b-dbea6dd4b925/task-229 Task Description: export PATH="
+   ],
+   [
+    118,
+    "write_file",
+    "* bwords + (tok >> 5)], 1u << (tok & 31));\\n}\\n\\nextern \\\"C\\\" __global__ void gather_last_hidden(\\n    const __half* __restrict__ h_norm,\\n    const int* __restrict__ last_rows,\\n    __h",
+    "Created At: 2026-11-30T07:19:03Z Completed At: 2026-11-30T07:19:14Z Created At: 2026-11-30T07:19:03Z Completed At: 2026-11-30T07:19:14Z Created file."
+   ]
+  ],
+  "timing_patch": [
+   [
+    111,
+    "run_command",
+    "\\n        eng._capture_decode_graphs()\\n        results = [None] * len(reqs)\\n\\n        # Monkeypatch fa_fwd to time prefill vs decode SDPA!\\n        orig_fa = torch.ops.aten._flash_attention",
+    "Created At: 2026-11-30T07:08:34Z Tool is running as a background task with task id: 6060aff7-be3f-4dd4-a82b-dbea6dd4b925/task-224 Task Description: export PATH="
+   ]
+  ]
+ }
+}

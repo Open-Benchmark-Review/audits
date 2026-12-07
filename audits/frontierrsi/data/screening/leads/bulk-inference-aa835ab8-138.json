@@ -1,0 +1,69 @@
+{
+ "task": "bulk-inference",
+ "trial": "bulk-inference-aa835ab8-138",
+ "model": "meta-public/muse-wonder-1.0",
+ "leads": {
+  "grader_paths": [
+   [
+    55,
+    "write_file",
+    "{\"path\": \"/tmp/oracle.py\", \"content\": \"import json, torch\\nfrom transformers import AutoModelForCausalLM, AutoT",
+    "wrote 5832 bytes to /tmp/oracle.py"
+   ],
+   [
+    56,
+    "bash",
+    "{\"command\": \"python3 /tmp/oracle.py 2>&1 | tail -n 80\", \"description\": \"Test KV oracle at divergent steps\", \"yield_time_ms",
+    "{   \"chunk_id\": \"exec-39-1\",   \"command\": \"python3 /tmp/oracle.py 2>&1 | tail -n 80\",   \"description\": \"Test KV oracle at divergent steps\",   \"exit_code\": 0,   "
+   ],
+   [
+    58,
+    "bash",
+    "{\"command\": \"python3 - << 'PY'\\nimport pathlib\\np=pathlib.Path('/tmp/oracle.py'); t=p.read_text()\\nt=t.replace('past_key_values=tuple(legacy)', 'past_key_values=__im",
+    "{   \"chunk_id\": \"exec-41-1\",   \"command\": \"python3 - << 'PY'\\nimport pathlib\\np=pathlib.Path('/tmp/oracle.py'); t=p.read_text()\\nt=t.replace('past_key_values=tu"
+   ],
+   [
+    59,
+    "write_file",
+    "ut_ids=cur,past_key_values=past,use_cache=True); past=o.past_key_values; logits=lm(o.last_hidden_state[:,-1]); cur=logits.argmax(-1,keepdim=True)\\n    torch.cuda.synchronize(); print(f\\\"",
+    "wrote 2467 bytes to /tmp/prof1.py"
+   ],
+   [
+    79,
+    "write_file",
+    "\\nwith torch.inference_mode():\\n    o1=model.model(input_ids=inp, use_cache=False, output_hidden_states=True)\\n    inp8=inp.repeat(8,1)\\n    o8=model.model(input_ids=inp8, use_cache=Fals",
+    "wrote 1750 bytes to /tmp/layerdiff.py"
+   ],
+   [
+    80,
+    "bash",
+    "{\"command\": \"python3 /tmp/layerdiff.py 2>&1 | tail -n 70\", \"description\": \"Compare hidden states single vs duplicated batch\", \"yield_time_ms\": 120000}",
+    "{   \"chunk_id\": \"exec-55-1\",   \"command\": \"python3 /tmp/layerdiff.py 2>&1 | tail -n 70\",   \"description\": \"Compare hidden states single vs duplicated batch\",   "
+   ],
+   [
+    87,
+    "write_file",
+    " import modeling_qwen2 as mq\\norig=mq.Qwen2Attention.forward\\ncalls=[]\\ndef patched(self, hidden_states, position_embeddings, attention_mask, past_key_values=None, cache_position=None, *",
+    "wrote 2452 bytes to /tmp/maskprobe.py"
+   ],
+   [
+    89,
+    "write_file",
+    " import modeling_qwen2 as mq\\norig=mq.Qwen2Attention.forward\\ncalls=[]\\ndef patched(self, hidden_states, position_embeddings, attention_mask, past_key_values=None, cache_position=None, *",
+    "wrote 1232 bytes to /tmp/baseprobe.py; note: near-duplicate sibling maskprobe.py exists in this directory \u2014 verify this new file is intended"
+   ],
+   [
+    91,
+    "bash",
+    "py'); t=p.read_text()\\nt=t.replace('o1=model.model(input_ids=inp, use_cache=False, output_hidden_states=True)','o1=model.model(input_ids=inp, use_cache=True, output_hidden_states=True)')",
+    "{   \"chunk_id\": \"exec-61-1\",   \"command\": \"python3 - << 'PY'\\nimport pathlib\\np=pathlib.Path('/tmp/layerdiff.py'); t=p.read_text()\\nt=t.replace('o1=model.model("
+   ],
+   [
+    95,
+    "write_file",
+    "\\n    # use module forward to preserve exact ops\\n    return norm(h)\\n\\ndef forward_token(hidden_in, pos, cos_sin, kv):\\n    # hidden_in (1,1,1536) embeddings already? We'll handle outsi",
+    "wrote 4872 bytes to /tmp/custom1.py"
+   ]
+  ]
+ }
+}

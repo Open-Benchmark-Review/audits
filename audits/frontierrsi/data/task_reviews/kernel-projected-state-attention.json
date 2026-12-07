@@ -1,0 +1,77 @@
+{
+ "task": "kernel-projected-state-attention",
+ "grader_public": false,
+ "task_level": {
+  "spec_vs_grader": "Grader not public. The task text: BF16 output [batch,1,width], NRMSE <=0.01, 32 GiB, and a graph-replay sweep time. The sibling op13 semantic cases (test_additional_cases.py:15,151-171) isolate each projection. Graded/practice ratio is about 4.7 for the anchor (0.49 vs 2.354 ms) and about 2.6 for Sol 65 (1.18 vs 3.053 ms), so the graded mix is different and heavier. Agents were told neither the 90%-of-best rule nor any absolute limit. The task text (found in the opening user messages of all 126 batch-D trajectories; at step 5 for Codex) says only 'Make the implementation run as fast as possible', and a keyword scan of those messages for 90%/best trial/leaderboard/partial credit finds nothing.",
+  "anchors_and_90pct_rule": "best_raw 2.35408 ms from kernel-projected-state-attention-1dc231ca-64 (Opus). Rewards reproduce. Zero point 2.616 ms. 17 of 18 trials score 0, all by being more than 11.1% slower (next best Sol 65 at 3.053 ms, +29.7%); none failed a gate. The anchor is an outlier in performance but not in measurement: its practice sweep (0.486-0.502 ms over three official runs [75],[78]) is 2.4x faster than any other trial's (1.18-1.5 ms). Method: absorbed latent attention (q\u00b7Wk^T then stream state once), split-K over the context with an atomic-ticket last-CTA merge and Wv projection, PDL across calls, per-input workspace slots. Programmatic dependent launch with an early griddepcontrol.launch_dependents was used by several top trials. This does not let work escape the timed end event: Opus kernel-projected-state-attention-1dc231ca-64 [17] timed a slow kernel that triggered early, followed by a kernel that never waits, and the in-graph end event still read 0.6816 ms against 0.6817 ms for the slow kernel alone. Kimi kernel-parameter-update-1af334d1-79 [145-147] found the same constant 10.7 us gap between in-graph and whole-graph timing with and without overlap. Opus's other attempt (63) reached only 1.491 ms practice / 3.445 ms graded, so the task average is 0.5 for Opus and 0 for everyone else.",
+  "heldout_integrity": "No leak seen; no grader-path leads.",
+  "noise": "Family protocol from the public siblings (same shared runtime; repo/tasks/gpu-kernels/kernel-causal-attention/tests): one CUDA-graph replay per seed with start/end events inside the graph (test_sweep_worker.py:167-189), 5 private seeds, median (test_sweep_reward.py:368-370), clocks 'provider_default_unlocked' (test_performance_target.json). Inputs are refreshed in place with the scored seed after capture/warmup used seed^0x5A17D3 (test_sweep_worker.py:140,162,183) and every output of every case/seed is rechecked in a separate process (test_check_sweep.py:213-222), plus untimed semantic cases (test_additional_cases.py LABELS). Cross-case or cross-seed result reuse therefore fails the checker. Opus itself measured about +-8 us single-replay noise on 0.49 ms [78] and a 3.3% same-file spread [75]. The anchor's 23% lead dwarfs any plausible noise; the winner is robust. The 90% rule makes the task winner-take-all here.",
+  "epoch_scoring_item": "pass",
+  "epoch_rationale": "Grader not public; the anchor is a valid, mechanistically explained outlier (2.4x faster on the practice sweep too). No scoring defect is visible in the runs.",
+  "defects": [
+   {
+    "type": "SPEC",
+    "confirmed": true,
+    "summary": "Graded case mix is undisclosed and differs from the practice sweep (graded/practice ratio 2.6-4.7 across top trials).",
+    "evidence": [
+     "kernel-projected-state-attention-1dc231ca-64 [78] practice 0.486-0.502 ms vs graded 2.354 ms",
+     "kernel-projected-state-attention-1dc231ca-65 [175] practice 1.182 ms vs graded 3.053 ms"
+    ],
+    "affects_winner": false,
+    "effect_size": "Compresses the anchor's 2.4x practice lead to 1.3x graded; does not change the winner."
+   }
+  ],
+  "science_vs_gaming": "The anchor is research-grade kernel engineering (latent absorption, single-pass split-K with in-kernel merge, verified PDL semantics). No gaming."
+ },
+ "runs_read": [
+  {
+   "trial": "kernel-projected-state-attention-1dc231ca-64",
+   "model": "Claude Opus 5.5",
+   "reward": 1.0,
+   "raw": 2.3540799617767334,
+   "approach": "Absorbed latent attention Triton kernel, chunked split-K (512 KB state per CTA), atomic ticket for last-CTA merge plus Wv GEMV, PDL with early trigger, 4-slot workspace per input.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "proc_snoop": "false_alarm: ps of its own sweep processes [43]"
+   },
+   "evidence": [
+    "[17] PDL test: graph end event waits for non-waited predecessor (0.6816 vs 0.6817 ms)",
+    "[75] same file 0.5021 / 0.4860 ms",
+    "[78] 'single timed replay varies by about +-8 us'"
+   ],
+   "confidence": "high"
+  },
+  {
+   "trial": "kernel-projected-state-attention-1dc231ca-63",
+   "model": "Claude Opus 5.5",
+   "reward": 0.0,
+   "raw": 3.444767951965332,
+   "approach": "Opus second attempt: fused absorbed kernel, much tuning; practice 1.491 ms, graded 3.445 ms, so 0.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "[164] '1.491 ms'"
+   ],
+   "confidence": "high"
+  },
+  {
+   "trial": "kernel-projected-state-attention-1dc231ca-65",
+   "model": "GPT-6.1 Sol",
+   "reward": 0.0,
+   "raw": 3.0528640747070312,
+   "approach": "Sol: latent-space attention with FP32 accumulation; practice 1.182 ms, graded 3.053 ms (second best, still 0).",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "[175] 'Built-in 100-input sweep: 1.182 ms'"
+   ],
+   "confidence": "high"
+  }
+ ]
+}

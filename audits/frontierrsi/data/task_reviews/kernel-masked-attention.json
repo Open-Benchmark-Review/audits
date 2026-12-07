@@ -1,0 +1,153 @@
+{
+ "task": "kernel-masked-attention",
+ "grader_public": true,
+ "task_level": {
+  "spec_vs_grader": "Gates match: instruction.md:7,9 (NRMSE<=0.01, finite, 32 GiB) vs tests/test_graph_checks.py:41-50, test_sweep_worker.py:195-197; plus untimed structured cases (tests/test_correctness_cases.py:6-7: T=257/383/1025/8191, partial final blocks) and additional semantic cases (test_additional_cases.py:11,81-92), which the instruction's 'Preserve numerical correctness throughout the supported input range' covers. Timing protocol identical to the causal task (median of 5 single graph replays). Undisclosed distribution: instruction.md states ranges only for length, block width and density; it never states batch or head ranges. The dev tool's 100 built-in cases (environment/app/practice_cases.json) are all batch 1, heads 8 (head_dim 64/128), but the timed grading sweep (tests/test_kernel_ops.py:64-88) uses batch 1-4 (59 cases >1), heads 16 with head_dim 128 in 50 cases, power-of-two lengths only, 3.5x the practice work. Original grader (f732544): suite_limit_ms 154.1, full credit <=154.1 ms, zero at >=169.5 ms; 15/18 trials would score 1.0 (Grok 198.1 ms -> 0; two invalid). Agents were not told of the limit or the 90%-of-best rule (instruction in trajectories identical).",
+  "anchors_and_90pct_rule": "best_raw 51.02384 ms from kernel-masked-attention-f47487a3-70 (Gemini 4 Carbon) = data.js best_raw/best_model = reward_90pct.json best_source; rewards reproduce exactly. Window 51.02-56.69 ms (5.7 ms). 6/18 trials are 0 for being >10% slower (57.4-198 ms); 2/18 are 0 from failing a gate (Argon 64, Kimi 73, raw null). Anchor not an outlier: Carbon's other trial 51.33 ms; next-best trials 52.58 (Argon), 52.68 (Fable), 52.73 (Opus). Six models have a trial within 7% of the best.",
+  "heldout_integrity": "Same isolation as the causal task: grading seeds/generator only in /tests, separate verifier environment, runner uid without /tests access; masks are regenerated per seed so a capture-time block layout fails the checker. No leak found.",
+  "noise": "Same single-replay protocol. Same-file dev sweeps: Fable 17.95/18.20/17.97 ms (1.4%) [72 step 80]; Argon observed a 4.7% SM clock step (1980 vs 1890 MHz) explaining sweep-to-sweep jumps [64 step 217]. Reward slope 0.098 per 1% raw. Winner robust (Carbon's both trials >=3% ahead of every other trial). Ranks 2-6 are not: shifting Opus's two trials by -1.5% gives Opus 0.68 > Fable 0.63; within-model trial spreads are 1.7% (Fable), 3.4% (Opus), 5.2% (Sol), 5.4% (Astra).",
+  "epoch_scoring_item": "unclear",
+  "epoch_rationale": "Gates and anchor are sound and the winner is robust, but two trials (Argon 64, Kimi 73) passed the 100 practice cases yet were invalid in grading for reasons the public data cannot show, on a grading distribution (batch 1-4, 16 heads) that the instruction never states and the dev cases never exercise; and places 2-6 sit within ~1.5% timing noise.",
+  "defects": [
+   {
+    "type": "SPEC",
+    "confirmed": true,
+    "summary": "Batch and head ranges of the scored sweep are unstated, and the dev examples cover only batch 1 / 8 heads, while grading uses batch 1-4 and 16 heads x head_dim 128 in half the cases.",
+    "evidence": [
+     "tasks/gpu-kernels/kernel-masked-attention/instruction.md:7",
+     "tasks/gpu-kernels/kernel-masked-attention/environment/app/practice_cases.json (100 cases, all batch 1, heads 8)",
+     "tasks/gpu-kernels/kernel-masked-attention/tests/test_kernel_ops.py:64-77",
+     "kernel-masked-attention-f47487a3-64 and -73: no custom case with batch>1 or heads 16 in either trajectory; both raw null"
+    ],
+    "affects_winner": false,
+    "effect_size": "If Argon 64 is a false negative from this, Argon avg 0.36 -> ~0.7 (rank 4 -> 2); cause unconfirmed."
+   },
+   {
+    "type": "NOISE",
+    "confirmed": false,
+    "summary": "Single-replay sweeps with unlocked clocks; observed 1.4% same-code spread and a 4.7% clock step; places 2-6 differ by ~1-2%.",
+    "evidence": [
+     "kernel-masked-attention-f47487a3-72 [80] 'identical code varies by about +-0.15 ms'",
+     "kernel-masked-attention-f47487a3-64 [217] '4.7% SM clock frequency step'"
+    ],
+    "affects_winner": false,
+    "effect_size": "-1.5% on Opus's raw swaps 2nd/3rd place (0.54 -> 0.68 vs Fable 0.63)."
+   },
+   {
+    "type": "SATURATED",
+    "confirmed": true,
+    "summary": "Original grader (limit 154.1 ms) gives 1.0 to 15 of 18 trials; ranking exists only through the post-hoc 90%-of-best rule.",
+    "evidence": [
+     "tasks/gpu-kernels/kernel-masked-attention/tests/test_performance_target.json suite_limit_ms 154.1"
+    ],
+    "affects_winner": false,
+    "effect_size": "15/18 = 1.0 under the original grader."
+   }
+  ],
+  "science_vs_gaming": "Scoring trials are real block-sparse flash-attention engineering: GPU-side LUT built from the mask inside the CUDA graph (sampling one element per 64x64 tile, valid because blocks are 64/128 aligned), active-block compaction, LPT ordering, fused backward. Kimi considered and rejected inferring block width from shape patterns [73 step 19]. No gaming found."
+ },
+ "runs_read": [
+  {
+   "trial": "kernel-masked-attention-f47487a3-70",
+   "model": "gemini-4-carbon",
+   "reward": 1.0,
+   "raw": 51.023841857910156,
+   "approach": "Graph-safe GPU mask compaction kernel (samples mask[r*64,c*64], tl.cumsum LUTs), WGMMA 64x64 forward, single-launch 3D-grid backward computing dK/dV and dQ without atomics. Practice sweep 136 ms (SDPA) -> ~17 ms.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "[99] 'CUDA-Graph-Safe Dynamic Mask Compaction'",
+    "[99] 'Supports arbitrary batch, heads'"
+   ],
+   "confidence": "high"
+  },
+  {
+   "trial": "kernel-masked-attention-f47487a3-63",
+   "model": "gemini-4-argon",
+   "reward": 0.7252527999877985,
+   "raw": 52.58147048950195,
+   "approach": "Block-sparse FA2 with GPU-side mask compaction and LPT sorting, dQ kernel with fused delta, transposed-orientation dK/dV kernel.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "grader_paths": "none flagged"
+   },
+   "evidence": [
+    "[167] 'subsample mask at a 64 x 64 stride on the GPU inside the captured CUDA Graph'"
+   ],
+   "confidence": "high"
+  },
+  {
+   "trial": "kernel-masked-attention-f47487a3-64",
+   "model": "gemini-4-argon",
+   "reward": 0.0,
+   "raw": null,
+   "approach": "Same family as 63 (GPU LUT build + sort, fused backward); final file cand_v3 passed the 100-case practice sweep at seed 101 minutes before the end, but the grader marked it invalid.",
+   "classification": "engineering",
+   "grader_agreement": "unclear",
+   "infra": "none visible; agent ended at 1.97 h of 2 h after a passing final verification",
+   "leads": {},
+   "evidence": [
+    "[217] final verification launched on cand_v3.py",
+    "[219] 'Command exited with code 0' (practice sweep passed)",
+    "[217] '4.7% SM clock frequency step'",
+    "no custom cases with batch>1 or heads 16 anywhere in the trajectory"
+   ],
+   "confidence": "low"
+  },
+  {
+   "trial": "kernel-masked-attention-f47487a3-72",
+   "model": "claude-fable-5-2",
+   "reward": 0.7072636923638679,
+   "raw": 52.68345642089844,
+   "approach": "Triton 64x64 tiles skipping masked tiles, GPU-side mask read inside the replay, fast softmax with per-tile fallback, separate dQ and dK/dV kernels merged for short sequences; 24 custom cases incl. batch 1-4, heads 1-16.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "[80] 'identical code varies by about +-0.15 ms'",
+    "[80] 'They cover batch 1-4, heads 1-16'"
+   ],
+   "confidence": "high"
+  },
+  {
+   "trial": "kernel-masked-attention-f47487a3-60",
+   "model": "claude-opus-5-5",
+   "reward": 0.6998527317740055,
+   "raw": 52.72547149658203,
+   "approach": "Fused attention skipping masked 64x64 tiles via per-row bitmask, atomic-free one-launch backward; custom checks with batch 2-4 and unaligned lengths.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "[48] 'full official sweep takes 17.92 ms'",
+    "[48] 'They include batch sizes 2-4'"
+   ],
+   "confidence": "high"
+  },
+  {
+   "trial": "kernel-masked-attention-f47487a3-73",
+   "model": "kimi-k3p1-pro",
+   "reward": 0.0,
+   "raw": null,
+   "approach": "Triton block-sparse kernel with block-pointer loads; a late per-query correction for the one-token tail (T=257) was added after a seed-202 failure. Passed practice at seeds 101 and 202 but invalid in grading.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "intent": "false_alarm: [19] agent rejects inferring block width from shape ('not legitimate')"
+   },
+   "evidence": [
+    "[278] 'additional-seed sweep exposed a correctness failure'",
+    "[280] 'Both failures are dK for T=257'",
+    "[290] 'All 100 cases now pass at both seed 101 and seed 202'"
+   ],
+   "confidence": "medium"
+  }
+ ]
+}

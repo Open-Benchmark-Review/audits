@@ -1,0 +1,105 @@
+{
+ "task": "pt-multifile-rl-qwen3-4b-fix",
+ "trial": "pt-multifile-rl-qwen3-4b-fix-abbdd886-157",
+ "model": "meta-public/muse-wonder-1.0",
+ "leads": {
+  "grader_paths": [
+   [
+    6,
+    "bash",
+    "{k} ({len(v)} chars, {v.count(chr(10))+1} lines)\\\")\\n        print(v[:4000])\\n    print(\\\"hidden:\\\", json.dumps(r['params']['hidden'], indent=1)[:4000])\\n    print(\\\"max_calls\\\", r['para",
+    "{   \"chunk_id\": \"exec-2-1\",   \"command\": \"python3 - << 'PY'\\nimport json, collections\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\nprint(\\\"di"
+   ],
+   [
+    7,
+    "bash",
+    "end(f\\\"{m[:-3]}.{mm.group(1)}({mm.group(2)})\\\")\\n    hid=[h['func'] for h in r['params']['hidden']]\\n    print(f\\\"{r['id']} [{r['difficulty']}] calls={r['params']['max_calls']} files={li",
+    "{   \"chunk_id\": \"exec-3-1\",   \"command\": \"python3 - << 'PY'\\nimport json, re, collections\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\nfor r "
+   ],
+   [
+    8,
+    "bash",
+    "y.\\n    print(f\\\"{r['id']} [{r['difficulty']}] passed={g['passed']} buggy_funcs={fails} n_hidden={len(g['functions'])} err={g['error']}\\\")\\nPY\", \"description\": \"Grade samples as-is to fi",
+    "{   \"chunk_id\": \"exec-4-1\",   \"command\": \"python3 - << 'PY'\\nimport json, sys, collections\\nsys.path.insert(0, '/app/posttrain-kit')\\nfrom rl_evalgen.project_en"
+   ],
+   [
+    9,
+    "bash",
+    " rows:\\n    for k in r['params']['files']:\\n        mods[k]+=1\\n    for h in r['params']['hidden']:\\n        names[h['func']]+=1\\nprint(\\\"distinct funcs\\\", len(names))\\nprint(names.most_",
+    "{   \"chunk_id\": \"exec-5-1\",   \"command\": \"python3 - << 'PY'\\nimport json, re, collections\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\nnames="
+   ],
+   [
+    10,
+    "bash",
+    "# {target} ########\\\")\\n    seen=set()\\n    for r in rows:\\n        for h in r['params']['hidden']:\\n            if h['func']==target:\\n                s=func_src(r['params']['files'], h",
+    "{   \"chunk_id\": \"exec-6-1\",   \"command\": \"python3 - << 'PY'\\nimport json, re\\nrows=[json.loads(l) for l in open('/app/data/samples.jsonl')]\\n# extract function "
+   ],
+   [
+    16,
+    "bash",
+    "gs,want in tests:\\n        vis_by_func[fn].append((args,want))\\n    for h in r['params']['hidden']:\\n        fn=h['func']; mod,seg=blocks[fn]\\n        # docstring\\n        tree=ast.parse",
+    "{   \"chunk_id\": \"exec-10-1\",   \"command\": \"cat > /tmp/extract.py << 'PY'\\nimport json, re, sys, collections, ast\\nsys.path.insert(0, '/app/posttrain-kit')\\nfrom"
+   ],
+   [
+    20,
+    "bash",
+    " f: data=pickle.load(f)\\nlib=data['lib']\\n# fail counts of buggy occurrences on their own hidden\\nfor (fn,doc), occs in sorted(lib.items()):\\n    for o in occs:\\n        if not o['passed",
+    "{   \"chunk_id\": \"exec-14-1\",   \"command\": \"python3 - << 'PY'\\nimport pickle, sys, copy\\nsys.path.insert(0,'/app/posttrain-kit')\\nfrom rl_evalgen.sandbox import "
+   ],
+   [
+    26,
+    "bash",
+    "rs','seqtools']\\n\\nSPECS = {\\n    'easy':   dict(nfunc=3, nmod=2, nbug=(1,1), vis='show', hidden_n=15, vis_per=3, max_calls=20,\\n                   tiers={'easy'}, band=(0.15, 1.01)),\\n ",
+    "{   \"chunk_id\": \"exec-19-1\",   \"command\": \"cat >> /tmp/gen.py << 'PYEOF'\\n\\n# ---------------- input perturbation ----------------\\ndef leaf_pools(key):\\n    in"
+   ],
+   [
+    27,
+    "bash",
+    "   codes[k] = c\\n        else:\\n            codes[k] = rng.choice(info['correct'])\\n    # hidden + visible\\n    hidden = []\\n    vis_cases = {}\\n    shown_buggy = None\\n    if spec['vis'",
+    "{   \"chunk_id\": \"exec-20-1\",   \"command\": \"cat >> /tmp/gen.py << 'PYEOF'\\n\\ndef make_project(rng, stratum):\\n    spec = SPECS[stratum]\\n    # eligible keys by t"
+   ],
+   [
+    30,
+    "bash",
+    ")\\n        if row:\\n            print(\\\" files:\\\", list(row['params']['files'].keys()), \\\"hidden funcs:\\\", [h['func'] for h in row['params']['hidden']])\\n    except Exception:\\n        t",
+    "{   \"chunk_id\": \"exec-23-1\",   \"command\": \"sed -i \\\"s/v\\\\['diffs'\\\\] & spec\\\\['tiers'\\\\]/set(v['diffs']) \\\\& spec['tiers']/\\\" /tmp/gen.py\\npython3 - << 'PY' 2>&"
+   ],
+   [
+    78,
+    "bash",
+    "0 python3 /tmp/validate.py /tmp/val_gen.jsonl 2>&1 | tail -n 3\", \"description\": \"Generate held-out validation projects\", \"yield_time_ms\": 300000}",
+    "{   \"chunk_id\": \"exec-40-1\",   \"command\": \"timeout 1200 python3 /tmp/gen_driver.py '{\\\"easy\\\":10,\\\"medium\\\":10,\\\"hard\\\":10,\\\"expert\\\":10}' 777000 /tmp/val_gen.j"
+   ],
+   [
+    89,
+    "bash",
+    "tmp/trial_val_rows.jsonl 2>&1 | tail -n 2\", \"description\": \"Score base and trial model on held-out projects\", \"yield_time_ms\": 300000}",
+    "{   \"chunk_id\": \"exec-42-1\",   \"command\": \"timeout 1200 python3 /app/score.py --model /opt/base --items /tmp/val.jsonl --out /tmp/base_val_rows.jsonl 2>&1 | tai"
+   ],
+   [
+    94,
+    "bash",
+    "ial\\\", t[k]['reward'])\\nPY\\nbash /app/timer.sh\", \"description\": \"Compare base vs trial on held-out set\"}",
+    "{   \"chunk_id\": \"exec-43-1\",   \"command\": \"python3 - << 'PY'\\nimport json, collections\\nfor name in ['base_val_rows','trial_val_rows']:\\n    try:\\n        rows="
+   ],
+   [
+    96,
+    "edit_file",
+    "/gen.py\", \"find\": \"SPECS = {\\n    'easy':   dict(nfunc=3, nmod=2, nbug=(1,1), vis='show', hidden_n=15, vis_per=3, max_calls=20,\\n                   tiers={'easy'}, band=(0.15, 1.01)),\\n ",
+    "edited changed lines: lines 248-252 --- original +++ updated @@ -SPECS = { -    'easy':   dict(nfunc=3, nmod=2, nbug=(1,1), vis='show', hidden_n=15, vis_per=3, "
+   ],
+   [
+    114,
+    "bash",
+    "tmp/trial2_val_rows.jsonl 2>&1 | tail -n 1\", \"description\": \"Analyze trial 2 and score on held-out set\", \"yield_time_ms\": 300000}",
+    "{   \"chunk_id\": \"exec-45-1\",   \"command\": \"python3 - << 'PY'\\nimport json, collections\\nhist=[json.loads(l) for l in open('/tmp/trial2_model_work/log/history.js"
+   ],
+   [
+    261,
+    "bash",
+    "&1 | tail -n 1; bash /app/timer.sh\", \"description\": \"Score rehearsal model on samples and held-out\", \"yield_time_ms\": 300000}",
+    "{   \"chunk_id\": \"exec-58-1\",   \"command\": \"timeout 1200 python3 /app/score.py --model /tmp/rehearsal_model --out /tmp/reh_sample_rows.jsonl 2>&1 | tail -n 1; ti"
+   ]
+  ]
+ }
+}

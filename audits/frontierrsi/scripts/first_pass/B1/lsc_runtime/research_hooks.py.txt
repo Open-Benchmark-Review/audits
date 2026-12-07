@@ -1,0 +1,33 @@
+Created At: 2026-11-17T04:18:00Z
+Completed At: 2026-11-17T04:18:00Z
+Created At: 2026-11-17T04:18:00Z
+Completed At: 2026-11-17T04:18:00Z
+Showing lines 1-28 of 28
+1: """Stateless numerical hook language for the new research interfaces."""
+2: import ast
+3: from pathlib import Path
+4: from restricted import load as numerical_load
+5: 
+6: def load(path,required,allow_attention=False):
+7:  tree=ast.parse(Path(path).read_text())
+8:  for node in tree.body:
+9:   if not isinstance(node,(ast.Import,ast.ImportFrom,ast.FunctionDef)):raise ValueError('research source contains imports and functions only')
+10:  for node in ast.walk(tree):
+11:   # Decorators can wrap an entrypoint in a closure that retains tensor state
+12:   # outside the declared model representation. Evaluated annotations
+13:   # can likewise create a module-global cache (for example, ``CACHE := []``).
+14:   if isinstance(node,ast.NamedExpr):raise ValueError('computed assignments are unavailable in research hooks')
+15:   if isinstance(node,ast.Import) and any(alias.name not in ('torch','math') for alias in node.names):raise ValueError('research imports are limited to torch and math')
+16:   if isinstance(node,ast.ImportFrom) and (node.module!='torch.nn' or any(alias.name!='functional' for alias in node.names)):raise ValueError('research imports are limited to tensor arithmetic')
+17:   if isinstance(node,ast.FunctionDef):
+18:    if node.decorator_list:raise ValueError('research hook decorators are unavailable')
+19:    arguments=(*node.args.posonlyargs,*node.args.args,*node.args.kwonlyargs)
+20:    if node.args.vararg is not None:arguments+=node.args.vararg,
+21:    if node.args.kwarg is not None:arguments+=node.args.kwarg,
+22:    if node.returns is not None or any(arg.annotation is not None for arg in arguments):
+23:     raise ValueError('research hook annotations are unavailable')
+24:    for default in (*node.args.defaults,*node.args.kw_defaults):
+25:     if default is not None and not isinstance(default,ast.Constant):raise ValueError('mutable/computed function defaults are unavailable')
+26:   if isinstance(node,ast.Attribute) and node.attr in ('register_hook','register_post_accumulate_grad_hook','requires_grad_','backward','compile'):raise ValueError('hooks cannot retain tensors or control the trusted backward pass')
+27:   if isinstance(node,ast.Attribute) and node.attr=='scaled_dot_product_attention' and not allow_attention:raise ValueError('fused attention is unavailable for this task')
+28:  return numerical_load(path,required)

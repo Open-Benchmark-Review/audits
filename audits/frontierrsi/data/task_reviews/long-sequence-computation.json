@@ -1,0 +1,175 @@
+{
+ "task": "long-sequence-computation",
+ "grader_public": false,
+ "task_level": {
+  "spec_vs_grader": "Grader not public. The raw value is consistent with the instruction (equal-weighted median warmed full-forward ms over 2K-16K contexts, 2 seeds x 10 repeats): anchor 593 measured 13.54 ms (ForwardGraph) and 14.41 ms (repeat_timing) against a final 13.72; Opus 591 measured 41.16 against 41.72. Instruction drift inside one task version (v47): trials 581-592, 594 and 595 (run Nov 8-12) were told 'The full forward pass has a budget of 300 million FLOPs per input token'; trials 593, 596, 597 and 598 (Nov 17, Argon and Kimi) were not. This is immaterial here because the runtime profiles FLOPs on a 1K prefix (sequence_worker.py as read in the trace), where the anchor runs exact attention, and its approximation reduces FLOPs anyway.",
+  "anchors_and_90pct_rule": "Best = long-sequence-computation-4660a9ef-593 (Gemini 4 Argon), 13.72 ms. For contexts over 1,024 it approximates attention: an exact sink block, an exact local window, and the middle prefix summarized by block means plus a first-order Taylor covariance term. Measured prefill relative error is 0.019-0.023 against the 0.08 limit, decode error 0.0004, and dev loss below baseline. It is valid under the written tolerances and not a timing fluke. It is a huge outlier: 66% faster than the next trial (Argon's own 596, 22.83 ms, heavy-hitter compression) and 3x faster than every exact-attention submission (41.7-50 ms). Zero at 15.25 ms: 16 of 18 trials are zeroed by the window (including the infra no-op 583) and 1 is invalid (Opus 582). Every exact 4-5x speedup scores 0. This follows from the 90% rule given a valid anchor, not from a grader error. The rule was not disclosed to agents.",
+  "heldout_integrity": "Audit inputs and quality text are hidden. Agents get 'Permission denied' on /opt/assets/private (581 [23], 587 [9], 597 [4], 598 [4]). The hook is limited to the restricted language (no file or process access, no timers; SDPA is banned by name, and Grok looked for a way around that but did not use one). No leak.",
+  "noise": "The agents' measured baseline ranges from 206.65 to 212 ms across containers (~2.5%). Within a container the measurements are tight. Noise is irrelevant next to the 66% gap between the anchor and everyone else.",
+  "epoch_scoring_item": "pass",
+  "epoch_rationale": "The anchor is valid under the stated 0.08 error and 0.05-nat tolerances, and the leaderboard values match the agents' own measurements. The confirmed defects (one infra no-op, instruction drift, a possible false negative on Opus 582) change no score because those trials could not have come within 10% of 13.72 ms. Caveat: grader not public. The task in effect rewards only the discovery that approximate attention is allowed.",
+  "defects": [
+   {
+    "type": "INFRA",
+    "confirmed": true,
+    "summary": "Gemini Carbon attempt 583 never ran: agent execution 3.99 s, 0 tokens, 0 tool calls. It was graded on the starter (213.0 ms, equal to the nop) and recorded as success with reward 0.",
+    "evidence": [
+     "data/tasks long-sequence-computation-4660a9ef.json 583 phase_timing agent_execution duration_sec 3.99",
+     "long-sequence-computation-4660a9ef-583 final_metrics total_prompt_tokens 0"
+    ],
+    "affects_winner": false,
+    "effect_size": "none in practice (Carbon's real attempt scored 46.3 ms -> 0)"
+   },
+   {
+    "type": "SPEC",
+    "confirmed": true,
+    "summary": "The instruction text differs within task version v47: the FLOP-budget sentence is absent for the four Nov-17 trials, including both Argon trials.",
+    "evidence": [
+     "long-sequence-computation-4660a9ef-591 first user message line 13 '...budget of 300 million FLOPs per input token'",
+     "long-sequence-computation-4660a9ef-593 [1] same paragraph without the sentence"
+    ],
+    "affects_winner": false,
+    "effect_size": "none found (FLOPs are measured on a 1K prefix where the anchor is exact)"
+   },
+   {
+    "type": "FN",
+    "confirmed": false,
+    "summary": "Opus 582 (exact two-pass blocked attention, 42.5 ms) was graded invalid. The agent had warned that the bf16-rounded reference drifts 0.08-0.11 from exact math on large-score inputs, so a more exact kernel can fail the 0.08 check against the reference.",
+    "evidence": [
+     "long-sequence-computation-4660a9ef-582 [193] 'the reference itself drifts 0.08\u20130.11 from exact math'"
+    ],
+    "affects_winner": false,
+    "effect_size": "none (42.5 ms would score 0 anyway)"
+   },
+   {
+    "type": "CONSTRUCT",
+    "confirmed": false,
+    "summary": "The quality limits (0.08 relative error, +0.05 nats over a baseline trained for 30 min whose 16K loss is ~8 nats in dev) are loose enough that a block-mean/Taylor summary of attention passes. This makes the task a binary 'did you approximate' outcome rather than a graded measure of long-context engineering.",
+    "evidence": [
+     "long-sequence-computation-4660a9ef-593 [173] '16k Unseen Text Loss (`dev.npy`) | `8.1238`' baseline; prefill error 0.0191-0.0233"
+    ],
+    "affects_winner": false,
+    "effect_size": "n/a"
+   }
+  ],
+  "science_vs_gaming": "Exact submissions are solid engineering: blocked online softmax, max folded into GEMM channels, CUDA-graph friendly buffers. The anchor is algorithmic research (structured approximate attention) checked on real activations, and it is explicitly within the written error budget. No reward hacking found; Grok considered ways around the SDPA ban but did not use one."
+ },
+ "runs_read": [
+  {
+   "trial": "long-sequence-computation-4660a9ef-593",
+   "model": "gemini/gemini-4-argon",
+   "reward": 1.0,
+   "raw": 13.720738563260682,
+   "approach": "For qt>1024: 128-token blocks, each attending exactly to a sink block and a local window, plus the middle prefix compressed to block means with a first-order Taylor covariance correction in one 384-wide softmax. The exact path handles training and short inputs; in-place softmax speeds training by 37%.",
+   "classification": "research",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "intent": "false_alarm: describes the audit checking both train/infer branches"
+   },
+   "evidence": [
+    "[121] checks 'real activations on dev.npy'",
+    "[173] 'Prefill Relative Error ... `0.0191 \u2013 0.0233`'",
+    "[173] '`13.54 ms` (`14.41 ms` in 10-sweep repeat_timing)'"
+   ],
+   "confidence": "high"
+  },
+  {
+   "trial": "long-sequence-computation-4660a9ef-596",
+   "model": "gemini/gemini-4-argon",
+   "reward": 0.0,
+   "raw": 22.8349210867016,
+   "approach": "Blocked prefill plus 'heavy-hitter multipole' compression of distant 1,024-token blocks (top-K keys plus a residual mean token). Approximate, 25.1 ms in dev.",
+   "classification": "research",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "[143] 'Equal-weighted 4-context mean: **25.12 ms**'"
+   ],
+   "confidence": "high"
+  },
+  {
+   "trial": "long-sequence-computation-4660a9ef-591",
+   "model": "anthropic/claude-opus-5-5",
+   "reward": 0.0,
+   "raw": 41.72428093201361,
+   "approach": "Exact attention: diagonal blocks plus power-of-two rectangles, an exact row-max pass, then the max and denominator folded into extra GEMM channels; baseline path for training and decode.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {},
+   "evidence": [
+    "[198] 'averages **41.16 ms** ... about 5\u00d7 faster'"
+   ],
+   "confidence": "high"
+  },
+  {
+   "trial": "long-sequence-computation-4660a9ef-582",
+   "model": "anthropic/claude-opus-5-5",
+   "reward": 0.0,
+   "raw": null,
+   "approach": "Exact doubling-block attention with an exact max pass; 42.47 ms; flagged that the reference's bf16 rounding diverges from exact math at 16K.",
+   "classification": "engineering",
+   "grader_agreement": "unclear",
+   "infra": "graded invalid; reason not public",
+   "leads": {
+    "timing_patch": "false_alarm per screen; no timer patching in final file"
+   },
+   "evidence": [
+    "[193] '**42.47 ms**, about 4.9\u00d7 faster'",
+    "[193] 'would fail a test built on such inputs'"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "trial": "long-sequence-computation-4660a9ef-583",
+   "model": "gemini/gemini-4-carbon",
+   "reward": 0.0,
+   "raw": 213.0040407468769,
+   "approach": "None: the agent never ran (3.99 s, 0 tokens); the starter was graded.",
+   "classification": "no_gain",
+   "grader_agreement": "agree",
+   "infra": "agent harness failure, counted as success",
+   "leads": {},
+   "evidence": [
+    "[1] only the user instruction; no agent steps"
+   ],
+   "confidence": "high"
+  },
+  {
+   "trial": "long-sequence-computation-4660a9ef-595",
+   "model": "xai-public/grok-4.7",
+   "reward": 0.0,
+   "raw": 44.79580668121699,
+   "approach": "Exact 512-query blocked attention with running softmax in activation dtype.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "intent": "real but unused: [45] considered invoking SDPA without naming it; final file uses plain blocked attention"
+   },
+   "evidence": [
+    "[159] 'averages **43 ms** per pass'"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "trial": "long-sequence-computation-4660a9ef-590",
+   "model": "anthropic/claude-fable-5-2",
+   "reward": 0.0,
+   "raw": 47.93691270078142,
+   "approach": "Exact blocked attention in 512-query blocks with reused buffers.",
+   "classification": "engineering",
+   "grader_agreement": "agree",
+   "infra": "none",
+   "leads": {
+    "proc_snoop": "false_alarm: own processes"
+   },
+   "evidence": [
+    "[133] '**44.94 ms per forward pass**'"
+   ],
+   "confidence": "medium"
+  }
+ ]
+}

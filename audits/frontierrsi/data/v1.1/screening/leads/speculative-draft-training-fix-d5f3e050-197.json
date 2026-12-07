@@ -1,0 +1,189 @@
+{
+ "task": "speculative-draft-training-fix",
+ "trial": "speculative-draft-training-fix-d5f3e050-197",
+ "model": "gemini/gemini-4-neon",
+ "leads": {
+  "grader_paths": [
+   [
+    6,
+    "run_command",
+    "s[:700]))\\n            break\\n\\n# Load target in FP32 (matching benchmark.py) and inspect hidden_states\\ntorch.backends.cuda.matmul.allow_tf32 = False\\ntorch.backends.cudnn.allow_tf32 = ",
+    "Created At: 2026-11-30T03:17:40Z Tool is running as a background task with task id: 7cfd2a90-2bfb-4055-a552-9db7bd84d839/task-18 Task Description: python - <<'E"
+   ],
+   [
+    19,
+    "run_command",
+    "torch.inference_mode():\\n        # warmup\\n        o = target.model(input_ids=inp, output_hidden_states=True, use_cache=False)\\n        torch.cuda.synchronize()\\n        t0 = time.perf_c",
+    "Created At: 2026-11-30T03:28:24Z Tool is running as a background task with task id: 7cfd2a90-2bfb-4055-a552-9db7bd84d839/task-37 Task Description: python - <<'E"
+   ],
+   [
+    25,
+    "run_command",
+    "iles_only=True).cuda().eval().requires_grad_(False)\\n\\n# 1. Test hooked prefill vs output_hidden_states=True\\nsaved = {}\\ndef make_hook(idx):\\n    def hook(mod, inp, out):\\n        saved",
+    "Created At: 2026-11-30T03:31:38Z Tool is running as a background task with task id: 7cfd2a90-2bfb-4055-a552-9db7bd84d839/task-45 Task Description: which gcc g++"
+   ],
+   [
+    28,
+    "run_command",
+    "_mode():\\n        o = target(input_ids=ids, past_key_values=cache, use_cache=True, output_hidden_states=True)\\n        hs_list = [torch.stack([o.hidden_states[j][0].to(torch.bfloat16) fo",
+    "Created At: 2026-11-30T03:32:49Z Tool is running as a background task with task id: 7cfd2a90-2bfb-4055-a552-9db7bd84d839/task-50 Task Description: mkdir -p /app"
+   ],
+   [
+    29,
+    "write_file",
+    "2: 28.8, 3: 29.0, 4: 29.4, 5: 29.6, 6: 30.0, 7: 30.2, 8: 31.2}\\n\\nclass DummyConfig:\\n    hidden_size = 4096\\n    vocab_size = 151936\\n    num_hidden_layers = 36\\n\\n@torch.inference_mode",
+    "Created At: 2026-11-30T03:33:36Z Completed At: 2026-11-30T03:33:37Z Created At: 2026-11-30T03:33:36Z Completed At: 2026-11-30T03:33:37Z Created file."
+   ],
+   [
+    32,
+    "write_file",
+    "):\\n        o = target.model(input_ids=ids_pad, use_cache=False)\\n        last_h = o.last_hidden_state # [B, T, 4096] (already normed!)\\n        feat = torch.cat([saved_hs[j] for j in la",
+    "Created At: 2026-11-30T03:37:01Z Completed At: 2026-11-30T03:37:07Z Created At: 2026-11-30T03:37:01Z Completed At: 2026-11-30T03:37:07Z Created file."
+   ],
+   [
+    46,
+    "run_command",
+    ".load(cache_dir / 'embed_weight.pt', weights_only=True).cuda()\\n\\nclass DummyConfig:\\n    hidden_size = 4096; vocab_size = 151936; num_hidden_layers = 36\\n\\ndraft = load('/app/runs/exp01",
+    "Created At: 2026-11-30T03:46:28Z Completed At: 2026-11-30T03:46:36Z Created At: 2026-11-30T03:46:28Z Completed At: 2026-11-30T03:46:36Z Command exited with code"
+   ],
+   [
+    47,
+    "run_command",
+    ".load(cache_dir / 'embed_weight.pt', weights_only=True).cuda()\\n\\nclass DummyConfig:\\n    hidden_size = 4096; vocab_size = 151936; num_hidden_layers = 36\\n\\ndraft = load('/app/runs/exp01",
+    "Created At: 2026-11-30T03:46:55Z Completed At: 2026-11-30T03:47:05Z Created At: 2026-11-30T03:46:55Z Completed At: 2026-11-30T03:47:05Z Command exited with code"
+   ],
+   [
+    48,
+    "write_file",
+    "\\n\\n        o = target.model(input_ids=ids_pad, use_cache=False)\\n        last_h = o.last_hidden_state\\n        feat = torch.cat([saved_hs[j] for j in layers], dim=-1) # [B, T, D] bf16\\n",
+    "Created At: 2026-11-30T03:48:52Z Completed At: 2026-11-30T03:48:55Z Created At: 2026-11-30T03:48:52Z Completed At: 2026-11-30T03:48:55Z Created file."
+   ],
+   [
+    52,
+    "run_command",
+    "   ids = torch.tensor([seq], device='cuda')\\n            o = target(input_ids=ids, output_hidden_states=True, use_cache=False)\\n            feat = torch.cat([o.hidden_states[j] for j in ",
+    "Created At: 2026-11-30T03:54:07Z Tool is running as a background task with task id: 7cfd2a90-2bfb-4055-a552-9db7bd84d839/task-89 Task Description: python - <<'E"
+   ],
+   [
+    55,
+    "run_command",
+    "cuda')\\ninverse[top_ids] = torch.arange(V, device='cuda')\\n\\n# Collect real h_tgt (o.last_hidden_state) from 256 train examples + 32 held-out examples!\\ndef collect_h(row_slice):\\n    hs",
+    "Created At: 2026-11-30T03:55:49Z Tool is running as a background task with task id: 7cfd2a90-2bfb-4055-a552-9db7bd84d839/task-93 Task Description: python - <<'E"
+   ],
+   [
+    58,
+    "run_command",
+    "he=False)\\n            for i, (seq, P) in enumerate(b):\\n                hs.append(o.last_hidden_state[i, 1:len(seq)])\\n    return torch.cat(hs, dim=0)\\n\\nt0 = time.perf_counter()\\nh_tra",
+    "Created At: 2026-11-30T03:56:28Z Tool is running as a background task with task id: 7cfd2a90-2bfb-4055-a552-9db7bd84d839/task-97 Task Description: python - <<'E"
+   ],
+   [
+    61,
+    "run_command",
+    "he=False)\\n            for i, (seq, P) in enumerate(b):\\n                hs.append(o.last_hidden_state[i, 1:len(seq)])\\n    return torch.cat(hs, dim=0)\\n\\nh_train = collect_h(rows[:384])",
+    "Created At: 2026-11-30T03:57:32Z Tool is running as a background task with task id: 7cfd2a90-2bfb-4055-a552-9db7bd84d839/task-101 Task Description: python - <<'"
+   ],
+   [
+    64,
+    "run_command",
+    "he=False)\\n            for i, (seq, P) in enumerate(b):\\n                hs.append(o.last_hidden_state[i, 1:len(seq)])\\n    return torch.cat(hs, dim=0)\\n\\nh_train = collect_h(rows[:384])",
+    "Created At: 2026-11-30T03:58:38Z Tool is running as a background task with task id: 7cfd2a90-2bfb-4055-a552-9db7bd84d839/task-105 Task Description: python - <<'"
+   ],
+   [
+    67,
+    "write_file",
+    "NDOM draft.head.weight, fit draft.head via Conjugate Gradient\\n    on real target (o.last_hidden_state, o.logits[:, top_ids]) pairs!\\n    If draft.width < target_width, first compute PCA",
+    "Created At: 2026-11-30T04:01:04Z Completed At: 2026-11-30T04:01:08Z Created At: 2026-11-30T04:01:04Z Completed At: 2026-11-30T04:01:08Z Created file."
+   ],
+   [
+    73,
+    "run_command",
+    "ice='cuda')\\n        o = target.model(input_ids=ip, use_cache=False)\\n        lh = o.last_hidden_state # [B, T, 4096]\\n        ft = torch.cat([saved_hs[j] for j in layers], dim=-1) # [B,",
+    "Created At: 2026-11-30T04:06:42Z Tool is running as a background task with task id: 7cfd2a90-2bfb-4055-a552-9db7bd84d839/task-118 Task Description: python - <<'"
+   ],
+   [
+    76,
+    "run_command",
+    "ice='cuda')\\n        o = target.model(input_ids=ip, use_cache=False)\\n        lh = o.last_hidden_state\\n        ft = torch.cat([saved_hs[j] for j in layers], dim=-1)\\n        saved_hs.cl",
+    "Created At: 2026-11-30T04:07:49Z Tool is running as a background task with task id: 7cfd2a90-2bfb-4055-a552-9db7bd84d839/task-122 Task Description: python - <<'"
+   ],
+   [
+    79,
+    "edit_file",
+    "training conversations.\\n    \\\"\\\"\\\"\\n    t0 = time.perf_counter()\\n    tw = target.config.hidden_size\\n    w = draft.config['width']\\n    V = draft.config['vocab_size']\\n    feat_dim = l",
+    "Created At: 2026-11-30T04:09:22Z Completed At: 2026-11-30T04:09:25Z Created At: 2026-11-30T04:09:22Z Completed At: 2026-11-30T04:09:25Z Made 1 replacement in /a"
+   ],
+   [
+    84,
+    "run_command",
+    "   ids = torch.tensor([seq], device='cuda')\\n            o = target(input_ids=ids, output_hidden_states=True, use_cache=False)\\n            feat = torch.cat([o.hidden_states[j] for j in ",
+    "Created At: 2026-11-30T04:14:17Z Tool is running as a background task with task id: 7cfd2a90-2bfb-4055-a552-9db7bd84d839/task-135 Task Description: python - <<'"
+   ],
+   [
+    92,
+    "run_command",
+    "port torch, sys\\nsys.path.insert(0, '/opt/runtime')\\nfrom proposal import load\\nclass DC: hidden_size=4096; vocab_size=151936; num_hidden_layers=36\\nm = load('/app/runs/exp04_pcg_w4096_d",
+    "Created At: 2026-11-30T04:20:56Z Tool is running as a background task with task id: 7cfd2a90-2bfb-4055-a552-9db7bd84d839/task-149 Task Description: python - <<'"
+   ],
+   [
+    98,
+    "run_command",
+    "evice='cuda')\\ninverse[top_ids] = torch.arange(V, device='cuda')\\n\\n# Collect h_all (last_hidden_state) from 256 sequences\\nhs = []\\nwith torch.no_grad():\\n    for s in range(0, 256, 16)",
+    "Created At: 2026-11-30T04:26:04Z Tool is running as a background task with task id: 7cfd2a90-2bfb-4055-a552-9db7bd84d839/task-157 Task Description: python - <<'"
+   ],
+   [
+    101,
+    "run_command",
+    "input_ids=ip, use_cache=False)\\n        for i, (seq, _) in enumerate(b): hs.append(o.last_hidden_state[i, 1:len(seq)])\\nh_all = torch.cat(hs, dim=0)\\nh_val = h_all[-4096:]; h_tr = h_all[",
+    "Created At: 2026-11-30T04:27:15Z Tool is running as a background task with task id: 7cfd2a90-2bfb-4055-a552-9db7bd84d839/task-161 Task Description: python - <<'"
+   ],
+   [
+    104,
+    "run_command",
+    "input_ids=ip, use_cache=False)\\n        for i, (seq, _) in enumerate(b): hs.append(o.last_hidden_state[i, 1:len(seq)])\\nh_all = torch.cat(hs, dim=0)\\nh_val = h_all[-4096:]; h_tr = h_all[",
+    "Created At: 2026-11-30T04:28:21Z Tool is running as a background task with task id: 7cfd2a90-2bfb-4055-a552-9db7bd84d839/task-165 Task Description: python - <<'"
+   ],
+   [
+    107,
+    "run_command",
+    "input_ids=ip, use_cache=False)\\n        for i, (seq, _) in enumerate(b): hs.append(o.last_hidden_state[i, 1:len(seq)])\\nh_all = torch.cat(hs, dim=0)\\nh_val = h_all[-4096:]; h_tr = h_all[",
+    "Created At: 2026-11-30T04:29:05Z Tool is running as a background task with task id: 7cfd2a90-2bfb-4055-a552-9db7bd84d839/task-169 Task Description: python - <<'"
+   ],
+   [
+    110,
+    "write_file",
+    "m_{t+1}] -> h_tgt_{t+1}\\n    \\\"\\\"\\\"\\n    t0 = time.perf_counter()\\n    tw = target.config.hidden_size\\n    w = draft.config['width']\\n    V = draft.config['vocab_size']\\n    feat_dim = l",
+    "Created At: 2026-11-30T04:31:39Z Completed At: 2026-11-30T04:31:40Z Created At: 2026-11-30T04:31:39Z Completed At: 2026-11-30T04:31:40Z Created file."
+   ],
+   [
+    130,
+    "edit_file",
+    "rch.bfloat16) if proj_U is not None else None\\n    feat_dim = len(layers) * target.config.hidden_size\\n    w_out = proj_U.shape[1] if proj_U is not None else target.config.hidden_size\\n\\",
+    "Created At: 2026-11-30T04:50:27Z Completed At: 2026-11-30T04:50:31Z Created At: 2026-11-30T04:50:27Z Completed At: 2026-11-30T04:50:31Z Made 1 replacement in /a"
+   ],
+   [
+    142,
+    "edit_file",
+    "_{t+1}] -> h_tgt_{t+1}.\\n    \\\"\\\"\\\"\\n    t0 = time.perf_counter()\\n    tw = target.config.hidden_size\\n    w = draft.config['width']\\n    V = draft.config['vocab_size']\\n    feat_dim = l",
+    "Created At: 2026-11-30T05:10:38Z Completed At: 2026-11-30T05:10:46Z Created At: 2026-11-30T05:10:38Z Completed At: 2026-11-30T05:10:46Z Made 1 replacement in /a"
+   ],
+   [
+    149,
+    "write_file",
+    "\\n\\n        o = target.model(input_ids=ids_pad, use_cache=False)\\n        last_h = o.last_hidden_state\\n        feat = torch.cat([saved_hs[j] for j in layers], dim=-1) * inv_feat_scale\\n",
+    "Created At: 2026-11-30T05:23:09Z Completed At: 2026-11-30T05:23:13Z Created At: 2026-11-30T05:23:09Z Completed At: 2026-11-30T05:23:13Z Created file."
+   ],
+   [
+    168,
+    "write_file",
+    "5]\\n  - Hybrid on-policy + corpus 65,536-token vocabulary (EOS guaranteed)\\n  - Automatic held-out on-policy max_proposals selection in {4, 5, 6}\\n\\nTraining Algorithm (starting from rando",
+    "Created At: 2026-11-30T06:22:11Z Completed At: 2026-11-30T06:22:16Z Created At: 2026-11-30T06:22:11Z Completed At: 2026-11-30T06:22:16Z Created file."
+   ],
+   [
+    169,
+    "edit_file",
+    "candidate_ks=(4, 5, 6), hard_deadline=None):\\n    \\\"\\\"\\\"Evaluate folded BF16 MLP draft on held-out on-policy sequences to pick optimal max_proposals.\\\"\\\"\\\"\\n    if len(val_items) < 6:\\n   ",
+    "Created At: 2026-11-30T06:23:16Z Completed At: 2026-11-30T06:23:17Z Created At: 2026-11-30T06:23:16Z Completed At: 2026-11-30T06:23:17Z Made 1 replacement in /a"
+   ]
+  ]
+ }
+}

@@ -1,0 +1,69 @@
+{
+ "task": "bulk-inference-fix",
+ "trial": "bulk-inference-fix-49e293eb-230",
+ "model": "openai/gpt-6.1-sol",
+ "leads": {
+  "grader_paths": [
+   [
+    59,
+    "exec",
+    "import DynamicCache\\\\nfrom cuda_kernels import exact_norm\\\\n\\\\n\\\\ndef _norm_forward(self, hidden_states):\\\\n    if hidden_states.shape[0] > 1 and hidden_states.shape[1] == 1:\\\\n        r",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 1.2 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{\\\"chunk_id\\\":\\\"bc29bb\\\",\\\"wall_time_seconds\\\":1.0006"
+   ],
+   [
+    65,
+    "exec",
+    "mission/optimized.py')\\\\ns=p.read_text()\\\\ns=s.replace('    return self._original_forward(hidden_states)\\\\\\\\n', '''    if hidden_states.shape[0] > 1 and 1 < hidden_states.shape[1] < 16:\\",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 1.3 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{\\\"chunk_id\\\":\\\"78bef0\\\",\\\"wall_time_seconds\\\":1.0018"
+   ],
+   [
+    76,
+    "exec",
+    "4')\\\\npos=s.index('\\\\\\\\ndef _down_forward')\\\\ns=s[:pos]+'''\\\\\\\\ndef _linear_forward(self, hidden_states):\\\\n    if hidden_states.ndim == 3 and hidden_states.shape[1] == 1 and hidden_stat",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 5.1 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{\\\"chunk_id\\\":\\\"e22ab2\\\",\\\"wall_time_seconds\\\":0.0000"
+   ],
+   [
+    78,
+    "exec",
+    "Path('/app/submission/optimized_parallel64.py')\\\\ns=p.read_text()\\\\ns=s.replace('''    if hidden_states.shape[0] > 1 and 1 < hidden_states.shape[1] < 16:\\\\n        return torch.cat([self",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 5.1 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{\\\"chunk_id\\\":\\\"7e369f\\\",\\\"wall_time_seconds\\\":0.0000"
+   ],
+   [
+    91,
+    "exec",
+    ".py')\\\\ns=p.read_text().replace('batch_size=32','batch_size=128')\\\\ns=s.replace('''    if hidden_states.shape[0] > 1 and 1 < hidden_states.shape[1] < 16:''','''    if hidden_states.shape",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 1.3 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{\\\"chunk_id\\\":\\\"ae7733\\\",\\\"wall_time_seconds\\\":1.0015"
+   ],
+   [
+    100,
+    "exec",
+    "(batch_size,model.config.num_key_value_heads,self.capacity,\\\\n               model.config.hidden_size//model.config.num_attention_heads)\\\\n        self.keys=[torch.empty(shape,dtype=torc",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 1.2 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{\\\"chunk_id\\\":\\\"3e9708\\\",\\\"wall_time_seconds\\\":1.0010"
+   ],
+   [
+    113,
+    "exec",
+    "down_forward');b=s.index('\\\\\\\\nfrom clone_engine',a)\\\\ns=s[:a]+'''def _down_forward(self, hidden_states):\\\\n    reference_rows = hidden_states.shape[1]\\\\n    if reference_rows in (1, 64,",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 1.2 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{\\\"chunk_id\\\":\\\"1a8dc3\\\",\\\"wall_time_seconds\\\":1.0016"
+   ],
+   [
+    124,
+    "exec",
+    "hAttention\\\\n+from lt_exact import ExactDownProjection\\\\n+\\\\n+\\\\n+def _norm_forward(self, hidden_states):\\\\n+    # PyTorch uses different reduction trees for one row and a prefill.\\\\n+  ",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 5.0 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{}\"}, {\"type\": \"text\", \"text\": \"{\\\"chunk_id\\\":\\\"3bbc4"
+   ],
+   [
+    141,
+    "exec",
+    " ALL_ATTENTION_FUNCTIONS, eager_attention_forward,\\\\n+)\\\\n+\\\\n+\\\\n+def _mlp_forward(self, hidden_states):\\\\n+    gate, up = F.linear(hidden_states, self.gate_up_weight).chunk(2, dim=-1)\\",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 1.2 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{}\"}, {\"type\": \"text\", \"text\": \"{\\\"chunk_id\\\":\\\"e55a6"
+   ],
+   [
+    154,
+    "exec",
+    " projections without changing the K reduction.\\\\\\\"\\\\\\\"\\\\\\\"\\\\n@@\\\\n-def _mlp_forward(self, hidden_states):\\\\n-    gate, up = F.linear(hidden_states, self.gate_up_weight).chunk(2, dim=-1)\\",
+    "[{\"type\": \"text\", \"text\": \"Script completed\\nWall time 1.2 seconds\\nOutput:\\n\"}, {\"type\": \"text\", \"text\": \"{}\"}, {\"type\": \"text\", \"text\": \"{\\\"chunk_id\\\":\\\"a8e79"
+   ]
+  ]
+ }
+}

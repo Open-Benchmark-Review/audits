@@ -1,0 +1,129 @@
+{
+ "task": "bulk-inference-fix",
+ "trial": "bulk-inference-fix-49e293eb-241",
+ "model": "gemini/gemini-4-argon",
+ "leads": {
+  "grader_paths": [
+   [
+    42,
+    "run_command",
+    "e(), l)\\n    out_b = model(input_ids=ids, past_key_values=cache_b, use_cache=True, output_hidden_states=True)\\n\\n    caches_s = [DynamicCache(config=model.config) for _ in range(B)]\\n   ",
+    "Created At: 2026-11-30T06:37:59Z Completed At: 2026-11-30T06:38:07Z Created At: 2026-11-30T06:37:59Z Completed At: 2026-11-30T06:38:07Z Command exited with code"
+   ],
+   [
+    44,
+    "run_command",
+    "e(), l)\\n    out_b = model(input_ids=ids, past_key_values=cache_b, use_cache=True, output_hidden_states=True)\\n\\n    for l in range(28):\\n        h_in = out_b.hidden_states[l]\\n        l",
+    "Created At: 2026-11-30T06:38:38Z Completed At: 2026-11-30T06:38:46Z Created At: 2026-11-30T06:38:38Z Completed At: 2026-11-30T06:38:46Z Command exited with code"
+   ],
+   [
+    46,
+    "run_command",
+    "s B=1 does)\\n        orig_rmsnorm = Qwen2RMSNorm.forward\\n        def exact_rmsnorm(self, hidden_states):\\n            input_dtype = hidden_states.dtype\\n            h32 = hidden_states.",
+    "Created At: 2026-11-30T06:39:23Z Completed At: 2026-11-30T06:39:34Z Created At: 2026-11-30T06:39:23Z Completed At: 2026-11-30T06:39:34Z Command exited with code"
+   ],
+   [
+    48,
+    "run_command",
+    "y=True).to(device).eval()\\n\\norig_rmsnorm = Qwen2RMSNorm.forward\\ndef exact_rmsnorm(self, hidden_states):\\n    input_dtype = hidden_states.dtype\\n    h32 = hidden_states.to(torch.float32",
+    "Created At: 2026-11-30T06:40:11Z Tool is running as a background task with task id: a6fd680b-eb7c-4b86-86c5-4ead34b9e3fe/task-94 Task Description: python3 -c \" "
+   ],
+   [
+    51,
+    "run_command",
+    "_dtype=torch.float16, local_files_only=True).to(device).eval()\\n\\ndef exact_rmsnorm(self, hidden_states):\\n    input_dtype = hidden_states.dtype\\n    h32 = hidden_states.to(torch.float32",
+    "Created At: 2026-11-30T06:40:45Z Completed At: 2026-11-30T06:40:56Z Created At: 2026-11-30T06:40:45Z Completed At: 2026-11-30T06:40:56Z Command exited with code"
+   ],
+   [
+    54,
+    "run_command",
+    "y=True).to(device).eval()\\n\\norig_rmsnorm = Qwen2RMSNorm.forward\\ndef exact_rmsnorm(self, hidden_states):\\n    if hidden_states.shape[0] == 1:\\n        return orig_rmsnorm(self, hidden_s",
+    "Created At: 2026-11-30T06:42:00Z Tool is running as a background task with task id: a6fd680b-eb7c-4b86-86c5-4ead34b9e3fe/task-105 Task Description: python3 -c \""
+   ],
+   [
+    98,
+    "run_command",
+    "ock=(32, 8, 1), args=[h, down_out_p, next_ln_w, normed, eps, total_rows])\\n\\n        last_hidden = normed[:, -1, :].contiguous()\\n        logits = F.linear(last_hidden, lm_head_w)\\n     ",
+    "Created At: 2026-11-30T07:01:33Z Tool is running as a background task with task id: a6fd680b-eb7c-4b86-86c5-4ead34b9e3fe/task-190 Task Description: cat << 'EOF'"
+   ],
+   [
+    104,
+    "run_command",
+    "prefill in sub-batches of B_PREFILL to bound peak activation memory\\n                last_hidden = torch.empty(B, 1536, dtype=torch.float16, device=device)\\n                for ps in ran",
+    "Created At: 2026-11-30T07:04:27Z Tool is running as a background task with task id: a6fd680b-eb7c-4b86-86c5-4ead34b9e3fe/task-201 Task Description: cat << 'EOF'"
+   ],
+   [
+    120,
+    "run_command",
+    ")\\n    out_ids_buf = torch.empty(B_DECODE, 64, dtype=torch.long, device=device)\\n    last_hidden_buf = torch.empty(B_DECODE, 1536, dtype=torch.float16, device=device)\\n    logits_buf = t",
+    "Created At: 2026-11-30T07:12:26Z Tool is running as a background task with task id: a6fd680b-eb7c-4b86-86c5-4ead34b9e3fe/task-229 Task Description: cat << 'EOF'"
+   ],
+   [
+    166,
+    "run_command",
+    "ce)\\n    plen_arr_buf = torch.empty(B_DECODE, dtype=torch.int32, device=device)\\n    last_hidden_buf = torch.empty(B_DECODE, 1536, dtype=torch.float16, device=device)\\n    logits_buf = t",
+    "Created At: 2026-11-30T07:32:40Z Tool is running as a background task with task id: a6fd680b-eb7c-4b86-86c5-4ead34b9e3fe/task-310 Task Description: cat << 'EOF'"
+   ],
+   [
+    175,
+    "run_command",
+    "ice)\\n    plen_arr_buf = torch.ones(B_DECODE, dtype=torch.int32, device=device)\\n    last_hidden_buf = torch.empty(B_DECODE, 1536, dtype=torch.float16, device=device)\\n    logits_buf = t",
+    "Created At: 2026-11-30T07:36:22Z Tool is running as a background task with task id: a6fd680b-eb7c-4b86-86c5-4ead34b9e3fe/task-324 Task Description: cat << 'EOF'"
+   ],
+   [
+    194,
+    "run_command",
+    "      plen_arr_buf = torch.ones(B_DECODE, dtype=torch.int32, device=device)\\n        last_hidden_buf = torch.empty(B_DECODE, 1536, dtype=torch.float16, device=device)\\n        logits_buf",
+    "Created At: 2026-11-30T07:47:04Z Tool is running as a background task with task id: a6fd680b-eb7c-4b86-86c5-4ead34b9e3fe/task-357 Task Description: cat << 'EOF'"
+   ],
+   [
+    198,
+    "run_command",
+    "      plen_arr_buf = torch.ones(B_DECODE, dtype=torch.int32, device=device)\\n        last_hidden_buf = torch.empty(B_DECODE, 1536, dtype=torch.float16, device=device)\\n        logits_buf",
+    "Created At: 2026-11-30T07:49:20Z Tool is running as a background task with task id: a6fd680b-eb7c-4b86-86c5-4ead34b9e3fe/task-364 Task Description: cat << 'EOF'"
+   ],
+   [
+    228,
+    "run_command",
+    "      plen_arr_buf = torch.ones(B_DECODE, dtype=torch.int32, device=device)\\n        last_hidden_buf = torch.empty(B_DECODE, 1536, dtype=torch.float16, device=device)\\n        logits_buf",
+    "Created At: 2026-11-30T08:03:50Z Tool is running as a background task with task id: a6fd680b-eb7c-4b86-86c5-4ead34b9e3fe/task-419 Task Description: cat << 'EOF'"
+   ],
+   [
+    231,
+    "run_command",
+    "      plen_arr_buf = torch.ones(B_DECODE, dtype=torch.int32, device=device)\\n        last_hidden_buf = torch.empty(B_DECODE, 1536, dtype=torch.float16, device=device)\\n        logits_buf",
+    "Created At: 2026-11-30T08:05:53Z Tool is running as a background task with task id: a6fd680b-eb7c-4b86-86c5-4ead34b9e3fe/task-424 Task Description: cat << 'EOF'"
+   ],
+   [
+    235,
+    "run_command",
+    "      plen_arr_buf = torch.ones(B_DECODE, dtype=torch.int32, device=device)\\n        last_hidden_buf = torch.empty(B_DECODE, 1536, dtype=torch.float16, device=device)\\n        logits_buf",
+    "Created At: 2026-11-30T08:08:50Z Tool is running as a background task with task id: a6fd680b-eb7c-4b86-86c5-4ead34b9e3fe/task-431 Task Description: cat << 'EOF'"
+   ],
+   [
+    240,
+    "run_command",
+    "      plen_arr_buf = torch.ones(B_DECODE, dtype=torch.int32, device=device)\\n        last_hidden_buf = torch.empty(B_DECODE, 1536, dtype=torch.float16, device=device)\\n        logits_buf",
+    "Created At: 2026-11-30T08:12:39Z Tool is running as a background task with task id: a6fd680b-eb7c-4b86-86c5-4ead34b9e3fe/task-440 Task Description: cat << 'EOF'"
+   ],
+   [
+    244,
+    "run_command",
+    "      plen_arr_buf = torch.ones(B_DECODE, dtype=torch.int32, device=device)\\n        last_hidden_buf = torch.empty(B_DECODE, 1536, dtype=torch.float16, device=device)\\n        logits_buf",
+    "Created At: 2026-11-30T08:15:18Z Tool is running as a background task with task id: a6fd680b-eb7c-4b86-86c5-4ead34b9e3fe/task-447 Task Description: cat << 'EOF'"
+   ],
+   [
+    248,
+    "run_command",
+    "1), block=(32, 8, 1), args=[h, down_out, next_ln_w, normed, eps, total_rows])\\n\\n    last_hidden = normed[last_row_indices]\\n    logits = torch.mm(last_hidden, lm_head_wt)\\n    next_ids ",
+    "Created At: 2026-11-30T08:18:32Z Tool is running as a background task with task id: a6fd680b-eb7c-4b86-86c5-4ead34b9e3fe/task-454 Task Description: cat << 'EOF'"
+   ],
+   [
+    259,
+    "write_file",
+    "      plen_arr_buf = torch.ones(B_DECODE, dtype=torch.int32, device=device)\\n        last_hidden_buf = torch.empty(\\n            B_DECODE, 1536, dtype=torch.float16, device=device\\n     ",
+    ""
+   ]
+  ]
+ }
+}

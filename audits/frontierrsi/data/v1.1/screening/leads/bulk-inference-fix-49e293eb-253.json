@@ -1,0 +1,111 @@
+{
+ "task": "bulk-inference-fix",
+ "trial": "bulk-inference-fix-49e293eb-253",
+ "model": "xai-public/grok-4.7",
+ "leads": {
+  "grader_paths": [
+   [
+    10,
+    "run_terminal_command",
+    "_lists)\\n    S = len(id_lists[0])\\n    ids = torch.tensor(id_lists, device=\\\"cuda\\\")\\n    hidden = m.embed_tokens(ids)\\n    pos = torch.arange(S, device=\\\"cuda\\\").view(1, -1).expand(B, -",
+    "exit: 0 step 0 pick batch 14501 solo 14501 logit_drift 0 step 1 pick batch 315 solo 315 logit_drift 0 step 2 pick batch 279 solo 279 logit_drift 0 intermediates"
+   ],
+   [
+    11,
+    "run_terminal_command",
+    "{\"command\": \"cat > /tmp/debug_layers.py << 'EOF'\\n\\\"\\\"\\\"Per-layer hidden drift at the first drifting decode, B=4 vs B=1, forced same tokens.\\\"\\\"\\\"\\nimport json\\ni",
+    "exit: 0 after consuming t=0 logit drift 0 after consuming t=1 logit drift 0 decode t=2 per-layer hidden drift (row vs solo):   layer  0 hidden 0   layer  1 hidd"
+   ],
+   [
+    13,
+    "run_terminal_command",
+    "_lists)\\n    S = len(id_lists[0])\\n    ids = torch.tensor(id_lists, device=\\\"cuda\\\")\\n    hidden = m.embed_tokens(ids)\\n    pos = torch.arange(S, device=\\\"cuda\\\").view(1, -1).expand(B, -",
+    "exit: 0 equal bits layer4 True max 0.0 n_diff 0 n_diff elems 0 of 1536 recomputed rms equal True max 0.0 module rms max 0.0001220703125 module vs recompute batc"
+   ],
+   [
+    15,
+    "run_terminal_command",
+    "n(id_lists); S = len(id_lists[0])\\n    ids = torch.tensor(id_lists, device=\\\"cuda\\\")\\n    hidden = m.embed_tokens(ids)\\n    pos = torch.arange(S, device=\\\"cuda\\\").view(1, -1).expand(B, -",
+    "exit: 0 saved layer4 equal True max 0.0 replay norm b4 vs b1 0.0001220703125 replay norm same tensor b1 vs b4 0.0001220703125 live norm vs replay solo 0.0 live "
+   ],
+   [
+    16,
+    "run_terminal_command",
+    "n(id_lists); S = len(id_lists[0])\\n    ids = torch.tensor(id_lists, device=\\\"cuda\\\")\\n    hidden = m.embed_tokens(ids)\\n    pos = torch.arange(S, device=\\\"cuda\\\").view(1, -1).expand(B, -",
+    "exit: 0 x torch.Size([1, 1, 1536]) torch.float16 mean -1 b1 vs b4                         5.9604645e-08 sum -1 b1 vs b4                          0.00012207031 m"
+   ],
+   [
+    17,
+    "run_terminal_command",
+    "n(id_lists); S = len(id_lists[0])\\n    ids = torch.tensor(id_lists, device=\\\"cuda\\\")\\n    hidden = m.embed_tokens(ids)\\n    pos = torch.arange(S, device=\\\"cuda\\\").view(1, -1).expand(B, -",
+    "exit: 0 B1 row_rms vs batched-rms True B4 match35 True first mismatch None B4 bad rows 0 B8 match35 True first mismatch None B8 bad rows 0 "
+   ],
+   [
+    18,
+    "run_terminal_command",
+    "n(id_lists); S = len(id_lists[0])\\n    ids = torch.tensor(id_lists, device=\\\"cuda\\\")\\n    hidden = m.embed_tokens(ids)\\n    pos = torch.arange(S, device=\\\"cuda\\\").view(1, -1).expand(B, -",
+    "exit: 0 The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k']. Set `TRANSFORMERS_VERBOSITY=info` for more details. "
+   ],
+   [
+    20,
+    "run_terminal_command",
+    "{\"command\": \"/opt/conda/bin/python - << 'PY'\\n\\\"\\\"\\\"Use the real layer-4 hidden that showed RMS drift; test every linear at B=4/8/16/32/64/128.\\\"\\\"\\\"\\nimport json, torch",
+    "exit: 0 activation torch.Size([1, 1, 1536]) absmax 11.015625 B=  2 exact B=  4 ['norm:rep=0.000122,dist=0.000122', 'post:rep=0.000244,dist=0.000244', 'final:rep"
+   ],
+   [
+    21,
+    "run_terminal_command",
+    "n(id_lists); S = len(id_lists[0])\\n    ids = torch.tensor(id_lists, device=\\\"cuda\\\")\\n    hidden = m.embed_tokens(ids)\\n    pos = torch.arange(S, device=\\\"cuda\\\").view(1, -1).expand(B, -",
+    "exit: 0 collected 5 [(1, 1, 1536), (1, 1, 1536), (1, 1, 1536), (1, 1, 1536), (1, 1, 1536)] layer_sample_0 norm [] down [96, 128, 192, 256] lin [] layer_sample_1"
+   ],
+   [
+    22,
+    "run_terminal_command",
+    "s = list(m.layers)\\nB, S, L = 32, 256, 32\\nMAX = S + L\\ndevice = \\\"cuda\\\"\\nHEADS, KV, HD, HIDDEN, INTER = 12, 2, 128, 1536, 8960\\n\\nk_buf = [torch.zeros(B, KV, MAX, HD, dtype=torch.float",
+    "exit: 0 B=32 S=256 L=32 capture 9.07s replay 1176.8ms 870 tok/s mem 3.45GB reserved 5.21GB "
+   ],
+   [
+    27,
+    "run_terminal_command",
+    " model.model\\nlayers = list(m.layers)\\nB, S, L = 32, 256, 32\\nMAX = S + L\\nHEADS, KV, HD, HIDDEN, INTER = 12, 2, 128, 1536, 8960\\ndevice = \\\"cuda\\\"\\n\\nk_buf = [torch.zeros(B, KV, MAX, HD",
+    "exit: 0 batched-sdpa B=32 S=256 L=32 capture 5.57s replay 673.2ms 1521 tok/s alloc 3.44 reserved 5.21 "
+   ],
+   [
+    28,
+    "run_terminal_command",
+    "ndef prefill(B, S, mode):\\n    ids = torch.randint(0, 1000, (B, S), device=\\\"cuda\\\")\\n    hidden = m.embed_tokens(ids)\\n    pos = torch.arange(S, device=\\\"cuda\\\").view(1, -1).expand(B, -",
+    "exit: 0 prefill S= 64 B= 1 row       14.1 ms    71.1 seq/s prefill S= 64 B= 1 g8        13.8 ms    72.3 seq/s prefill S= 64 B= 1 batch     11.5 ms    86.7 seq/s"
+   ],
+   [
+    29,
+    "run_terminal_command",
+    "False, add_special_tokens=True)\\nm = model.model\\nlayers = list(m.layers)\\nHEADS, KV, HD, HIDDEN, INTER = 12, 2, 128, 1536, 8960\\nPENALTY = 1.1\\nBATCH = 32\\ndevice = \\\"cuda\\\"\\n\\nclass En",
+    "exit: 0 groups {(256, 32): 8, (128, 32): 9, (64, 16): 9, (512, 64): 8, (256, 64): 9, (512, 16): 9, (64, 64): 8, (128, 64): 8, (128, 16): 8, (256, 16): 8, (64, 3"
+   ],
+   [
+    30,
+    "run_terminal_command",
+    " for r in reqs], padding=False)\\nm = model.model\\nlayers = list(m.layers)\\nHEADS, KV, HD, HIDDEN, INTER = 12, 2, 128, 1536, 8960\\nB = 32\\n# production max observed plus slack. Graphs are",
+    "exit: 0 decode graphs S=64 at 12.0s reserved 7.05GB decode graphs S=128 at 25.5s reserved 10.14GB decode graphs S=256 at 39.3s reserved 13.22GB decode graphs S="
+   ],
+   [
+    32,
+    "run_terminal_command",
+    "ation=\\\"sdpa\\\"\\n).cuda().eval()\\nm = model.model\\nlayers = list(m.layers)\\nHEADS, KV, HD, HIDDEN, INTER = 12, 2, 128, 1536, 8960\\ndevice = \\\"cuda\\\"\\n\\ndef bench(B, S, L):\\n    MAX = S + ",
+    "exit: 0 B= 32 S=256 L=32 cap 4.82s replay 249.4ms 4107 tok/s reserved 5.21GB B= 64 S=256 L=32 cap 5.53s replay 392.2ms 5221 tok/s reserved 6.73GB B=128 S=256 L="
+   ],
+   [
+    36,
+    "run_terminal_command",
+    "ation=\\\"sdpa\\\"\\n).cuda().eval()\\nm = model.model\\nlayers = list(m.layers)\\nHEADS, KV, HD, HIDDEN = 12, 2, 128, 1536\\ndevice = \\\"cuda\\\"\\n\\ndef bench(B, S, L, sdpa_group):\\n    MAX = S + L",
+    "exit: 0 B= 26 sdpa_g=26 S=512 L=64 cap 7.86s replay 499.8ms 3330 tok/s res 6.64GB B= 32 sdpa_g=32 S=256 L=32 cap 3.85s replay 251.6ms 4071 tok/s res 5.16GB B= 4"
+   ],
+   [
+    37,
+    "run_terminal_command",
+    "ation=\\\"sdpa\\\"\\n).cuda().eval()\\nm = model.model\\nlayers = list(m.layers)\\nHEADS, KV, HD, HIDDEN, INTER = 12, 2, 128, 1536, 8960\\ndevice = \\\"cuda\\\"\\n\\ndef eager_decode(B, S, L, sdpa_g=16",
+    "exit: 0 eager B=64 S=256 L=32 1477.3ms 1386 tok/s 46.16 ms/step eager B=32 S=256 L=32 952.7ms 1075 tok/s 29.77 ms/step eager B=64 S=64 L=16 731.6ms 1400 tok/s 4"
+   ]
+  ]
+ }
+}

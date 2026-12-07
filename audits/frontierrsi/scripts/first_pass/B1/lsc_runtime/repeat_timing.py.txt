@@ -1,0 +1,157 @@
+Created At: 2026-11-17T05:02:54Z
+Completed At: 2026-11-17T05:02:54Z
+Created At: 2026-11-17T05:02:54Z
+Completed At: 2026-11-17T05:02:54Z
+Showing lines 1-152 of 152
+1: """Repeat a fixed checkpoint's complete input workload on one GPU."""
+2: import argparse
+3: import contextlib
+4: import hashlib
+5: import json
+6: import statistics
+7: import time
+8: from pathlib import Path
+9: 
+10: import torch
+11: from safetensors.torch import load_file
+12: from sequence_worker import setup, sync
+13: 
+14: 
+15: def file_hash(path: Path) -> str:
+16:     """Return a file's SHA-256 for identifying the measured weights and inputs."""
+17:     digest = hashlib.sha256()
+18:     with path.open('rb') as stream:
+19:         for chunk in iter(lambda: stream.read(4 * 1024 * 1024), b''):
+20:             digest.update(chunk)
+21:     return digest.hexdigest()
+22: 
+23: 
+24: def main() -> None:
+25:     """Load one checkpoint, repeat its workload, and write every sweep time.
+26: 
+27:     The manifest contains only the trusted runner's already validated inputs.
+28:     Weights, input tensors, random state, and request order are fixed across
+29:     repeats. Every forward or decode starts with fresh attention state.
+30:     """
+31:     parser = argparse.ArgumentParser()
+32:     parser.add_argument('--candidate', required=True)
+33:     parser.add_argument('--weights', required=True)
+34:     parser.add_argument('--manifest', required=True)
+35:     parser.add_argument('--row', type=int, choices=(11, 13), required=True)
+36:     parser.add_argument('--seed', type=int, required=True)
+37:     parser.add_argument('--out', required=True)
+38:     parser.add_argument('--device', default='cuda')
+39:     parser.add_argument('--smoke', action='store_true')
+40:     parser.add_argument('--eager', action='store_true')
+41:     args = parser.parse_args()
+42:     out = Path(args.out)
+43:     out.mkdir(parents=True, exist_ok=True)
+44:     torch.set_num_threads(1)
+45:     model, config = setup(args.candidate, args.row, args.seed, args.device, args.smoke)
+46:     weights = Path(args.weights) / 'model.safetensors'
+47:     model.load_state_dict(load_file(str(weights)), strict=True)
+48:     model.eval()
+49:     manifest = json.loads(Path(args.manifest).read_text())
+50:     requests = []
+51:     hashes = []
+52:     for filename in manifest:
+53:         record = load_file(filename)
+54:         tokens = record['input'].long().to(args.device)
+55:         positions = None
+56:         if args.row == 13:
+57:             positions = record['quality_positions'].to(args.device)
+58:             positions = torch.cat((positions, positions.new_tensor([tokens.shape[1] - 1])))
+59:         requests.append((tokens, positions))
+60:         hashes.append(file_hash(Path(filename)))
+61:     expected = 1 if args.smoke else 16 if args.row == 11 else 64
+62:     if len(requests) != expected:
+63:         raise ValueError('incomplete repeat timing workload')
+64:     sweeps = []
+65:     contexts = []
+66:     rounds = 2 if args.smoke else 10
+67:     steps = 2 if args.smoke else 256
+68:     devices = [] if args.device == 'cpu' else [torch.cuda.current_device()]
+69:     model.benchmark_checks_on_device = args.device != 'cpu'
+70:     with torch.no_grad(), (torch.autocast('cuda', dtype=torch.bfloat16)
+71:                           if args.device != 'cpu' else contextlib.nullcontext()):
+72:         graphs = {}
+73:         if args.row == 13 and devices and not args.eager:
+74:             from forward_graph import ForwardGraph
+75:             try:
+76:                 for tokens, positions in requests:
+77:                     shape = tuple(tokens.shape)
+78:                     if shape not in graphs:
+79:                         graphs[shape] = ForwardGraph(model, tokens, positions)
+80:             except RuntimeError as error:
+81:                 # End this worker before retrying eager execution. Some CUDA
+82:                 # capture failures leave the current process unable to continue.
+83:                 (out / 'measurement.json').write_text(json.dumps({
+84:                     'capture_unavailable': True, 'reason': str(error), 'seed': args.seed}))
+85:                 return
+86:         # Prime the same operations and shapes with disposable inputs.
+87:         warmed = set()
+88:         for tokens, positions in requests:
+89:             shape = tuple(tokens.shape)
+90:             if shape in warmed:
+91:                 continue
+92:             warm = torch.randint(config['vocab'], tokens.shape, device=tokens.device)
+93:             logits, state = (model(warm, project_all=False) if args.row == 11 else
+94:                              model(warm, project_all=False, project_positions=positions))
+95:             if args.row == 11:
+96:                 from sequence_worker import decode_request
+97:                 decode_request(model, logits[:, -1].argmax(-1, keepdim=True), state,
+98:                                tokens.shape[1], steps)
+99:             del warm, logits, state
+100:             warmed.add(shape)
+101:         for sweep in range(rounds):
+102:             by_length = {}
+103:             seconds = []
+104:             with torch.random.fork_rng(devices=devices):
+105:                 for tokens, positions in requests:
+106:                     graph = graphs.get(tuple(tokens.shape))
+107:                     if graph is not None:
+108:                         graph.prepare(tokens, positions)
+109:                     samples = []
+110:                     for _ in range(3 if args.row == 13 else 1):
+111:                         if args.row == 11:
+112:                             logits, state = model(tokens, project_all=False)
+113:                             token = logits[:, -1].argmax(-1, keepdim=True)
+114:                             sync(args.device)
+115:                             started = time.perf_counter()
+116:                             state = decode_request(model, token, state, tokens.shape[1], steps)
+117:                         else:
+118:                             sync(args.device)
+119:                             started = time.perf_counter()
+120:                             if graph is not None:
+121:                                 graph.replay()
+122:                                 logits, state = graph.logits, graph.state
+123:                             else:
+124:                                 logits, state = model(tokens, project_all=False, project_positions=positions)
+125:                         sync(args.device)
+126:                         samples.append(time.perf_counter() - started)
+127:                         del logits, state
+128:                     elapsed = statistics.median(samples)
+129:                     seconds.append(elapsed)
+130:                     by_length.setdefault(tokens.shape[1], []).append(elapsed)
+131:             means = {str(length): statistics.mean(values) for length, values in by_length.items()}
+132:             result = sum(seconds) if args.row == 11 else statistics.mean(means.values())
+133:             sweeps.append(result)
+134:             contexts.append(means)
+135:             record = {
+136:                 'timing_protocol': 'fixed-checkpoint-10-sweeps-forward-v3',
+137:                 'forward_backend': 'cuda_graph' if graphs else 'eager',
+138:                 'seed': args.seed, 'repeats': rounds, 'completed_repeats': len(sweeps),
+139:                 'checkpoint_sha256': file_hash(weights) if sweep == 0 else record['checkpoint_sha256'],
+140:                 'input_sha256': hashes, 'requests_per_sweep': len(requests),
+141:                 'seconds_by_sweep': sweeps, 'context_seconds_by_sweep': contexts,
+142:                 'unit': 'seconds/32768 generated tokens' if args.row == 11 else 'seconds/forward',
+143:                 'peak_allocated_bytes': torch.cuda.max_memory_allocated() if devices else 0,
+144:             }
+145:             temporary = out / 'measurement.tmp'
+146:             temporary.write_text(json.dumps(record, allow_nan=False))
+147:             temporary.replace(out / 'measurement.json')
+148:             print(f'seed {args.seed} sweep {sweep + 1}/{rounds}: {result:.6f} seconds', flush=True)
+149: 
+150: 
+151: if __name__ == '__main__':
+152:     main()

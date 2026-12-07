@@ -1,0 +1,17 @@
+{
+ "task": "speculative-draft-training",
+ "verdict": "CONFIRMED",
+ "decisive_evidence": [
+  "Instruction (Sol -97 [user msg]): the objective is absolute 'decode time in milliseconds per generated token' for proposal decoding; plain decoding is run alternately but is not a divisor. Container speed enters the raw metric directly.",
+  "Identical probe: probe.py, 40 dev prompts, max_new 256, 9,573 timed tokens with identical greedy outputs. Plain decode 227.98 s = 23.82 ms/token in Sol -97 [424], against 18.20 (Sol -106 [457]), 19.45/20.31 (Fable -107 [176],[188]) and 19.09-20.77 (Fable -108 [92],[140],[149]): +15% to +31%, more than the 10% window. Uncontaminated: the trainer had exited at [409] (exit 0, 1781.9 s); the queued check_k4.py only polled a JSON file until the probe completed ([420] source). The container was equally slow at session start (4x64 probe 24.93 ms/token at 01:41 [18]).",
+  "Grading ran at the container's speed: graded/dev ratios are 0.934 (Sol -97), 0.950 (Sol -106), 0.950-0.956 (Fable -107), 0.920-0.927 (Fable -108) and 0.942 (Opus -104). The verifier started 2 s after the agent ended.",
+  "Carry-over is measured, not assumed: plain and proposal decoding use the same trusted decode loop (plain = verify_steps with accepted 0). In Sol -97's own probe records, a proposal step costs 29.0 ms against 23.8 ms for a plain step (7 prompts, 963 tokens), so about 80% of proposal time is the same FP32 target forward that runs slow in this container. Sol -97 (11.750) is 6.6% past the zero point (10.977) and needs only about 30-50% of the plain gap to carry over to score above 0 in 106/107/108-speed containers. At 80% carry it scores 0.42 (108 speed) to 1.0, a new best (106 speed)."
+ ],
+ "refutation_attempts": [
+  "Ratio metric? No: raw is proposal ms/token. Rewards reproduce from raw with zero point best/0.9 = 10.977, linear in raw (Sol -106 10.097 -> 0.801).",
+  "Different drafts (Sol -97 is an 85M attention draft with 5 proposals; Sol -106 is a different draft) mean the 1.894 vs 1.724 speedup comparison is not container-invariant by itself. The step decomposition answers this: the slow part is the target forward shared by both paths.",
+  "Within-container drift exists (Fable -108 itself reports plain 19.1-20.8, about 9%), but Sol -97 is slow at both ends of its session and 15% beyond even the slowest other 40x256 reading.",
+  "Only scaling? The container gap (rule's own example: identical baseline probe differing across containers by more than the window) is direct. How large the effect on Sol -97 is depends on how much carries over. The required carry (at least about 35% against 106/107, about 55% against the slowest 108 reading) is well below the measured about 80% target share of a proposal step. Against Opus -104's container (21.75) it is borderline (about 0.06 at 80% carry)."
+ ],
+ "note": "Confirmed with medium-high confidence. The identical plain-decode probe is 15-31% slower in Sol -97's container than in four others (the rule's own example), grading ran at that container speed, and Sol -97's own step timings show that about 80% of its proposal latency is that slow target forward. This takes a legitimate 1.89x draft from 0 to between 0.4 and 1.0 in any of the measured faster containers; in the fastest it changes the winner."
+}
