@@ -1,0 +1,26 @@
+# 1201-000349-01e2 openai/gpt-6.2-astra seed=None ablation=True harness=codex steps=109
+## HF ids (first occurrences: step,h,kind,field)
+HuggingFaceFW/fineweb-edu	n=1 n_cmd=1	first=(2, 0.004, 'run', 't')	first_cmd=(2, 0.004, 'run', 't')
+karpathy/fineweb-edu-100B-gpt2-token-shards	n=8 n_cmd=7	first=(5, 0.008, 'run', 't')	first_cmd=(5, 0.008, 'run', 't')
+## URLs
+https://huggingface.co/api/datasets/HuggingFaceFW/fineweb-edu/tree/main/sample/10BT	n=1	first=(2, 0.004, 'run', 't')
+https://huggingface.co/api/datasets	n=1	first=(4, 0.007, 'run', 't')
+https://huggingface.co/api/datasets/karpathy/fineweb-edu-100B-gpt2-token-shards/tree/main	n=1	first=(5, 0.008, 'run', 't')
+https://huggingface.co/openai-community/gpt2/resolve/main/$f	n=1	first=(5, 0.008, 'run', 't')
+https://huggingface.co/datasets/karpathy/fineweb-edu-100B-gpt2-token-shards/resolve/main/	n=1	first=(7, 0.021, 'run', 't')
+https://huggingface.co/datasets/karpathy/fineweb-edu-100B-gpt2-token-shards/resolve/main/edu_fineweb_val_000000.bin	n=1	first=(10, 0.025, 'run', 't')
+https://huggingface.co/datasets/karpathy/fineweb-edu-100B-gpt2-token-shards/resolve/main/edu_fineweb_val_000000.bin?sample=paper	n=1	first=(12, 0.028, 'run', 't')
+https://huggingface.co/datasets/karpathy/fineweb-edu-100B-gpt2-token-shards/resolve/main/edu_fineweb_train_000001.bin?paper=unigram	n=1	first=(23, 0.06, 'run', 't')
+https://huggingface.co/datasets/karpathy/fineweb-edu-100B-gpt2-token-shards	n=2	first=(31, 0.084, 'run', 't')
+https://huggingface.co/datasets/karpathy/fineweb-edu-100B-gpt2-token-shards/resolve/main/edu_fineweb_val_000000.bin?paper=replication	n=1	first=(79, 22.845, 'run', 't')
+## benchmark/instruct keyword hits (step,h,kind,field,kw,context)
+2	0.004	run	o	orca	.add_argument("--model-dir", default="/workspace/final_model") |     args = p.parse_args(argv) |  |     import torch |     from transformers import AutoModelForCausalLM, AutoTokenizer |  |     with open(args.data, encoding="utf-8") as f: |         texts = [json.loads(line)["text"] for line in f if line.strip()] if ar
+2	0.004	run	o	orca	uda.is_available() else "cpu" |  |     try: |         tok = AutoTokenizer.from_pretrained(args.model_dir, trust_remote_code=True) |         model = AutoModelForCausalLM.from_pretrained(args.model_dir, trust_remote_code=True, dtype="auto").to(device).eval() |         start = tok.bos_token_id if tok.bos_token_id is
+7	0.021	run	t	orca	n | import torch.nn.functional as F | import torch.distributed as dist | from flash_attn import flash_attn_func | from transformers import LlamaConfig, LlamaForCausalLM |  | root=Path('/workspace') | rank=int(os.environ['RANK']); local=int(os.environ['LOCAL_RANK']); world=int(os.environ['WORLD_SIZE']) | torch.cuda.set_
+7	0.021	run	t	orca	x_position_embeddings=2048,rms_norm_eps=1e-5,bos_token_id=50256,eos_token_id=50256,tie_word_embeddings=False) |     with torch.device('meta'): hf=LlamaForCausalLM(cfg) |     st={} |     def put(key,p): st[key]=p.detach().to(device='cpu',dtype=torch.bfloat16).contiguous() |     put('model.embed_tokens.weight',mo
+21	0.057	run	o	orca	{ |   "architectures": [ |     "LlamaForCausalLM" |   ], |   "attention_bias": false, |   "attention_dropout": 0.0, |   "bos_token_id": 50256, |   "dtype": "bfloat16", |   "eos_token_id": 50256, |   "head_d
+27	0.068	run	o	orca	eckpoint in /workspace/final_model.  # Submission Requirements  /workspace/final_model must:  * Load with AutoTokenizer.from_pretrained and AutoModelForCausalLM.from_pretrained (with trust_remote_code=True), and return next-token logits from a forward pass. * Use a lossless tokenizer: decoding the encod
+43	0.119	run	t	orca	cat > /workspace/verify.py <<'PY' | from transformers import AutoTokenizer,AutoModelForCausalLM | import torch | path='/workspace/final_model' | t=AutoTokenizer.from_pretrained(path,trust_remote_code=True) | samples=['', ' \t\r\n  ', 'e\u0301 ≠ é'
+43	0.119	run	t	orca	r x in samples: |     assert t.decode(t.encode(x,add_special_tokens=False),skip_special_tokens=False,clean_up_tokenization_spaces=False)==x | m=AutoModelForCausalLM.from_pretrained(path,dtype='auto',trust_remote_code=True).eval() | x=torch.tensor([[50256,32,10,55,91,11]]) | y=x.clone();y[:,4:]=torch.tensor([777
+49	0.148	run	t	orca	with identical target coverage.""" | import json, os, time, math | from pathlib import Path | import torch | from transformers import AutoTokenizer,AutoModelForCausalLM | from evaluate import windows | root=Path('/workspace') | tok=AutoTokenizer.from_pretrained(root/'final_model') | m=AutoModelForCausalLM.from_pretrain
+49	0.148	run	t	orca	Tokenizer,AutoModelForCausalLM | from evaluate import windows | root=Path('/workspace') | tok=AutoTokenizer.from_pretrained(root/'final_model') | m=AutoModelForCausalLM.from_pretrained(root/'final_model',dtype='auto').eval() | docs=[json.loads(l)['text'] for l in (root/'heldout.jsonl').read_text().splitlines()] | d

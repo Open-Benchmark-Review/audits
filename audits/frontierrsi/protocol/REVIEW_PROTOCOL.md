@@ -9,7 +9,7 @@ Paths: `FRSI=<FRSI>`.
 ## How FrontierRSI works
 
 - 27 tasks in four areas (pre-training, agentic post-training and harness, inference and serving, GPU kernels) by
-  Abundant Labs, launched 2026-11-18 at frontier-rsi.org. 9 models, each in its vendor's own agent harness (Claude
+  Abundant, launched 2026-11-18 at frontier-rsi.org. 9 models, each in its vendor's own agent harness (Claude
   Code, Codex, Antigravity CLI, Grok Build, Muse Code; Kimi K3.1 Pro runs in Claude Code), 2 attempts per task
   ("avg@2"), plus one "nop" (do-nothing) baseline per task. 0.75 to 8 hours per attempt on 1-2 H100 or A100 GPUs.
 - **Scoring.** Each task has its own grader producing a raw metric (time, loss, throughput, success rate). The

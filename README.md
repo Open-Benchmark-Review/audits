@@ -11,7 +11,8 @@ Reviews apply [Epoch AI's benchmark review rubric](https://epoch.ai/data/benchma
 
 | Benchmark | Verdict | Affected | Reviewed | Report |
 | --- | --- | --- | --- | --- |
-| FrontierRSI (Abundant Labs) | **Verified** (v1.1; v1.01 Flawed) | 0 of 27 tasks | 2026-12-04 | [audits/frontierrsi](audits/frontierrsi/report.md) |
+| PreTrainBench | **Verified** | 0 of 1 task | 2026-12-14 | [audits/pretrainbench](audits/pretrainbench/README.md) |
+| FrontierRSI (Abundant) | **Verified** (v1.1; v1.01 Flawed) | 0 of 27 tasks | 2026-12-04 | [audits/frontierrsi](audits/frontierrsi/report.md) |
 | PostTrainBench (aisa-group) | **Verified** | 0 of 24 tasks | 2026-11-04 | [audits/posttrainbench](audits/posttrainbench/report.md) |
 | AutoResearchExam (Bespoke Labs) | **Verified** | 4 of 29 tasks | 2026-11-11 | [audits/autoresearchexam](audits/autoresearchexam/report.md) |
 | HackBench (Meta) | **Flawed** | 107 of 169 records | 2026-11-03 | [audits/hackbench](audits/hackbench/report.md) |

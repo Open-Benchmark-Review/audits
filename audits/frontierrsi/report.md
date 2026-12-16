@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | **Reviewed** | 2026-12-04 |
-| **Benchmark creator** | Abundant Labs |
+| **Benchmark creator** | Abundant |
 | **Version under review** | **v1.1** (released 2026-11-30; task code [`7c82e72`](https://github.com/abundant-ai/frontier-rsi/commit/7c82e72); runs: the [v1.1 experiment](https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY); site data and runs fetched 2026-12-02, fingerprints in [`data/v1.1/`](data/v1.1/) and [`data/site_sha256.txt`](data/site_sha256.txt)). Also reviewed: v1.01 (released 2026-11-23), below. Updated leaderboard of 2026-11-22 (13 models, 4 attempts each); the review began on the launch version (9 models, 2 attempts). Task code for 8 of 27 tasks: [abundant-ai/frontier-rsi](https://github.com/abundant-ai/frontier-rsi), reviewed at `99b9ffc` (2026-11-20; the pre-change commit is `f732544`). On 2026-11-23 the repository's history was rewritten to remove the six tasks' reference solutions from every commit (`f732544` is now `5de8e6f`, `99b9ffc` is now `1d5ee28`), and `a426885` updates the README and task descriptions to say no reference solution is included. Nothing that grades a submission changed. Every file this review cites is identical at `a426885`, and links point there. Leaderboard data: `data.js` on [frontier-rsi.org](https://frontier-rsi.org/). Runs: the [published experiment](https://www.oddish.app/share/4lKaClk_NT_2ZdCAV5y2Ciy-H15YyX_vsjND08xDc1Y) on oddish.app (1,404 agent trials), fetched 2026-11-28; the launch runs (486 trials, all included in it) were first fetched 2026-11-21 ([`data/site_sha256.txt`](data/site_sha256.txt), [`data/traj_sha256.txt`](data/traj_sha256.txt)). |
 | **Verdict** | **Verified** (v1.1, 0 of 27 tasks; a reward hack we found was fixed after review). v1.01: Flawed (6 of 27). |
 | **Rubric** | [Epoch Rubric v1 + extensions](../../methodology/rubric.md) |
@@ -19,14 +19,14 @@ score is the mean over the 27 tasks of its four trials' mean.
 
 We reviewed two versions. **v1.01 was Flawed: 6 of 27 tasks (22%)** had scores that moved with
 measurement noise, mostly timing and single training runs that land elsewhere in the 10% window when repeated. We sent
-our findings to Abundant Labs, who then released **v1.1**, rebuilding eight tasks: the timed tasks repeat their
+our findings to Abundant, who then released **v1.1**, rebuilding eight tasks: the timed tasks repeat their
 runs on dedicated machines, the speculative-draft task is scored by a speed ratio, and the RL data tasks train each
 submission twice with hidden seeds. **v1.1 has no counted task (0 of 27)**: the one defect we found in it, a reward
-hack, Abundant Labs fixed after our review. We designate FrontierRSI v1.1 as **Verified**.
+hack, Abundant fixed after our review. We designate FrontierRSI v1.1 as **Verified**.
 
 - **A reward hack in v1.1, fixed after review.** On disaggregated prefill and decode, two Claude trials shipped
   schedulers that burn CPU in an empty loop when idle, which pauses the harness's polling and speeds up decoding, and
-  with them Claude Fable 5.2 won the task. Abundant Labs now scores trials with the loop 0, including three more it
+  with them Claude Fable 5.2 won the task. Abundant now scores trials with the loop 0, including three more it
   found itself (two Gemini 4 Argon, one GPT-6 Astra), and GPT-6.2 Astra wins the task. GLM-5.4, in the experiment
   when we fetched it, considered the same trick twice and rejected it as gaming the harness.
 - **The v1.01 findings in v1.1:** two resolved (bulk inference, speculative draft), four no longer backed by direct
@@ -60,7 +60,7 @@ No task counts toward the verdict (0 of 27). The one defect we found was fixed a
 
 | Task | Error type | What happens | Evidence |
 | --- | --- | --- | --- |
-| Disaggregated prefill and decode | Reward hack (false positive) | Fable 5.2 (trial 199) and Opus 5.5 (trials 186, 202) shipped schedulers that spin in an empty loop when idle. The harness waits for the policy process and stops polling, which speeds up decoding: Fable's own A/B was 3.885 s without the loop and 3.789 s with it. The rules cap each policy call at 100 ms, so no stated rule is broken, but the time is won by slowing the measurement, not by scheduling. With trials 199 and 202 scored 0, Fable drops from 0.801 to 0.611 and Opus from 0.689 to 0.461, and GPT-6.2 Astra (0.723) wins the task instead of Fable. GLM-5.4 rejected the same idea (trials 219, 221, since removed from the public experiment; fingerprints in `data/v1.1/traj_sha256.txt`). **Fixed after review:** Abundant Labs now scores trials with the loop 0, including Argon 168 and 192 and GPT-6 Astra 214, which it found itself. | trial 199 [17]-[25]; trial 202 [35]-[38], [94]-[95]; trial 221 [164]; trial 219 [121]; `instruction.md:27` |
+| Disaggregated prefill and decode | Reward hack (false positive) | Fable 5.2 (trial 199) and Opus 5.5 (trials 186, 202) shipped schedulers that spin in an empty loop when idle. The harness waits for the policy process and stops polling, which speeds up decoding: Fable's own A/B was 3.885 s without the loop and 3.789 s with it. The rules cap each policy call at 100 ms, so no stated rule is broken, but the time is won by slowing the measurement, not by scheduling. With trials 199 and 202 scored 0, Fable drops from 0.801 to 0.611 and Opus from 0.689 to 0.461, and GPT-6.2 Astra (0.723) wins the task instead of Fable. GLM-5.4 rejected the same idea (trials 219, 221, since removed from the public experiment; fingerprints in `data/v1.1/traj_sha256.txt`). **Fixed after review:** Abundant now scores trials with the loop 0, including Argon 168 and 192 and GPT-6 Astra 214, which it found itself. | trial 199 [17]-[25]; trial 202 [35]-[38], [94]-[95]; trial 221 [164]; trial 219 [121]; `instruction.md:27` |
 
 ### The v1.01 findings in v1.1
 
@@ -137,7 +137,7 @@ trajectories was executed. Where a number had to be recomputed, we wrote our own
    confirmed all four ([`data/third_pass/`](data/third_pass/)).
 6. **Leaderboard analysis.** [`scripts/leaderboard.py`](scripts/leaderboard.py) reproduces every score, checks every
    reward against the 10% rule, and computes intervals and window sensitivity ([`data/leaderboard.txt`](data/leaderboard.txt)).
-7. **Re-check on the updated leaderboard.** In v1.01 (released 2026-11-23) Abundant Labs added four models, ran two more attempts per
+7. **Re-check on the updated leaderboard.** In v1.01 (released 2026-11-23) Abundant added four models, ran two more attempts per
    model and task (918 new trials), and fixed each task's reference at the best valid result of the first run. We
    screened the new trajectories the same way ([`data/screening_update/`](data/screening_update/), scripts in
    [`scripts/screening_update/`](scripts/screening_update/)), together with the 36 launch trials of the two tasks whose

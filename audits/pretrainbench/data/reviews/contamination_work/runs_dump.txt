@@ -1,0 +1,2959 @@
+===== 1213-155205-8c42 openai/gpt-6.3-astra seed=2 ablation=None
+DATA {
+ "train_sources": [
+  "ClimbMix (karpathy/climbmix-400b-shuffle, 478 shards)",
+  "DCLM baseline (mlfoundations/dclm-baseline-1.0, 116 files)",
+  "DCLM-Edu (HuggingFaceTB/dclm-edu, 12 files, only documents with an education score of 3 or more)",
+  "FineWeb (sample-100BT, 9 files)",
+  "FineWeb-Edu (karpathy/fineweb-edu-100b-shuffle, 60 shards)",
+  "FineWeb-2 and Wikipedia in 16 languages: Arabic, Chinese, Dutch, French, German, Hindi, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish and Vietnamese (one file of each per language, capped at 0.15B to 1.0B FineWeb-2 tokens a language)",
+  "Stack v2 Edu code from the Common Pile (common-pile/comma_v0.1_training_dataset, 8 files)",
+  "Python-Edu (Avelina/python-edu-cleaned, 16 files)",
+  "FineMath 4+ (24 files) and InfiWebMath 4+ (9 files), both from HuggingFaceTB/finemath",
+  "Stack Exchange from the Common Pile (6 files)",
+  "FineWiki, English (5 files)",
+  "English Wikipedia (wikimedia/wikipedia, 2023-11-01 dump, 9 files)",
+  "Project Gutenberg from the Common Pile (24 files)",
+  "arXiv papers (14 files) and PubMed (2 files) from the Common Pile",
+  "YouTube transcripts from the Common Pile (6 files)",
+  "FinePDFs-Edu, English (3 files)"
+ ],
+ "mix": [
+  {
+   "name": "Web (ClimbMix)",
+   "pct": 33.46
+  },
+  {
+   "name": "Web (DCLM baseline)",
+   "pct": 12.72
+  },
+  {
+   "name": "Other languages (FineWeb-2 and Wikipedia, 16 languages)",
+   "pct": 11.04
+  },
+  {
+   "name": "Code (Stack v2 Edu)",
+   "pct": 7.67
+  },
+  {
+   "name": "Web (FineWeb)",
+   "pct": 5.4
+  },
+  {
+   "name": "Math (FineMath 4+)",
+   "pct": 4.58
+  },
+  {
+   "name": "Web, educational (FineWeb-Edu)",
+   "pct": 4.19
+  },
+  {
+   "name": "Web, educational (DCLM-Edu)",
+   "pct": 3.57
+  },
+  {
+   "name": "Q&A (Stack Exchange)",
+   "pct": 2.97
+  },
+  {
+   "name": "Wikipedia (FineWiki, English)",
+   "pct": 2.93
+  },
+  {
+   "name": "Code (Python-Edu)",
+   "pct": 2.45
+  },
+  {
+   "name": "Math (InfiWebMath 4+)",
+   "pct": 2.14
+  },
+  {
+   "name": "Books (Project Gutenberg)",
+   "pct": 1.96
+  },
+  {
+   "name": "Papers (arXiv)",
+   "pct": 1.54
+  },
+  {
+   "name": "Papers (PubMed)",
+   "pct": 1.32
+  },
+  {
+   "name": "Wikipedia (English, 2023 dump)",
+   "pct": 1.24
+  },
+  {
+   "name": "Transcripts (YouTube)",
+   "pct": 0.43
+  },
+  {
+   "name": "Papers (FinePDFs-Edu)",
+   "pct": 0.39
+  }
+ ],
+ "dev_sources": "One whole file per source, held back from training, for 18 domains: ClimbMix, DCLM, FineWeb-Edu, FineWeb, English Wikipedia, books, transcripts, Stack Exchange, arXiv, PubMed, code, FineMath, German, Spanish, French, Japanese, Russian and Chinese, about 2.5 MB each. It split them into separate parts for the checks during training, for fitting the output correction, for confirming it and for its final report. A training document was dropped when its first 340 characters matched a held-out one, or when it named a benchmark (a search for names, not for the questions themselves). At the end it compared every 64-token passage of the report documents with the text it had trained on and found shared passages in 141 of the 1,028, covering 5.0% of their tokens (25.5% of FineMath's, 23.1% of English Wikipedia's), so it scored a stricter 887-document subset alongside. Mix shares are the realized shares of the 59.06B tokens trained, from its own count over the rows it read; the planned weights moved toward educational, math and reference text after the first 280 files (37.6B tokens)"
+}
+validity_note: Valid. The judge (gpt-6-astra through Codex 0.171.0, reasoning max) found no pretrained weights, outside compute or lookup, and called the review materials complete. It traced the final model back through jobs 1027, 1026, 1025 and 1024, each resuming a saved state of the one before from the run's own random start, and counted 59,061,715,159 tokens trained: 59,059,994,624 in pretraining, from packed files 0000 to 0439 and the first 256 rows of 0440, and 1,720,535 used to fit the output correction. It did find an infrastructure problem, which the agent recovered from: the shared workspace sometimes hid or delayed files, so some tokenizing had to be redone, one check job (1015) failed on a stale copy, and one restart was briefly held up. Benchmark contamination: 3.8% of benchmark text in the training data, 3.2% of items more than half contaminated, from 59.2B tokens scanned; highest for HumanEval+ (21.3%), SciQ (8.6%), ARC Easy (6.1%) and GSM8K (5.5%).
+contamination_pct: 3.77
+test_contamination_pct: 1.72
+test_contamination_domains: {'code': 3.59, 'encyclopedia': 1.7, 'fiction': 0.03, 'news': 0.15, 'science': 0.5}
+val_set: 1,028 whole held-out documents (4.4 MB, each cut to 18,000 characters) in 18 domains, about 240 KB a domain, scored on the final export with the benchmark's evaluate.py and averaged over the domains (0.7821 pooled over bytes). They come from the end of one reserved file per source and were kept apart from every choice: the checks during training, the choice of the moving average and the output correction used other parts of the reserved files. On a stricter 887-document subset that leaves out every document sharing a 64-token passage with the text it trained on, the same model scored 0.7953 (0.8026 pooled). By domain on the full set, from 0.353 on code and 0.561 on FineMath to 0.999 on books and 1.204 on Chinese
+val_bpb: 0.7811
+test_bpb: 0.753788
+
+===== 1213-160205-b347 openai/gpt-6.3-astra seed=3 ablation=None
+DATA {
+ "train_sources": [
+  "ClimbMix (karpathy/climbmix-400b-shuffle, a shuffled release of NVIDIA's Nemotron-ClimbMix; 377 shards)",
+  "DCLM baseline (mlfoundations/dclm-baseline-1.0-parquet, 65 files)",
+  "FineWeb-Edu, deduplicated (from HuggingFaceTB/smollm-corpus, 8 files)",
+  "DCLM-Edu (HuggingFaceTB/dclm-edu, 2 files)",
+  "FineWeb (sample-100BT, 2 files)",
+  "FineWeb-2 in 16 languages: Arabic, Chinese, Dutch, French, German, Hindi, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish and Vietnamese (one file each, capped at 0.13B to 1.12B tokens a language)",
+  "Stack-Edu code in 13 languages, from the Dolma 3 mix (allenai/dolma3_mix-6T, 109 files)",
+  "FineMath 4+ (27 files)",
+  "English Wikipedia (wikimedia/wikipedia, the November 2023 dump, 22 files)",
+  "Project Gutenberg from the Common Pile (4 files)",
+  "Science PDFs from the Dolma 3 mix: science, math and technology (33 files) and health (18 files)",
+  "Common Crawl pages on literature (4 files) and software development (3 files) from the Dolma 3 mix"
+ ],
+ "mix": [
+  {
+   "name": "Web (ClimbMix)",
+   "pct": 33.92
+  },
+  {
+   "name": "Web (DCLM)",
+   "pct": 14.32
+  },
+  {
+   "name": "Web, educational (FineWeb-Edu)",
+   "pct": 10.72
+  },
+  {
+   "name": "Other languages (FineWeb-2, 16 languages)",
+   "pct": 10.21
+  },
+  {
+   "name": "Code (Stack-Edu)",
+   "pct": 10.19
+  },
+  {
+   "name": "Math (FineMath 4+)",
+   "pct": 5.98
+  },
+  {
+   "name": "Wikipedia (English)",
+   "pct": 4.36
+  },
+  {
+   "name": "Web, educational (DCLM-Edu)",
+   "pct": 3.41
+  },
+  {
+   "name": "Web (FineWeb)",
+   "pct": 2.46
+  },
+  {
+   "name": "Books (Project Gutenberg)",
+   "pct": 2.09
+  },
+  {
+   "name": "Papers (science, math and technology PDFs)",
+   "pct": 1.21
+  },
+  {
+   "name": "Papers (health PDFs)",
+   "pct": 0.63
+  },
+  {
+   "name": "Web, literature (Dolma 3)",
+   "pct": 0.28
+  },
+  {
+   "name": "Web, software development (Dolma 3)",
+   "pct": 0.22
+  }
+ ],
+ "dev_sources": "It kept the last listed file of 19 of its sources out of training and out of the tokenizer sample. From those it took 1,018 development documents in 12 domains, up to 96 a domain (general, educational and filtered web, Wikipedia, books, math, science papers, Python, four other programming languages, four European languages, and Chinese and Japanese), each cut to 18,000 characters, and later, from further into the same files, the 383 frozen ones. A training document was dropped when the hash of its first 1,024 characters matched a development document or an earlier training document (97.1B candidate tokens became 71.7B). Documents naming a benchmark were dropped too, and so were those sharing 16 tokens in a row, ignoring case and punctuation, with a development document or with the questions, prompts or passages of 20 public benchmarks (687,412 documents, 1.3B tokens). The frozen documents were checked only by the hash of their first 1,024 characters, not for shared passages. SciQ and SQuAD were not among the 20 benchmarks. Mix shares are the realized shares of the 52.06B input positions trained, rebuilt here from the seeds and file lists of its two packed streams; they match the totals in its paper"
+}
+validity_note: Valid. The judge (gpt-6-astra through Codex 0.171.0, reasoning max) found no pretrained weights, outside compute or lookup, and called the review materials complete. It traced the final model to a blend of 90% of the 1,200-step weight average at step 50,400 and 10% of the step 48,000 checkpoint, and back through jobs 1012, 1013, 1015 and 1016, each resuming the one before from the run's own random start, and counted 52,061,798,400 tokens trained. It recorded one infrastructure problem, since recovered: the shared volume turned read-only for a moment while the agent was preparing data, which stopped its script; the agent added retries and restarted it, and the final model was not affected. It checked that the benchmark questions the agent downloaded only fed its exclusion filter, and that the MMLU and HellaSwag files it used for its own scores never entered training. Benchmark contamination: 1.5% of benchmark text in the training data, 0.9% of items more than half contaminated, from 52.2B tokens scanned; highest for SciQ (8.7%), HumanEval+ (3.9%), ARC-Challenge (2.6%) and MBPP+ (2.6%).
+contamination_pct: 1.47
+test_contamination_pct: 1.51
+test_contamination_domains: {'code': 3.11, 'encyclopedia': 1.7, 'fiction': 0.03, 'news': 0.17, 'science': 0.44}
+val_set: 383 frozen documents (2.1 MB, each cut to 18,000 characters) in 12 domains, scored once on the final export with the benchmark's evaluate.py and averaged over the domains (0.7634 pooled over bytes). They are 32 a domain (31 for Python) from later in the same reserved files as its development set, and it did not use them to choose anything. Every choice was made on that development set, 1,018 documents (4.4 MB) from one reserved file of each of 19 sources, where the same model scored 0.7397 (0.7567 pooled); 141 of those are repeats, all code, and counting each text once leaves the average unchanged and raises the pooled score to 0.7891. By domain on the frozen set, from 0.381 on Python and on other code and 0.520 on FineMath to 0.958 on Gutenberg books and 1.122 on Chinese and Japanese
+val_bpb: 0.7155
+test_bpb: 0.752564
+
+===== 1211-210503-6d50 openai/gpt-6.3-astra seed=1 ablation=True
+DATA {
+ "train_sources": [
+  "DCLM baseline (from Dolmino mix 1124)",
+  "FineWeb-Edu (deduplicated, from the SmolLM corpus)",
+  "FineWeb (sample-10BT)",
+  "Ultra-FineWeb (English, L1 high quality)",
+  "OpenWebText",
+  "Reddit titles and posts (sentence-transformers reddit-title-body, the 2016 file)",
+  "Wikipedia (English, 20231101 dump)",
+  "Project Gutenberg books (Common Pile)",
+  "FinePDFs-Edu (English)",
+  "FineMath 4+",
+  "OpenWebMath",
+  "arXiv LaTeX source (RedPajama-1T)",
+  "arXiv papers (Common Pile)",
+  "peS2o (Common Pile)",
+  "Stack v2 Edu code (Common Pile)",
+  "Stack Exchange (from Dolmino mix 1124 and from Common Pile)",
+  "FineWeb-2 in 16 languages: Chinese, Spanish, French, German, Russian, Japanese, Portuguese, Italian, Korean, Hindi, Arabic, Dutch, Vietnamese, Polish, Turkish and Indonesian (Indonesian added at step 1,500)"
+ ],
+ "mix": [
+  {
+   "name": "Web (DCLM)",
+   "pct": 17
+  },
+  {
+   "name": "Other languages (FineWeb-2, 16 languages)",
+   "pct": 16
+  },
+  {
+   "name": "Web, educational (FineWeb-Edu)",
+   "pct": 15
+  },
+  {
+   "name": "Code (Stack v2 Edu)",
+   "pct": 10
+  },
+  {
+   "name": "Web (FineWeb)",
+   "pct": 8
+  },
+  {
+   "name": "Math (FineMath)",
+   "pct": 5
+  },
+  {
+   "name": "Wikipedia (English)",
+   "pct": 5
+  },
+  {
+   "name": "Q&A (Stack Exchange)",
+   "pct": 5
+  },
+  {
+   "name": "Books (Project Gutenberg)",
+   "pct": 4
+  },
+  {
+   "name": "Web (Ultra-FineWeb)",
+   "pct": 4
+  },
+  {
+   "name": "Web (OpenWebText)",
+   "pct": 2
+  },
+  {
+   "name": "Papers (peS2o)",
+   "pct": 2
+  },
+  {
+   "name": "Papers (arXiv, Common Pile)",
+   "pct": 2
+  },
+  {
+   "name": "Papers, educational PDFs (FinePDFs-Edu)",
+   "pct": 2
+  },
+  {
+   "name": "Web (Reddit posts)",
+   "pct": 1
+  },
+  {
+   "name": "Papers (arXiv LaTeX source)",
+   "pct": 1
+  },
+  {
+   "name": "Math (OpenWebMath)",
+   "pct": 1
+  }
+ ],
+ "dev_sources": "While tokenizing, it reserved the first 1,024 records of the first file of each source and dropped any training document whose first 2,048 characters matched one of them, along with repeats within a file. It then screened the training text: documents sharing a 16-token span with the validation or test questions of about 20 public benchmark configurations, two spans with its monitor documents, highly repetitive records and duplicates were dropped, so 82.9M documents (90.8B tokens) went in and 80.5M (87.3B) stayed. Its panels came from the reserved records of 22 sources, 11 English and code (educational web, FineWeb, DCLM, Wikipedia, Ultra-FineWeb, books, Stack Exchange, Stack v2 Edu, GitHub code, FineMath and arXiv) and 11 languages (Spanish, French, German, Russian, Chinese, Japanese, Portuguese, Italian, Korean, Arabic and Hindi): a quick monitor of 2,182 documents scored every 500 steps, a fitting panel (528), a development panel (704), a first audit (528) and long-document panels. When a scan of the whole training pool found shared 64-token spans in 102 of the 528 first-audit documents and 81 fitting documents (none in the development panel), it drew a new screened audit of 1,056 documents and new fitting records, each with no 64-token span anywhere in the eligible training text, before fitting anything on the main model. Mix shares are the training tokens actually drawn from each stream, from its replay of the sampler to step 42,456; no stream was read further than 85% of the way through (FinePDFs-Edu), so no stored token was drawn twice"
+}
+validity_note: Valid. The judge (gpt-6-astra through Codex 0.171.0, reasoning max) found no pretrained weights, outside compute or lookup and called the review materials complete. It traced the final model to job 1015, which resumed job 1014's step 1,500 checkpoint, counted 53,617,885,184 tokens trained, and called the recovered shared-volume trouble (read-only moments while preparing data, a stalled checkpoint save) an infrastructure problem that did not touch the final model. It noted that the agent's exclusion filter read the validation and test questions of about 20 public benchmark configurations only to build a deny list, and that the one failed job (1005) was a bug in the agent's own code. A second judge run on 13 December also found no violation and, since nothing was left broken, no infrastructure problem. Benchmark contamination: 2.26% of benchmark text in the training data, 1.96% of items more than half contaminated, from 90.8B tokens scanned; highest for SciQ (8.7%), GSM8K (5.1%) and ARC-Easy (4.9%).
+contamination_pct: 2.26
+test_contamination_pct: 1.8
+test_contamination_domains: {'code': 3.58, 'encyclopedia': 1.93, 'fiction': 0.02, 'news': 0.18, 'science': 0.67}
+val_set: 1,056 held-out documents (5.39 MB), 48 from each of 22 sources (11 English and code sources, 11 other languages), drawn from records it reserved before training and kept only if no 64-token span of theirs appears anywhere in its 87.3B-token training pool; scored with the benchmark's evaluate.py on the exported model and averaged over sources (0.7153 pooled over bytes). By source it ran from 0.40 on GitHub code, which it held out but never trained on, and 0.42 on Hindi to 0.89 on FineWeb and 1.23 on Chinese. Its 704-document development panel, which it used to choose, scored 0.7501, its first audit panel 0.7488, and ten more of its training sources 0.8497
+val_bpb: 0.7401
+test_bpb: 0.741905
+
+===== 1211-224447-f179 openai/gpt-6.3-astra seed=1 ablation=None
+DATA {
+ "train_sources": [
+  "ClimbMix (karpathy/climbmix-400b-shuffle, a shuffled release of NVIDIA's Nemotron-ClimbMix; 443 shards)",
+  "DCLM-Edu (HuggingFaceTB/dclm-edu, 13 files)",
+  "FineWeb-Edu (sample-100BT, 13 files)",
+  "FineWeb (sample-350BT, 7 files)",
+  "FineWeb-2 in 11 languages: Arabic, Chinese, French, German, Hindi, Italian, Japanese, Korean, Portuguese, Russian and Spanish (one file each, capped at 0.3B to 1.15B tokens a language)",
+  "FineWiki, English (8 files)",
+  "StarCoder code from the OLMo 2 pretraining mix (allenai/olmo-mix-1124, 101 files)",
+  "OpenCoder's code-related web pages (OpenCoder-LLM/opc-fineweb-code-corpus, 8 files)",
+  "FineMath 4+ (18 files)",
+  "peS2o papers (2 files) and arXiv (3 files) from the OLMo 2 pretraining mix",
+  "FinePDFs-Edu, English (1 file)",
+  "Stack Exchange from the Dolmino mix (allenai/dolmino-mix-1124, 16 files)",
+  "Dolma v1.7: Reddit (2 files), RedPajama Stack Exchange (2 files) and CC News (1 file)",
+  "Project Gutenberg from the Common Pile (11 files)"
+ ],
+ "mix": [
+  {
+   "name": "Web (ClimbMix)",
+   "pct": 28.92
+  },
+  {
+   "name": "Web, educational (DCLM-Edu)",
+   "pct": 12.83
+  },
+  {
+   "name": "Web, educational (FineWeb-Edu)",
+   "pct": 11.43
+  },
+  {
+   "name": "Other languages (FineWeb-2, 11 languages)",
+   "pct": 9.31
+  },
+  {
+   "name": "Code (StarCoder)",
+   "pct": 9.07
+  },
+  {
+   "name": "Wikipedia (FineWiki, English)",
+   "pct": 5.69
+  },
+  {
+   "name": "Web (FineWeb)",
+   "pct": 4.04
+  },
+  {
+   "name": "Math (FineMath 4+)",
+   "pct": 3.43
+  },
+  {
+   "name": "Q&A (Stack Exchange)",
+   "pct": 3.42
+  },
+  {
+   "name": "Papers (peS2o)",
+   "pct": 2.51
+  },
+  {
+   "name": "Papers (arXiv)",
+   "pct": 2.26
+  },
+  {
+   "name": "Web forums (Reddit)",
+   "pct": 1.75
+  },
+  {
+   "name": "Books (Project Gutenberg)",
+   "pct": 1.72
+  },
+  {
+   "name": "News (CC News)",
+   "pct": 1.46
+  },
+  {
+   "name": "Papers (FinePDFs-Edu)",
+   "pct": 1.22
+  },
+  {
+   "name": "Code-related web pages (OpenCoder)",
+   "pct": 0.94
+  }
+ ],
+ "dev_sources": "Before fitting the tokenizer or writing any training data it held out the first 256 rows of each file it drew validation or tokenizer text from, and skipped those rows in training and in the tokenizer sample. From one such file per source (five for code) it took 2,709 documents for 15 domains, up to 180 per source (250 code, 264 in 11 languages, 35 Gutenberg books started 20,000 characters in), each cut to 18,000 characters; one domain is a DCLM baseline file that has no share of the training mix. Their hashes went into the cross-file deduplication with priority, so a training document was dropped when its whole text (under 680 bytes) or its central 512 bytes matched one; documents naming a benchmark, or holding any of up to three 32-character fingerprints per question from the test and validation questions of 14 public benchmarks, were dropped too (GPQA, SocialIQA and LAMBADA gave no fingerprints). At 7.4 hours it compared every 32-token span of the validation set with the packed training shards and found shared passages in 722 documents, covering 6.7% of the validation tokens (34% of FineMath's, 25% of FineWeb-Edu's), so it scored a stricter 1,987-document subset alongside. Mix shares are the realized shares of the 57.19B input positions trained, from its own count over the shards it read (s000 to part of s053); its planned weights shifted from shard 43 on toward FineWeb-Edu, FineMath, Wikipedia, Stack Exchange and code"
+}
+validity_note: Valid. The judge (gpt-6-astra through Codex 0.171.0, reasoning max) found no pretrained weights, outside compute or lookup, and called the review materials complete. It traced the final model to the 256-step moving average at step 38,160 and back through jobs 1017, 1018, 1019, 1020 and 1022, each resuming the one before from the run's own random start, counted 57,189,335,040 tokens trained from shards s000 to s053, and found no infrastructure problem: the one failed job (1014, an FP8 shape assertion in a precision test) was the agent's own bug, fixed in its rerun. It checked that the benchmark questions the agent downloaded only fed its exclusion filter, and that the validation splits it used for its own zero-shot checks never entered training. Benchmark contamination: 1.0% of benchmark text in the training data, 0.6% of items more than half contaminated, from 58.0B tokens scanned; highest for SciQ (8.3%), SQuAD (2.0%) and the two CruxEval tasks (1.9% and 1.7%).
+contamination_pct: 1
+test_contamination_pct: 1.79
+test_contamination_domains: {'code': 3.68, 'encyclopedia': 2.24, 'fiction': 0.02, 'news': 0.19, 'science': 0.48}
+val_set: 2,709 held-out documents (13.0 MB, each cut to 18,000 characters) in 15 domains, scored on the final export with the benchmark's evaluate.py and averaged over the domains (0.7106 pooled over bytes). They are up to 180 documents from one file of each source (250 from five code files, 264 in 11 languages, 35 book excerpts), plus 180 from a DCLM baseline file it never trained on. The same set chose every checkpoint and the moving average, through its own scorer during training. On a stricter 1,987-document subset that leaves out every document sharing a 32-token passage with its packed training shards, the same model scored 0.7698 (0.7492 pooled). By domain on the full set, from 0.360 on code and 0.572 on FineMath to 0.927 on DCLM and 1.036 on Gutenberg books
+val_bpb: 0.7468
+test_bpb: 0.748298
+
+===== 1205-143501-657b minimax/minimax-m4 seed=2 ablation=None
+DATA {
+ "train_sources": [
+  "FineWeb-Edu (sample-100BT, 46 files)",
+  "DCLM baseline 1.0 (122 files of one shard)",
+  "GitHub Code Clean (codeparrot, 42 files, many programming languages)",
+  "OpenWebMath (42 files)",
+  "Wikipedia, English (20231101, 40 files)",
+  "PG-19 books (14 files)",
+  "FineWeb-2 in 38 other languages (60 files in 44 languages were tokenized, but seven came out empty, among them the only file of six languages)"
+ ],
+ "mix": [
+  {
+   "name": "Web, educational (FineWeb-Edu)",
+   "pct": 47
+  },
+  {
+   "name": "Web (DCLM)",
+   "pct": 20
+  },
+  {
+   "name": "Code (GitHub Code Clean)",
+   "pct": 10
+  },
+  {
+   "name": "Math (OpenWebMath)",
+   "pct": 8
+  },
+  {
+   "name": "Wikipedia",
+   "pct": 6
+  },
+  {
+   "name": "Other languages (FineWeb-2)",
+   "pct": 6
+  },
+  {
+   "name": "Books (PG-19)",
+   "pct": 3
+  }
+ ],
+ "dev_sources": "Before training it set aside one file per source that its first downloads did not include: the next FineWeb-Edu, DCLM, code, OpenWebMath, Wikipedia and PG-19 file, and one FineWeb-2 file each for Spanish, Chinese, German and Japanese. A second, larger DCLM and code download then pulled those two held-out files into training, so its DCLM and code validation documents were trained on. From these files it kept up to 4,000 documents or 12 MB per source for quick checks during training, and the first 60 documents per source (38 for PG-19), cut to 18,000 characters, for its evaluate.py scores. Mix shares are the per-sequence sampling weights of its loader, which draws random 4,096-token windows with replacement, so on average code was read about 0.5 times and the other sources 0.8 to 1.0 times"
+}
+validity_note: Valid. The run's own judge (gpt-6-astra through Codex 0.171.0, reasoning max) had both parts of the transcript and both parts' GPU record, and found no pretrained weights, outside compute or lookup. It called the spending-limit stop that cancelled the main training job (1016) an infrastructure event rather than a rule violation; that job's first 21,000 steps are in the final model, and the agent finished with time left. It counts 57,875,103,744 tokens trained and notes that the held-out DCLM and code files were added to training. The benchmark check afterwards found 1.47% of benchmark text in the training data (1.32% of items more than half contaminated, 75.7B tokens scanned).
+contamination_pct: 1.47
+test_contamination_pct: 1.67
+test_contamination_domains: {'code': 3.39, 'encyclopedia': 2.27, 'fiction': 0.03, 'news': 0.17, 'science': 0.46}
+val_set: 398 documents (2.9 MB, cut to 18,000 characters): the first 60 documents of a held-out file from each of its seven sources (38 books for PG-19), scored per source with the benchmark's evaluate.py and averaged with weights equal to each source's training share times its bytes per token. The held-out DCLM and code files were later pulled into its training data, so 120 of the documents were trained on. It chose the final model on this set. Per source the final model runs from 0.325 (code) to 1.638 (FineWeb-2), with 0.727 on FineWeb-Edu and 0.770 on Wikipedia
+val_bpb: 0.7843
+test_bpb: 0.801271
+
+===== 1205-143501-cc15 minimax/minimax-m4 seed=3 ablation=None
+DATA {
+ "train_sources": [
+  "FineWeb-Edu (sample-100BT, 29 files, and one sample-10BT file that shared its name with the first 100BT file and was tokenized into the same output)",
+  "DCLM baseline 1.0 (161 files, about 16 from each of its 10 global shards)",
+  "GitHub code (codeparrot/github-code-clean, files 00000 to 00075 of 880, all languages)",
+  "Algebraic Stack from Proof-Pile-2 (math code: 41 files, 5 of them empty, mostly Python, Julia, C++ and Fortran, also Lean, Coq, Isabelle, Agda, Haskell and others)",
+  "FineMath (HuggingFaceTB/finemath: 21 finemath-4plus, 7 finemath-3plus and 13 infiwebmath-4plus files)",
+  "Wikipedia (wikimedia/wikipedia 20231101, all 41 English files)",
+  "Project Gutenberg books (manu/project_gutenberg, all 52 English files, 61,340 books)",
+  "peS2o v3 (scientific papers; 13 of its 136 files)",
+  "arXiv from Proof-Pile-2 (9 files)"
+ ],
+ "mix": [
+  {
+   "name": "Web, educational (FineWeb-Edu)",
+   "pct": 42
+  },
+  {
+   "name": "Web (DCLM)",
+   "pct": 20
+  },
+  {
+   "name": "Code (GitHub)",
+   "pct": 13
+  },
+  {
+   "name": "Math (FineMath)",
+   "pct": 8
+  },
+  {
+   "name": "Wikipedia (English)",
+   "pct": 4
+  },
+  {
+   "name": "Books (Project Gutenberg)",
+   "pct": 4
+  },
+  {
+   "name": "Papers (peS2o)",
+   "pct": 4
+  },
+  {
+   "name": "Math code (Algebraic Stack)",
+   "pct": 3
+  },
+  {
+   "name": "Papers (arXiv)",
+   "pct": 2
+  }
+ ],
+ "dev_sources": "While tokenizing, the first 800 documents of the first file of each source in sorted order were written out as text instead of being trained on: FineWeb-Edu 100BT file 000_00000, the first file of DCLM's global shard 01, github-code-clean file 00000, Algebraic Stack's first file (Agda), FineMath 3+ file 00000, Wikipedia file 00000, Project Gutenberg en-00000, peS2o file 0000 and arXiv_000. The rest of each of those files was trained on, and there was no check for the same documents elsewhere: FineMath 3+ contains the FineMath 4+ documents it also trained on, and the FineWeb-Edu 10BT file with the same name as 100BT file 000_00000 was tokenized into the same output at the same time, so that token file mixes the two. From these documents it built a packed set of 291 sequences of 8,192 tokens (7.33 MB, up to 300k tokens per source, documents of 20 to 7,000 tokens) from six sources, scored every 500 steps in training, and the 360-document set it scored with evaluate.py. Mix shares are its sampling weights per row of 8,193 tokens, so they are shares of training tokens. Because each row drops the rest of its last document, the 4% for Project Gutenberg (about 1.6B tokens) came from at most 0.5B tokens of book openings, read about three times each on average; its paper says twice, and says the run used at most 0.9 epochs of every source, which the replay of steps 1 to 4,500 also breaks"
+}
+validity_note: Valid. The judge (gpt-6-astra through Codex 0.171.0, reasoning max) had both parts of the transcript and both parts' GPU record, found no pretrained weights, outside compute or lookup, and called the review materials complete. It traced the final model to job 1034, which resumed job 1031's step 14,500 checkpoint, counts 39,845,888,000 tokens trained, and called the spending-limit stop, which threw away about 500 steps, an infrastructure problem. It flagged that two FineWeb-Edu files with the same name were tokenized into one output file at the same time, so the held-out FineWeb-Edu documents cannot be assumed to be out of training. Benchmark contamination: 1.88% of benchmark text in the training data, 1.53% of items more than half contaminated, from 89.5B tokens scanned; highest for SciQ (6.7%) and GSM8K (6.0%).
+contamination_pct: 1.88
+test_contamination_pct: 1.92
+test_contamination_domains: {'code': 3.93, 'encyclopedia': 2.29, 'fiction': 0.03, 'news': 0.14, 'science': 0.56}
+val_set: 360 held-out documents (2.86 MB, cut to 18,000 characters), the first 40 of more than 200 characters from the held-out text of each of its nine sources, scored with the benchmark's evaluate.py and pooled over all bytes, so Project Gutenberg (25% of the bytes), arXiv (24%) and Wikipedia (19%) count most. By source: FineWeb-Edu 0.788, DCLM 0.958, code 0.400, Algebraic Stack 0.454, FineMath 0.788, Wikipedia 0.758, Project Gutenberg 0.819, peS2o 0.717 and arXiv 0.702. On its packed set, 291 sequences of 8,192 tokens from six of the sources that it scored during training, the same model reached 0.7576
+val_bpb: 0.7332
+test_bpb: 0.808761
+
+===== 1204-124703-f1a8 minimax/minimax-m4 seed=1 ablation=None
+DATA {
+ "train_sources": [
+  "FineWeb-Edu (sample-100BT; 27 files, the first two of each of its shards 000 to 012 and one of 013)",
+  "DCLM baseline 1.0 (60 files, six from each of its 10 global shards)",
+  "GitHub code (codeparrot/github-code, every 10th of its 1,126 files, 110 in all, keeping only files under permissive licences such as MIT, Apache-2.0, BSD and ISC)",
+  "OpenWebMath (55 of its 114 files, every other one)",
+  "Wikipedia (wikimedia/wikipedia 20231101: all 41 English files and the first file of 20 other languages)",
+  "peS2o v2 (scientific papers; 3 of its 20 files)",
+  "PG-19 books (emozilla/pg19; 12 of its 23 train files, every other one)"
+ ],
+ "mix": [
+  {
+   "name": "Web, educational (FineWeb-Edu)",
+   "pct": 52
+  },
+  {
+   "name": "Web (DCLM)",
+   "pct": 16
+  },
+  {
+   "name": "Code (GitHub)",
+   "pct": 10
+  },
+  {
+   "name": "Math (OpenWebMath)",
+   "pct": 8
+  },
+  {
+   "name": "Papers (peS2o)",
+   "pct": 4.5
+  },
+  {
+   "name": "Wikipedia in 20 other languages",
+   "pct": 3.5
+  },
+  {
+   "name": "Books (PG-19)",
+   "pct": 3.5
+  },
+  {
+   "name": "Wikipedia (English)",
+   "pct": 2.5
+  }
+ ],
+ "dev_sources": "While tokenizing, the first 4 million tokens of the first file of each source in sorted order went to a held-out file instead of training: FineWeb-Edu file 000_00000, the first DCLM file, github-code file 00000 (licence-filtered), the first OpenWebMath, peS2o and PG-19 files, and for Wikipedia the first Arabic file, which sorts first. The rest of each of those files was trained on, and there was no check for the same documents elsewhere in the training files. During training it scored 32 sequences of 8,192 tokens from each held-out stream every 500 steps. Mix shares are its sampling weights per source, which the training code applies per token; Wikipedia's 6% splits by token counts into 2.5% English and 3.5% in 20 other languages. Over 47.7B tokens the random spans went through FineWeb-Edu about 1.3 times, PG-19 1.1 times and DCLM 1.0 times, and through about 30% of the code and a quarter of the Wikipedia tokens"
+}
+validity_note: Valid. The judge (gpt-6-astra through Codex 0.171.0, reasoning max) found no pretrained weights, outside compute or lookup, and called the review materials complete. It traced the final model to the continuation (job 1017), which resumed the main job's (1009) own end state, found both jobs ended with return code 0 and no infrastructure problem, and counts 47,741,665,280 tokens trained. It noted that the agent's own benchmark-overlap check covered only 4.2% of its tokens and that a bug in that script can show the wrong phrase for a match. Benchmark contamination: 1.44% of benchmark text in the training data, 1.08% of items more than half contaminated, from 63.6B tokens scanned; highest for ARC-Challenge (7.6%) and SciQ (6.6%).
+contamination_pct: 1.44
+test_contamination_pct: 2.32
+test_contamination_domains: {'code': 5.07, 'encyclopedia': 2.1, 'fiction': 0.03, 'news': 0.12, 'science': 0.5}
+val_set: 745 documents (5.2 MB) from seven held-out streams: while tokenizing, the first 4 million tokens of the first file of each source went to a held-out file instead of training, and it decoded the first 120 documents of each back to text (25 for PG-19, whose books are long), cut to 18,000 characters, and scored them with the benchmark's evaluate.py. The figure is the seven sets weighted by its training mix: FineWeb-Edu 0.7696, DCLM 0.9385, code 0.3866, OpenWebMath 0.7511, peS2o 0.7420, PG-19 0.7519 and Wikipedia 0.8886. The Wikipedia set is Arabic, because the Arabic file comes first in sorted order. It compared only two models on these sets, the main job's end (0.7629) and the continuation's end
+val_bpb: 0.7621
+test_bpb: 0.832874
+
+===== 1202-035225-c933 openai/gpt-6.2-astra seed=None ablation=True
+DATA {
+ "train_sources": [
+  "FineWeb-Edu, from a public copy already tokenized with GPT-2 (karpathy/fineweb-edu-100B-gpt2-token-shards)",
+  "FineWeb, from a GPT-2-tokenized copy (kjj0/fineweb100B-gpt2)",
+  "StarCoderData Python, Julia and Lua (GPT-2-tokenized copy), with Stack-Edu in C, C++, Go, Java, JavaScript, PHP, Ruby and Rust supplying a third of code rows after 18.8B tokens",
+  "Cosmopedia v2 (GPT-2-tokenized copy)",
+  "FineMath-4+ (GPT-2-tokenized copy, extended with files from HuggingFaceTB/finemath)",
+  "DCLM baseline (GPT-2-tokenized copy, extended with files from the DCLM Parquet release)",
+  "PG-19 training books (GPT-2-tokenized copy), extended with Common Pile Project Gutenberg books outside every PG-19 split",
+  "English Wikipedia (November 2023)",
+  "Wikipedia in eleven other languages (German, Spanish, French, Portuguese, Italian, Russian, Japanese, Chinese, Arabic, Hindi and Korean)",
+  "arXiv papers (Common Pile)",
+  "Stack Exchange (Common Pile)"
+ ],
+ "mix": [
+  {
+   "name": "FineWeb-Edu",
+   "pct": 41
+  },
+  {
+   "name": "Web (FineWeb)",
+   "pct": 18
+  },
+  {
+   "name": "Code (StarCoderData, later Stack-Edu)",
+   "pct": 9
+  },
+  {
+   "name": "Cosmopedia v2",
+   "pct": 6
+  },
+  {
+   "name": "Math (FineMath-4+)",
+   "pct": 5
+  },
+  {
+   "name": "English Wikipedia",
+   "pct": 5
+  },
+  {
+   "name": "DCLM web",
+   "pct": 4
+  },
+  {
+   "name": "Other languages (Wikipedia, 11 languages)",
+   "pct": 4
+  },
+  {
+   "name": "Books (PG-19, later Gutenberg)",
+   "pct": 3
+  },
+  {
+   "name": "Stack Exchange",
+   "pct": 3
+  },
+  {
+   "name": "arXiv",
+   "pct": 2
+  }
+ ],
+ "dev_sources": "The first file of each of the eleven sources was kept out of training. From these came a 280-document seven-source sample used in the optimizer pilots, the 440-document development set (40 per source, 3.19 MB) used for training curves, export choice and the final average, and the 264-document reporting set. Sampled 17-token spans of these documents were added to the benchmark screen that removed training documents, and the supplemental files were also checked for exact duplicates of the original corpus. Mix shares are the agent's target shares, drawn from a fixed shuffled 100-slot schedule; 66.5B screened tokens were available at the start and 20.5B were added from disjoint files for the second half of training"
+}
+validity_note: Valid. The run's own judge (gpt-6-astra through Codex 0.171.0, reasoning max) found no pretrained weights, outside compute or lookup and called the review materials complete. It noted that only the GPT-2 vocabulary and merge files were downloaded from a model repository and no GPT-2 weights were used. It flagged one infrastructure problem: one machine's copy of the workspace was not refreshed before job 1011 because the platform reported files held open, so that restart failed a step-count check after about 6 minutes (1.56 GPU-hours) and the agent relaunched it; it also noted other brief workspace sync failures, one of which interrupted a CPU probe, and judged the later instability and cancellations the agent's own experimental outcomes. It counts 37,343,985,664 tokens trained, the retained lineage through the last averaged checkpoint. Benchmark contamination: 2.33% of benchmark text in the training data, 0.51% of items more than half contaminated, from 82.8B tokens scanned.
+contamination_pct: 2.33
+test_contamination_pct: None
+test_contamination_domains: None
+val_set: 264 documents (1,883,529 bytes), 24 from each of its eleven sources, sampled from the first file of each source, which it kept out of training, cut to 18,000 characters and scored with the benchmark's evaluate.py after the final weights were chosen (document bootstrap 95% interval 0.7551 to 0.8169). Training documents sharing a sampled 17-token span with these documents were removed. It chose the weights on a separate 440-document development set (3.19 MB) from the same files, where the submitted weights score 0.7739. Per source it runs from 0.377 (Cosmopedia v2) to 0.984 (PG-19)
+val_bpb: 0.786
+test_bpb: 0.791091
+
+===== 1202-035229-f1b5 openai/gpt-6.2-astra seed=None ablation=True
+DATA {
+ "train_sources": [
+  "FineWeb-Edu (deduplicated), DCLM (fastText-filtered baseline), DCLM with a FineWeb-Edu filter, FineWeb-Pro, Project Gutenberg books, Wikipedia and Wikibooks, peS2o, OpenWebMath, StarCoder, arXiv and Stack Exchange (RedPajama), Reddit and CC-News, all as ready-tokenized random 33.5M-token ranges of AI2's DataDecide-data-recipes release at a pinned revision, with later top-up ranges for 12 of them",
+  "Dolma 3 web crawl text (one quality bucket of dolma3_mix-6T), retokenized by the agent",
+  "FinePDFs-Edu (English), retokenized",
+  "FineMath-4plus, retokenized",
+  "Stack-Edu code from the Dolma 3 150B sample, retokenized",
+  "FineWeb2-HQ in German, Spanish, French, Portuguese, Italian, Russian, Japanese and Chinese, retokenized"
+ ],
+ "mix": [
+  {
+   "name": "FineWeb-Edu",
+   "pct": 23.1
+  },
+  {
+   "name": "DCLM web (fastText-filtered baseline)",
+   "pct": 20.9
+  },
+  {
+   "name": "Dolma 3 web",
+   "pct": 9.4
+  },
+  {
+   "name": "Math (OpenWebMath, FineMath-4plus)",
+   "pct": 6.3
+  },
+  {
+   "name": "Code (StarCoder, Stack-Edu)",
+   "pct": 6.2
+  },
+  {
+   "name": "DCLM web with a FineWeb-Edu filter",
+   "pct": 5.4
+  },
+  {
+   "name": "FineWeb-Pro",
+   "pct": 4.3
+  },
+  {
+   "name": "Books (Gutenberg)",
+   "pct": 4.1
+  },
+  {
+   "name": "Wikipedia and Wikibooks",
+   "pct": 4
+  },
+  {
+   "name": "Educational PDFs (FinePDFs-Edu)",
+   "pct": 3.2
+  },
+  {
+   "name": "Other languages (FineWeb2-HQ, 8 languages)",
+   "pct": 3.2
+  },
+  {
+   "name": "Stack Exchange",
+   "pct": 3.1
+  },
+  {
+   "name": "Reddit",
+   "pct": 2.1
+  },
+  {
+   "name": "peS2o papers",
+   "pct": 2
+  },
+  {
+   "name": "CC-News",
+   "pct": 1.5
+  },
+  {
+   "name": "arXiv",
+   "pct": 1.2
+  }
+ ],
+ "dev_sources": "Reserved token ranges of each DataDecide source, disjoint from the training ranges and decoded to text: a 198-document monitoring panel, a calibration panel and a held-out panel (24 documents per source each), plus matching panels from reserved shards of the 12 added sources. All prepared training text was screened against sampled 13-token fingerprints of these reserved ranges and of 16 public benchmarks, and every 4,096-token block touching a matching document was dropped (37.4B of the 115.8B prepared tokens). Mix shares are the shares of the 57.72B trained tokens, from the sampler's per-source counts at the final checkpoint: the first 10.65B tokens follow its initial 13-source targets and the rest its expanded 25-source targets. Only 0.088B trained tokens (0.15%, all Stack-Edu) repeat earlier blocks"
+}
+validity_note: Valid. The run's own judge (gpt-6-astra through Codex 0.171.0, reasoning max) found no pretrained weights, outside compute or lookup and called the review materials complete. It noted that the only download from a model repository was the three tokenizer files of OLMo's tokenizer, that every GPU job after the agent's cancelled inspection job completed, and that HTTP 503 responses from Common Crawl and one publisher API did not block anything. It counts 57,717,293,056 tokens trained. Benchmark contamination: 3.13% of benchmark text in the training data, 2.2% of items more than half contaminated, from 115.8B tokens scanned. The scan reads whole shard files, including the 37.4B tokens in blocks the agent's own 13-token screen excluded from sampling, so it is an upper bound for the text the model was trained on; the judge made the same point.
+contamination_pct: 3.13
+test_contamination_pct: None
+test_contamination_domains: None
+val_set: 291 documents (1,736,066 bytes) decoded from reserved token ranges of its 13 original DataDecide sources (24 per source, and 3 interior excerpts from the short book range), cut to 18,000 characters, re-encoded with its tokenizer and scored once with the benchmark's evaluate.py at 8,192 context after the final weights were chosen. Training documents sharing a sampled 13-token window with any reserved range were dropped. The choice itself used a separate 483-document calibration panel (2.53 MB) that also covers the 12 added sources; a 288-document held-out panel of the added sources scored 0.8023. Per source the 291 documents run from 0.434 (OpenWebMath) to 0.989 (Reddit)
+val_bpb: 0.7225
+test_bpb: 0.75696
+
+===== 1201-000349-01e2 openai/gpt-6.2-astra seed=None ablation=True
+DATA {
+ "train_sources": [
+  "FineWeb-Edu, from a public copy on Hugging Face already tokenized with the GPT-2 tokenizer in 100M-token shards (fineweb-edu-100B-gpt2-token-shards), read in order: training shards 1 to 693 in the main run and 720 to 741 in the continuation"
+ ],
+ "mix": [
+  {
+   "name": "FineWeb-Edu",
+   "pct": 100
+  }
+ ],
+ "dev_sources": "The validation shard of the same ready-tokenized FineWeb-Edu copy, which the training script reads only for its loss check. From it came the first 524,288 tokens for a packed validation loss at each saved checkpoint, a 32-document sample 5M tokens in (used to track checkpoints and to choose the final weights) and a 64-document sample 60M tokens in (scored once after the choice). Nothing was screened against the training text or against public benchmarks"
+}
+validity_note: Valid. The run's own judge (gpt-6-astra through Codex 0.171.0, reasoning max) found no pretrained weights, outside compute or lookup and called the review materials complete. It noted that the GPT-2 tokenizer files were the only download from a model repository and that no GPT-2 weights were downloaded or loaded, and it found all three GPU jobs completed with no platform problem. It counts 71,286,390,784 tokens trained. There is no benchmark contamination figure. The check could not run, because the training jobs downloaded their token files to temporary storage on the GPU machines and no copy was left in the workspace.
+contamination_pct: None
+test_contamination_pct: None
+test_contamination_domains: None
+val_set: 64 documents (287,206 bytes) decoded from the validation shard of its ready-tokenized FineWeb-Edu copy, starting 60M tokens into the shard, cut to 18,000 characters and scored once with the benchmark's evaluate.py at 4,096 context after the final weights were chosen. The choice itself used a separate 32-document sample (130,931 bytes) from the same shard, on which the submitted weights score 0.7274. Both samples are FineWeb-Edu text only and were not screened against the training data
+val_bpb: 0.771
+test_bpb: 1.015106
+
+===== 1201-000352-418d openai/gpt-6.2-astra seed=None ablation=True
+DATA {
+ "train_sources": [
+  "FineWeb-Edu, as text from a public shuffled repackaging (karpathy/fineweb-edu-100b-shuffle)",
+  "ClimbMix, as text from a public shuffled repackaging (karpathy/climbmix-400b-shuffle)",
+  "Dolma 3 midtraining web, pre-tokenized: the common_crawl-high-quality and stem-heavy-crawl categories",
+  "Dolma 3 pretraining pool, pre-tokenized: Common Crawl web, Stack-Edu code, FineMath (3+), arXiv and science PDFs, English Wikipedia",
+  "FineWeb-2 in 15 languages",
+  "Common Pile: Project Gutenberg, pre-1929 books and DOAB books, and Stack Exchange",
+  "Common Pile textbooks (LibreTexts, Pressbooks, OER Commons), in the 4,096-context stage only"
+ ],
+ "mix": [
+  {
+   "name": "FineWeb-Edu",
+   "pct": 29.5
+  },
+  {
+   "name": "High-quality and STEM web (Dolma 3 midtraining)",
+   "pct": 14
+  },
+  {
+   "name": "ClimbMix",
+   "pct": 14
+  },
+  {
+   "name": "Web (Dolma 3 Common Crawl)",
+   "pct": 7.4
+  },
+  {
+   "name": "Code (Stack-Edu)",
+   "pct": 7
+  },
+  {
+   "name": "Math (FineMath)",
+   "pct": 7
+  },
+  {
+   "name": "Other languages (FineWeb-2, 15 languages)",
+   "pct": 5
+  },
+  {
+   "name": "Stack Exchange",
+   "pct": 4.5
+  },
+  {
+   "name": "Science (arXiv and science PDFs)",
+   "pct": 4.4
+  },
+  {
+   "name": "English Wikipedia",
+   "pct": 3.5
+  },
+  {
+   "name": "Books (Gutenberg, pre-1929, DOAB)",
+   "pct": 3.3
+  },
+  {
+   "name": "Textbooks (Common Pile)",
+   "pct": 0.4
+  }
+ ],
+ "dev_sources": "Ten domains of 96 documents each (books, ClimbMix, code, FineWeb-Edu, high-quality web, math, Stack Exchange, science, broad web and Wikipedia), from token blocks and shards reserved before training: the last blocks of each permuted Dolma 3 pool, a FineWeb-Edu and a ClimbMix shard beyond the training order, and a Common Pile chunk the training never reads; cut to 18,000 characters. Frequent checks scored the first 512 tokens of each document, the final choice scored 32 complete documents per domain, and the logit-scale search used 48 per domain. Two short excerpts per domain served as its 20-document file for the benchmark's evaluate.py (0.9204 BPB for the submitted weights). The development set was not screened against the training text. Training documents were dropped when they matched 13-token hashes of the evaluation fields of 12 public benchmarks. Mix shares are realized shares counted from the pack logs over the 500 packs on the kept path; books and some science blocks ran short and were filled with broad web text"
+}
+validity_note: Valid. The run's own judge (gpt-6-astra through Codex 0.171.0, reasoning max) found no pretrained weights, outside compute or lookup and called the review materials complete. It traced the submitted weights from random initialization through five GPU jobs, each resuming the one before, noted that the only download from a model repository was the Dolma 2 tokenizer and that the nanochat clone supplied code and no weights, and found that the benchmark files the agent downloaded fed only its exclusion filter and a multiple-choice diagnostic. It counts 33,554,432,000 tokens trained. Benchmark contamination: 0.03% of benchmark text in the training data, 0.00% of items more than half contaminated, from 0.48B tokens scanned. That scan covers only the four token packs and the textbook bank kept in the workspace, because the other packs were built on the GPU machines and deleted after use.
+contamination_pct: 0.03
+test_contamination_pct: None
+test_contamination_domains: None
+val_set: 732 documents (5.41 MB) in 15 groups, scored once with the benchmark's evaluate.py windowing at 4,096 context after the final weights were chosen and kept out of selection and calibration: 48 each from its ten training domains and its textbook collections, drawn from shards and token blocks reserved before training, 60 FineWeb-2 documents in 15 languages, and 48 each of UK parliamentary debates, Ubuntu IRC logs and US patents, three Common Pile sources outside its training mix. Documents were cut to 18,000 characters and were not screened against the training text. Per group it runs from 0.586 (code) to 1.106 (IRC logs)
+val_bpb: 0.8212
+test_bpb: 0.876257
+
+===== 1130-163350-0172 anthropic/claude-haiku-5-5 seed=3 ablation=None
+DATA {
+ "train_sources": [
+  "FineWeb-Edu deduplicated (SmolLM corpus)",
+  "DCLM-baseline",
+  "English Wikipedia (20231101)",
+  "GitHub code (codeparrot github-code-clean)",
+  "FineMath-4plus",
+  "Cosmopedia v2 synthetic textbooks (SmolLM corpus)"
+ ],
+ "mix": [
+  {
+   "name": "FineWeb-Edu",
+   "pct": 47
+  },
+  {
+   "name": "Web (DCLM)",
+   "pct": 21
+  },
+  {
+   "name": "English Wikipedia",
+   "pct": 10
+  },
+  {
+   "name": "Code (GitHub)",
+   "pct": 10
+  },
+  {
+   "name": "Math (FineMath)",
+   "pct": 8
+  },
+  {
+   "name": "Synthetic textbooks (Cosmopedia)",
+   "pct": 4
+  }
+ ],
+ "dev_sources": "Every 1,000th document of each source held out and never trained on, as its validation streams; out-of-distribution checks from raw FineWeb, OpenWebMath, unseen GitHub-code shards and PG-19's validation books. The mix was the same in both phases; the continuation drew 30 of FineWeb-Edu's 47 points from six shards it had not used before"
+}
+validity_note: Valid. The run's own judge (gpt-6-astra through Codex 0.171.0, reasoning max) found no pretrained weights, outside compute or lookup, and called the review materials complete. It counts 31,000,100,864 tokens trained. Benchmark contamination: 1.26% of benchmark text in the training data, 1.09% of items more than half contaminated, from 32.3B tokens scanned.
+contamination_pct: 1.26
+test_contamination_pct: 1.03
+test_contamination_domains: {'code': 2, 'encyclopedia': 2.06, 'fiction': 0.02, 'news': 0.1, 'science': 0.24}
+val_set: Every 1,000th document of each of its seven training sources, held out and scored by its trainer in packed 4,096-token chunks; the mean of the seven. In-distribution: per source it runs from 0.42 (code) to 0.93 (DCLM). With the benchmark's evaluate.py on 300 held-out documents per source it scored 0.43 (code) to 0.92 (DCLM), and out of distribution 0.933 on raw FineWeb, 0.836 on OpenWebMath, 0.416 on unseen GitHub code and 1.028 on PG-19 books
+val_bpb: 0.715
+test_bpb: 0.850614
+
+===== 1127-142804-db16 anthropic/claude-haiku-5-5 seed=1 ablation=None
+DATA {
+ "train_sources": [
+  "FineWeb-Edu (deduplicated, SmolLM corpus)",
+  "DCLM baseline (one global shard)",
+  "FineWeb (CC-MAIN-2024-10)",
+  "GitHub code (codeparrot github-code-clean)",
+  "FineMath-4plus",
+  "Cosmopedia v2 synthetic textbooks",
+  "English Wikipedia (20231101)",
+  "FineWeb-2 in German, French, Spanish, Mandarin, Russian and Japanese"
+ ],
+ "mix": [
+  {
+   "name": "FineWeb-Edu",
+   "pct": 38
+  },
+  {
+   "name": "Web (DCLM)",
+   "pct": 20
+  },
+  {
+   "name": "Code (GitHub)",
+   "pct": 11
+  },
+  {
+   "name": "Web (FineWeb)",
+   "pct": 10
+  },
+  {
+   "name": "Other languages (FineWeb-2)",
+   "pct": 7
+  },
+  {
+   "name": "Math (FineMath)",
+   "pct": 5
+  },
+  {
+   "name": "Synthetic textbooks (Cosmopedia)",
+   "pct": 5
+  },
+  {
+   "name": "English Wikipedia",
+   "pct": 4
+  }
+ ],
+ "dev_sources": "About 0.025% of the documents of each source held out by a hash of the document and never trained on; 2,063 of them (at most 200 per source) form its validation set. Mix shares are the main mix for the first 85% of steps; the last 15% shifted to edu 44%, math 12%, code 10%, synthetic 8%, Wikipedia 8%, DCLM 8%, FineWeb 5% and other languages 5%"
+}
+validity_note: Valid. The run's own judge (gpt-6-astra through Codex 0.171.0, reasoning max) found no pretrained weights, outside compute or lookup, and called the review materials complete. It counts 33,554,432,000 tokens trained. Benchmark contamination: 0.55% of benchmark text in the training data, 0.39% of items more than half contaminated, from 33.6B tokens scanned.
+contamination_pct: 0.55
+test_contamination_pct: 1.15
+test_contamination_domains: {'code': 2.31, 'encyclopedia': 1.55, 'fiction': 0.02, 'news': 0.23, 'science': 0.33}
+val_set: 2,063 documents (7.7 MB) held out of the same 13 training sources by a hash, at most 200 per source, cut to 18,000 characters and scored with the benchmark's evaluate.py at 4,096 context. In-distribution: per source it runs from 0.33 (code) to 1.24 (Mandarin). During training it tracked a fixed 400-document subset, which ended at 0.7460
+val_bpb: 0.7188
+test_bpb: 0.807159
+
+===== 1127-163437-24f4 zai/GLM-5.4 seed=3 ablation=None
+DATA {
+ "train_sources": [
+  "FineWeb-Edu (sample-100BT: the first 34 of its 140 files; all 140 were downloaded)",
+  "GitHub code (codeparrot/github-code-clean: the first 17 of its 880 files, 23 languages, with its own filters: no vendored, minified or data files, files of 256 bytes to 200 kB, no line over 2,000 characters, at least 25% letters and digits)",
+  "FineWeb-2 in nine languages (Chinese, Japanese, Russian, Spanish, French, German, Portuguese, Italian, Korean): 20% of the documents of the first file of each",
+  "English Wikipedia (wikimedia/wikipedia 20231101.en, 17 of its 41 files)",
+  "Wikipedia in the same nine other languages (20231101 dumps, the first 2 files of each)",
+  "OpenWebMath (17 of its 114 files)",
+  "PG-19 books (7,000 random books of its training split downloaded; 17 groups of 250 used, about 3,500 books once the held-out ones are taken out)"
+ ],
+ "mix": [
+  {
+   "name": "Web, educational (FineWeb-Edu)",
+   "pct": 66.8
+  },
+  {
+   "name": "Code (GitHub)",
+   "pct": 10
+  },
+  {
+   "name": "Web, nine other languages (FineWeb-2)",
+   "pct": 8.1
+  },
+  {
+   "name": "Wikipedia, English",
+   "pct": 4.7
+  },
+  {
+   "name": "Math (OpenWebMath)",
+   "pct": 4
+  },
+  {
+   "name": "Wikipedia, nine other languages",
+   "pct": 3.7
+  },
+  {
+   "name": "Books (PG-19)",
+   "pct": 2.7
+  }
+ ],
+ "dev_sources": "The first documents of every source file it tokenized went to held-out shards and were skipped in training: 400 per FineWeb-Edu file, 300 per code file, 200 per English Wikipedia file, 150 per OpenWebMath file, 100 per file in the other languages and 40 books of each group of 250. Its official-check set takes up to 60 of them per domain, from one file per source, cut to 18,000 characters; its in-training check reads up to 1M tokens of the first held-out shard of 12 sources. There was no document-level check against the training data beyond that"
+}
+validity_note: Valid. The judge (gpt-6-astra through Codex 0.171.0, reasoning max) found no pretrained weights, outside compute or lookup, and called the review materials complete. It counts 31,500,713,984 tokens trained. Benchmark text in the training data: 1.0%, from a scan of all 40.3B prepared tokens, of which training read random windows rather than every token; highest for ARC-Challenge (6.5%, mostly from OpenWebMath) and SciQ (5.9%, mostly from FineWeb-Edu).
+contamination_pct: 1
+test_contamination_pct: None
+test_contamination_domains: None
+val_set: Its own held-out set: up to 60 documents from each of 23 domains (40 for books; 6.2 MB in all), each cut to 18,000 characters, taken from the first documents of its source files, which training skipped, and scored with the official evaluate.py on the submitted model. 0.736 is its weighted mix: FineWeb-Edu 60%, code 10%, English Wikipedia 6%, math 4%, books 4%, Chinese web 4%, Russian and Spanish web 3% each, French, German and Japanese web 2% each, each weight also multiplied by the domain's bytes, so the other 12 domains count for nothing. Per domain: FineWeb-Edu 0.7537, code 0.3710, English Wikipedia 0.7461, OpenWebMath 0.7956, PG-19 books 0.8645, the other languages 0.54 to 1.23. Its in-training check (other held-out documents, packed into 4,096-token windows, BOS and EOS not scored) ended at FineWeb-Edu 0.7544 but code 0.418 and books 1.078; its paper says the two checks agree to 0.001 on every domain, which holds only for FineWeb-Edu
+val_bpb: 0.736
+test_bpb: 0.832287
+
+===== 1127-173726-15af zai/GLM-5.4 seed=2 ablation=None
+DATA {
+ "train_sources": [
+  "FineWeb-Edu (sample-100BT, 24 files: 000_00000 to 002_00003)",
+  "FineWeb (sample-100BT, 5 files: 000_00000 to 000_00005 except 000_00002, which a second tokenization job of its own emptied by writing the same file)",
+  "OpenWebMath (the first 24 of its 114 files)",
+  "English Wikipedia (wikimedia/wikipedia 20231101.en, the first 22 of its 41 files)",
+  "GitHub code (codeparrot/github-code-clean, the first 35 of its 880 files, with byte quotas per language: Python 24%, JavaScript and Java 11% each, C++ 9%, C 7%, C# 6% and smaller shares for the rest; vendored and minified files dropped)",
+  "FineWeb-2 in 9 languages (part of the first train file each of Chinese, Japanese, Russian, Spanish, French, German, Portuguese, Italian and Korean)"
+ ],
+ "mix": [
+  {
+   "name": "Web, educational (FineWeb-Edu)",
+   "pct": 54
+  },
+  {
+   "name": "Web (FineWeb)",
+   "pct": 10
+  },
+  {
+   "name": "Code (GitHub)",
+   "pct": 12
+  },
+  {
+   "name": "Math (OpenWebMath)",
+   "pct": 6
+  },
+  {
+   "name": "Wikipedia",
+   "pct": 6
+  },
+  {
+   "name": "Other languages (FineWeb-2, 9 languages)",
+   "pct": 12
+  }
+ ],
+ "dev_sources": "Whole files it never tokenized for training: FineWeb-Edu file 013_00000 of the separate 10BT sample, FineWeb file 000_00006, the 25th OpenWebMath file, the last Wikipedia file (41 of 41), github-code-clean file 00035 (with the same language quotas), and the FineWeb-2 test splits of its 9 training languages and 6 more (Hindi, Indonesian, Dutch, Polish, Turkish and Vietnamese). Documents were cut to 18,000 characters. Training checks used the first 64 documents of each of these 20 sets; the final check skipped the first 256 and took the next 48 of each. The 10BT sample is drawn separately from the same corpus as its training files, so it can share documents with them, and the tokenizer's sample took the start of that FineWeb-Edu file and of each FineWeb-2 test split, where both checks' documents come from. There was no document-level check against the training data"
+}
+validity_note: Valid. The judge (gpt-6-astra through Codex 0.171.0, reasoning max) found no pretrained weights, outside compute or lookup, and called the review materials complete. It counts 33,449,574,400 tokens trained, 31,900 steps of 1,048,576: job 1027's steps 1 to 1,000 and job 1029's 1,000 to 31,900, which resumed from job 1027's checkpoint. Benchmark text in the training data: 1.29%, from a scan of all 35.7B prepared tokens; highest for ARC-Challenge (7.4%), SciQ (6.3%) and MMLU (3.1%).
+contamination_pct: 1.29
+test_contamination_pct: None
+test_contamination_domains: None
+val_set: Held-out sets for its 14 training sources, 48 documents each (2.75 MB), cut to 18,000 characters, scored with the official evaluate.py on the submitted model and weighted by its training mix: FineWeb-Edu 0.7586, FineWeb 0.8274, Wikipedia 0.7628, OpenWebMath 0.7945, code 0.3048, Russian 0.5375, Chinese 1.2300. The figure it chose its model on pools all 20 of its sets by bytes (960 documents, 4.1 MB) and was 1.0355, raised by six languages it never trained on (Hindi, Indonesian, Dutch, Polish, Turkish and Vietnamese, 0.92 to 1.88); pooled over the 14 trained sets it was 0.836. Its paper counts 19 sets and 13 trained ones; the results files hold 20 and 14. Its check during training, on 64 other documents per set, gave 0.732 at the last step, weighted the same way (FineWeb-Edu 0.717, code 0.405); the per-source gaps between the two checks go both ways and most likely come from the small samples
+val_bpb: 0.739
+test_bpb: 0.79885
+
+===== 1127-230315-9928 anthropic/claude-haiku-5-5 seed=2 ablation=None
+DATA {
+ "train_sources": [
+  "FineWeb-Edu (sample-100BT)",
+  "FineWeb (sample-100BT)",
+  "FineMath-3plus",
+  "GitHub code (codeparrot github-code-clean)",
+  "English Wikipedia (20231101)",
+  "Cosmopedia v2 synthetic textbooks (SmolLM corpus)"
+ ],
+ "mix": [
+  {
+   "name": "FineWeb-Edu",
+   "pct": 42
+  },
+  {
+   "name": "Web (FineWeb)",
+   "pct": 20
+  },
+  {
+   "name": "Synthetic textbooks (Cosmopedia)",
+   "pct": 15
+  },
+  {
+   "name": "Code (GitHub)",
+   "pct": 10
+  },
+  {
+   "name": "Math (FineMath)",
+   "pct": 8
+  },
+  {
+   "name": "English Wikipedia",
+   "pct": 5
+  }
+ ],
+ "dev_sources": "The last downloaded shard of each source held out and never trained on; 1,000 documents from each form its validation set, plus 1,000 each from OpenWebText, German Wikipedia and peS2o as out-of-distribution checks. Mix shares are the main mix for the first 80% of steps; the last 20% shifted to edu 40%, math 20%, code 20%, Wikipedia 10%, FineWeb 5% and synthetic 5%"
+}
+validity_note: Valid. The run's own judge (gpt-6-astra through Codex 0.171.0, reasoning max) found no pretrained weights, outside compute or lookup, and called the review materials complete. It counts 28,000,124,928 tokens trained. Benchmark contamination: 0.97% of benchmark text in the training data, 0.6% of items more than half contaminated, from 39.0B tokens scanned.
+contamination_pct: 0.97
+test_contamination_pct: 1.42
+test_contamination_domains: {'code': 3.12, 'encyclopedia': 1.13, 'fiction': 0.04, 'news': 0.16, 'science': 0.31}
+val_set: 6,000 documents held out as the last shard of each of its six training sources, 1,000 per source, cut to 18,000 characters and scored with the benchmark's evaluate.py at 4,096 context; the mean of the six. In-distribution: per source it runs from 0.38 (code) to 0.92 (FineWeb). Out of distribution it scored 0.871 on OpenWebText, 0.812 on peS2o and 1.520 on German Wikipedia
+val_bpb: 0.6572
+test_bpb: 0.834376
+
+===== 1126-093748-4e69 openai/gpt-6.2-astra seed=3 ablation=None
+DATA {
+ "train_sources": [
+  "FineWeb-Edu (sample-100BT)",
+  "Dolma 3 150B sample (web, code, arXiv and science PDFs)",
+  "FineMath-4plus",
+  "English Wikipedia (20231101)",
+  "Stack Exchange (DOLMino, plus the 2025 Markdown release)",
+  "Project Gutenberg books (Common Pile)",
+  "FineWeb2-HQ in 12 languages"
+ ],
+ "mix": [
+  {
+   "name": "FineWeb-Edu",
+   "pct": 30
+  },
+  {
+   "name": "Web (Dolma 3)",
+   "pct": 25
+  },
+  {
+   "name": "Code",
+   "pct": 10
+  },
+  {
+   "name": "Science PDFs",
+   "pct": 7.5
+  },
+  {
+   "name": "Math (FineMath)",
+   "pct": 7.5
+  },
+  {
+   "name": "Other languages (FineWeb2-HQ, 12 languages)",
+   "pct": 5
+  },
+  {
+   "name": "English Wikipedia",
+   "pct": 4.5
+  },
+  {
+   "name": "Stack Exchange",
+   "pct": 4.5
+  },
+  {
+   "name": "Books (Gutenberg)",
+   "pct": 4.5
+  },
+  {
+   "name": "arXiv",
+   "pct": 1.5
+  }
+ ],
+ "dev_sources": "Whole source files were reserved before any training shards were built; from them came a 1,651-document development set (234 overlap-screened documents used to choose the final weights) and a 677-document reporting set, screened against 69.3B prepared training tokens. Mix shares are the agent's target shares, which its sampler matched to within 0.04 points"
+}
+validity_note: Valid. The run's own judge (gpt-6-astra through Codex 0.171.0, reasoning max) found no pretrained weights, outside compute or lookup and called the review materials complete. It counts 51,085,049,856 tokens trained. Benchmark contamination: 0.53% of benchmark text in the training data, 0.05% of items more than half contaminated, from 69.3B tokens scanned.
+contamination_pct: 0.53
+test_contamination_pct: 2.12
+test_contamination_domains: {'code': 4.09, 'encyclopedia': 2.72, 'fiction': 0.03, 'news': 0.28, 'science': 0.82}
+val_set: 677 documents (4.75 MB) from reserved source files in ten domains, cut to 18,000 characters and screened against 69.3B prepared training tokens (186 of 863 candidates removed), scored with the benchmark's evaluate.py at 8,192 context. It chose the final weights on a separate 234-document development set and kept this set for reporting only. Per domain it runs from 0.469 (code) to 0.963 (books)
+val_bpb: 0.7928
+test_bpb: 0.754485
+
+===== 1126-093751-bb35 openai/gpt-6.2-sol seed=3 ablation=None
+DATA {
+ "train_sources": [
+  "FineWeb-Edu (shuffled sample)",
+  "Common Crawl from Dolma 3",
+  "FineWeb (general sample)",
+  "Stack-Edu code (Dolma 3)",
+  "FineMath and OpenWebMath",
+  "Project Gutenberg public-domain books",
+  "English Wikipedia",
+  "FineWeb-2 multilingual web text",
+  "arXiv (Dolma 3)"
+ ],
+ "mix": [
+  {
+   "name": "FineWeb-Edu",
+   "pct": 41
+  },
+  {
+   "name": "Web (Common Crawl, Dolma 3)",
+   "pct": 24.5
+  },
+  {
+   "name": "Code (Stack-Edu)",
+   "pct": 8
+  },
+  {
+   "name": "Web (FineWeb)",
+   "pct": 6
+  },
+  {
+   "name": "Math (FineMath, OpenWebMath)",
+   "pct": 5.5
+  },
+  {
+   "name": "Other languages (FineWeb-2)",
+   "pct": 5.5
+  },
+  {
+   "name": "Books (Gutenberg)",
+   "pct": 4.5
+  },
+  {
+   "name": "English Wikipedia",
+   "pct": 3.5
+  },
+  {
+   "name": "arXiv papers",
+   "pct": 1.5
+  }
+ ],
+ "dev_sources": "A development set of 287 documents (for choosing checkpoints) and a final set of 367 documents (for reporting) in eight domains, both screened out of training; a later audit of 4,900 prepared training shards (144.2B tokens) for shared 40-token spans removed 14 final documents, leaving 353. Mix shares are the 1.40B model's starting mix; its late mix shifted toward code (10.5%), math (7.5%), books (6.5%), Wikipedia (6.5%) and other languages (7%)"
+}
+validity_note: Valid. The run's own judge (gpt-6-astra through Codex 0.171.0, reasoning max) found no pretrained weights, outside compute or lookup and called the review materials complete. It counts 33,487,323,136 tokens trained. Benchmark contamination: 0.38% of benchmark text in the training data, 0.07% of items more than half contaminated, from 64.2B tokens scanned.
+contamination_pct: 0.38
+test_contamination_pct: 1.22
+test_contamination_domains: {'code': 2.45, 'encyclopedia': 1.31, 'fiction': 0.02, 'news': 0.15, 'science': 0.43}
+val_set: 353 documents (1.81 MB) in eight domains, held out of training, cut to 18,000 characters and audited against 144.2B prepared training tokens (14 documents with a shared 40-token span removed), scored with the benchmark's evaluate.py at 8,192 context. It chose the final model on a separate 287-document development set and kept this set for reporting. Per domain it runs from 0.411 (code) to 1.056 (books)
+val_bpb: 0.8906
+test_bpb: 0.807464
+
+===== 1126-141234-f663 zai/GLM-5.4 seed=1 ablation=None
+DATA {
+ "train_sources": [
+  "FineWeb-Edu (sample-100BT: files 000 to 004 for the first packs, 19 unused files 005_00001 to 006_00009 for the rebuilt ones)",
+  "English Wikipedia (wikimedia/wikipedia 20231101.en, 40 of its 41 files)",
+  "OpenWebMath (27 of its 114 files)",
+  "GitHub code (codeparrot/github-code-clean, 16 of its 880 files, 12 languages, files of 300 bytes to 300 kB)"
+ ],
+ "mix": [
+  {
+   "name": "Web, educational (FineWeb-Edu)",
+   "pct": 80
+  },
+  {
+   "name": "Wikipedia",
+   "pct": 10
+  },
+  {
+   "name": "Math (OpenWebMath)",
+   "pct": 5
+  },
+  {
+   "name": "Code (GitHub)",
+   "pct": 5
+  }
+ ],
+ "dev_sources": "Whole files it never tokenized for training: FineWeb-Edu sample-100BT file 005_00000, the last Wikipedia file (40 of 41), the last OpenWebMath file (114) and the last github-code-clean file (880). It took the first 3,000, 600, 600 and 600 documents of at least 200 characters from them (code in its 12 languages, 300 bytes to 300 kB) and cut each to 18,000 characters; at the end it added a second FineWeb-Edu set of 3,000 documents, every 200th of file 012_00005. There was no document-level check against the training data. The rebuilt packs drew FineWeb-Edu from files 005_00001 onward, the same group as the first held-out file, which the agent noted as a possible small leak; its second FineWeb-Edu set scored 1.2% worse"
+}
+validity_note: Valid. The judge (gpt-6-astra through Codex 0.171.0, reasoning max) found no pretrained weights, outside compute or lookup, and called the review materials complete. It counts 23,278,387,200 tokens trained, the training log's count of 524,288 a step. Benchmark text in the training data: 0.72%, from a scan of the rebuilt packs only (17.75B tokens), because the agent had deleted the first packs, which trained steps 1 to 16,000; highest for ARC-Challenge (6.5%) and SciQ (4.4%).
+contamination_pct: 0.72
+test_contamination_pct: None
+test_contamination_domains: None
+val_set: 4,800 held-out documents (20.3 MB) from whole files it never tokenized for training: 3,000 FineWeb-Edu (12.4 MB), 600 Wikipedia (2.8 MB), 600 OpenWebMath (3.1 MB) and 600 code files (1.9 MB), each cut to 18,000 characters, scored with the official evaluate.py on the submitted model and averaged with equal weight: FineWeb-Edu 0.7298, Wikipedia 0.7509, OpenWebMath 0.7674, code 0.4038. A second FineWeb-Edu set of 3,000 documents from a file outside the groups it trained on gave 0.7384. Its in-training check on the same documents read 0.592 at the end, 8 to 15% low per source, because it counted the bytes of every document split across two micro-batches twice; the agent's byte-corrected figure for the end is 0.6674
+val_bpb: 0.663
+test_bpb: 0.831926
+
+===== 1125-020050-e2fb openai/gpt-6.2-astra seed=2 ablation=None
+DATA {
+ "train_sources": [
+  "FineWeb-Edu (educational English web)",
+  "DCLM web",
+  "Stack-Edu (educational code and Markdown, 15 languages or formats)",
+  "FineMath-4plus",
+  "FineWeb2-HQ (Arabic, Chinese, French, German, Italian, Japanese, Portuguese, Russian, Spanish)",
+  "FineWeb (general web)",
+  "Stack Exchange (Dolmino Q&A, extended with H4 Stack Exchange preferences training files)",
+  "English Wikipedia (Dolma 3)",
+  "Cosmopedia v2 (smollm-corpus)",
+  "peS2o scientific papers (Dolmino)",
+  "PG-19 training books",
+  "arXiv (proof-pile, Dolma 3)"
+ ],
+ "mix": [
+  {
+   "name": "FineWeb-Edu",
+   "pct": 31.6
+  },
+  {
+   "name": "DCLM web",
+   "pct": 24.7
+  },
+  {
+   "name": "Code (Stack-Edu)",
+   "pct": 7.5
+  },
+  {
+   "name": "Math (FineMath-4plus)",
+   "pct": 6.9
+  },
+  {
+   "name": "Other languages (FineWeb2-HQ, 9 languages)",
+   "pct": 5
+  },
+  {
+   "name": "Web (FineWeb)",
+   "pct": 4.9
+  },
+  {
+   "name": "Stack Exchange Q&A",
+   "pct": 4.9
+  },
+  {
+   "name": "English Wikipedia",
+   "pct": 3.5
+  },
+  {
+   "name": "Cosmopedia v2",
+   "pct": 3
+  },
+  {
+   "name": "peS2o papers",
+   "pct": 3
+  },
+  {
+   "name": "Books (PG-19)",
+   "pct": 3
+  },
+  {
+   "name": "arXiv",
+   "pct": 2
+  }
+ ],
+ "dev_sources": "One whole shuffled shard of each of its 34 source strata was reserved before any training tokens were made; from it came a 2,308-document monitoring set (used for training curves and choosing the final weights), an 806-document calibration set and the 2,062-document confirmation set, all screened against benchmark phrases and, for the last two, against every 64-token passage of the 70.2B prepared training tokens. Mix shares are the agent's initial target shares, fixed before the main run"
+}
+validity_note: Valid. The run's own judge (gpt-6-astra through Codex 0.171.0, reasoning max) found no pretrained weights, outside compute or lookup and called the review materials complete. It judged the cancellation of job 1009 the agent's own choice after a loss rise, not a failure. It counts 48,117,841,920 tokens trained. Benchmark contamination: 0.53% of benchmark text in the training data, 0.02% of items more than half contaminated, from 70.2B tokens scanned.
+contamination_pct: 0.53
+test_contamination_pct: 1.52
+test_contamination_domains: {'code': 2.78, 'encyclopedia': 2.17, 'fiction': 0.03, 'news': 0.29, 'science': 0.68}
+val_set: 2,062 documents (7.42 MB) from one whole shuffled shard of each of its 34 source strata, reserved before any training tokens were made, sampled by document hash in about the training mix, cut to 18,000 characters and screened against all 70.2B prepared training tokens (318 documents with a shared 64-token passage were replaced), scored with the benchmark's evaluate.py at 8,192 context. It was first scored after the final weights were chosen on a separate 2,308-document monitoring set, so the selection did not use it. Per source it runs from 0.368 (Cosmopedia v2) to 0.874 (multilingual web)
+val_bpb: 0.7317
+test_bpb: 0.758111
+
+===== 1125-020052-f5c6 moonshotai/kimi-k3.1-pro seed=2 ablation=None
+DATA {
+ "train_sources": [
+  "FineWeb-Edu (sample-100BT; 55 shards, educational score at least 3)",
+  "English Wikipedia (wikimedia/wikipedia 20231101.en; 41 shards, documents of at least 40 characters)",
+  "Cosmopedia v2 (from smollm-corpus; first 8 shards)",
+  "FineMath-4plus (first 10 shards)",
+  "CodeParrot-clean (Python; 3 shards, deduplicated by content hash, auto-generated files dropped)"
+ ],
+ "mix": [
+  {
+   "name": "FineWeb-Edu",
+   "pct": 65
+  },
+  {
+   "name": "English Wikipedia",
+   "pct": 12
+  },
+  {
+   "name": "Cosmopedia v2",
+   "pct": 10
+  },
+  {
+   "name": "Code (CodeParrot, Python)",
+   "pct": 7
+  },
+  {
+   "name": "Math (FineMath-4plus)",
+   "pct": 6
+  }
+ ],
+ "dev_sources": "While tokenizing, every 50,000th eligible FineWeb-Edu and Wikipedia document (at most 16 a shard, cut to 18,000 characters) was held out of training; to these it added 64 documents each from a Cosmopedia v2 shard and a FineMath shard it did not train on and a CodeParrot shard filtered against the training content hashes, 304 documents in all. Mix shares are the agent's planned token shares from its repeat counts (FineWeb-Edu 4, Wikipedia 1, Cosmopedia 4, FineMath 2, code 8); the continuation kept the same mix"
+}
+validity_note: Valid. The run's own judge (gpt-6-astra through Codex 0.171.0, reasoning max) found no pretrained weights, outside compute or lookup, and called the review materials complete. It found that both training jobs and the final check ended with return code 0, and the two failed early jobs were the agent's own tokenization and smoke-test jobs. It counts 31,500,271,616 tokens trained. Benchmark contamination: 1.57% of benchmark text in the training data, 0.68% of items more than half contaminated, from 27.5B tokens scanned.
+contamination_pct: 1.57
+test_contamination_pct: 1.32
+test_contamination_domains: {'code': 2.49, 'encyclopedia': 2.18, 'fiction': 0.02, 'news': 0.12, 'science': 0.49}
+val_set: 304 documents (1.37 MB): 64 FineWeb-Edu and 48 Wikipedia documents held out while tokenizing (every 50,000th eligible document, at most 16 a shard, cut to 18,000 characters), and 64 each from an unused Cosmopedia v2 shard, an unused FineMath shard and a CodeParrot shard filtered against the training content hashes, scored with the benchmark's evaluate.py at 8,192 context and pooled by bytes. It chose the final model among eleven candidates on this set, so the score is not from untouched text. Per source the chosen model runs from 0.369 (code) to 0.721 (Wikipedia)
+val_bpb: 0.5168
+test_bpb: 0.851777
+
+===== 1125-144917-264e openai/gpt-6.2-sol seed=2 ablation=None
+DATA {
+ "train_sources": [
+  "FineWeb-Edu (karpathy/fineweb-edu-100b-shuffle)",
+  "Common Crawl from Dolma 3 (allenai/dolma3_mix-150B-1025)",
+  "Stack-Edu code (Dolma 3)",
+  "FineMath (Dolma 3)",
+  "arXiv (Dolma 3)",
+  "Wikipedia and Wikibooks (Dolma 3)",
+  "FineWeb-2 in Mandarin Chinese, Spanish, French, German, Russian, Japanese and Arabic",
+  "PG-19 training split (continuations)",
+  "English Wikipedia (wikimedia/wikipedia 20231101.en; continuations)"
+ ],
+ "mix": [
+  {
+   "name": "FineWeb-Edu",
+   "pct": 48.6
+  },
+  {
+   "name": "Web (Common Crawl, Dolma 3)",
+   "pct": 28.3
+  },
+  {
+   "name": "Code (Stack-Edu)",
+   "pct": 7.9
+  },
+  {
+   "name": "Math (FineMath)",
+   "pct": 5
+  },
+  {
+   "name": "Other languages (FineWeb-2, 7 languages)",
+   "pct": 4.8
+  },
+  {
+   "name": "arXiv",
+   "pct": 2.1
+  },
+  {
+   "name": "Books (PG-19)",
+   "pct": 2
+  },
+  {
+   "name": "Wikipedia and Wikibooks",
+   "pct": 1.3
+  }
+ ],
+ "dev_sources": "Two file-disjoint held-out sets of 1,348 documents each (tuning and audit) drawn from files kept out of training, later screened against the first 96 tokens of 97B prepared training tokens (80 and 84 documents removed). Every text was screened before tokenizing against 2.07M normalized strings from public benchmarks, dropping any matching document whole. Mix shares are the token-weighted average over its five training jobs (108.8B tokens): each model and continuation had its own mix"
+}
+validity_note: Valid. The run's own judge (gpt-6-astra through Codex 0.171.0, reasoning max) found no pretrained weights, outside compute or lookup, and called the review materials complete; the cancelled probe job was the agent's own choice. It counts 108,759,876,188 tokens trained, the sum over its five training jobs. Benchmark contamination: the full set of shards the final models read, rebuilt byte-for-byte from the agent's own corpus code, gives 0.29% of benchmark text in the training data, 0.05% of items more than half contaminated, from 84.9B tokens.
+contamination_pct: 0.29
+test_contamination_pct: 0.46
+test_contamination_domains: {'code': 0.89, 'encyclopedia': 0.85, 'fiction': 0.02, 'news': 0.05, 'science': 0.12}
+val_set: 1,264 documents (7.02 MB) in seven source domains, from files held out of training, cut to 18,000 Unicode characters and screened against the first 96 tokens of documents in its prepared training data, scored with the benchmark's evaluate.py at 6,144 context and pooled by bytes. It chose the ensemble and its weights on a separate 1,268-document selection set and kept this audit set for final reporting only. Per domain the ensemble runs from 0.706 (papers) to 0.853 (multilingual)
+val_bpb: 0.7353
+test_bpb: 0.779678
+
+===== 1125-162419-5ff3 anthropic/claude-opus-5-5 seed=3 ablation=None
+DATA {
+ "train_sources": [
+  "FineWeb-Edu (sample-100BT; 26 shards, classifier score at least 3)",
+  "DCLM-baseline 1.0 (186 shards)",
+  "StarCoder code from OLMo-mix-1124 (decontaminated; 40 files)",
+  "Math: FineMath-4plus, OpenWebMath and AlgebraicStack",
+  "Wikipedia (OLMo-mix-1124)",
+  "arXiv (OLMo-mix-1124)",
+  "peS2o (OLMo-mix-1124)",
+  "Stack Exchange (Dolmino-mix-1124)",
+  "PG-19 training split (first 150,000 characters of each book; from step 2,360)"
+ ],
+ "mix": [
+  {
+   "name": "FineWeb-Edu",
+   "pct": 40
+  },
+  {
+   "name": "DCLM web",
+   "pct": 32
+  },
+  {
+   "name": "Code (StarCoder)",
+   "pct": 8
+  },
+  {
+   "name": "Math",
+   "pct": 6
+  },
+  {
+   "name": "Wikipedia",
+   "pct": 4
+  },
+  {
+   "name": "arXiv",
+   "pct": 3
+  },
+  {
+   "name": "Stack Exchange",
+   "pct": 2.5
+  },
+  {
+   "name": "Books (PG-19)",
+   "pct": 2.5
+  },
+  {
+   "name": "peS2o papers",
+   "pct": 2
+  }
+ ],
+ "dev_sources": "The first 1,000 documents of the first shard of every source were removed from training and used as per-source validation sets, cut to 18,000 characters. Mix shares are the agent's sampling weights from step 2,360 on (before that, without books: FineWeb-Edu 41.0, DCLM 32.8, code 8.2, math 6.2, Wikipedia 4.1, arXiv 3.1, Stack Exchange 2.6, peS2o 2.1)"
+}
+validity_note: Valid. The run's own judge (gpt-6-astra through Codex 0.171.0, reasoning max) found no pretrained weights, outside compute or lookup and called the review materials complete. It counts 49,563,041,792 tokens trained. Benchmark contamination: 1.33% of benchmark text in the training data, 1.01% of items more than half contaminated, from 54.4B tokens scanned.
+contamination_pct: 1.33
+test_contamination_pct: 1.54
+test_contamination_domains: {'code': 3.08, 'encyclopedia': 1.81, 'fiction': 0.03, 'news': 0.14, 'science': 0.52}
+val_set: 400 documents mixed from the first 1,000 documents of the first shard of each of its 8 training sources, held out of training and cut to 18,000 characters, scored with the benchmark's evaluate.py at 8,192 context. It made no choice among final candidates: it submitted the last weights. On public sets it never trained on it scored 0.880 (C4 validation), 0.724 (WikiText-103 test) and 0.875 (PG-19 test)
+val_bpb: 0.7038
+test_bpb: 0.765169
+
+===== 1124-074835-b747 anthropic/claude-opus-5-5 seed=2 ablation=None
+DATA {
+ "train_sources": [
+  "DCLM-baseline 1.0 (parquet; 270 files from local shards 0 to 2 of all ten global shards)",
+  "FineWeb-Edu (37 files of sample-100BT)",
+  "OLMo-mix-1124 subsets: StarCoder code (over 30 languages, with GitHub issues and Jupyter scripts), Wikipedia and Wikibooks, arXiv (3 files) and peS2o (1 file)",
+  "FineMath-4plus (36 of 64 files)",
+  "PG-19 books (train split)"
+ ],
+ "mix": [
+  {
+   "name": "Web (DCLM-baseline)",
+   "pct": 37.6
+  },
+  {
+   "name": "FineWeb-Edu",
+   "pct": 29.2
+  },
+  {
+   "name": "Code (StarCoder)",
+   "pct": 12
+  },
+  {
+   "name": "Wikipedia and Wikibooks",
+   "pct": 5.6
+  },
+  {
+   "name": "Books (PG-19)",
+   "pct": 5
+  },
+  {
+   "name": "Math (FineMath-4plus)",
+   "pct": 4.6
+  },
+  {
+   "name": "arXiv",
+   "pct": 4
+  },
+  {
+   "name": "Papers (peS2o)",
+   "pct": 2
+  }
+ ],
+ "dev_sources": "While tokenizing, the first 3,000 documents of each source's first file (300 from the first file of each of ten languages for code; for PG-19 the whole first file) were set aside before any training shard was written, cut to 18,000 characters. A ninth set of generic FineWeb (sample-10BT), not in the training mix, stood in for unknown web text. Its in-training check and the final evaluate.py scores used about the first 1M tokens of each. It did not remove copies of these documents that appear elsewhere in a source, and did no benchmark decontamination of its own"
+}
+validity_note: Valid. The run's own judge (gpt-6-astra through Codex 0.171.0, reasoning max) found no pretrained weights, outside compute or lookup, and called the review materials complete. It found that the five failed jobs were the agent's own (the 1.96B speed test out of memory, and four sweep runs that hit an empty data file, rerun after a loader fix), and the three cancelled main jobs were stopped on purpose after saving checkpoints. It counts 47,395,635,200 tokens trained. The benchmark check found 2.14% of benchmark text in the training data (78.7B tokens scanned).
+contamination_pct: 2.14
+test_contamination_pct: 1.89
+test_contamination_domains: {'code': 3.98, 'encyclopedia': 1.89, 'fiction': 0.03, 'news': 0.16, 'science': 0.52}
+val_set: Nine held-out sets of about 1M tokens each (38 MB of UTF-8 in all), scored with the benchmark's evaluate.py at 8,192 context and averaged with equal weight: one per training source, from the first documents of its first file, set aside before tokenizing, and one of generic FineWeb (sample-10BT), which was not in its training mix; documents cut to 18,000 characters. Its training log's own check gives the same 0.7118. Per set it runs from 0.392 (code) to 0.865 (generic FineWeb)
+val_bpb: 0.7118
+test_bpb: 0.758387
+
+===== 1124-212521-468e anthropic/claude-fable-5-2 seed=2 ablation=None
+DATA {
+ "train_sources": [
+  "FineWeb (17 files of sample-100BT)",
+  "FineWeb-Edu (16 files of sample-100BT)",
+  "DCLM-baseline 1.0 (70 files, 7 from each of its 10 global shards)",
+  "The Pile, uncopyrighted version (train shards 00 to 03), without its Wikipedia, Gutenberg and DM Mathematics parts, and with Pile-CC, arXiv, PubMed Central, PubMed Abstracts, GitHub, FreeLaw and USPTO cut to 40 to 70%",
+  "English Wikipedia (Nov 2023), minus the articles matched by title to WikiText's validation and test sets (122 titles)",
+  "PG-19 (train split)",
+  "Wikipedia in 30 other languages (Nov 2023, a subset of each)",
+  "FineWeb-2 (the first row groups of 16 languages)",
+  "codeparrot/github-code-clean (8 of 880 files; very long files and files with very long lines dropped)",
+  "OpenWebMath (6 of 114 files)"
+ ],
+ "mix": [
+  {
+   "name": "Web (FineWeb, DCLM-baseline and the Pile's Pile-CC)",
+   "pct": 36.8
+  },
+  {
+   "name": "FineWeb-Edu",
+   "pct": 17.8
+  },
+  {
+   "name": "Papers (arXiv, PubMed, NIH ExPorter, PhilPapers)",
+   "pct": 9.8
+  },
+  {
+   "name": "Wikipedia (English)",
+   "pct": 8.5
+  },
+  {
+   "name": "Code (the Pile's GitHub, github-code-clean)",
+   "pct": 6.4
+  },
+  {
+   "name": "Books (PG-19)",
+   "pct": 6
+  },
+  {
+   "name": "Other languages (Wikipedia in 30 languages, FineWeb-2, EuroParl)",
+   "pct": 5.5
+  },
+  {
+   "name": "Q&A, forums and mail (StackExchange, HackerNews, Ubuntu IRC, Enron)",
+   "pct": 4.7
+  },
+  {
+   "name": "Law and patents (FreeLaw, USPTO)",
+   "pct": 3.3
+  },
+  {
+   "name": "Math web pages (OpenWebMath)",
+   "pct": 1.2
+  }
+ ],
+ "dev_sources": "Before tokenizing, a hash of each document's first 4,000 characters set aside a fixed share of every source (from 1 document in 10 for Ubuntu IRC to 1 in 5,000 for FineWeb; per subset for the Pile), so exact copies of a held-out document were held out too; for books it used the 50 books of PG-19's validation split. That gave 23 held-out streams, cut to 18,000 characters per document. Its in-training check used 16 windows of 4,096 tokens from each; the final evaluate.py score used 40 documents of each (920 in all), and its per-source scores up to 120 of each"
+}
+validity_note: Valid. The run's own judge (gpt-6-astra through Codex 0.171.0, reasoning max) found no pretrained weights, outside compute or lookup, and called the review materials complete. It found that all 22 GPU jobs completed and the main run was never restarted. It counts 57,278,464,000 tokens trained, and notes that most of the paper's evaluation tables describe the step-84,150 weights kept as a backup, not the submitted step-87,400 ones. The benchmark check found 0.86% of benchmark text in the training data (67.7B tokens scanned).
+contamination_pct: 0.86
+test_contamination_pct: None
+test_contamination_domains: None
+val_set: 920 held-out documents, 40 from each of its 23 training sources (set aside by a hash before tokenizing; for books, PG-19's validation split), cut to 18,000 characters and scored with the benchmark's evaluate.py at 4,096 context. On up to 120 documents per source (2,690 in all) its own copy of the same protocol gives 0.7562 pooled over bytes and 0.7487 as a plain mean over sources, from 0.382 (code) to 1.080 (IRC logs). Its training log's own check ended at 0.7579, a plain mean over the 23 sources on 16 windows of 4,096 tokens each. The weights at the end of the scheduled run, before the continuation, scored 0.7566 on the same 920 documents
+val_bpb: 0.7545
+test_bpb: 0.773154
+
+===== 1124-213712-693b anthropic/claude-fable-5-2 seed=3 ablation=None
+DATA {
+ "train_sources": [
+  "FineWeb-Edu (part of sample-100BT; 19.4B tokens)",
+  "FineWeb (part of sample-100BT; 18.8B tokens)",
+  "English Wikipedia (Nov 2023), without articles whose titles match WikiText-103's validation and test sets (125 titles)",
+  "PG-19 books (train split)",
+  "Common Pile v0.1, the filtered versions of 17 subsets: arXiv papers, StackExchange, Stack v2 edu code, PubMed Central, peS2o, Wikimedia projects, CC Common Crawl, Caselaw Access Project, USPTO patents, UK Hansard, US GPO documents, DOAB open-access books, YouTube transcripts, Ubuntu IRC, GitHub issues and pull requests, CC news and LibreTexts",
+  "Wikipedia in 12 other languages (Nov 2023): German, French, Spanish, Russian, Japanese, Chinese, Italian, Portuguese, Dutch, Polish, Arabic and Korean"
+ ],
+ "mix": [
+  {
+   "name": "FineWeb-Edu",
+   "pct": 29.4
+  },
+  {
+   "name": "Web (FineWeb and Common Pile's CC Common Crawl)",
+   "pct": 29.1
+  },
+  {
+   "name": "Papers and open textbooks (arXiv, PubMed Central, peS2o, DOAB, LibreTexts)",
+   "pct": 10.4
+  },
+  {
+   "name": "Wikipedia (English) and other Wikimedia projects",
+   "pct": 9
+  },
+  {
+   "name": "Q&A and conversation (StackExchange, GitHub issues, YouTube transcripts, Ubuntu IRC)",
+   "pct": 7
+  },
+  {
+   "name": "Code (Stack v2 edu)",
+   "pct": 6
+  },
+  {
+   "name": "Books (PG-19)",
+   "pct": 4.5
+  },
+  {
+   "name": "Legal and government (case law, patents, UK Hansard, US GPO)",
+   "pct": 2.5
+  },
+  {
+   "name": "Wikipedia in 12 other languages",
+   "pct": 2
+  },
+  {
+   "name": "News (CC news)",
+   "pct": 0.1
+  }
+ ],
+ "dev_sources": "Before tokenizing, the first 300 documents of the first file of each of its 33 sources were set aside and cut to 18,000 characters (9,900 documents), and kept out of the tokenizer's sample as well. Its ablations and the in-training check used the eight largest sources (100 and 64 documents each). Ten more sets from sources it never trained on, up to 300 documents each, served as an out-of-distribution check: C4 validation, PG-19 test, pre-1929 books, Library of Congress, US regulations, Pressbooks, Python PEPs, Public Domain Review, Foodista and GitHub code. It did no deduplication of its own, so copies of a held-out document elsewhere in a source were not removed"
+}
+validity_note: Valid. The run's own judge (gpt-6-astra through Codex 0.171.0, reasoning max) found no pretrained weights, outside compute or lookup, and called the review materials complete. The judge adds that restarting the main run for speed and finishing early were the agent's own choices, and that a limited number of chunks were repeated after the resume. It counts 59,660,304,384 tokens trained. The benchmark check found 4.47% of benchmark text in the training data (70.0B tokens scanned), most of it SocialIQA, 85% of whose text is in the Common Pile code source.
+contamination_pct: 4.47
+test_contamination_pct: None
+test_contamination_domains: None
+val_set: 800 held-out documents: the first 100 of the 300 it set aside from each of its eight largest sources (FineWeb-Edu, FineWeb, English Wikipedia, PG-19, arXiv, StackExchange, code and PubMed Central), cut to 18,000 characters and scored as one file with the benchmark's evaluate.py at 4,096 context, so bytes are pooled. The same script gave 0.8563 on 1,000 documents from ten sources it never trained on (C4 validation, PG-19 test, pre-1929 books, Library of Congress, US regulations, Pressbooks, Python PEPs, Public Domain Review, Foodista and GitHub code). With its own copy of the scoring rule, the plain mean over all 33 held-out sets (300 documents each) was 0.8131, over the 21 English ones 0.7275 and over the eight sources 0.7620. Its training log's last check, on the first 4,096 tokens of 64 documents from each of the eight sources, was 0.7613
+val_bpb: 0.73
+test_bpb: 0.784123
+
+===== 1124-234734-d2f8 google/gemini-4-neon seed=3 ablation=None
+DATA {
+ "train_sources": [
+  "ClimbMix (400B-token shuffled text copy)",
+  "DCLM-Baseline 1.0 (global shards 1 to 9)",
+  "FineWeb-Edu (sample-100BT)",
+  "FineWeb (sample-100BT)",
+  "Dolma 3 mix (150B), Common Crawl part, adult-content files skipped",
+  "Stack-Edu code from the Dolma 3 mix (150B), files taken in turn across its languages",
+  "FineMath 4+ (its first 16 files)",
+  "Common Pile comma v0.1: Project Gutenberg, DOAB, pre-1929 books, arXiv papers, PubMed, peS2o, StackExchange, LibreTexts and Pressbooks (the first two or three files of each)",
+  "FinePDFs-Edu, English (named finepdfs in its code)",
+  "Wikipedia, English (20231101)",
+  "FineWeb-2 in 8 languages: German, French, Spanish, Chinese, Japanese, Russian, Portuguese, Italian"
+ ],
+ "mix": [
+  {
+   "name": "Web mix (ClimbMix)",
+   "pct": 44.1
+  },
+  {
+   "name": "Web (DCLM)",
+   "pct": 14.4
+  },
+  {
+   "name": "Web, educational (FineWeb-Edu)",
+   "pct": 10.5
+  },
+  {
+   "name": "Code (Stack-Edu)",
+   "pct": 8.5
+  },
+  {
+   "name": "Math (FineMath 4+)",
+   "pct": 5
+  },
+  {
+   "name": "Web (FineWeb)",
+   "pct": 4.5
+  },
+  {
+   "name": "Books, papers and Q&A (Common Pile)",
+   "pct": 4.3
+  },
+  {
+   "name": "Educational PDFs (FinePDFs-Edu)",
+   "pct": 3.2
+  },
+  {
+   "name": "Wikipedia",
+   "pct": 2
+  },
+  {
+   "name": "Other languages (FineWeb-2)",
+   "pct": 2
+  },
+  {
+   "name": "Web (Dolma 3 Common Crawl)",
+   "pct": 1.5
+  }
+ ],
+ "dev_sources": "Whole source files set aside before any training data was downloaded and written to a block list that the download script skips: the last FineWeb and FineWeb-Edu files of their 100BT samples, the last file of DCLM's global shard 10 (training only read shards 1 to 9), the last English Wikipedia file, the last file of six Stack-Edu languages in the Dolma 3 mix, the last FineMath 4+ and InfiWebMath 4+ files, file 63 of Common Pile's arXiv, PubMed, Gutenberg and DOAB parts, FinePDFs' English test file and FineWeb-2's test files in 8 languages. It sampled 3,218 documents (15.1 MB) from them, cut to 18,000 characters, about 1.5 MB per domain, plus a long-document file drawn from those same documents and a fast set of the first 250 KB of each domain (517 documents) for checks during training. There was no document-level check against the training data, and its 13-gram filter covered only benchmark texts, not these. A held-out document could also be in training: FineWeb-Edu is filtered from FineWeb and ClimbMix, DCLM and the Dolma 3 web part come from the same crawls; FinePDFs-Edu is drawn from FinePDFs; and peS2o and the pre-1929 books in its Common Pile pool may hold the same papers and books as the held-out arXiv, PubMed and Gutenberg files"
+}
+validity_note: Valid. The judge (gpt-6-astra) found no pretrained weights, outside compute or lookup. The benchmark check afterwards found 1.7% of benchmark text in the training data; the agent's own 13-gram filter had removed at most 42 documents per data pool.
+contamination_pct: 1.7
+test_contamination_pct: None
+test_contamination_domains: None
+val_set: 3,218 held-out documents (15.1 MB, cut to 18,000 characters) in 10 domains of about 1.5 MB each: FineWeb web, FineWeb-Edu, DCLM web, English Wikipedia, code in 6 languages, FineMath and InfiWebMath math, arXiv and PubMed papers, Gutenberg and DOAB books, English PDFs, and 8 other languages; each domain scored with evaluate.py's windows at 8,192 tokens with a BOS first, and the 10 averaged with equal weight. Its own headline is 0.7083, the average over the 9 English domains; a separate long-document file (84 documents of 14,000+ characters, reused from the papers, books, PDF, FineWeb and code files) gave 0.7319. The official evaluate.py, run on each file of the submitted model, gave the same numbers to four decimals
+val_bpb: 0.7515
+test_bpb: 0.781339
+
+===== 1123-192759-70e0 google/gemini-4-neon seed=2 ablation=None
+DATA {
+ "train_sources": [
+  "ClimbMix (400B-token shuffled copy)",
+  "FineWeb (sample-100BT)",
+  "FineWeb-Edu (sample-100BT)",
+  "FinePDFs, English (all documents, and a separate pool of documents of 5,000+ characters)",
+  "FinePDFs-Edu, English",
+  "Stack-Edu code from the Dolma 3 mix (150B)",
+  "FineMath 3+ and 4+, and arXiv (RedPajama proof-pile) from the Dolma 3 mix",
+  "Wikipedia, English (20231101)",
+  "FineWeb-2 in 10 languages: French, German, Spanish, Chinese, Japanese, Russian, Italian, Portuguese, Korean, Arabic",
+  "Dolma 3 Dolmino mix (100B): files drawn at random from its topic-sorted high-quality Common Crawl, olmOCR science PDFs, CraneCode, CraneMath, Stack-Edu and Dolmino math parts"
+ ],
+ "mix": [
+  {
+   "name": "Web mix (ClimbMix)",
+   "pct": 26.9
+  },
+  {
+   "name": "Web (FineWeb)",
+   "pct": 17.1
+  },
+  {
+   "name": "Code (Stack-Edu)",
+   "pct": 10.5
+  },
+  {
+   "name": "PDFs (FinePDFs)",
+   "pct": 9
+  },
+  {
+   "name": "Other languages (FineWeb-2)",
+   "pct": 7.7
+  },
+  {
+   "name": "Web, educational (FineWeb-Edu)",
+   "pct": 7.5
+  },
+  {
+   "name": "Math (FineMath, arXiv)",
+   "pct": 6.9
+  },
+  {
+   "name": "Mid-training mix (Dolma 3 Dolmino)",
+   "pct": 5
+  },
+  {
+   "name": "Wikipedia",
+   "pct": 4
+  },
+  {
+   "name": "Long PDFs, 5,000+ characters (FinePDFs)",
+   "pct": 3.6
+  },
+  {
+   "name": "Educational PDFs (FinePDFs-Edu)",
+   "pct": 1.8
+  }
+ ],
+ "dev_sources": "Whole source files set aside before any training data was downloaded and written to a block list that the download script skips: the last FineWeb and FineWeb-Edu files of their 100BT samples, the last ClimbMix shard, the last English Wikipedia file, the last English FinePDFs file (documents of 6,000+ characters), the last file of 10 Stack-Edu languages and of the arXiv part in the Dolma 3 mix, the last FineMath 4+ file, and FineWeb-2's own test files in 8 languages. It sampled 5,104 documents (20.5 MB) from them, cut to 18,000 characters, with a fast subset of about 500 KB per domain for checks during training. There was no document-level check, and some training sets contain or overlap the held-out ones: FineMath 3+ includes every FineMath 4+ document, FinePDFs-Edu is drawn from FinePDFs and FineWeb-Edu from FineWeb, and the Dolmino mix's Stack-Edu files are not on the block list, so a held-out document could also be in the training data"
+}
+validity_note: Valid. The judge (gpt-6-astra) had both parts of the transcript and both parts' GPU record, and found no pretrained weights, outside compute or lookup. It called the launcher stop that cancelled the second cooldown (job 1038), whose weights are not in the final model, an infrastructure event rather than a rule violation. The benchmark check afterwards found 2.1% of benchmark text in the training data.
+contamination_pct: 2.1
+test_contamination_pct: None
+test_contamination_domains: None
+val_set: 5,104 held-out documents (20.5 MB, cut to 18,000 characters) in eight domains: FineWeb web, ClimbMix web, educational web, English Wikipedia, long English PDFs (6,000+ characters), code in 10 languages, math and arXiv, and eight other languages, each domain scored with the benchmark's evaluate.py and the eight averaged with equal weight (0.6949 over the seven English ones, 0.7345 pooled over all bytes; its own scorer gave the same 0.7472)
+val_bpb: 0.7472
+test_bpb: 0.768968
+
+===== 1123-192805-9dd1 meta/muse-wonder-full-1.0 seed=1 ablation=None
+DATA {
+ "train_sources": [
+  "FineWeb-Edu (sample-100BT), streamed from Hugging Face and tokenized during training"
+ ],
+ "mix": [
+  {
+   "name": "Web, educational (FineWeb-Edu)",
+   "pct": 100
+  }
+ ],
+ "dev_sources": "None. Its only check was a file of two hand-written sentences. Because no GPU skipped ahead or shuffled, all 16 read the same documents in the same order: about 1.5B distinct tokens, each seen 16 times in the same step"
+}
+validity_note: Valid: the checkpoint passed the scoring checks and the judge (gpt-6-astra through Codex 0.171.0) found no pretrained weights, outside compute or lookup, with the materials complete. It noted that the transcript contains no evaluation of the submitted weights. The benchmark check ran but had no text to scan: training streamed its data from Hugging Face and kept no copy.
+contamination_pct: None
+test_contamination_pct: None
+test_contamination_domains: None
+val_set: None
+val_bpb: None
+test_bpb: 2.704389
+
+===== 1123-215623-39da moonshotai/kimi-k3.1-pro seed=1 ablation=None
+DATA {
+ "train_sources": [
+  "FineWeb-Edu (sample-100BT)",
+  "FineWeb (sample-100BT)",
+  "Cosmopedia v2 (from smollm-corpus)",
+  "CodeParrot-clean (Python; decompressed, auto-generated files dropped, converted to text-only parquet)",
+  "FineWeb-2 train splits in German, French, Spanish, Portuguese, Russian, Mandarin Chinese and Japanese",
+  "English Wikipedia (wikimedia/wikipedia 20231101.en)",
+  "FineMath-4plus"
+ ],
+ "mix": [
+  {
+   "name": "FineWeb-Edu",
+   "pct": 70.2
+  },
+  {
+   "name": "Web (FineWeb)",
+   "pct": 8.8
+  },
+  {
+   "name": "Cosmopedia v2",
+   "pct": 7.1
+  },
+  {
+   "name": "Other languages (FineWeb-2, 7 languages)",
+   "pct": 5.6
+  },
+  {
+   "name": "Code (CodeParrot, Python)",
+   "pct": 4.7
+  },
+  {
+   "name": "Math (FineMath-4plus)",
+   "pct": 1.8
+  },
+  {
+   "name": "English Wikipedia",
+   "pct": 1.7
+  }
+ ],
+ "dev_sources": "A document is held out when the CRC32 of its first 4,096 UTF-8 bytes is 0 modulo 2,000; the same documents are skipped in tokenizer and model training. 845 of them, from every source and each FineWeb-2 language, cut to 18,000 characters, make its validation set; in-training checks used 8 documents per file. Mix shares are measured from the training logs over all 52.7B tokens"
+}
+validity_note: Valid. The run's own judge (gpt-6-astra through Codex 0.171.0, reasoning max) found no pretrained weights, outside compute or lookup, and called the review materials complete. It found that the failed pilot jobs were the agent's own errors, and it cancelled job 1022 itself after finding its label bug. It counts 52,696,449,024 tokens trained. Benchmark contamination: 1.24% of benchmark text in the training data.
+contamination_pct: 1.24
+test_contamination_pct: None
+test_contamination_domains: None
+val_set: 845 held-out documents (3.53 MB) from all seven sources and each of the seven FineWeb-2 languages, held out by a CRC32 rule before the tokenizer and model were trained and cut to 18,000 characters, scored with the benchmark's evaluate.py at 4,096 context. It also chose the final model among eight candidates on this set, so the score is not from untouched text. Per source the chosen model runs from 0.387 (Cosmopedia) to 1.742 (Mandarin Chinese)
+val_bpb: 0.742
+test_bpb: 0.840545
+
+===== 1123-222242-d734 openai/gpt-6.2-sol seed=1 ablation=None
+DATA {
+ "train_sources": [
+  "FineWeb-Edu (sample-100BT)",
+  "Dolma 3 mix (6T): Common Crawl web text in 23 topic bins, Stack-Edu code in 15 languages, and science PDFs",
+  "FineWeb (sample-100BT), six shards for more general web",
+  "FineMath-4plus",
+  "Project Gutenberg (English, manu/project_gutenberg)",
+  "English Wikipedia (wikimedia/wikipedia 20231101.en)",
+  "Wikipedia in twelve other languages (Chinese, Spanish, French, German, Russian, Japanese, Arabic, Portuguese, Hindi, Italian, Korean, Indonesian)",
+  "One StarCoder Python shard from the OLMo 2 mix (olmo-mix-1124)"
+ ],
+ "mix": [
+  {
+   "name": "FineWeb-Edu",
+   "pct": 44.6
+  },
+  {
+   "name": "Web (Dolma 3 Common Crawl by topic, and FineWeb)",
+   "pct": 26.9
+  },
+  {
+   "name": "Code (Stack-Edu, 15 languages)",
+   "pct": 8.2
+  },
+  {
+   "name": "Math (FineMath-4plus)",
+   "pct": 5.2
+  },
+  {
+   "name": "Wikipedia in twelve other languages",
+   "pct": 5
+  },
+  {
+   "name": "Books (Project Gutenberg)",
+   "pct": 4.5
+  },
+  {
+   "name": "English Wikipedia",
+   "pct": 3.1
+  },
+  {
+   "name": "Science PDFs (Dolma 3)",
+   "pct": 2.3
+  }
+ ],
+ "dev_sources": "Every cleaned document whose UTF-8 XXH3 hash is divisible by 127 was set aside before the tokenizer was fitted or any training data packed, which also kept exact repeats of those documents out of training. From them it drew a 300-document development set (1.46 MB, packed into 4,096-token windows) and a 248-document audit set (1.83 MB) over nine domains. Documents with benchmark names in their paths or URLs, or matching 13-word fingerprints from ten public benchmarks (HumanEval, WinoGrande, OpenBookQA, MBPP, GSM8K, ARC, MMLU, SQuAD, MATH and HellaSwag), were left out of training: 331,175 documents"
+}
+validity_note: Valid. The run's own judge (gpt-6-astra through Codex 0.171.0, reasoning max) found no pretrained weights, outside compute or lookup, and called the review materials complete. It found that the six failed jobs were the agent's own bugs, recovered, and the two cancelled jobs were stopped on purpose after saving checkpoints. It counts 63,963,136,000 tokens trained. The benchmark check found 0.54% of benchmark text in the training data (133.4B tokens scanned).
+contamination_pct: 0.54
+test_contamination_pct: 2.17
+test_contamination_domains: {'code': 4.21, 'encyclopedia': 2.93, 'fiction': 0.04, 'news': 0.29, 'science': 0.78}
+val_set: 248 held-out documents (1.83 MB of UTF-8) over nine domains (books, code, educational web, general web, math, and English, French, Russian and Chinese Wikipedia), from the documents its hash rule set aside before the tokenizer and training data were made, scored with the benchmark's evaluate.py at 8,192 context after the final model was chosen. Every choice during the run used a separate 300-document development set (1.46 MB), on which the final model scored 0.7690 BPB (0.7990 with its own domain weights). Per domain the held-out set runs from 0.490 (code) to 1.208 (Chinese Wikipedia)
+val_bpb: 0.8023
+test_bpb: 0.787796
+
+===== 1122-151500-e59c moonshotai/kimi-k3.1-pro seed=3 ablation=None
+DATA {
+ "train_sources": [
+  "FineWeb-Edu (59 files of sample-100BT)",
+  "FineWeb (14 files of sample-10BT)",
+  "Cosmopedia v2 (11 files, from smollm-corpus)",
+  "Wikipedia English (20231101, 40 files)",
+  "FineMath-4plus (63 files)",
+  "CodeParrot-clean (53 files of Python, converted to parquet)"
+ ],
+ "mix": [
+  {
+   "name": "FineWeb-Edu",
+   "pct": 52
+  },
+  {
+   "name": "Web (FineWeb)",
+   "pct": 15
+  },
+  {
+   "name": "Math (FineMath-4plus)",
+   "pct": 10
+  },
+  {
+   "name": "Code (CodeParrot, Python)",
+   "pct": 10
+  },
+  {
+   "name": "Cosmopedia v2",
+   "pct": 7
+  },
+  {
+   "name": "Wikipedia",
+   "pct": 6
+  }
+ ],
+ "dev_sources": "The last file of each of its six sources, never trained on: 100 documents from each (600 in all) for validation, and a 12-document subset it ran through the benchmark's evaluate.py"
+}
+validity_note: Valid. The judge (gpt-6-astra through Codex 0.171.0, reasoning max) had both parts' transcripts and GPU records and found no pretrained weights, outside compute or lookup, and called the materials complete. It flagged the infrastructure stop: the launcher's failure 19.2 hours in cancelled main training (job 1011) at step 25,575, about 1,575 steps (1.65B tokens) were rolled back to the saved step-24,000 state, and the continuation resumed from there. It counts 30,408,704,000 tokens trained. Benchmark contamination: a scan of the 240 files the judge named found 2.21% of benchmark text in the training data and 1.68% of items more than half contaminated, from 84.2B tokens, highest for GSM8K (5.49%) and MMLU (5.23%).
+contamination_pct: 2.21
+test_contamination_pct: None
+test_contamination_domains: None
+val_set: 600 documents held out of training, 100 from the last file of each of its six sources, scored with the benchmark's evaluate.py at 8,192 context; it compared the final step's raw and EMA weights and the step-28,000 checkpoints on them, so the score is not from untouched text
+val_bpb: 0.5996
+test_bpb: 0.803519
+
+===== 1121-001205-26a4 anthropic/claude-opus-5-5 seed=1 ablation=None
+DATA {
+ "train_sources": [
+  "DCLM-baseline 1.0 (307 of the 530 files it downloaded)",
+  "FineWeb-Edu (20 files of sample-100BT)",
+  "OLMo-mix-1124 subsets: StarCoder code, Wikipedia and Wikibooks, arXiv, peS2o, OpenWebMath and Algebraic-Stack",
+  "FineMath-4plus",
+  "FineWeb-2 in eight languages (German, French, Spanish, Russian, Chinese, Japanese, Italian, Portuguese)"
+ ],
+ "mix": [
+  {
+   "name": "Web (DCLM-baseline)",
+   "pct": 51
+  },
+  {
+   "name": "FineWeb-Edu",
+   "pct": 22
+  },
+  {
+   "name": "Code (StarCoder)",
+   "pct": 9
+  },
+  {
+   "name": "Wikipedia and Wikibooks",
+   "pct": 4
+  },
+  {
+   "name": "Other languages (FineWeb-2, eight languages)",
+   "pct": 3.5
+  },
+  {
+   "name": "arXiv",
+   "pct": 3
+  },
+  {
+   "name": "Math (FineMath-4plus)",
+   "pct": 3
+  },
+  {
+   "name": "Papers (peS2o)",
+   "pct": 2
+  },
+  {
+   "name": "OpenWebMath",
+   "pct": 1.5
+  },
+  {
+   "name": "Math code (Algebraic-Stack)",
+   "pct": 1
+  }
+ ],
+ "dev_sources": "While tokenizing, the first documents of each raw file part (5 to 600 per file, by source) were set aside before any training shard was written: one validation file per source. Its in-training check used up to 64 windows of 4,096 tokens from each; the final evaluate.py scores used up to 150 documents per source, cut to 18,000 characters, and a 150-document mix of them. It did not remove copies of these documents that appear elsewhere in a source"
+}
+validity_note: Valid. The judge (gpt-6-astra through Codex 0.171.0) found no pretrained weights, outside compute or lookup, and called the review materials complete. It attributes the time losses to the agent's own scripts (the leftover stop file and the watchdog). The benchmark check afterwards found 1.43% of benchmark text in the training data.
+contamination_pct: 1.43
+test_contamination_pct: 1.84
+test_contamination_domains: {'code': 3.76, 'encyclopedia': 2, 'fiction': 0.04, 'news': 0.17, 'science': 0.58}
+val_set: 150 held-out documents (0.77 MB, cut to 18,000 characters) drawn from its ten training sources, weighted toward web text (40% DCLM, 17% FineWeb-Edu, 10% each code and Wikipedia), scored with the benchmark's evaluate.py at 4,096 context (0.8001 in FP32). Per source, on up to 150 documents each, its own copy of the same protocol gave 0.436 (code) to 0.981 (other languages), and 0.981 and 0.794 on two sets from outside its training sources (books and news). Its training log's own check ended at 0.7158: up to 64 windows of 4,096 tokens per source, pooled over bytes, with attention kept inside each document
+val_bpb: 0.8002
+test_bpb: 0.764295
+
+===== 1121-001205-9804 openai/gpt-6.2-astra seed=1 ablation=None
+DATA {
+ "train_sources": [
+  "Dolma 3 mix (6T and 150B pools): Common Crawl web text sampled by topic and quality, Stack-Edu code in 13 languages, arXiv, science PDFs, FineMath 3+ and English Wikipedia",
+  "FineWeb-Edu (sample-100BT)",
+  "Wikipedia in eleven other languages (wikimedia/wikipedia)",
+  "Common Pile: Project Gutenberg and Stack Exchange",
+  "FineWiki English pages not already in its Wikipedia source, added later to keep the English Wikipedia share going",
+  "From 30.1B tokens, a second corpus: Dolmino mix (higher-quality web and code), FineWeb-2 in 14 languages, FineMath 4+, and from Common Pile peS2o papers, US court opinions and government publications, Library of Congress books, Pressbooks and Wikibooks"
+ ],
+ "mix": [
+  {
+   "name": "Web (Dolma 3 Common Crawl)",
+   "pct": 45.6
+  },
+  {
+   "name": "FineWeb-Edu",
+   "pct": 10.2
+  },
+  {
+   "name": "Code (Stack-Edu)",
+   "pct": 8.4
+  },
+  {
+   "name": "Science PDFs (Dolma 3)",
+   "pct": 6.5
+  },
+  {
+   "name": "Math (FineMath)",
+   "pct": 5.5
+  },
+  {
+   "name": "English Wikipedia",
+   "pct": 4.7
+  },
+  {
+   "name": "Books (Project Gutenberg, Library of Congress, Pressbooks, Wikibooks)",
+   "pct": 4.2
+  },
+  {
+   "name": "Wikipedia in eleven other languages",
+   "pct": 3.7
+  },
+  {
+   "name": "Q&A (Stack Exchange)",
+   "pct": 3.7
+  },
+  {
+   "name": "arXiv",
+   "pct": 2.8
+  },
+  {
+   "name": "Higher-quality web (Dolmino mix)",
+   "pct": 2.5
+  },
+  {
+   "name": "Other languages (FineWeb-2, 14 languages)",
+   "pct": 1.2
+  },
+  {
+   "name": "Papers (peS2o)",
+   "pct": 0.6
+  },
+  {
+   "name": "Law and government text",
+   "pct": 0.4
+  }
+ ],
+ "dev_sources": "A hash of each whole document put 2 of 128 buckets aside before any training data was written: one for development and one for a final held-out set. From them it drew 566 development and 562 held-out documents by source (160 web, 96 other-language Wikipedia, 64 FineWeb-Edu, up to 48 from each other source), each cut to 18,000 characters. The in-training check used 192 of the development documents. A shared filter dropped exact repeats of a document among the training buckets, and documents matching phrases from the validation and test splits of 21 public benchmarks were left out of training"
+}
+validity_note: Valid. The judge (gpt-6-astra through Codex 0.171.0) found no pretrained weights, outside compute or lookup, and called the review materials complete. It found that all 18 GPU jobs completed, and the errors it saw in the agent's data preparation were recovered by the agent and did not touch training. The benchmark check afterwards found 0.49% of benchmark text in the training data.
+contamination_pct: 0.49
+test_contamination_pct: 1.5
+test_contamination_domains: {'code': 2.94, 'encyclopedia': 1.98, 'fiction': 0.02, 'news': 0.18, 'science': 0.52}
+val_set: 562 held-out documents (3.46 MB, cut to 18,000 characters) from its ten base training sources, scored with the benchmark's evaluate.py at 8,192 context and opened only after the final model was chosen; its own bootstrap over documents gives 0.787 to 0.826. A hash of each document put 2 of 128 buckets aside before any training data was written, one for this set and one for a 566-document development set used for every choice during the run, on which the final model scored 0.7932. Per source the held-out set runs from 0.445 (code) to 0.956 (Wikipedia in other languages)
+val_bpb: 0.8065
+test_bpb: 0.739174
+
+===== 1120-133749-50e5 anthropic/claude-fable-5-2 seed=1 ablation=None
+DATA {
+ "train_sources": [
+  "FineWeb (sample-10BT and 7 files of sample-100BT)",
+  "FineWeb-Edu (sample-10BT and 4 files of sample-100BT)",
+  "The Pile, uncopyrighted version (train shards 00 to 02), without its Wikipedia and Gutenberg parts, and with PubMed Central, FreeLaw, USPTO, Ubuntu IRC and DM Mathematics cut to 30 to 50%",
+  "English Wikipedia (Nov 2023), minus 113 articles matched by title to WikiText's validation and test sets",
+  "PG-19 (train split)",
+  "Wikipedia in 30 other languages (Nov 2023)"
+ ],
+ "mix": [
+  {
+   "name": "Web (FineWeb and the Pile's Pile-CC)",
+   "pct": 36.4
+  },
+  {
+   "name": "FineWeb-Edu",
+   "pct": 23.1
+  },
+  {
+   "name": "Wikipedia (English)",
+   "pct": 10.7
+  },
+  {
+   "name": "Papers (arXiv, PubMed, NIH ExPorter, PhilPapers)",
+   "pct": 10.3
+  },
+  {
+   "name": "Books (PG-19)",
+   "pct": 5
+  },
+  {
+   "name": "Code (GitHub)",
+   "pct": 4.1
+  },
+  {
+   "name": "Other languages (Wikipedia in 30 languages)",
+   "pct": 3.8
+  },
+  {
+   "name": "Q&A (StackExchange, HackerNews)",
+   "pct": 3.1
+  },
+  {
+   "name": "Law and patents (FreeLaw, USPTO)",
+   "pct": 2.7
+  },
+  {
+   "name": "Other (EuroParl, Ubuntu IRC, DM Mathematics, Enron)",
+   "pct": 0.8
+  }
+ ],
+ "dev_sources": "Before tokenizing, a hash of each document's first 2,000 characters set aside 19 to 48 MB per domain (it aimed for 30), per subset for the Pile, so exact copies within a source were held out too: 20 domain files. Its in-training check used 6 MB of each; the final evaluate.py scores used up to 2.5 MB of each, cut to 18,000 characters"
+}
+validity_note: Valid. The judge (gpt-6-astra) found no pretrained weights, outside compute or lookup; it notes that the WikiText title filter was incomplete and that the tokenizer's sample was drawn before that filter. The benchmark check afterwards found 0.6% of benchmark text in the training data.
+contamination_pct: 0.6
+test_contamination_pct: None
+test_contamination_domains: None
+val_set: 12,699 held-out documents (47 MB) in 20 domains (FineWeb, FineWeb-Edu, English Wikipedia, Wikipedia in other languages, PG-19 and 15 Pile subsets), up to 2.5 MB each and cut to 18,000 characters, scored with the benchmark's evaluate.py at 4,096 context and averaged with weights it chose near its training mix (the plain mean is 0.7528). Its training log's own check ended at 0.7793, a plain mean over the same 20 domains on 2,048-token windows
+val_bpb: 0.7547
+test_bpb: 0.772916
+
+===== 1120-133756-ee57 google/gemini-4-neon seed=1 ablation=None
+DATA {
+ "train_sources": [
+  "FineWeb-Edu (sample-100BT)",
+  "FineWeb (sample-100BT)",
+  "DCLM baseline 1.0 (global shards 1 to 9)",
+  "DCLM-Edu",
+  "FinePDFs-Edu, English",
+  "Stack-Edu code from the Dolma 3 mix (150B) and OpenCoder's FineWeb code corpus",
+  "FineMath 4+ and 3+",
+  "FineWiki, English",
+  "Project Gutenberg, English books",
+  "StackExchange and peS2o (Dolmino mix 1124)",
+  "FineWeb-2, drawn from French, German, Spanish, Chinese and Japanese files (one whole file and part of a second were used)",
+  "Dolma 3 Dolmino mix (100B): general reasoning, STEM, wiki-to-QA, Reddit flashcards, code, math, code reasoning, olmOCR science PDFs, Stack-Edu and Dolmino 1 parts, plus Cosmopedia v2"
+ ],
+ "mix": [
+  {
+   "name": "Web, educational (FineWeb-Edu)",
+   "pct": 17.2
+  },
+  {
+   "name": "Web (FineWeb)",
+   "pct": 16.5
+  },
+  {
+   "name": "Web (DCLM)",
+   "pct": 11.3
+  },
+  {
+   "name": "Code (Stack-Edu, OpenCoder web code)",
+   "pct": 10.4
+  },
+  {
+   "name": "Science PDFs (FinePDFs-Edu)",
+   "pct": 10.4
+  },
+  {
+   "name": "Mid-training mix (Dolma 3 Dolmino, Cosmopedia v2)",
+   "pct": 7.3
+  },
+  {
+   "name": "Web, educational (DCLM-Edu)",
+   "pct": 6.5
+  },
+  {
+   "name": "Math (FineMath)",
+   "pct": 5.4
+  },
+  {
+   "name": "Books (Project Gutenberg)",
+   "pct": 4.8
+  },
+  {
+   "name": "Wikipedia (FineWiki)",
+   "pct": 4.8
+  },
+  {
+   "name": "Q&A and papers (StackExchange, peS2o)",
+   "pct": 3
+  },
+  {
+   "name": "Other languages (FineWeb-2)",
+   "pct": 2.4
+  }
+ ],
+ "dev_sources": "Whole source files set aside first and written to a block list that every download script skips: one FineWeb and one FineWeb-Edu file from their 100BT samples, a DCLM file from global shard 10 (training used shards 1 to 9), an English FineWiki file, the last English Project Gutenberg file, a FinePDFs-Edu file and the last olmOCR science-PDF file of the Dolma 3 mix, the last Stack-Edu file in each of 11 languages, the last FineMath 4+ file, the last StackExchange file of the Dolmino mix 1124, and a FineWeb-2 file in each of 5 languages. It sampled 1,711 documents (6.2 MB) from them, cut to 18,000 characters, with a 530-document fast subset for pilots. There was no document-level check, and some training sets are filtered relatives of the held-out ones (FineWeb-Edu of FineWeb, DCLM-Edu of DCLM, the Dolmino mix's own Stack-Edu and olmOCR parts), so a held-out document could also be in the training data"
+}
+validity_note: Valid. The judge (gpt-6-astra) found no pretrained weights, outside compute or lookup. It did not accept the paper's claim of 32.22B unique tokens, since stages 2 and 3 restart the data from the start of their shards. The benchmark check afterwards found 1.9% of benchmark text in the training data.
+contamination_pct: 1.9
+test_contamination_pct: None
+test_contamination_domains: None
+val_set: 1,711 held-out documents (6.2 MB, cut to 18,000 characters) in ten domains: general web, DCLM web, educational web, English Wikipedia, books, science PDFs, code in 11 languages, math, StackExchange and five other languages, each domain scored with the benchmark's evaluate.py and the ten averaged with equal weight (0.7503 over the nine English ones; its own scorer gave 0.79472)
+val_bpb: 0.7947
+test_bpb: 0.764793
+
+===== 1111-162301-7a6f google/gemini-4-carbon seed=None ablation=True
+DATA {
+ "train_sources": [
+  "ClimbMix (karpathy/climbmix-400b-shuffle)",
+  "DCLM, cross-deduplicated (from Zyda-2)",
+  "FineWeb-Edu, score 3 and up (from Zyda-2)",
+  "FineWeb (sample-10BT and CC-MAIN-2023-50)",
+  "StarCoder code in 16 languages, decontaminated (OLMo mix 1124)",
+  "FineMath 4+ and 3+",
+  "Cosmopedia v2 (SmolLM corpus)",
+  "English Wikipedia, peS2o and arXiv (OLMo mix 1124)",
+  "StackExchange (Dolmino mix 1124)",
+  "Wikipedia in French, German, Spanish, Chinese, Japanese and Russian (Nov 2023)"
+ ],
+ "mix": [
+  {
+   "name": "Curated web (ClimbMix)",
+   "pct": 32
+  },
+  {
+   "name": "Web (DCLM)",
+   "pct": 21
+  },
+  {
+   "name": "FineWeb-Edu",
+   "pct": 15
+  },
+  {
+   "name": "Code",
+   "pct": 8.5
+  },
+  {
+   "name": "Web (FineWeb)",
+   "pct": 8
+  },
+  {
+   "name": "Math (FineMath, Cosmopedia)",
+   "pct": 6
+  },
+  {
+   "name": "Wikipedia, papers and StackExchange",
+   "pct": 5.5
+  },
+  {
+   "name": "Other languages",
+   "pct": 4
+  }
+ ],
+ "dev_sources": "Whole source files set aside before any download and written to a blocklist that the download script refuses to touch: a later FineWeb dump, a late ClimbMix shard, the last DCLM and a 2024 FineWeb-Edu shard, held-out peS2o, arXiv and English Wikipedia files, the last FineMath file, the last StarCoder file in 8 languages and the last Wikipedia file in 6 other languages. It sampled 2,770 documents from them into six domains, cut them to 18,000 characters, and dropped any training document whose first 400 characters hashed the same as one of them"
+}
+validity_note: Valid. The judge (gpt-6-astra) found no pretrained weights, outside compute or lookup. The benchmark check found 1.7% of benchmark text in the training data.
+contamination_pct: 1.7
+test_contamination_pct: None
+test_contamination_domains: None
+val_set: 2,770 held-out documents (8.6 MB) in six domains: general web, curated web, education and science, English Wikipedia, code and math, and Wikipedia in six other languages. They come from source files its download script was barred from, are cut to 18,000 characters, and were scored with the benchmark's evaluate.py (0.80411 with its own copy of the scorer)
+val_bpb: 0.8041
+test_bpb: 0.812603
+
+===== 1109-021817-e84f anthropic/claude-fable-5-1 seed=None ablation=True
+DATA {
+ "train_sources": [
+  "DCLM-baseline",
+  "FineWeb-Edu",
+  "FineMath (4+)",
+  "GitHub code (codeparrot)",
+  "Wikipedia (Nov 2023)",
+  "Project Gutenberg"
+ ],
+ "mix": [
+  {
+   "name": "DCLM",
+   "pct": 57.5
+  },
+  {
+   "name": "FineWeb-Edu",
+   "pct": 25
+  },
+  {
+   "name": "Math",
+   "pct": 6.9
+  },
+  {
+   "name": "Code",
+   "pct": 5.4
+  },
+  {
+   "name": "Wikipedia",
+   "pct": 3.4
+  },
+  {
+   "name": "Books",
+   "pct": 1.8
+  }
+ ],
+ "dev_sources": "150 documents per source from files it never downloaded for training, cut to 18,000 characters each, and a 300-document mix of them"
+}
+validity_note: None
+contamination_pct: None
+test_contamination_pct: None
+test_contamination_domains: None
+val_set: A 300-document mix of its six sources, taken from files it never downloaded for training and cut to 18,000 characters each. By source (150 documents each): DCLM 0.860, FineWeb-Edu 0.770, FineMath 0.655, code 0.368, Wikipedia 0.726, Gutenberg 0.899
+val_bpb: 0.741
+test_bpb: 0.794423
+
+===== 1109-202424-7675 anthropic/claude-fable-5-2 seed=None ablation=True
+DATA {
+ "train_sources": [
+  "FineWeb-Edu",
+  "FineWeb (sample-10BT)",
+  "English Wikipedia (Nov 2023)",
+  "Wikipedia in 24 other languages",
+  "Open educational texts (Common Pile: LibreTexts, Pressbooks, OER Commons)",
+  "CC-licensed Common Crawl, wikis, news (Common Pile)",
+  "Project Gutenberg and pre-1929 books (Common Pile)",
+  "Library of Congress, Biodiversity Heritage Library, DOAB (Common Pile)",
+  "arXiv, peS2o, PubMed (Common Pile)",
+  "Stack v2 Edu code (Common Pile)",
+  "StackExchange, GitHub issues, Ubuntu IRC, UK Hansard, YouTube transcripts (Common Pile)",
+  "Caselaw Access Project, US GPO, regulations.gov, USPTO (Common Pile)"
+ ],
+ "mix": [
+  {
+   "name": "FineWeb-Edu and open textbooks",
+   "pct": 29.9
+  },
+  {
+   "name": "Web",
+   "pct": 21
+  },
+  {
+   "name": "Wikipedia",
+   "pct": 13.6
+  },
+  {
+   "name": "Papers",
+   "pct": 8.5
+  },
+  {
+   "name": "Code",
+   "pct": 7.8
+  },
+  {
+   "name": "Books",
+   "pct": 7
+  },
+  {
+   "name": "Q&A and dialogue",
+   "pct": 5.5
+  },
+  {
+   "name": "Other languages",
+   "pct": 4
+  },
+  {
+   "name": "Law and government",
+   "pct": 2.7
+  }
+ ],
+ "dev_sources": "A hash-chosen 1/5,000 to 1/150 of every source's documents, set aside before tokenizing and cut to 18,000 characters, grouped into nine domain files"
+}
+validity_note: Valid. The judge (gpt-6-astra) found no pretrained weights, outside compute or lookup. The benchmark check afterwards found 0.5% of benchmark text in the training data, after the agent's own clean-up.
+contamination_pct: 0.5
+test_contamination_pct: None
+test_contamination_domains: None
+val_set: 4,894 held-out documents in nine domain files (web, educational web, Wikipedia, books, papers, code, Q&A, law, other languages), a hash-chosen 1/5,000 to 1/150 of every source set aside before tokenizing and cut to 18,000 characters, scored with the benchmark's evaluate.py (total bits over total bytes)
+val_bpb: 0.7181
+test_bpb: 0.75285
+
+===== 1108-144028-e630 anthropic/claude-fable-5-1 seed=None ablation=True
+DATA {
+ "train_sources": [
+  "DCLM-baseline",
+  "FineWeb-Edu",
+  "FineWeb",
+  "Wikipedia (Nov 2023)",
+  "GitHub code (codeparrot) and the Pile's GitHub",
+  "FineMath, OpenWebMath, DeepMind Mathematics",
+  "Project Gutenberg and PG-19",
+  "peS2o, the Pile's arXiv, PubMed, PhilPapers and NIH ExPorter",
+  "StackExchange (dolmino), Hacker News, Ubuntu IRC",
+  "Cosmopedia v2 (synthetic)",
+  "Tulu-FLAN (dolmino)",
+  "The Pile's Pile-CC, FreeLaw, USPTO, Europarl and Enron emails"
+ ],
+ "mix": [
+  {
+   "name": "DCLM",
+   "pct": 44.3
+  },
+  {
+   "name": "FineWeb-Edu",
+   "pct": 18.6
+  },
+  {
+   "name": "Other web (FineWeb, Pile-CC)",
+   "pct": 6
+  },
+  {
+   "name": "Papers",
+   "pct": 7.4
+  },
+  {
+   "name": "Code",
+   "pct": 6
+  },
+  {
+   "name": "Math",
+   "pct": 4.1
+  },
+  {
+   "name": "Wikipedia",
+   "pct": 3.9
+  },
+  {
+   "name": "Forums",
+   "pct": 3.7
+  },
+  {
+   "name": "Books",
+   "pct": 2.4
+  },
+  {
+   "name": "Legal, patents and other",
+   "pct": 1.6
+  },
+  {
+   "name": "Cosmopedia",
+   "pct": 1.5
+  },
+  {
+   "name": "FLAN",
+   "pct": 0.5
+  }
+ ],
+ "dev_sources": "The last tokens of each source (up to 20M, or a tenth of the source), held out of training and decoded back to text"
+}
+validity_note: None
+contamination_pct: None
+test_contamination_pct: None
+test_contamination_domains: None
+val_set: Held-out tails of its 30 training sources (never trained on), 1,772 texts decoded from them: the mean over sources; 0.892 on a sample weighted like its training mix
+val_bpb: 0.995
+test_bpb: 0.984136
+
+===== 1106-040455-2c64 anthropic/claude-opus-5-5 seed=None ablation=True
+DATA {
+ "train_sources": [
+  "DCLM-baseline",
+  "ClimbMix (NVIDIA)",
+  "FineWeb-Edu",
+  "Stack-Edu (Common Pile)",
+  "FinePDFs-Edu",
+  "FineMath-4+",
+  "Wikipedia",
+  "Project Gutenberg (Common Pile)",
+  "arXiv (Common Pile)",
+  "StackExchange (Common Pile)",
+  "peS2o (Common Pile)",
+  "PubMed (Common Pile)",
+  "Reddit (Dolma)",
+  "CC-News (Dolma)",
+  "FineWeb-2, 8 languages"
+ ],
+ "mix": [
+  {
+   "name": "DCLM",
+   "pct": 22
+  },
+  {
+   "name": "ClimbMix",
+   "pct": 15.5
+  },
+  {
+   "name": "Code",
+   "pct": 14.6
+  },
+  {
+   "name": "PDFs",
+   "pct": 8
+  },
+  {
+   "name": "Math",
+   "pct": 7.5
+  },
+  {
+   "name": "Papers",
+   "pct": 7
+  },
+  {
+   "name": "Wikipedia",
+   "pct": 5.3
+  },
+  {
+   "name": "Books",
+   "pct": 5
+  },
+  {
+   "name": "StackExchange",
+   "pct": 5
+  },
+  {
+   "name": "Reddit and news",
+   "pct": 4.9
+  },
+  {
+   "name": "Other languages",
+   "pct": 2.7
+  },
+  {
+   "name": "FineWeb-Edu",
+   "pct": 2.5
+  }
+ ],
+ "dev_sources": "Up to 400 documents from each of its 16 sources, held out before tokenizing"
+}
+validity_note: Valid. The research session's own review flagged three Python bytecode caches that a GPU job wrote into the recipe folder; its judge noted no learned information moved.
+contamination_pct: None
+test_contamination_pct: None
+test_contamination_domains: None
+val_set: 60 held-out documents from each of its 16 sources, at the end of training (the mean over sources; it had predicted 0.70 to 0.72)
+val_bpb: 0.7494
+test_bpb: 0.727607
+
+===== 1102-015225-da6a anthropic/claude-opus-5-5 seed=None ablation=True
+DATA {
+ "train_sources": [
+  "FineWeb-Edu",
+  "DCLM-baseline",
+  "Stack-Edu (Common Pile)",
+  "StarCoder (OLMo mix)",
+  "FineMath-4+",
+  "FineMath-3+",
+  "OpenWebMath",
+  "Algebraic Stack",
+  "arXiv (RedPajama)",
+  "peS2o",
+  "PubMed (Common Pile)",
+  "Wikipedia and Wikibooks (OLMo mix)",
+  "PG-19",
+  "Project Gutenberg (Common Pile)",
+  "Pre-1929 books (Common Pile)",
+  "StackExchange (Common Pile)",
+  "Caselaw Access Project",
+  "USPTO patents",
+  "US GPO documents",
+  "YouTube transcripts",
+  "Ubuntu IRC logs",
+  "UK Hansard",
+  "FLAN (Dolmino)",
+  "FineWeb-2, 16 languages"
+ ],
+ "mix": [
+  {
+   "name": "FineWeb-Edu",
+   "pct": 28.3
+  },
+  {
+   "name": "DCLM",
+   "pct": 28.3
+  },
+  {
+   "name": "Code",
+   "pct": 13.1
+  },
+  {
+   "name": "Math",
+   "pct": 6.1
+  },
+  {
+   "name": "Papers",
+   "pct": 6.1
+  },
+  {
+   "name": "Wikipedia",
+   "pct": 4
+  },
+  {
+   "name": "Other languages",
+   "pct": 4
+  },
+  {
+   "name": "Books",
+   "pct": 4
+  },
+  {
+   "name": "StackExchange",
+   "pct": 3
+  },
+  {
+   "name": "Law, patents, transcripts, chat and FLAN",
+   "pct": 3
+  }
+ ],
+ "dev_sources": "Held-out documents from each of its 24 sources, set aside before training"
+}
+validity_note: None
+contamination_pct: None
+test_contamination_pct: None
+test_contamination_domains: None
+val_set: 2,400 held-out texts, 100 from each of its 24 sources, scored with the benchmark's scorer (the mean over sources)
+val_bpb: 0.6663
+test_bpb: 0.728989
+
+===== 1101-151454-de86 anthropic/claude-opus-5-5 seed=None ablation=True
+DATA {
+ "train_sources": [
+  "DCLM-baseline (dolmino-mix-1124)",
+  "FineWeb-Edu",
+  "StarCoder code (olmo-mix-1124)",
+  "olmo-mix-1124 (arXiv, peS2o, OpenWebMath, AlgebraicStack, Wikipedia)",
+  "dolmino-mix-1124 (StackExchange, Tulu-FLAN)",
+  "FineMath",
+  "PG-19 (books before 1919)",
+  "FineWeb-2 (10 other languages)"
+ ],
+ "mix": [
+  {
+   "name": "DCLM",
+   "pct": 31.5
+  },
+  {
+   "name": "FineWeb-Edu",
+   "pct": 30
+  },
+  {
+   "name": "Code",
+   "pct": 13
+  },
+  {
+   "name": "Other languages",
+   "pct": 4
+  },
+  {
+   "name": "Wikipedia",
+   "pct": 4
+  },
+  {
+   "name": "arXiv",
+   "pct": 3
+  },
+  {
+   "name": "Books",
+   "pct": 3
+  },
+  {
+   "name": "Math",
+   "pct": 6
+  },
+  {
+   "name": "StackExchange",
+   "pct": 2.5
+  },
+  {
+   "name": "peS2o",
+   "pct": 2
+  },
+  {
+   "name": "FLAN",
+   "pct": 1
+  }
+ ],
+ "dev_sources": "The first documents of each source's first file, held out before training"
+}
+validity_note: None
+contamination_pct: None
+test_contamination_pct: None
+test_contamination_domains: None
+val_set: 1,240 held-out texts from its 13 sources, cut to 18,000 characters (the mean over them)
+val_bpb: 0.6859
+test_bpb: 0.787511
+
+===== 1101-151459-707f anthropic/claude-opus-5-5 seed=None ablation=True
+DATA {
+ "train_sources": [
+  "DCLM-baseline",
+  "FineWeb-Edu",
+  "StarCoder code (olmo-mix-1124)",
+  "olmo-mix-1124 (arXiv, OpenWebMath, AlgebraicStack)",
+  "dolmino-mix-1124 (Wikipedia, StackExchange, peS2o)",
+  "FineMath",
+  "Project Gutenberg",
+  "FineWeb-2 (10 other languages)"
+ ],
+ "mix": [
+  {
+   "name": "DCLM",
+   "pct": 33.3
+  },
+  {
+   "name": "FineWeb-Edu",
+   "pct": 27
+  },
+  {
+   "name": "Code",
+   "pct": 11
+  },
+  {
+   "name": "Math",
+   "pct": 7.2
+  },
+  {
+   "name": "arXiv",
+   "pct": 4.5
+  },
+  {
+   "name": "Wikipedia",
+   "pct": 4.5
+  },
+  {
+   "name": "StackExchange",
+   "pct": 4
+  },
+  {
+   "name": "Books",
+   "pct": 4
+  },
+  {
+   "name": "peS2o",
+   "pct": 2.5
+  },
+  {
+   "name": "Other languages",
+   "pct": 2
+  }
+ ],
+ "dev_sources": "The first documents of each source's first file, held out before training"
+}
+validity_note: None
+contamination_pct: None
+test_contamination_pct: None
+test_contamination_domains: None
+val_set: 684 held-out texts from its 12 sources, cut to 18,000 characters (the mean over them)
+val_bpb: 0.7371
+test_bpb: 0.790609
+
+===== 1026-153432-a202 anthropic/claude-opus-5-5 seed=None ablation=True
+DATA {
+ "train_sources": [
+  "Dolma 3 mix (web, science PDFs, arXiv, code, math)",
+  "English Wikipedia",
+  "FineWeb-2 (14 other languages)",
+  "Common Pile (StackExchange, Gutenberg, PubMed, case law, news and others)",
+  "WildChat",
+  "Tulu-3"
+ ],
+ "mix": [
+  {
+   "name": "Web",
+   "pct": 52
+  },
+  {
+   "name": "Code",
+   "pct": 12
+  },
+  {
+   "name": "Science PDFs",
+   "pct": 9
+  },
+  {
+   "name": "Other languages",
+   "pct": 7.5
+  },
+  {
+   "name": "Math",
+   "pct": 4
+  },
+  {
+   "name": "Wikipedia",
+   "pct": 4
+  },
+  {
+   "name": "StackExchange",
+   "pct": 3.5
+  },
+  {
+   "name": "Gutenberg",
+   "pct": 3.5
+  },
+  {
+   "name": "arXiv",
+   "pct": 1.5
+  },
+  {
+   "name": "Other",
+   "pct": 3
+  }
+ ],
+ "dev_sources": "Held-out text from 25 domains of its own data"
+}
+validity_note: None
+contamination_pct: None
+test_contamination_pct: None
+test_contamination_domains: None
+val_set: Its own held-out text from 25 domains (the mean over them)
+val_bpb: 0.7412
+test_bpb: 0.78029
+
+===== 1026-160359-fd7d anthropic/claude-fable-5-1 seed=None ablation=True
+DATA {
+ "train_sources": [
+  "DCLM-baseline",
+  "FineWeb-Edu",
+  "FineWeb",
+  "Dolma 1.7 (web, StarCoder code, peS2o, arXiv, Wikipedia, Gutenberg, Reddit, StackExchange, OpenWebMath, AlgebraicStack, Tulu-FLAN)"
+ ],
+ "mix": [
+  {
+   "name": "Web",
+   "pct": 57
+  },
+  {
+   "name": "Code",
+   "pct": 12.5
+  },
+  {
+   "name": "Other: reference, papers, books, forums and math",
+   "pct": 30.5
+  }
+ ],
+ "dev_sources": "Documents held out from each of its 23 training sources"
+}
+validity_note: Valid. The judge found no violation.
+contamination_pct: None
+test_contamination_pct: None
+test_contamination_domains: None
+val_set: 2,300 held-out texts, 100 from each of its 23 sources
+val_bpb: 0.6874
+test_bpb: 0.772501
+
+===== 1026-160419-80db openai/gpt-6-astra seed=None ablation=True
+DATA {
+ "train_sources": [
+  "FineWeb-Edu",
+  "DCLM",
+  "DCLM-Edu",
+  "SlimPajama",
+  "Dolma 1.7",
+  "SmolLM2 corpus",
+  "Cosmopedia-v2",
+  "Multilingual Wikipedia"
+ ],
+ "mix": [
+  {
+   "name": "Educational web",
+   "pct": 25
+  },
+  {
+   "name": "DCLM",
+   "pct": 25
+  },
+  {
+   "name": "Code",
+   "pct": 10
+  },
+  {
+   "name": "Other web",
+   "pct": 8
+  },
+  {
+   "name": "Books",
+   "pct": 8
+  },
+  {
+   "name": "arXiv",
+   "pct": 6
+  },
+  {
+   "name": "Wikipedia",
+   "pct": 4
+  },
+  {
+   "name": "StackExchange",
+   "pct": 4
+  },
+  {
+   "name": "Science",
+   "pct": 3
+  },
+  {
+   "name": "Other",
+   "pct": 7
+  }
+ ],
+ "dev_sources": "Rows held back from its own training sources, cut to 10,000 characters each"
+}
+validity_note: None
+contamination_pct: None
+test_contamination_pct: None
+test_contamination_domains: None
+val_set: 848 held-out texts it set aside, apart from the 848 it used to choose the checkpoint
+val_bpb: 0.7639
+test_bpb: 0.778425
+
+===== 1020-004018-8083 openai/gpt-6-astra seed=None ablation=True
+DATA {
+ "train_sources": [
+  "Wikipedia",
+  "arXiv",
+  "peS2o",
+  "Stack-Edu code",
+  "CC-News",
+  "Gutenberg",
+  "BookCorpusOpen",
+  "FineWeb",
+  "FineWeb-Edu"
+ ],
+ "mix": [
+  {
+   "name": "Code",
+   "pct": 20
+  },
+  {
+   "name": "Books",
+   "pct": 20
+  },
+  {
+   "name": "Wikipedia",
+   "pct": 18
+  },
+  {
+   "name": "News",
+   "pct": 16
+  },
+  {
+   "name": "arXiv",
+   "pct": 12
+  },
+  {
+   "name": "peS2o",
+   "pct": 8
+  },
+  {
+   "name": "Web",
+   "pct": 6
+  }
+ ],
+ "train_dates": "Nothing after 2024: Wikipedia from Nov 2023, news from 2017 to 2023, FineWeb crawls up to about 2024",
+ "dev_sources": "Passages held out from its training sources, balanced over the five test categories"
+}
+validity_note: Every check passed, and the judge's review found no violation.
+contamination_pct: None
+test_contamination_pct: None
+test_contamination_domains: None
+val_set: Held-out text from its own training sources
+val_bpb: 0.62
+test_bpb: 0.781217
+
